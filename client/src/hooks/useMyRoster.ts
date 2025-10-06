@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { format, addDays, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval } from 'date-fns';
 import { useAuth } from './useAuth';
@@ -15,7 +15,7 @@ interface ShiftWithDetails {
   subGroupName: string;
 }
 
-export const useMyRoster = (view: CalendarView, selectedDate: Date) => {
+export function useMyRoster (view: CalendarView, selectedDate: Date) {
   const { user } = useAuth();
   const [dateRange, setDateRange] = useState<Date[]>([]);
   
