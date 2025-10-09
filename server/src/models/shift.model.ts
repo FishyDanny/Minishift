@@ -6,27 +6,25 @@
  * All fields are required.
  * @interface Shift
  * @property {string} id - Unique identifier for the shift.
- * @property {string} employeeId - Identifier for the employee assigned to the shift.
- * @property {string} organisationId - Identifier for the organisation.
- * @property {Date} startTime - Start time of the shift.
- * @property {Date} endTime - End time of the shift.
+ * @property {string} employee_id - Identifier for the employee assigned to the shift.
+ * @property {string} company_id - Identifier for the company.
+ * @property {string} created_by - Identifier for the user who created the shift.
+ * @property {Date} time_start - Start time of the shift.
+ * @property {Date} time_end - End time of the shift.
  * @property {string} location - Location where the shift takes place.
- * @property {string} department - Department associated with the shift.
  * @property {string} role_tag - Role of the employee during the shift.
  * @property {'scheduled' | 'active' | 'completed' | 'cancelled'} status - Current status of the shift.
- * @property {Date} createdAt - Timestamp when the shift was created.
- * @property {Date} updatedAt - Timestamp when the shift was last updated.
+ * @property {Date} created_at - Timestamp when the shift was created.
  */
 export interface Shift {
     id: string;
-    employeeId: string;
-    organisationId: string;
-    startTime: Date;
-    endTime: Date;
-    location: string;
-    department: string;
+    company_id: string;
+    created_by: string;
+    employee_id: string;
     role_tag: string;
+    time_start: Date;
+    time_end: Date;
+    location: string;
     status: 'scheduled' | 'active' | 'completed' | 'cancelled';
-    createdAt: Date;
-    updatedAt: Date;
+    created_at: Date;
 }
