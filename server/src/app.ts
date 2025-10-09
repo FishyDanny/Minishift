@@ -1,11 +1,14 @@
-import express from "express";
+import express from 'express';
+import cors from 'cors';
+import authRoutes from './routes/auth.routes';
+
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3080;
 
-app.get("/", (req, res) => {
-  res.send("Hello World!");
-});
+app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:3000' }));
+app.use(express.json());
 
-app.listen(port, () => {
-  return console.log(`Express is listening at http://localhost:${port}`);
-});
+app.get('/', (_, res) => res.send('Hello world!'));
+app.use('/auth', authRoutes);
+
+app.listen(port, () => console.log(`Server running on http://localhost:${port}`));

@@ -1,12 +1,17 @@
+import { Outlet } from 'react-router-dom';
+import CssBaseline from '@mui/material/CssBaseline';
+import Container from '@mui/material/Container';
+import Header from './components/Header';
+import { AuthProvider } from './context/AuthContext';
 
-import React from 'react';
-import ProviderWrapper from './components/ProviderWrapper';
-import AppRouter from './components/AppRouter';
-
-const App = () => (
-  <ProviderWrapper>
-    <AppRouter />
-  </ProviderWrapper>
-);
-
-export default App;
+export default function App() {
+  return (
+    <AuthProvider>
+      <CssBaseline />
+      <Header />
+      <Container maxWidth="lg">
+        <Outlet />
+      </Container>
+    </AuthProvider>
+  );
+}
