@@ -1,24 +1,14 @@
-import express from "express";
+import express from 'express';
+import cors from 'cors';
+import authRoutes from './routes/auth.routes';
+
 const app = express();
-const port = 3080;
+const port = process.env.PORT || 3080;
 
-// Simple CORS middleware for development. Override allowed origin with CORS_ORIGIN env var.
-app.use((req, res, next) => {
-  const allowed = process.env.CORS_ORIGIN || 'http://localhost:3000';
-  res.setHeader('Access-Control-Allow-Origin', allowed);
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  // Respond to preflight immediately
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(204);
-  }
-  next();
-});
+app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:3000' }));
+app.use(express.json());
 
-app.get("/", (req, res) => {
-  res.send("Hello World!");
-});
+app.get('/', (_, res) => res.send('Hello world!'));
+app.use('/auth', authRoutes);
 
-app.listen(port, () => {
-  return console.log(`Express is listening at http://localhost:${port}`);
-});
+app.listen(port, () => console.log(`Server running on http://localhost:${port}`));
