@@ -1,0 +1,37 @@
+// src/router.tsx
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import App from './App';
+import Home from './pages/Home';
+import Register from './pages/Register';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import { getUser } from './helpers/session';
+
+// not logged in users get redirected to home
+// - for routes we only want logged in users to be able to reach
+function ProtectedRoute({ children }: { children: JSX.Element }) {
+  const u = getUser();
+  if (!u) return <Navigate to="/" replace />;
+  return children;
+}
+
+// logged in users get redirected to dashboard
+// - for routes we only want anonymous (not logged in) users to be able to reach
+function AnonOnlyRoute({ children }: { children: JSX.Element }) {
+  const u = getUser();
+  if (u) return <Navigate to="/dashboard" replace />;
+  return children;
+}
+
+export const router = createBrowserRouter([
+  {
+    element: <App />,
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/register', element: <AnonOnlyRoute><Register /></AnonOnlyRoute> },
+      { path: '/login', element: <AnonOnlyRoute><Login /></AnonOnlyRoute> },
+      { path: '/dashboard', element: <ProtectedRoute><Dashboard /></ProtectedRoute> },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+]);
