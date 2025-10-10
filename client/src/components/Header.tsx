@@ -5,11 +5,20 @@ import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useState }  from 'react';
+import { getUser } from '../helpers/session';
+import Drawer from '@mui/material/Drawer';
+import Stack from "@mui/material/Stack";
 
 export default function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [ open, toggleSidebar ] = useState(false);
+  const sidebarOptions =  ["Shifts", "Avaliabilities", "Bidding", "Trade"]; 
+  const sidebarManagerOptions = ["Shifts", "Avaliabilities", "Bidding", "Trade", "Assign Shifts", "Data"]
+  const sideBarAdminOptions = ["Dashboard", "Shifts", "Avaliabilities", "Bidding", "Trade", "Assign Shifts", "Data", "Create Invitiation"];
+  const u = getUser();
 
   const handleLogout = () => {
     logout();
@@ -42,9 +51,17 @@ export default function Header() {
             )}
           </Box>
         ) : (
-          <Button color="inherit" onClick={handleLogout}>
-            Logout
-          </Button>
+          <div> 
+            <Button color="inherit" onClick={() => toggleSidebar(true)}> Open Taskbar </Button>
+            <Drawer open={open} onClose={() => {toggleSidebar(false)}} sx={{"& .MuiDrawer-paper": {width: '10vw'},}}>
+                <Stack direction="column">
+                    {u && (u.role === "employee" || u.role === "team_leader") && sidebarOptions.map((item, index) => (<Button>{item} </Button>))}
+                    {u && u.role === "manager" && sidebarOptions.map((item, index) => (<Button>{item} </Button>))}
+                    {u && u.role === "admin" && sideBarAdminOptions.map((item, index) => (<Button onClick={() => navigate(`/${item.toLowerCase()}`)}>{item} </Button>))}
+                </Stack>
+            </Drawer>
+            <Button color="inherit" onClick={handleLogout}>Logout</Button>
+          </div>
         )}
       </Toolbar>
     </AppBar>
