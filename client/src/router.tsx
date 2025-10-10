@@ -1,4 +1,5 @@
 // src/router.tsx
+import type { JSX } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import App from './App';
 import Home from './pages/Home';

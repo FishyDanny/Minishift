@@ -3,12 +3,13 @@ import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = () => {
     logout();
@@ -29,11 +30,21 @@ export default function Header() {
 
         {!user ? (
           <Box sx={{ display: 'flex', gap: 1 }}>
-            <Button color="inherit" component={RouterLink} to="/register">Register</Button>
-            <Button color="inherit" component={RouterLink} to="/login">Login</Button>
+            {location.pathname !== '/register' && (
+              <Button color="inherit" component={RouterLink} to="/register">
+                Register
+              </Button>
+            )}
+            {location.pathname !== '/login' && (
+              <Button color="inherit" component={RouterLink} to="/login">
+                Login
+              </Button>
+            )}
           </Box>
         ) : (
-          <Button color="inherit" onClick={handleLogout}>Logout</Button>
+          <Button color="inherit" onClick={handleLogout}>
+            Logout
+          </Button>
         )}
       </Toolbar>
     </AppBar>
