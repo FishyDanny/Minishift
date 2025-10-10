@@ -6,7 +6,9 @@ import Home from './pages/Home';
 import Register from './pages/Register';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
+import Shift from './pages/Sidebar/Shift'
 import { getUser } from './helpers/session';
+import type { JSX } from "react";
 
 // not logged in users get redirected to home
 // - for routes we only want logged in users to be able to reach
@@ -32,6 +34,7 @@ export const router = createBrowserRouter([
       { path: '/register', element: <AnonOnlyRoute><Register /></AnonOnlyRoute> },
       { path: '/login', element: <AnonOnlyRoute><Login /></AnonOnlyRoute> },
       { path: '/dashboard', element: <ProtectedRoute><Dashboard /></ProtectedRoute> },
+      { path: '/shifts', element: <ProtectedRoute><Shift /></ProtectedRoute>},
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
