@@ -3,15 +3,24 @@ import { supabase } from '../utils/database';
 import { randomBytes } from 'crypto';
 
 export const register = async (req: Request, res: Response) => {
-  const { email, password, firstName, lastName, companyName, inviteCode } = req.body;
+  const { email, password, firstName, lastName, companyName, inviteCode } =
+    req.body;
 
   try {
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+    if (!passwordRegex.test(password)) {
+      throw new Error(
+        'Password must be at least 8 characters long and include uppercase, lowercase, and a number.'
+      );
+    }
+
     // create user in supabase auth
-    const { data: signUpData, error: signUpError } = await supabase.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-    });
+    const { data: signUpData, error: signUpError } =
+      await supabase.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+      });
     if (signUpError || !signUpData.user) throw signUpError;
 
     const userId = signUpData.user.id;
@@ -60,7 +69,12 @@ export const register = async (req: Request, res: Response) => {
       .eq('id', userId);
     if (profileErr) throw profileErr;
 
-    return res.json({ message: 'Registration successful', userId, companyId, role });
+    return res.json({
+      message: 'Registration successful',
+      userId,
+      companyId,
+      role,
+    });
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : String(err);
     console.error('Registration error:', errorMsg);
@@ -71,7 +85,10 @@ export const register = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
     if (error) throw error;
 
     return res.json({ user: data.user, session: data.session });
@@ -80,7 +97,6 @@ export const login = async (req: Request, res: Response) => {
     return res.status(401).json({ error: errorMsg });
   }
 };
-
 
 export const generateInviteCode = async (req: Request, res: Response) => {
   const { userId } = req.body;
@@ -94,7 +110,8 @@ export const generateInviteCode = async (req: Request, res: Response) => {
       .single();
 
     if (profileErr || !profile) throw new Error('User not found');
-    if (profile.role !== 'admin') throw new Error('Only admins can generate codes');
+    if (profile.role !== 'admin')
+      throw new Error('Only admins can generate codes');
 
     // Generate random 8-character code
     const code = randomBytes(4).toString('hex').toUpperCase();
