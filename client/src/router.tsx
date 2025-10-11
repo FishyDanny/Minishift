@@ -1,4 +1,5 @@
 // src/router.tsx
+import type { JSX } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import App from './App';
 import Home from './pages/Home';
@@ -7,7 +8,6 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Shift from './pages/Sidebar/Shift'
 import { getUser } from './helpers/session';
-import type { JSX } from "react";
 
 // not logged in users get redirected to home
 // - for routes we only want logged in users to be able to reach
