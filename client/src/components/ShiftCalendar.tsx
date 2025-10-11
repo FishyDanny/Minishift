@@ -1,0 +1,730 @@
+// src/components/ShiftCalendar.tsx
+import { useEffect, useState } from "react";
+import {
+  Box,
+  Card,
+  CardContent,
+  Typography,
+  ToggleButton,
+  ToggleButtonGroup,
+  IconButton,
+  Stack,
+  Chip,
+  CircularProgress,
+  Alert,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Modal,
+  Button,
+  Divider,
+} from "@mui/material";
+import {
+  ChevronLeft,
+  ChevronRight,
+  CalendarToday,
+  AccessTime,
+  LocationOn,
+  Work,
+  Close,
+  SwapHoriz,
+  Cancel,
+} from "@mui/icons-material";
+import axios from "axios";
+import { BACKEND_URL } from "../config";
+import { getUser } from "../helpers/session";
+
+type Shift = {
+  id: string;
+  employee_id: string;
+  company_id: string;
+  time_start: string;
+  time_end: string;
+  location: string;
+  role_tag: string;
+  status: "scheduled" | "active" | "completed" | "cancelled";
+  created_at: string;
+};
+
+type ViewMode = "1d" | "3d" | "7d" | "1m";
+
+const statusColors: Record<
+  Shift["status"],
+  "default" | "primary" | "success" | "error"
+> = {
+  scheduled: "primary",
+  active: "default",
+  completed: "success",
+  cancelled: "error",
+};
+
+const DAYS_OF_WEEK = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+export default function ShiftCalendar() {
+  const [shifts, setShifts] = useState<Shift[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>("7d");
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedShift, setSelectedShift] = useState<Shift | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const user = getUser();
+
+  useEffect(() => {
+    fetchShifts();
+  }, []);
+
+  const fetchShifts = async () => {
+    if (!user) {
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await axios.get(`${BACKEND_URL}/shifts/my-shifts`, {
+        headers: {
+          "x-employee-id": user.id,
+        },
+      });
+      setShifts(response.data.data || []);
+    } catch (err: any) {
+      setError(err?.response?.data?.error || "Failed to fetch shifts");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleViewChange = (
+    _: React.MouseEvent<HTMLElement>,
+    newView: ViewMode | null
+  ) => {
+    if (newView) setViewMode(newView);
+  };
+
+  const navigateDate = (direction: "prev" | "next") => {
+    const newDate = new Date(currentDate);
+    if (viewMode === "1d") {
+      newDate.setDate(newDate.getDate() + (direction === "next" ? 1 : -1));
+    } else if (viewMode === "3d") {
+      newDate.setDate(newDate.getDate() + (direction === "next" ? 3 : -3));
+    } else if (viewMode === "7d") {
+      newDate.setDate(newDate.getDate() + (direction === "next" ? 7 : -7));
+    } else if (viewMode === "1m") {
+      newDate.setMonth(newDate.getMonth() + (direction === "next" ? 1 : -1));
+    }
+    setCurrentDate(newDate);
+  };
+
+  const goToToday = () => {
+    setCurrentDate(new Date());
+  };
+
+  const getDateRange = (): Date[] => {
+    if (viewMode === "1d") {
+      return [currentDate];
+    } else if (viewMode === "3d") {
+      const dates: Date[] = [];
+      for (let i = 0; i < 3; i++) {
+        const date = new Date(currentDate);
+        date.setDate(currentDate.getDate() + i);
+        dates.push(date);
+      }
+      return dates;
+    } else if (viewMode === "7d") {
+      const dates: Date[] = [];
+      const startOfWeek = new Date(currentDate);
+      startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(startOfWeek);
+        date.setDate(startOfWeek.getDate() + i);
+        dates.push(date);
+      }
+      return dates;
+    } else {
+      // 1m - get all days in the month view
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+
+      // Get the starting Sunday
+      const startDate = new Date(firstDay);
+      startDate.setDate(firstDay.getDate() - firstDay.getDay());
+
+      // Get ending Saturday
+      const endDate = new Date(lastDay);
+      endDate.setDate(lastDay.getDate() + (6 - lastDay.getDay()));
+
+      const dates: Date[] = [];
+      const current = new Date(startDate);
+
+      while (current <= endDate) {
+        dates.push(new Date(current));
+        current.setDate(current.getDate() + 1);
+      }
+
+      return dates;
+    }
+  };
+
+  const getShiftsForDate = (date: Date): Shift[] => {
+    return shifts.filter((shift) => {
+      const shiftDate = new Date(shift.time_start);
+      return (
+        shiftDate.getDate() === date.getDate() &&
+        shiftDate.getMonth() === date.getMonth() &&
+        shiftDate.getFullYear() === date.getFullYear()
+      );
+    });
+  };
+
+  const formatTime = (dateString: string): string => {
+    return new Date(dateString).toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+
+  const formatDate = (date: Date): string => {
+    return date.toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const isToday = (date: Date): boolean => {
+    const today = new Date();
+    return (
+      date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear()
+    );
+  };
+
+  const isCurrentMonth = (date: Date): boolean => {
+    return date.getMonth() === currentDate.getMonth();
+  };
+
+  const handleShiftClick = (shift: Shift) => {
+    setSelectedShift(shift);
+    setModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setSelectedShift(null);
+  };
+
+  const handleSwapShift = () => {
+    // !TODO: Implement swap shift functionality
+    console.log("Swap shift:", selectedShift);
+  };
+
+  const handleCancelShift = () => {
+    // !TODO: Implement cancel shift functionality
+    console.log("Cancel shift:", selectedShift);
+  };
+
+  if (loading) {
+    return (
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        minHeight={400}
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  const dateRange = getDateRange();
+
+  const renderMonthView = () => {
+    const weeks: Date[][] = [];
+    for (let i = 0; i < dateRange.length; i += 7) {
+      weeks.push(dateRange.slice(i, i + 7));
+    }
+
+    return (
+      <TableContainer component={Paper} sx={{ bgcolor: "grey" }}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              {DAYS_OF_WEEK.map((day) => (
+                <TableCell
+                  key={day}
+                  align="center"
+                  sx={{
+                    bgcolor: "grey.800",
+                    color: "#959cf3ff",
+                    fontWeight: "bold",
+                    borderRight: "1px solid",
+                    borderColor: "grey.700",
+                    py: 1,
+                  }}
+                >
+                  {day}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {weeks.map((week, weekIdx) => (
+              <TableRow key={weekIdx}>
+                {week.map((date, dayIdx) => {
+                  const dayShifts = getShiftsForDate(date);
+                  const today = isToday(date);
+                  const inCurrentMonth = isCurrentMonth(date);
+
+                  return (
+                    <TableCell
+                      key={dayIdx}
+                      sx={{
+                        bgcolor: today ? "#501f5aff" : "grey.900",
+                        borderRight: "1px solid",
+                        borderColor: "grey.700",
+                        verticalAlign: "top",
+                        p: 1,
+                        minHeight: 100,
+                        opacity: inCurrentMonth ? 1 : 0.4,
+                      }}
+                    >
+                      <Typography
+                        variant="body2"
+                        fontWeight={today ? "bold" : "normal"}
+                        color={today ? "#e6dde7ff" : "grey.400"}
+                        sx={{ mb: 0.5 }}
+                      >
+                        {date.getDate()}
+                      </Typography>
+                      <Stack spacing={0.1}>
+                        {dayShifts.map((shift) => (
+                          <Box
+                            key={shift.id}
+                            onClick={() => handleShiftClick(shift)}
+                            sx={{
+                              bgcolor:
+                                statusColors[shift.status] === "primary"
+                                  ? "primary.main"
+                                  : statusColors[shift.status] === "success"
+                                  ? "success.main"
+                                  : statusColors[shift.status] === "error"
+                                  ? "error.main"
+                                  : "grey.600",
+                              color: "white",
+                              p: 0.5,
+                              borderRadius: 0.5,
+                              fontSize: "0.7rem",
+                              cursor: "pointer",
+                              "&:hover": {
+                                opacity: 0.8,
+                              },
+                            }}
+                          >
+                            <Typography
+                              variant="caption"
+                              display="block"
+                              fontWeight="bold"
+                            >
+                              {formatTime(shift.time_start)}
+                            </Typography>
+                            <Typography
+                              variant="caption"
+                              display="block"
+                              noWrap
+                            >
+                              {shift.role_tag}
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Stack>
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    );
+  };
+
+  const renderDayViews = () => {
+    return (
+      <TableContainer component={Paper} sx={{ bgcolor: "grey" }}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              {dateRange.map((date, idx) => {
+                const today = isToday(date);
+                return (
+                  <TableCell
+                    key={idx}
+                    align="center"
+                    sx={{
+                      bgcolor: today ? "#501f5aff" : "grey.900",
+                      color: today ? "#e6dde7ff" : "grey.100",
+                      fontWeight: "bold",
+                      borderRight: "1px solid",
+                      borderColor: "grey.700",
+                      py: 1,
+                      minWidth: viewMode === "1d" ? "auto" : 150,
+                    }}
+                  >
+                    <Typography variant="subtitle2" fontWeight="bold">
+                      {date.toLocaleDateString("en-US", { weekday: "short" })}
+                    </Typography>
+                    <Typography variant="body2">
+                      {date.toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </Typography>
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            <TableRow>
+              {dateRange.map((date, idx) => {
+                const dayShifts = getShiftsForDate(date);
+                const today = isToday(date);
+
+                return (
+                  <TableCell
+                    key={idx}
+                    sx={{
+                      bgcolor: today ? "#593061ff" : "grey.900",
+                      borderRight: "1px solid",
+                      borderColor: "grey.700",
+                      verticalAlign: "top",
+                      p: 1.5,
+                    }}
+                  >
+                    {dayShifts.length === 0 ? (
+                      <Typography
+                        variant="body2"
+                        color="grey.500"
+                        sx={{ py: 2, textAlign: "center" }}
+                      >
+                        No shifts
+                      </Typography>
+                    ) : (
+                      <Stack spacing={1.5}>
+                        {dayShifts.map((shift) => (
+                          <Card
+                            key={shift.id}
+                            onClick={() => handleShiftClick(shift)}
+                            sx={{
+                              bgcolor: "grey.800",
+                              p: 1.5,
+                              cursor: "pointer",
+                              "&:hover": {
+                                bgcolor: "grey.700",
+                              },
+                            }}
+                          >
+                            <Stack spacing={0.5}>
+                              <Stack
+                                direction="row"
+                                alignItems="center"
+                                spacing={0.5}
+                              >
+                                <AccessTime
+                                  fontSize="small"
+                                  sx={{ color: "grey.400" }}
+                                />
+                                <Typography
+                                  variant="body2"
+                                  fontWeight="medium"
+                                  color="grey.100"
+                                >
+                                  {formatTime(shift.time_start)} -{" "}
+                                  {formatTime(shift.time_end)}
+                                </Typography>
+                              </Stack>
+
+                              <Stack
+                                direction="row"
+                                alignItems="center"
+                                spacing={0.5}
+                              >
+                                <LocationOn
+                                  fontSize="small"
+                                  sx={{ color: "grey.400" }}
+                                />
+                                <Typography variant="body2" color="grey.300">
+                                  {shift.location}
+                                </Typography>
+                              </Stack>
+
+                              <Stack
+                                direction="row"
+                                alignItems="center"
+                                spacing={0.5}
+                              >
+                                <Work
+                                  fontSize="small"
+                                  sx={{ color: "grey.400" }}
+                                />
+                                <Typography variant="body2" color="grey.300">
+                                  {shift.role_tag}
+                                </Typography>
+                              </Stack>
+
+                              <Box>
+                                <Chip
+                                  label={shift.status}
+                                  size="small"
+                                  color={statusColors[shift.status]}
+                                  sx={{ textTransform: "capitalize" }}
+                                />
+                              </Box>
+                            </Stack>
+                          </Card>
+                        ))}
+                      </Stack>
+                    )}
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          </TableBody>
+        </Table>
+      </TableContainer>
+    );
+  };
+
+  return (
+    <Box sx={{ width: "100%" }}>
+      {/* Header Controls */}
+      <Stack
+        direction="row"
+        spacing={2}
+        alignItems="center"
+        mb={2}
+        flexWrap="wrap"
+      >
+        <ToggleButtonGroup
+          value={viewMode}
+          exclusive
+          onChange={handleViewChange}
+          size="small"
+        >
+          <ToggleButton value="1d">1d</ToggleButton>
+          <ToggleButton value="3d">3d</ToggleButton>
+          <ToggleButton value="7d">7d</ToggleButton>
+          <ToggleButton value="1m">1m</ToggleButton>
+        </ToggleButtonGroup>
+
+        <Stack direction="row" spacing={1} alignItems="center">
+          <IconButton onClick={() => navigateDate("prev")} size="small">
+            <ChevronLeft />
+          </IconButton>
+          <IconButton onClick={goToToday} size="medium" color="primary">
+            <CalendarToday />
+          </IconButton>
+          <IconButton onClick={() => navigateDate("next")} size="small">
+            <ChevronRight />
+          </IconButton>
+        </Stack>
+
+        <Typography variant="h5" fontWeight="bold" sx={{ flexGrow: 1 }}>
+          {viewMode === "1d"
+            ? formatDate(currentDate)
+            : viewMode === "1m"
+            ? currentDate.toLocaleDateString("en-US", {
+                month: "long",
+                year: "numeric",
+              })
+            : `${formatDate(dateRange[0])} - ${formatDate(
+                dateRange[dateRange.length - 1]
+              )}`}
+        </Typography>
+      </Stack>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+
+      {/* Calendar Views */}
+      {viewMode === "1m" ? renderMonthView() : renderDayViews()}
+
+      {/* Shift Detail Modal */}
+      <Modal
+        open={modalOpen}
+        onClose={handleCloseModal}
+        aria-labelledby="shift-detail-modal"
+      >
+        <Box
+          sx={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: { xs: "90%", sm: 500 },
+            bgcolor: "background.paper",
+            boxShadow: 24,
+            borderRadius: 2,
+            p: 3,
+          }}
+        >
+          {selectedShift && (
+            <>
+              <Typography
+                variant="h5"
+                component="h2"
+                gutterBottom
+                fontWeight="bold"
+              >
+                Shift Details
+              </Typography>
+
+              <Divider sx={{ my: 2 }} />
+
+              <Stack spacing={2.5}>
+                {/* Time Range */}
+                <Box>
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    spacing={1}
+                    mb={0.5}
+                  >
+                    <AccessTime color="action" />
+                    <Typography variant="subtitle2" fontWeight="bold" color="text.secondary">
+                      Time
+                    </Typography>
+                  </Stack>
+                  <Typography variant="body1" fontWeight="medium">
+                    {formatTime(selectedShift.time_start)} -{" "}
+                    {formatTime(selectedShift.time_end)}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {new Date(selectedShift.time_start).toLocaleDateString(
+                      "en-US",
+                      {
+                        weekday: "long",
+                        month: "long",
+                        day: "numeric",
+                        year: "numeric",
+                      }
+                    )}
+                  </Typography>
+                </Box>
+
+                {/* Location */}
+                <Box>
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    spacing={1}
+                    mb={0.5}
+                  >
+                    <LocationOn color="action" />
+                    <Typography variant="subtitle2" fontWeight="bold" color="text.secondary">
+                      Location
+                    </Typography>
+                  </Stack>
+                  <Typography variant="body1" fontWeight="medium">
+                    {selectedShift.location}
+                  </Typography>
+                </Box>
+
+                {/* Role */}
+                <Box>
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    spacing={1}
+                    mb={0.5}
+                  >
+                    <Work color="action" />
+                    <Typography variant="subtitle2" fontWeight="bold" color="text.secondary">
+                      Role
+                    </Typography>
+                  </Stack>
+                  <Typography variant="body1" fontWeight="medium">
+                    {selectedShift.role_tag}
+                  </Typography>
+                </Box>
+
+                {/* Status */}
+                <Box>
+                  <Typography
+                    variant="subtitle2"
+                    color="text.secondary"
+                    mb={0.5}
+                    fontWeight="bold"
+                  >
+                    Status
+                  </Typography>
+                  <Chip
+                    label={selectedShift.status}
+                    color={statusColors[selectedShift.status]}
+                    sx={{ textTransform: "capitalize" }}
+                  />
+                </Box>
+              </Stack>
+
+              <Divider sx={{ my: 3 }} />
+
+              {/* Action Buttons */}
+              <Stack direction="row" spacing={2} justifyContent="flex-end">
+                <Button
+                  variant="outlined"
+                  startIcon={<Close />}
+                  onClick={handleCloseModal}
+                >
+                  Close
+                </Button>
+                <Button
+                  variant="contained"
+                  startIcon={<SwapHoriz />}
+                  onClick={handleSwapShift}
+                  sx={{
+                    bgcolor: "purple",
+                    "&:hover": {
+                      bgcolor: "darkviolet",
+                    },
+                  }}
+                >
+                  Swap Shift
+                </Button>
+                <Button
+                  variant="contained"
+                  color="error"
+                  startIcon={<Cancel />}
+                  onClick={handleCancelShift}
+                >
+                  Cancel Shift
+                </Button>
+              </Stack>
+            </>
+          )}
+        </Box>
+      </Modal>
+    </Box>
+  );
+}
