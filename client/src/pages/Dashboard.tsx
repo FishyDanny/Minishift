@@ -35,28 +35,27 @@ export default function Dashboard() {
   };
 
   return (
-    <Container sx={{ py: 6 }}>
+    <Container sx={{ py: 6, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
       <Typography variant="h4" gutterBottom>Dashboard</Typography>
-      <Typography variant="body1" sx={{ mb: 2 }}>
+      {/* <Typography variant="body1" sx={{ mb: 2 }}>
         Logged in as <b>{u.email}</b> — role: <b>{u.role}</b>
       </Typography>
       <Typography variant="body1" sx={{ mb: 2 }}>
         Company id: {u.company_id}
-      </Typography>
+      </Typography> */}
+        {u.role === 'admin' && (
+          <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
+            <Button variant="contained" onClick={genCode} disabled={loading}>
+              {loading ? 'Generating…' : 'Generate Invite Code'}
+            </Button>
+          </Stack>
+        )}
 
-      {u.role === 'admin' && (
-        <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
-          <Button variant="contained" onClick={genCode} disabled={loading}>
-            {loading ? 'Generating…' : 'Generate Invite Code'}
-          </Button>
-        </Stack>
-      )}
-
-      {invite && (
-        <Alert severity="success">
-          Invite Code: <b>{invite.code}</b> — expires: {new Date(invite.expiresAt).toLocaleString()}
-        </Alert>
-      )}
-    </Container>
+        {invite && (
+          <Alert severity="success">
+            Invite Code: <b>{invite.code}</b> — expires: {new Date(invite.expiresAt).toLocaleString()}
+          </Alert>
+        )}
+      </Container>
   );
 }
