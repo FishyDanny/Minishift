@@ -4,6 +4,7 @@ import {
   Container,
   Typography,
   Button,
+  Box,
   Stack,
   Alert,
   Divider,
@@ -14,13 +15,17 @@ import {
 import axios from "axios";
 import { BACKEND_URL } from "../config";
 import { getUser } from "../helpers/session";
+import { EmojiPeopleTwoTone } from "@mui/icons-material";
 
 interface Employee {
   id: string;
-  name: string;
+  first_name: string;
+  last_name: string;
   role: string;
+  employment_type: string;
+  company_id: string;
+  created_at: string;
 }
-
 const ROLES = ["team member", "team leader", "manager", "admin"];
 
 export default function ManageUsers() {
@@ -46,15 +51,21 @@ export default function ManageUsers() {
   }, [u, navigate]);
 
   useEffect(() => {
-    if (u?.role === "admin") {
-      fetchEmployees();
-    }
-  }, [u]);
+  if (u?.role === "admin") {
+    fetchEmployees();
+  }
+}, [u?.role]);
 
   const fetchEmployees = async () => {
     try {
-      const res = await axios.get(`${BACKEND_URL}/users/employees`);
+      const res = await axios.get(`${BACKEND_URL}/user/get-employees`, {
+      params: {
+        companyId: u!.company_id,
+        userId: u!.id
+      }
+    });
       setEmployees(res.data);
+      console.log(res.data);
     } catch (err: any) {
       console.error("Failed to fetch employees:", err);
     }
@@ -163,11 +174,16 @@ export default function ManageUsers() {
             <MenuItem value="">
               <em>Select an employee</em>
             </MenuItem>
-            {employees.map((employee) => (
-              <MenuItem key={employee.id} value={employee.id}>
-                {employee.name} - Current: {employee.role}
-              </MenuItem>
-            ))}
+              {employees.map((employee) => (
+                <MenuItem key={employee.id} value={employee.id}>
+                  <Box>
+                    <Box>{employee.first_name} {employee.last_name}</Box>
+                    <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+                      Current: {employee.role}
+                    </Box>
+                  </Box>
+                </MenuItem>
+              ))}
           </TextField>
 
           <TextField
