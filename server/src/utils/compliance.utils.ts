@@ -37,7 +37,7 @@ export function checkShiftCompliance(existingShifts: Shift[], newShift: Shift): 
   if (nextShift && !isSameDay(newShift, nextShift)) {
     if (getRestLength(nextShift, newShift) < LABOUR_LAW_CONFIG.minRestHours) warnings.push('Non-compliant: less than 10 hrs between shift on next day.');
   }
-  // check the day after newShift
+  
   return {
     compliant: warnings.length === 0,
     warnings,
