@@ -15,7 +15,7 @@ import {
 import axios from "axios";
 import { BACKEND_URL } from "../config";
 import { getUser } from "../helpers/session";
-import { EmojiPeopleTwoTone } from "@mui/icons-material";
+
 
 interface Employee {
   id: string;
@@ -26,7 +26,7 @@ interface Employee {
   company_id: string;
   created_at: string;
 }
-const ROLES = ["team member", "team leader", "manager", "admin"];
+const ROLES = ["employee", "team_leader", "manager", "admin"];
 
 export default function ManageUsers() {
   const navigate = useNavigate();
@@ -65,7 +65,6 @@ export default function ManageUsers() {
       }
     });
       setEmployees(res.data);
-      console.log(res.data);
     } catch (err: any) {
       console.error("Failed to fetch employees:", err);
     }
@@ -95,8 +94,9 @@ export default function ManageUsers() {
 
     setLoadingRole(true);
     setSuccessMessage(null);
+
     try {
-      await axios.patch(`${BACKEND_URL}/users/${selectedEmployee}/role`, {
+      await axios.patch(`${BACKEND_URL}/user/${selectedEmployee}/change-role`, {
         role: newRole,
       });
       setSuccessMessage("Role updated successfully!");
