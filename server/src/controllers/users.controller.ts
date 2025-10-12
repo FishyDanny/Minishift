@@ -3,10 +3,10 @@ import { UserService } from "../services/user.service";
 
 export async function changeUserRole(req: Request, res: Response) {
   try {
+    
   const user_id = req.params.id;
-  const { new_role } = req.body;
-
-  const updated_user = await UserService.changeUserRole(user_id, new_role)
+  const { role } = req.body;
+  const updated_user = await UserService.changeUserRole(user_id, role)
   return res.status(200).json({
     success: true,
     data: updated_user,

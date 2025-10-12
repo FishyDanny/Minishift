@@ -19,7 +19,7 @@ export class UserService {
       .neq('id', userId);
     
     if ( error ) {
-      throw new Error(`Error: User could not be updated`);
+      throw new Error(`Error: Employees can not be found`);
     }
 
     return data;
