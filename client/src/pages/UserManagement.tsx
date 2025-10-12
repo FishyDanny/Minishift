@@ -18,7 +18,6 @@ import { getUser } from "../helpers/session";
 interface Employee {
   id: string;
   name: string;
-  email: string;
   role: string;
 }
 
@@ -166,7 +165,7 @@ export default function ManageUsers() {
             </MenuItem>
             {employees.map((employee) => (
               <MenuItem key={employee.id} value={employee.id}>
-                {employee.name} ({employee.email}) - Current: {employee.role}
+                {employee.name} - Current: {employee.role}
               </MenuItem>
             ))}
           </TextField>
