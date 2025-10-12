@@ -36,7 +36,7 @@ export default function ManageUsers() {
     code: string;
     expiresAt: string;
   } | null>(null);
-  const [inviteRole, setInviteRole] = useState<string>("team member");
+  const [inviteRole, setInviteRole] = useState<string>("employee");
   const [loadingInvite, setLoadingInvite] = useState(false);
 
   const [employees, setEmployees] = useState<Employee[]>([]);
