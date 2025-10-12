@@ -21,3 +21,27 @@ export async function changeUserRole(req: Request, res: Response) {
     });
   }
 }
+
+export async function getEmployees(req: Request, res: Response) {
+  try {
+    const { companyId, userId } = req.query;
+    if (!companyId || !userId) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing companyId or userId",
+      });
+    }
+     const employees = await UserService.getEmployees(
+      companyId as string, 
+      userId as string
+    );
+
+    return res.status(200).json(employees); 
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve employees",
+      error: error.message,
+    });
+  }
+}
