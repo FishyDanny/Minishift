@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Register from './pages/Register';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
+import AssignShift from './pages/Sidebar/AssignShift';
 import ManageUsers from './pages/UserManagement';
 // import Shift from './pages/Sidebar/Shift';
 import { getUser } from './helpers/session';
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
       { path: '/dashboard', element: <ProtectedRoute><Dashboard /></ProtectedRoute> },
        { path: '/manage-users', element: <ProtectedRoute><ManageUsers /></ProtectedRoute> },
       // { path: '/shifts', element: <ProtectedRoute><Shift /></ProtectedRoute>},
+      { path: '/assignshifts', element: <ProtectedRoute><AssignShift /></ProtectedRoute>},
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
