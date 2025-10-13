@@ -25,7 +25,8 @@ export const register = async (req: Request, res: Response) => {
 
     const userId = signUpData.user.id;
     let companyId: string | null = null;
-    let role: 'admin' | 'employee' = 'employee';
+    let role: string = ""
+    
 
     // company creation or joining
     if (companyName) {
@@ -36,13 +37,13 @@ export const register = async (req: Request, res: Response) => {
         .single();
       if (companyErr) throw companyErr;
       companyId = company.id;
-      role = 'admin';
-    } else if (inviteCode) {
+      } else if (inviteCode) {
       const { data: codeRow, error: codeErr } = await supabase
         .from('codes')
-        .select('company_id, is_valid, expires_at')
+        .select('company_id, is_valid, expires_at, role')
         .eq('code', inviteCode)
         .single();
+      role = codeRow.role
       if (codeErr || !codeRow || !codeRow.is_valid) {
         throw new Error('Invalid or expired code');
       }
@@ -99,7 +100,7 @@ export const login = async (req: Request, res: Response) => {
 };
 
 export const generateInviteCode = async (req: Request, res: Response) => {
-  const { userId } = req.body;
+  const { userId, role } = req.body;
 
   try {
     // Get user's profile and ensure they are admin
@@ -126,6 +127,7 @@ export const generateInviteCode = async (req: Request, res: Response) => {
         code,
         company_id: profile.company_id,
         expires_at: expiresAt.toISOString(),
+        role,
       })
       .select()
       .single();
