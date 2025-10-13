@@ -15,7 +15,7 @@ router.get("/my-shifts", requireAuth, getMyShifts);
 router.get("/department", requireAuth, getDepartmentShifts);
 router.get("/search", requireAuth, getShiftsByEmployeeName);
 router.get("/employee/:employee_id", requireAuth, getShiftsByEmployee);
-router.get("/my-shifts/:shift_id", requireAuth, getShiftById);
-router.post("/my-shifts", requireAuth, createShift);
+router.get("/shift-id/:shift_id", requireAuth, getShiftById);
+router.post("/create", requireAuth, createShift);
 
 export default router;

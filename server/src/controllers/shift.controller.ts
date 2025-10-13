@@ -51,7 +51,7 @@ export async function getShiftById(req: Request, res: Response) {
 }
 
 export async function createShift(req: Request, res: Response) {
-  const { start_time, end_time, role, rosterId } = req.body;
+  const { start_time, end_time, role, assigned, rosterId, creatorId, companyId} = req.body;
 
   try {
     const start = new Date(start_time);
@@ -66,7 +66,7 @@ export async function createShift(req: Request, res: Response) {
       return res.status(400).json({ error: "End time must be after start time" });
     }
     
-    const shifts = await ShiftService.createShift(start_time as Date, end_time as Date, role as Enumerator, rosterId as number);
+    const shifts = await ShiftService.createShift(start_time as Date, end_time as Date, role as Enumerator, rosterId as number, creatorId as string, companyId as string);
     res.status(200).json({success: true, data: shifts});
   } catch (error) {
     res.status(500).json({success: false, error: (error as Error).message});
