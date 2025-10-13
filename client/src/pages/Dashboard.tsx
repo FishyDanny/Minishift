@@ -70,7 +70,7 @@ export default function Dashboard() {
       <Divider sx={{ my: 4 }} />
 
       <Typography variant="h5" gutterBottom sx={{ mb: 3 }}>
-        My Shifts
+        Shift Calendar
       </Typography>
       <ShiftCalendar />
     </Container>
