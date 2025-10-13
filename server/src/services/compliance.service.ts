@@ -2,6 +2,7 @@ import { Shift } from "../models/shift.model";
 import { ComplianceResult } from "../types/compliance.types";
 import { LABOUR_LAW_CONFIG } from "../constants/compliance.constants";
 import {
+  isSameMonth,
   isSameDay,
   getShiftLength,
   getRestLength,
@@ -19,14 +20,14 @@ export class ComplianceService {
     newShift: Shift
   ): ComplianceResult {
     const warnings: string[] = [];
-    const newStart = newShift.time_start;
-    const newEnd = newShift.time_end;
+    const newStart: Date = newShift.time_start;
+    const newEnd: Date = newShift.time_end;
 
     // get the length of the new shift
-    const newShiftHours = getShiftLength(newShift);
+    const newShiftHours: number = getShiftLength(newShift);
 
     // check daily hours <= 12
-    const sameDayHours = existingShifts
+    const sameDayHours: number = existingShifts
       .filter((s) => isSameDay(s, newShift))
       .reduce((hours, s) => hours + getShiftLength(s), 0);
     if (sameDayHours + newShiftHours > LABOUR_LAW_CONFIG.maxDailyHours) {
@@ -36,12 +37,8 @@ export class ComplianceService {
     }
 
     // check monthly hours <= 152
-    const sameMonthHours = existingShifts
-      .filter(
-        (s) =>
-          s.time_start.getMonth() === newStart.getMonth() &&
-          s.time_start.getFullYear() === newStart.getFullYear()
-      )
+    const sameMonthHours: number = existingShifts
+      .filter((s) => isSameMonth(s, newShift))
       .reduce((hours, s) => hours + getShiftLength(s), 0);
     if (sameMonthHours + newShiftHours > LABOUR_LAW_CONFIG.maxMonthlyHours) {
       warnings.push(
@@ -52,10 +49,10 @@ export class ComplianceService {
     // check shifts on consecutive days have >= 10 hours in between
 
     // check the day before and after newShift
-    const prevShift = existingShifts
+    const prevShift: Shift = existingShifts
       .filter((s) => s.time_end.getTime() <= newStart.getTime())
       .pop();
-    const nextShift = existingShifts.find(
+    const nextShift: Shift = existingShifts.find(
       (s) => s.time_start.getTime() >= newEnd.getTime()
     );
 

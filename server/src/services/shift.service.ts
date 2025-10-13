@@ -46,7 +46,30 @@ export class ShiftService {
   }
 
   static async assignShift(newShift: Shift, employeeId: string) {
+    const overlapping: boolean = await this.checkShiftOverlap(
+      newShift,
+      employeeId
+    );
+    if (overlapping) {
+      throw new Error(
+        `Employee with id: ${employeeId}, already has a shift assigned at this time.`
+      );
+    }
     return await assignShift(newShift, employeeId);
+  }
+
+  static async checkShiftOverlap(
+    newShift: Shift,
+    employeeId: string
+  ): Promise<boolean> {
+    const existingShifts: Shift[] = await this.getShiftsByEmployee(employeeId);
+    const newStart = newShift.time_start.getTime();
+    const newEnd = newShift.time_end.getTime();
+    return existingShifts.some((s) => {
+      const existingStart = s.time_start.getTime();
+      const existingEnd = s.time_end.getTime();
+      return newStart < existingEnd && newEnd > existingStart;
+    });
   }
   // !TODO: change this to get shifts by department (SPRINT 2)
   static async getShiftsByDepartment(employeeId: string): Promise<Shift[]> {
