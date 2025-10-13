@@ -2,6 +2,12 @@ import { Shift } from "../models/shift.model";
 import { ComplianceResult } from "../types/compliance.types";
 import { LABOUR_LAW_CONFIG } from '../constants/compliance.constants';
 
+/**
+ * 
+ * @param existingShifts - an array of existing shifts with the same company_id as newShift for a single employee
+ * @param newShift - the new shift to be checked for compliance
+ * @returns `ComplianceResult` - a type that consists of a boolean on whether the new shift is compliant and an array of warnings for all the laws broken.
+ */
 export function checkShiftCompliance(existingShifts: Shift[], newShift: Shift): ComplianceResult {
   const warnings: string[] = [];
   const newStart = newShift.time_start;
