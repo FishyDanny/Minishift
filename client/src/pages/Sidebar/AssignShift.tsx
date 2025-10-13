@@ -7,7 +7,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import { Snackbar, Alert } from "@mui/material";
-import axios from 'axios';
+import axios, { Axios } from 'axios';
 import { BACKEND_URL } from '../../config';
 import { getUser } from '../../helpers/session';
 
@@ -18,13 +18,17 @@ export default function AssignShift () {
         role: Role;
         assigned?: Number | null;
         rosterId: Number;
+        creatorId: String;
+        companyId: String;
 
-        constructor(start_time: String, end_time: String, role: Role, rosterId: Number, assigned?: Number | null) {
+        constructor(start_time: String, end_time: String, role: Role, rosterId: Number, creatorId: String, companyId: String, assigned?: Number | null) {
             this.start_time = start_time;
             this.end_time = end_time;
             this.role = role;
             this.assigned = assigned ?? null;
             this.rosterId = rosterId;
+            this.creatorId = creatorId;
+            this.companyId = companyId;
         }
     }
 
@@ -82,7 +86,7 @@ export default function AssignShift () {
             res.map(async (data: Roster, index: number) => {
                 const dataArray: Shift[] = await Promise.all(
                     data.shifts.map(async (id: number) => {
-                        const resData = await axios.get(`${BACKEND_URL}/shifts/my-shifts/${id}`, {headers: {"x-employee-id": user.id}
+                        const resData = await axios.get(`${BACKEND_URL}/shifts/shift-id/${id}`, {headers: {"x-employee-id": user.id}
                         });
 
                         const shiftData = resData.data.data;
@@ -93,12 +97,12 @@ export default function AssignShift () {
                         const readableStart = start.toTimeString().slice(0, 5);  
                         const readableEnd = end.toTimeString().slice(0, 5);    
                         
-                        return new Shift(readableStart, readableEnd, shiftData.role_tag, shiftData.roster_id);
+                        return new Shift(readableStart, readableEnd, shiftData.role_tag, shiftData.roster_id, shiftData.created_by, shiftData.company_id);
                     })
                 );
 
                 tempMap.set(data.id, {
-                    shifts: dataArray, rosterName: data.roster_name,
+                    shifts: dataArray, rosterName: data.roster_name
                 });
             })
         );
@@ -144,11 +148,14 @@ export default function AssignShift () {
 
     const handleShiftSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();        
+        
         if (!user) {
             setMsg({ type: 'error', text: 'User not found. Please log in again.' });
             return;
         }
-        
+
+        console.log(user?.company_id);
+
         const tempMap = new Map(roster);
 
         const localDate = new Date(date); // Converts "Mon Oct 14 2025" → valid Date
@@ -158,13 +165,13 @@ export default function AssignShift () {
         const endTimeString = `${dateString}T${shiftEnd}:00`;
         const endTimestamp = new Date(endTimeString).toISOString();
 
-        const newShift = new Shift(startTimestamp, endTimestamp, role, shiftRoster);
+        const newShift = new Shift(startTimestamp, endTimestamp, role, shiftRoster, user.id, user.company_id ?? "");
         // Create the shift in the backend.
         try {
-            const res = await axios.post(`${BACKEND_URL}/shifts/my-shifts`, newShift, {headers: {"x-employee-id": user.id}});
+            const res = await axios.post(`${BACKEND_URL}/shifts/create`, newShift, {headers: {"x-employee-id": user.id}});
             const result = {shiftId: res.data.data.id, rosterId: res.data.data.roster_id}
             await axios.patch(`${BACKEND_URL}/rosters/my-roster`, result, {headers: {"x-employee-id": user.id}});   
-            const displayShift = new Shift(shiftStart, shiftEnd, role, shiftRoster);
+            const displayShift = new Shift(shiftStart, shiftEnd, role, shiftRoster, user.id, user.company_id ?? "");
             // Store it in new object - then push that to the roster front-end map.
             tempMap.get(shiftRoster).shifts.push(displayShift);         
         } catch (err: any) {
@@ -239,7 +246,7 @@ export default function AssignShift () {
                         <Typography> Role: <b> {item.role} </b> </Typography>
                         <Typography> Assigned: </Typography>
                     </Button>))}
-
+                    
                 </Box>
             ))}   
         </Container>

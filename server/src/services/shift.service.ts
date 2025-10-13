@@ -24,8 +24,8 @@ export class ShiftService {
         return await getShiftById(shiftId as number);
     }
 
-    static async createShift(shiftStart: Date, shiftEnd: Date, role: Enumerator, roster: number) {
-        return await createShift(shiftStart as Date, shiftEnd as Date, role as Enumerator, roster as number);
+    static async createShift(shiftStart: Date, shiftEnd: Date, role: Enumerator, roster: number, userId: string, companyId: string) {
+        return await createShift(shiftStart as Date, shiftEnd as Date, role as Enumerator, roster as number, userId as string, companyId as string);
     }
 
      
