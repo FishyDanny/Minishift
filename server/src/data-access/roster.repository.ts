@@ -1,13 +1,13 @@
 import { supabase } from "../utils/database";
 
-export const insertRoster = async (date: string, rosterName: string, shifts: number[], assigned?: number) => {
-    const {data, error } = await supabase.from('rosters').insert([{date: date, roster_name: rosterName, shifts: shifts, assigned: assigned}]).select();
+export const insertRoster = async (date: string, rosterName: string, shifts: number[],  companyId: string, createdBy: string, assigned?: number) => {
+    const {data, error } = await supabase.from('rosters').insert([{date: date, roster_name: rosterName, shifts: shifts, assigned: assigned, company_id: companyId, created_by: createdBy}]).select();
     if (error) throw new Error(error.message);
     return data[0];
 }
 
-export const getRoster = async (date: string) => {
-    const {data, error } = await supabase.from('rosters').select('*').eq('date', date as string).order('created_at', { ascending: true });
+export const getRoster = async (date: string, companyId: string) => {
+    const {data, error } = await supabase.from('rosters').select('*').eq('date', date as string).eq('company_id', companyId).order('created_at', { ascending: true });
     
     if (error) throw new Error(error.message);
     return data;
