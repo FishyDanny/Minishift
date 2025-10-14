@@ -16,8 +16,8 @@ export default function Header() {
   const location = useLocation();
   const [ open, toggleSidebar ] = useState(false);
   const sidebarOptions =  ["Shifts", "Avaliabilities", "Bidding", "Trade"]; 
-  const sidebarManagerOptions = ["Shifts", "Avaliabilities", "Bidding", "Trade", "Assign Shifts", "Data"]
-  const sideBarAdminOptions = ["Dashboard", "Shifts", "Avaliabilities", "Bidding", "Trade", "Assign Shifts", "Data", "Create Invitiation"];
+  const sidebarManagerOptions = ["Shifts", "Avaliabilities", "Bidding", "Trade", "AssignShifts", "Data"]
+  const sideBarAdminOptions = ["Dashboard", "Shifts", "Avaliabilities", "Bidding", "Trade", "AssignShifts", "Data", "Create Invitiation"];
   const u = getUser();
 
   const handleLogout = () => {

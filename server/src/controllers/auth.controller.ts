@@ -1,4 +1,5 @@
-import { Request, Response } from "express";
+import { Request, Response } from 'express';
+import { supabase } from '../utils/database';
 import { AuthService } from "../services/auth.service";
 
 export async function register(req: Request, res: Response) {
@@ -31,6 +32,16 @@ export async function login(req: Request, res: Response) {
       success: false,
       error: error.message,
     });
+  }
+}
+
+export async function getAssignableUsers (req: Request, res: Response) {
+  try {
+    const { role, companyId } = req.query;
+    const profile = await AuthService.getAssignableUsers(role as string, companyId as string);
+    res.status(200).json({success: true, data: profile})
+  } catch (err) {
+    res.status(400).json({success: false, error: err.message});
   }
 }
 
