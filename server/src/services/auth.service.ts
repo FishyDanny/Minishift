@@ -1,3 +1,5 @@
+
+import  { getAssignableUsers } from '../data-access/auth.repository'
 import { supabase } from "../utils/database";
 import { randomBytes } from "crypto";
 
@@ -86,6 +88,10 @@ export class AuthService {
     return { user: data.user, session: data.session };
   }
 
+    static async getAssignableUsers (role: string, companyId: string) {
+        return await getAssignableUsers(role as string, companyId as string)
+    }
+
   static async generateInviteCode(userId: string, role: string) {
     
     const { data: profile, error: profileErr } = await supabase
@@ -120,7 +126,7 @@ export class AuthService {
   static async getProfile(userId: string) {
     const { data, error } = await supabase
       .from("profiles")
-      .select("role, company_id")
+      .select("*")
       .eq("id", userId)
       .single();
     if (error || !data) throw error || new Error("Profile not found");

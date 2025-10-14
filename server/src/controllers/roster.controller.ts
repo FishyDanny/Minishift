@@ -3,10 +3,10 @@ import { RosterService } from "../services/roster.service"
 
 
 export async function getMyRoster(req: Request, res: Response) {
-    const date = req.query.date; 
+    const {date, companyId } = req.query; 
 
     try {
-        const roster = await RosterService.getRoster(date as string);
+        const roster = await RosterService.getRoster(date as string, companyId as string);
         res.status(200).json({success: true, data: roster,});
     } catch (error) {
         res.status(500).json({success: false, error: (error as Error).message});
@@ -14,10 +14,10 @@ export async function getMyRoster(req: Request, res: Response) {
 }
 
 export async function createNewRoster(req: Request, res: Response) {
-    const { date, rosterName, shifts, assigned } = req.body;
+    const { date, rosterName, shifts, assigned, companyId, createdBy } = req.body;
     
     try {
-        const newRoster = await RosterService.createRoster(date as string, rosterName as string, shifts as number[], assigned as number);
+        const newRoster = await RosterService.createRoster(date as string, rosterName as string, shifts as number[], companyId as string, createdBy as string, assigned as number);
         res.status(200).json({success: true, data: newRoster,});
     } catch(error) {
         res.status(500).json({ success: false, error: (error as Error).message });
