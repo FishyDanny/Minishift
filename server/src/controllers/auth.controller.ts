@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { supabase } from '../utils/database';
 import { randomBytes } from 'crypto';
+import { AuthenticationService } from '../services/auth.service';
 
 export const register = async (req: Request, res: Response) => {
   const { email, password, firstName, lastName, companyName, inviteCode } =
@@ -141,10 +142,11 @@ export const generateInviteCode = async (req: Request, res: Response) => {
 
 export const getProfile = async (req: Request, res: Response) => {
   const { userId } = req.body;
+
   try {
     const { data, error } = await supabase
       .from('profiles')
-      .select('role, company_id')
+      .select('*')
       .eq('id', userId)
       .single();
     if (error || !data) throw error || new Error('Profile not found');
@@ -154,3 +156,13 @@ export const getProfile = async (req: Request, res: Response) => {
     res.status(400).json({ error: errorMsg });
   }
 };
+
+export async function getAssignableUsers (req: Request, res: Response) {
+  try {
+    const { role, companyId } = req.query;
+    const profile = await AuthenticationService.getAssignableUsers(role as string, companyId as string);
+    res.status(200).json({success: true, data: profile})
+  } catch (err) {
+    res.status(400).json({success: false, error: err.message});
+  }
+}

@@ -20,8 +20,8 @@ export class ComplianceService {
     newShift: Shift
   ): ComplianceResult {
     const warnings: string[] = [];
-    const newStart: Date = newShift.time_start;
-    const newEnd: Date = newShift.time_end;
+    const newStart: Date = new Date(newShift.time_start);
+    const newEnd: Date = new Date(newShift.time_end);
 
     // get the length of the new shift
     const newShiftHours: number = getShiftLength(newShift);
@@ -50,10 +50,10 @@ export class ComplianceService {
 
     // check the day before and after newShift
     const prevShift: Shift = existingShifts
-      .filter((s) => s.time_end.getTime() <= newStart.getTime())
+      .filter((s) => new Date(s.time_end).getTime() <=newStart.getTime())
       .pop();
     const nextShift: Shift = existingShifts.find(
-      (s) => s.time_start.getTime() >= newEnd.getTime()
+      (s) => new Date(s.time_start).getTime() >= newEnd.getTime()
     );
 
     if (prevShift && !isSameDay(prevShift, newShift)) {
