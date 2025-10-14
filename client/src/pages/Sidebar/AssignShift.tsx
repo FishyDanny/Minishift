@@ -95,7 +95,6 @@ export default function AssignShift () {
     }
 
     async function getValidUsers(role: string) {
-        console.log(user?.company_id);
         const users = await axios.get(`${BACKEND_URL}/auth/getAssignableUsers`, {params: {'role': role, 'companyId': user?.company_id}, headers: {"x-employee-id": user?.id}});
         const validUsers = users.data.data;
 
@@ -164,7 +163,6 @@ export default function AssignShift () {
     const handleRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         let form = e.currentTarget;
-        const tempMap = new Map(roster);
         const formName = form.elements.namedItem("rostertype") as HTMLInputElement;
         setLoading(true);
         setMsg(null);
@@ -185,7 +183,8 @@ export default function AssignShift () {
             }
 
             const rosterRes = await axios.post(`${BACKEND_URL}/rosters/my-roster`, newRoster, {headers: {"x-employee-id": user.id}});
-            tempMap.set(rosterRes.data.id, []);
+            const tempMap = new Map(roster);
+            tempMap.set(rosterRes.data.data.id, {shifts: [], rosterName: rosterRes.data.data.roster_name});
             addRoster(tempMap);
         } catch (err: any) {
             setMsg({ type: 'error', text: err?.response?.data?.error ?? 'Roster send failed' });
@@ -218,7 +217,7 @@ export default function AssignShift () {
             const res = await axios.post(`${BACKEND_URL}/shifts/create`, newShift, {headers: {"x-employee-id": user.id}});
             const ids = {shiftId: res.data.data.id, rosterId: res.data.data.roster_id}
             await axios.patch(`${BACKEND_URL}/rosters/my-roster`, ids, {headers: {"x-employee-id": user.id}});   
-            const displayShift = new Shift(shiftStart, shiftEnd, role, shiftRoster, user.id, user.company_id ?? "");
+            const displayShift = new Shift(shiftStart, shiftEnd, role, shiftRoster, user.id, user.company_id ?? "", res.data.data.id);
             // Store it in new object - then push that to the roster front-end map.
             tempMap.get(shiftRoster).shifts.push(displayShift);         
         } catch (err: any) {
@@ -265,8 +264,6 @@ export default function AssignShift () {
         }
     }
 
-
-    //  onClick={() => addRoster((prev) => [...prev, []])}
     return <Container>
         <Snackbar open={!!msg} autoHideDuration={4000} onClose={() => setMsg(null)} anchorOrigin={{vertical: 'top', horizontal: 'center'}}> 
             {msg ? (<Alert onClose={() => setMsg(null)} severity={msg.type} variant='filled' sx={{width: '100%'}}>{msg.text}</Alert>) : undefined}
