@@ -115,7 +115,7 @@ export default function AssignShift () {
             return;
         }
 
-        const rosterRes = await axios.get(`${BACKEND_URL}/rosters/my-roster`, {params: {'date': date}, headers: {"x-employee-id": user.id}});
+        const rosterRes = await axios.get(`${BACKEND_URL}/rosters/my-roster`, {params: {'date': date, 'companyId': user.company_id}, headers: {"x-employee-id": user.id}});
         const res = rosterRes.data.data;
         const tempMap = new Map();
 
@@ -174,6 +174,8 @@ export default function AssignShift () {
             rosterName: formName.value as String,
             shifts: [] as String[],
             assigned: null,
+            companyId: user?.company_id as String,
+            createdBy: user?.id as String,
         }
 
         try {
