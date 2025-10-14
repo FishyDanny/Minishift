@@ -63,11 +63,11 @@ export class ShiftService {
     employeeId: string
   ): Promise<boolean> {
     const existingShifts: Shift[] = await this.getShiftsByEmployee(employeeId);
-    const newStart = newShift.time_start.getTime();
-    const newEnd = newShift.time_end.getTime();
+    const newStart = new Date(newShift.time_start).getTime();
+    const newEnd = new Date(newShift.time_end).getTime();
     return existingShifts.some((s) => {
-      const existingStart = s.time_start.getTime();
-      const existingEnd = s.time_end.getTime();
+      const existingStart = new Date(s.time_start).getTime();
+      const existingEnd = new Date(s.time_end).getTime();
       return newStart < existingEnd && newEnd > existingStart;
     });
   }

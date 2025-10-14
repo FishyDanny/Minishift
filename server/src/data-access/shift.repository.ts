@@ -1,13 +1,12 @@
 import { supabase } from "../utils/database";
 import { Shift } from "../models/shift.model";
-import e from "express";
 
 export const getShiftById = async (shiftId: number) => {
   const { data, error } = await supabase
     .from("shifts")
     .select("*")
     .eq("id", shiftId as number);
-
+  
   if (error) throw new Error(error.message);
   return data[0];
 };
@@ -41,9 +40,11 @@ export const assignShift = async (newShift: Shift, employeeId: string) => {
     .update({ employee_id: employeeId })
     .eq("id", newShift.id)
     .select();
+
   if (error || !data)
     throw new Error(
       `Failed to assign shift ${newShift.id} to employee ${employeeId}: ${error?.message}`
     );
+
   return data[0];
 };

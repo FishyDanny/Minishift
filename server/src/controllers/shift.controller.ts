@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { ShiftService } from "../services/shift.service";
 import { ComplianceService } from "../services/compliance.service";
 import { Shift } from "../models/shift.model";
+import { error } from "console";
 /**
  * Get shifts for the authenticated employee.
  * Use employee ID from the request user object set by authentication middleware.
@@ -96,7 +97,8 @@ export async function assignShift(req: Request, res: Response) {
     const { shiftId, employeeId } = req.body;
 
     const newShift: Shift = await ShiftService.getShiftById(shiftId);
-    if (!newShift) return res.status(404).json({ error: "Shift not found" });
+
+    if (!newShift) return res.status(500).json({ error: "Shift not found" });
 
     const existingShifts: Shift[] = await ShiftService.getShiftsByEmployee(
       employeeId
@@ -113,7 +115,7 @@ export async function assignShift(req: Request, res: Response) {
         warnings: compliance.warnings,
       });
     }
-    const updatedShift = ShiftService.assignShift(newShift, employeeId);
+    const updatedShift = await ShiftService.assignShift(newShift, employeeId);
 
     res.status(200).json({
       success: true,
