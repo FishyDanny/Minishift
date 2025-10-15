@@ -1,8 +1,11 @@
 export type SessionUser = {
   id: string;
   email: string;
+  first_name: string;
+  last_name: string;
   role?: 'employee' | 'team_leader' | 'manager' | 'admin';
   company_id?: string | null;
+  company_name?: string;
 };
 
 const KEY = 'user';

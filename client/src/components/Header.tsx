@@ -17,7 +17,7 @@ export default function Header() {
   const [ open, toggleSidebar ] = useState(false);
   const sidebarOptions =  ["Shifts", "Avaliabilities", "Bidding", "Trade"]; 
   const sidebarManagerOptions = ["Shifts", "Avaliabilities", "Bidding", "Trade", "AssignShifts", "Data"]
-  const sideBarAdminOptions = ["Dashboard", "Shifts", "Avaliabilities", "Bidding", "Trade", "AssignShifts", "Data", "Create Invitiation"];
+  const sideBarAdminOptions = ["Dashboard", "Shifts", "Avaliabilities", "Bidding", "Trade", "AssignShifts", "Data", "Manage Users"];
   const u = getUser();
 
   const handleLogout = () => {
@@ -56,8 +56,8 @@ export default function Header() {
             <Drawer open={open} onClose={() => {toggleSidebar(false)}} sx={{"& .MuiDrawer-paper": {width: '10vw'},}}>
                 <Stack direction="column">
                     {u && (u.role === "employee" || u.role === "team_leader") && sidebarOptions.map((item, index) => (<Button>{item} </Button>))}
-                    {u && u.role === "manager" && sidebarOptions.map((item, index) => (<Button>{item} </Button>))}
-                    {u && u.role === "admin" && sideBarAdminOptions.map((item, index) => (<Button onClick={() => navigate(`/${item.toLowerCase()}`)}>{item} </Button>))}
+                    {u && u.role === "manager" && sidebarManagerOptions.map((item, index) => (<Button onClick={() => navigate(`/${item.toLowerCase().replace(' ', '-')}`)}>{item} </Button>))}
+                    {u && u.role === "admin" && sideBarAdminOptions.map((item, index) => (<Button onClick={() => navigate(`/${item.toLowerCase().replace(' ', '-')}`)}>{item} </Button>))}
                 </Stack>
             </Drawer>
             <Button color="inherit" onClick={handleLogout}>Logout</Button>
