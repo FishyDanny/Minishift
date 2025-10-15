@@ -3,46 +3,32 @@ import { useNavigate } from "react-router-dom";
 import {
   Container,
   Typography,
-  Button,
-  Stack,
-  Alert,
   Divider,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
   Box,
+  Avatar,
+  Stack,
 } from "@mui/material";
-import axios from "axios";
-import { BACKEND_URL } from "../config";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import PersonIcon from "@mui/icons-material/Person";
+import EmailIcon from "@mui/icons-material/Email";
+import BusinessIcon from "@mui/icons-material/Business";
+import WorkIcon from "@mui/icons-material/Work";
 import { getUser } from "../helpers/session";
 import ShiftCalendar from "../components/ShiftCalendar";
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const [invite, setInvite] = useState<{
-    code: string;
-    expiresAt: string;
-  } | null>(null);
-  const [loading, setLoading] = useState(false);
   const u = getUser();
 
   useEffect(() => {
     if (!u) navigate("/", { replace: true });
+    console.log(u);
   }, [u, navigate]);
 
   if (!u) return null;
-
-  const genCode = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.post(`${BACKEND_URL}/auth/generate-code`, {
-        userId: u.id,
-      });
-      setInvite({ code: res.data.code, expiresAt: res.data.expiresAt });
-    } catch (err: any) {
-      setInvite(null);
-      alert(err?.response?.data?.error ?? "Failed to generate code.");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <Container sx={{ py: 6 }}>
@@ -50,22 +36,62 @@ export default function Dashboard() {
         Dashboard
       </Typography>
 
-      {u.role === "admin" && (
-        <Box sx={{ mb: 4 }}>
-          <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
-            <Button variant="contained" onClick={genCode} disabled={loading}>
-              {loading ? "Generating…" : "Generate Invite Code"}
-            </Button>
-          </Stack>
+      {/* Profile Details Section */}
+      <Accordion
+        sx={{
+          mb: 4,
+          borderRadius: 2,
+          boxShadow: 3,
+          "&:before": { display: "none" },
+        }}
+      >
+        <AccordionSummary
+          expandIcon={<ExpandMoreIcon />}
+          sx={{
+            backgroundColor: "#f5f5f5",
+            borderRadius: "8px 8px 0 0",
+          }}
+        >
+          <Typography variant="h6" sx={{ fontWeight: 600 }}>
+            Profile Details
+          </Typography>
+        </AccordionSummary>
 
-          {invite && (
-            <Alert severity="success">
-              Invite Code: <b>{invite.code}</b> — expires:{" "}
-              {new Date(invite.expiresAt).toLocaleString()}
-            </Alert>
-          )}
-        </Box>
-      )}
+        <AccordionDetails>
+          <Stack spacing={2} alignItems="flex-start">
+            <Box display="flex" alignItems="center" gap={2}>
+              <Avatar sx={{ bgcolor: "primary.main" }}>
+                <PersonIcon />
+              </Avatar>
+              <Box>
+                <Typography variant="subtitle1" fontWeight="bold">
+                  {u.first_name} {u.last_name}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  ID: {u.id}
+                </Typography>
+              </Box>
+            </Box>
+
+            <Box display="flex" alignItems="center" gap={1.5}>
+              <EmailIcon color="action" />
+              <Typography>{u.email}</Typography>
+            </Box>
+
+            <Box display="flex" alignItems="center" gap={1.5}>
+              <BusinessIcon color="action" />
+              <Typography>{u.company_name}</Typography>
+            </Box>
+
+            <Box display="flex" alignItems="center" gap={1.5}>
+              <WorkIcon color="action" />
+              <Typography sx={{ textTransform: "capitalize" }}>
+                {u.role}
+              </Typography>
+            </Box>
+          </Stack>
+        </AccordionDetails>
+      </Accordion>
 
       <Divider sx={{ my: 4 }} />
 
