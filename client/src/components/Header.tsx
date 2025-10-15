@@ -56,7 +56,7 @@ export default function Header() {
             <Drawer open={open} onClose={() => {toggleSidebar(false)}} sx={{"& .MuiDrawer-paper": {width: '10vw'},}}>
                 <Stack direction="column">
                     {u && (u.role === "employee" || u.role === "team_leader") && sidebarOptions.map((item, index) => (<Button>{item} </Button>))}
-                    {u && u.role === "manager" && sidebarOptions.map((item, index) => (<Button>{item} </Button>))}
+                    {u && u.role === "manager" && sidebarManagerOptions.map((item, index) => (<Button onClick={() => navigate(`/${item.toLowerCase().replace(' ', '-')}`)}>{item} </Button>))}
                     {u && u.role === "admin" && sideBarAdminOptions.map((item, index) => (<Button onClick={() => navigate(`/${item.toLowerCase().replace(' ', '-')}`)}>{item} </Button>))}
                 </Stack>
             </Drawer>
