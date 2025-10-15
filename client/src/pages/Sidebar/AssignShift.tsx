@@ -204,19 +204,22 @@ export default function AssignShift () {
 
         setLoading(true);
         const tempMap = new Map(roster);
-        const localDate = new Date(date); // Converts "Mon Oct 14 2025" → valid Date
-        const dateString = localDate.toISOString().split("T")[0]; // "2025-10-14"
-        const startTimeString = `${dateString}T${shiftStart}:00`;
-        const startTimestamp = new Date(startTimeString).toISOString();
-        const endTimeString = `${dateString}T${shiftEnd}:00`;
-        const endTimestamp = new Date(endTimeString).toISOString();
+
+        const localMidnight = new Date(`${date} 00:00:00`);
+
+        const dateString = localMidnight.getFullYear() + "-" +
+        String(localMidnight.getMonth() + 1).padStart(2, "0") + "-" +
+        String(localMidnight.getDate()).padStart(2, "0");
+
+        const startTimestamp = new Date(`${dateString}T${shiftStart}:00`).toISOString();
+        const endTimestamp = new Date(`${dateString}T${shiftEnd}:00`).toISOString();
 
         const newShift = new Shift(startTimestamp, endTimestamp, role, shiftRoster, user.id, user.company_id ?? "");
         // Create the shift in the backend.
         try {
             const res = await axios.post(`${BACKEND_URL}/shifts/create`, newShift, {headers: {"x-employee-id": user.id}});
             const ids = {shiftId: res.data.data.id, rosterId: res.data.data.roster_id}
-            await axios.patch(`${BACKEND_URL}/rosters/my-roster`, ids, {headers: {"x-employee-id": user.id}});   
+            await axios.patch(`${BACKEND_URL}/rosters/my-roster`, ids, {headers: {"x-employee-id": user.id}});
             const displayShift = new Shift(shiftStart, shiftEnd, role, shiftRoster, user.id, user.company_id ?? "", res.data.data.id);
             // Store it in new object - then push that to the roster front-end map.
             tempMap.get(shiftRoster).shifts.push(displayShift);         

@@ -41,6 +41,7 @@ export class AuthService {
         .single();
       if (companyErr) throw companyErr;
       companyId = company.id;
+      role = "admin";
     } else if (inviteCode) {
       const { data: codeRow, error: codeErr } = await supabase
         .from("codes")
@@ -126,10 +127,21 @@ export class AuthService {
   static async getProfile(userId: string) {
     const { data, error } = await supabase
       .from("profiles")
-      .select("*")
+      .select(`
+        *,
+        company:companies!profiles_company_id_fkey(name)
+      `)
       .eq("id", userId)
       .single();
+
     if (error || !data) throw error || new Error("Profile not found");
-    return data;
+
+    const profile = {
+      ...data,
+      company_name: data.company?.name ?? null,
+    };
+    delete profile.company;
+
+    return profile;
   }
 }
