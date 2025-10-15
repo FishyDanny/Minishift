@@ -24,25 +24,26 @@ export default function Dashboard() {
   const u = getUser();
 
   useEffect(() => {
+    console.log(u)
     if (!u) navigate("/", { replace: true });
   }, [u, navigate]);
 
   if (!u) return null;
 
-  const genCode = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.post(`${BACKEND_URL}/auth/generate-code`, {
-        userId: u.id,
-      });
-      setInvite({ code: res.data.code, expiresAt: res.data.expiresAt });
-    } catch (err: any) {
-      setInvite(null);
-      alert(err?.response?.data?.error ?? "Failed to generate code.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // const genCode = async () => {
+  //   setLoading(true);
+  //   try {
+  //     const res = await axios.post(`${BACKEND_URL}/auth/generate-code`, {
+  //       userId: u.id,
+  //     });
+  //     setInvite({ code: res.data.code, expiresAt: res.data.expiresAt });
+  //   } catch (err: any) {
+  //     setInvite(null);
+  //     alert(err?.response?.data?.error ?? "Failed to generate code.");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   return (
     <Container sx={{ py: 6 }}>
@@ -50,7 +51,7 @@ export default function Dashboard() {
         Dashboard
       </Typography>
 
-      {u.role === "admin" && (
+      {/* {u.role === "admin" && (
         <Box sx={{ mb: 4 }}>
           <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
             <Button variant="contained" onClick={genCode} disabled={loading}>
@@ -65,7 +66,7 @@ export default function Dashboard() {
             </Alert>
           )}
         </Box>
-      )}
+      )} */}
 
       <Divider sx={{ my: 4 }} />
 

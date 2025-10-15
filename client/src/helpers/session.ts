@@ -3,6 +3,7 @@ export type SessionUser = {
   email: string;
   role?: 'employee' | 'team_leader' | 'manager' | 'admin';
   company_id?: string | null;
+  company_name?: string;
 };
 
 const KEY = 'user';
