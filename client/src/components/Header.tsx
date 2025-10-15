@@ -63,7 +63,6 @@ export default function Header() {
               <Stack direction="column">
                 <Stack
                   direction="row"
-                  justifyContent="space-between"
                   sx={{
                     py: 2,
                     px: 3,
@@ -79,7 +78,9 @@ export default function Header() {
                     color="inherit"
                     onClick={() => toggleSidebar(false)}
                   ></MenuIcon>
-                  <Typography variant="h6">Shiftopia</Typography>
+                  <Typography sx={{paddingLeft: 2}} variant="h6">
+                    Shiftopia
+                  </Typography>
                 </Stack>
                 {u &&
                   (u.role === 'employee' || u.role === 'team_leader') &&
