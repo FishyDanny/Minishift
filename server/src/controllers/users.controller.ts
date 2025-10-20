@@ -1,22 +1,20 @@
 import { Request, Response } from 'express';
-import { UserService } from "../services/user.service";
+import { UserService } from '../services/user.service';
 
 export async function changeUserRole(req: Request, res: Response) {
   try {
-    
-  const user_id = req.params.id;
-  const { role } = req.body;
-  const updated_user = await UserService.changeUserRole(user_id, role)
-  return res.status(200).json({
-    success: true,
-    data: updated_user,
-    message: "User role updated successfully",
-  });
+    const user_id = req.params.id;
+    const { role } = req.body;
+    const updated_user = await UserService.changeUserRole(user_id, role);
+    return res.status(200).json({
+      success: true,
+      data: updated_user,
+      message: 'User role updated successfully',
+    });
   } catch (error: any) {
-  
     return res.status(500).json({
       success: false,
-      message: "Failed to update user role",
+      message: 'Failed to update user role',
       error: error.message,
     });
   }
@@ -28,19 +26,19 @@ export async function getEmployees(req: Request, res: Response) {
     if (!companyId || !userId) {
       return res.status(400).json({
         success: false,
-        message: "Missing companyId or userId",
+        message: 'Missing companyId or userId',
       });
     }
-     const employees = await UserService.getEmployees(
-      companyId as string, 
-      userId as string
+    const employees = await UserService.getEmployees(
+      companyId as string,
+      userId as string,
     );
 
-    return res.status(200).json(employees); 
+    return res.status(200).json(employees);
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: "Failed to retrieve employees",
+      message: 'Failed to retrieve employees',
       error: error.message,
     });
   }

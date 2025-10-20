@@ -1,10 +1,10 @@
-import { supabase } from "./database";
+import { supabase } from './database';
 
 export async function findUser(table: string, id: string) {
   const { data: userProfile, error: findError } = await supabase
     .from(table)
-    .select("*")
-    .eq("id", id)
+    .select('*')
+    .eq('id', id)
     .single();
 
   if (findError || !userProfile) {

@@ -78,17 +78,20 @@ export default function Header() {
                     color="inherit"
                     onClick={() => toggleSidebar(false)}
                   ></MenuIcon>
-                  <Typography sx={{paddingLeft: 2}} variant="h6">
+                  <Typography sx={{ paddingLeft: 2 }} variant="h6">
                     Shiftopia
                   </Typography>
                 </Stack>
                 {u &&
                   (u.role === 'employee' || u.role === 'team_leader') &&
-                  sidebarOptions.map((item, index) => <Button>{item} </Button>)}
+                  sidebarOptions.map((item, index) => (
+                    <Button key={index}>{item} </Button>
+                  ))}
                 {u &&
                   u.role === 'manager' &&
                   sidebarManagerOptions.map((item, index) => (
                     <Button
+                      key={index}
                       sx={{ p: 2, my: 10 }}
                       onClick={() =>
                         navigate(`/${item.toLowerCase().replace(' ', '-')}`)
@@ -101,6 +104,7 @@ export default function Header() {
                   u.role === 'admin' &&
                   sideBarAdminOptions.map((item, index) => (
                     <Button
+                      key={index}
                       onClick={() =>
                         navigate(`/${item.toLowerCase().replace(' ', '-')}`)
                       }

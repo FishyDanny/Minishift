@@ -1,20 +1,26 @@
 import { Request, Response } from 'express';
-import { supabase } from '../utils/database';
-import { AuthService } from "../services/auth.service";
+import { AuthService } from '../services/auth.service';
 
 export async function register(req: Request, res: Response) {
   try {
     const { email, password, firstName, lastName, companyName, inviteCode } =
       req.body;
 
-    const result = await AuthService.register(email,password,firstName,lastName,companyName, inviteCode);
+    const result = await AuthService.register(
+      email,
+      password,
+      firstName,
+      lastName,
+      companyName,
+      inviteCode,
+    );
 
     return res.json({
-      message: "Registration successful",
+      message: 'Registration successful',
       ...result,
     });
   } catch (error: any) {
-    console.error("Registration error:", error.message);
+    console.error('Registration error:', error.message);
     return res.status(400).json({
       success: false,
       error: error.message,
@@ -35,13 +41,16 @@ export async function login(req: Request, res: Response) {
   }
 }
 
-export async function getAssignableUsers (req: Request, res: Response) {
+export async function getAssignableUsers(req: Request, res: Response) {
   try {
     const { role, companyId } = req.query;
-    const profile = await AuthService.getAssignableUsers(role as string, companyId as string);
-    res.status(200).json({success: true, data: profile})
+    const profile = await AuthService.getAssignableUsers(
+      role as string,
+      companyId as string,
+    );
+    res.status(200).json({ success: true, data: profile });
   } catch (err) {
-    res.status(400).json({success: false, error: err.message});
+    res.status(400).json({ success: false, error: err.message });
   }
 }
 
@@ -51,7 +60,7 @@ export async function generateInviteCode(req: Request, res: Response) {
     const data = await AuthService.generateInviteCode(userId, role);
     return res.json(data);
   } catch (error: any) {
-    console.error("Code generation failed:", error);
+    console.error('Code generation failed:', error);
     return res.status(400).json({
       success: false,
       error: error.message,

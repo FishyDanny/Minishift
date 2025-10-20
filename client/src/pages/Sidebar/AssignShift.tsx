@@ -1,6 +1,5 @@
 import Container from '@mui/material/Container';
 import {
-  DialogActions,
   DialogContent,
   DialogTitle,
   FormControl,
@@ -17,39 +16,38 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import { Snackbar, Alert } from '@mui/material';
-import axios, { Axios } from 'axios';
+import axios from 'axios';
 import { BACKEND_URL } from '../../config';
 import { getUser } from '../../helpers/session';
 
 export default function AssignShift() {
   class Shift {
-    start_time: String;
-    end_time: String;
+    start_time: string;
+    end_time: string;
     role: Role;
-    assigned?: String | null;
-    rosterId: Number;
-    creatorId: String;
-    companyId: String;
-    shiftId: Number | null;
-
+    rosterId: number;
+    creatorId: string;
+    companyId: string;
+    shiftId: number | null;
+    assigned?: string | null;
     constructor(
-      start_time: String,
-      end_time: String,
+      start_time: string,
+      end_time: string,
       role: Role,
-      rosterId: Number,
-      creatorId: String,
-      companyId: String,
-      shiftId?: Number | null,
-      assigned?: String | null
+      rosterId: number,
+      creatorId: string,
+      companyId: string,
+      shiftId?: number | null,
+      assigned: string | null = null,
     ) {
       this.start_time = start_time;
       this.end_time = end_time;
       this.role = role;
-      this.assigned = assigned ?? null;
       this.rosterId = rosterId;
       this.creatorId = creatorId;
       this.companyId = companyId;
       this.shiftId = shiftId ?? null;
+      this.assigned = assigned;
     }
   }
 
@@ -77,7 +75,9 @@ export default function AssignShift() {
   }
 
   enum Role {
+    // eslint-disable-next-line no-unused-vars
     TeamLeader = 'team_leader',
+    // eslint-disable-next-line no-unused-vars
     TeamMember = 'employee',
   }
 
@@ -100,7 +100,6 @@ export default function AssignShift() {
     type: 'success' | 'error';
     text: string;
   } | null>(null);
-  const [loading, setLoading] = useState(false);
   const user = getUser();
 
   // Some backend to get shifts from roster --> get roster info from date and then from there go crazy.
@@ -153,7 +152,7 @@ export default function AssignShift() {
             data.shifts.map(async (id: number) => {
               const resData = await axios.get(
                 `${BACKEND_URL}/shifts/shift-id/${id}`,
-                { headers: { 'x-employee-id': user.id } }
+                { headers: { 'x-employee-id': user.id } },
               );
 
               const shiftData = resData.data.data;
@@ -167,7 +166,7 @@ export default function AssignShift() {
                 const name = await axios.post(
                   `${BACKEND_URL}/auth/profile`,
                   { userId: shiftData.employee_id },
-                  { headers: { 'x-employee-id': user.id } }
+                  { headers: { 'x-employee-id': user.id } },
                 );
                 const nameData = name.data;
                 const assignedUser = `${nameData.first_name} ${nameData.last_name}`;
@@ -180,7 +179,7 @@ export default function AssignShift() {
                   shiftData.created_by,
                   shiftData.company_id,
                   id,
-                  assignedUser
+                  assignedUser,
                 );
               } else {
                 const assignedUser = 'Unassigned';
@@ -195,17 +194,18 @@ export default function AssignShift() {
                   shiftData.created_by,
                   shiftData.company_id,
                   id,
-                  assignedUser
+                  assignedUser,
                 );
               }
-            })
+            }),
           );
 
           tempMap.set(data.id, {
             shifts: dataArray,
             rosterName: data.roster_name,
+            rosterIndex: index,
           });
-        })
+        }),
       );
 
       addRoster(tempMap);
@@ -215,18 +215,17 @@ export default function AssignShift() {
 
   const handleRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    let form = e.currentTarget;
+    const form = e.currentTarget;
     const formName = form.elements.namedItem('rostertype') as HTMLInputElement;
-    setLoading(true);
     setMsg(null);
 
     const newRoster = {
-      date: date as String,
-      rosterName: formName.value as String,
-      shifts: [] as String[],
+      date: date as string,
+      rosterName: formName.value as string,
+      shifts: [] as string[],
       assigned: null,
-      companyId: user?.company_id as String,
-      createdBy: user?.id as String,
+      companyId: user?.company_id as string,
+      createdBy: user?.id as string,
     };
 
     try {
@@ -238,7 +237,7 @@ export default function AssignShift() {
       const rosterRes = await axios.post(
         `${BACKEND_URL}/rosters/my-roster`,
         newRoster,
-        { headers: { 'x-employee-id': user.id } }
+        { headers: { 'x-employee-id': user.id } },
       );
       const tempMap = new Map(roster);
       tempMap.set(rosterRes.data.data.id, {
@@ -252,7 +251,6 @@ export default function AssignShift() {
         text: err?.response?.data?.error ?? 'Roster send failed',
       });
     } finally {
-      setLoading(false);
       rosterOpen(false);
     }
   };
@@ -265,7 +263,6 @@ export default function AssignShift() {
       return;
     }
 
-    setLoading(true);
     const tempMap = new Map(roster);
 
     const localMidnight = new Date(`${date} 00:00:00`);
@@ -278,7 +275,7 @@ export default function AssignShift() {
       String(localMidnight.getDate()).padStart(2, '0');
 
     const startTimestamp = new Date(
-      `${dateString}T${shiftStart}:00`
+      `${dateString}T${shiftStart}:00`,
     ).toISOString();
     const endTimestamp = new Date(`${dateString}T${shiftEnd}:00`).toISOString();
 
@@ -288,7 +285,7 @@ export default function AssignShift() {
       role,
       shiftRoster,
       user.id,
-      user.company_id ?? ''
+      user.company_id ?? '',
     );
     // Create the shift in the backend.
     try {
@@ -309,7 +306,8 @@ export default function AssignShift() {
         shiftRoster,
         user.id,
         user.company_id ?? '',
-        res.data.data.id
+        res.data.data.id,
+        'Unassigned',
       );
       // Store it in new object - then push that to the roster front-end map.
       tempMap.get(shiftRoster).shifts.push(displayShift);
@@ -320,7 +318,6 @@ export default function AssignShift() {
       });
       addRoster(tempMap);
     } finally {
-      setLoading(false);
       shiftOpen(false);
     }
   };
@@ -332,14 +329,13 @@ export default function AssignShift() {
     }
 
     e.preventDefault();
-    setLoading(true);
     const ids = { shiftId: assignShift, employeeId: assignWorker };
 
     try {
       const userAssigned = await axios.patch(
         `${BACKEND_URL}/shifts/assignShift`,
         ids,
-        { headers: { 'x-employee-id': user.id } }
+        { headers: { 'x-employee-id': user.id } },
       );
       const tempMap = new Map(roster);
       const userData = userAssigned.data.data;
@@ -348,7 +344,7 @@ export default function AssignShift() {
 
       if (newRoster) {
         const shift = newRoster.shifts.find(
-          (s: { shiftId: any }) => s.shiftId == userData.id
+          (s: { shiftId: any }) => s.shiftId == userData.id,
         );
 
         if (shift) {
@@ -363,7 +359,6 @@ export default function AssignShift() {
         text: err?.response?.data?.error ?? 'Shift assign failed',
       });
     } finally {
-      setLoading(false);
       assignOpen(false);
     }
   };
@@ -461,6 +456,7 @@ export default function AssignShift() {
       >
         {Array.from(roster.entries()).map(([key, value], index) => (
           <Box
+            key={index}
             sx={{
               margin: 1,
               fontWeight: 'bold',
@@ -471,7 +467,7 @@ export default function AssignShift() {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-                    gap: '1vh',
+              gap: '1vh',
               padding: 2,
             }}
           >
@@ -490,13 +486,13 @@ export default function AssignShift() {
             <Button
               data-rostername={key}
               onClick={(e) => {
-                setShiftRoster(Number(e.currentTarget.dataset.rostername) ?? 0);
+                setShiftRoster(Number(e.currentTarget.dataset.rostername) || 0);
                 shiftOpen(true);
               }}
               sx={{
                 backgroundColor: 'info.main',
                 color: 'primary.contrastText',
-                  gap: '3vh',
+                gap: '3vh',
               }}
             >
               {' '}
@@ -582,7 +578,7 @@ export default function AssignShift() {
                       label="assign"
                       onChange={(e) => {
                         const selected = options.find(
-                          (opt) => opt.value === e.target.value
+                          (opt) => opt.value === e.target.value,
                         );
                         if (selected) {
                           setWorkerName(selected.label);
@@ -590,8 +586,10 @@ export default function AssignShift() {
                         }
                       }}
                     >
-                      {options.map((worker: Option) => (
-                        <MenuItem value={worker.value}>{worker.label}</MenuItem>
+                      {options.map((worker: Option, index) => (
+                        <MenuItem key={index} value={worker.value}>
+                          {worker.label}
+                        </MenuItem>
                       ))}
                     </Select>
                   </FormControl>
@@ -607,8 +605,9 @@ export default function AssignShift() {
               </DialogContent>
             </Dialog>
 
-            {value?.shifts?.map((item: Shift, index: Number) => (
+            {value?.shifts?.map((item: Shift, index: number) => (
               <Button
+                key={index}
                 data-shiftid={item.shiftId}
                 data-role={item.role}
                 onClick={(e) => {
@@ -618,10 +617,6 @@ export default function AssignShift() {
                 }}
                 sx={{
                   border: 'solid 0.1vw transparent',
-                  borderColor:
-                    item.assigned === 'Unassigned'
-                      ? 'warning.main'
-                      : 'success.light',
                   backgroundColor:
                     item.assigned === 'Unassigned'
                       ? 'warning.light'
@@ -674,7 +669,3 @@ export default function AssignShift() {
     </Container>
   );
 }
-
-// Field that sets the role - drop down out of team-leader and leader.
-// Field that assigns start time and finish time.
-// Everytime I click a button that belongs to a Roster it sends the rosters id along - or stores it somewhere. hmmm.

@@ -1,8 +1,10 @@
-import { requireAuth } from "../middleware/auth.middleware";
-import express from "express";
-import {getMyRoster, 
-    createNewRoster, updateRoster
-} from '../controllers/roster.controller'
+import { requireAuth } from '../middleware/auth.middleware';
+import express from 'express';
+import {
+  getMyRoster,
+  createNewRoster,
+  updateRoster,
+} from '../controllers/roster.controller';
 
 const router = express.Router();
 

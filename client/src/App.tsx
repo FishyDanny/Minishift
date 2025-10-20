@@ -8,7 +8,7 @@ export default function App() {
     <AuthProvider>
       <CssBaseline />
       <Header />
-        <Outlet />
+      <Outlet />
     </AuthProvider>
   );
 }
