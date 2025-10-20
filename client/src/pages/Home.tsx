@@ -14,11 +14,10 @@ export default function Home() {
 
   return (
     <Container sx={{ py: 6 }}>
-      <Typography variant="h3" gutterBottom>Shiftopia - Home Page</Typography>
-      <Typography variant="body1">
-        Please login or register
+      <Typography variant="h3" gutterBottom>
+        Shiftopia - Home Page
       </Typography>
-
+      <Typography variant="body1">Please login or register</Typography>
     </Container>
   );
 }

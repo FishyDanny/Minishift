@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router } from 'express';
 import {
   getMyShifts,
   getShiftsByEmployee,
@@ -6,18 +6,18 @@ import {
   createShift,
   getDepartmentShifts,
   getShiftsByEmployeeName,
-  assignShift
-} from "../controllers/shift.controller";
-import { requireAuth } from "../middleware/auth.middleware";
+  assignShift,
+} from '../controllers/shift.controller';
+import { requireAuth } from '../middleware/auth.middleware';
 
 const router = Router();
 
-router.get("/my-shifts", requireAuth, getMyShifts);
-router.get("/department", requireAuth, getDepartmentShifts);
-router.get("/search", requireAuth, getShiftsByEmployeeName);
-router.get("/employee/:employee_id", requireAuth, getShiftsByEmployee);
-router.get("/shift-id/:shift_id", requireAuth, getShiftById);
-router.post("/create", requireAuth, createShift);
-router.patch("/assignShift", requireAuth, assignShift);
+router.get('/my-shifts', requireAuth, getMyShifts);
+router.get('/department', requireAuth, getDepartmentShifts);
+router.get('/search', requireAuth, getShiftsByEmployeeName);
+router.get('/employee/:employee_id', requireAuth, getShiftsByEmployee);
+router.get('/shift-id/:shift_id', requireAuth, getShiftById);
+router.post('/create', requireAuth, createShift);
+router.patch('/assignShift', requireAuth, assignShift);
 
 export default router;

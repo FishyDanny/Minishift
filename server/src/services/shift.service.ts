@@ -1,23 +1,23 @@
-import { supabase } from "../utils/database";
-import { Shift } from "../models/shift.model";
+import { supabase } from '../utils/database';
+import { Shift } from '../models/shift.model';
 import {
   getShiftById,
   createShift,
   assignShift,
-} from "../data-access/shift.repository";
+} from '../data-access/shift.repository';
 
 export class ShiftService {
   static async getShiftsByEmployee(employeeId: string): Promise<Shift[]> {
     const { data, error } = await supabase
-      .from("shifts")
-      .select("*")
-      .eq("employee_id", employeeId)
-      .eq("status", "scheduled")
-      .order("time_start", { ascending: true });
+      .from('shifts')
+      .select('*')
+      .eq('employee_id', employeeId)
+      .eq('status', 'scheduled')
+      .order('time_start', { ascending: true });
 
     if (error) {
       throw new Error(
-        `Error fetching shifts for employee ${employeeId}: ${error.message}`
+        `Error fetching shifts for employee ${employeeId}: ${error.message}`,
       );
     }
     return data || [];
@@ -33,7 +33,7 @@ export class ShiftService {
     role: Enumerator,
     roster: number,
     userId: string,
-    companyId: string
+    companyId: string,
   ) {
     return await createShift(
       shiftStart as Date,
@@ -41,18 +41,18 @@ export class ShiftService {
       role as Enumerator,
       roster as number,
       userId as string,
-      companyId as string
+      companyId as string,
     );
   }
 
   static async assignShift(newShift: Shift, employeeId: string) {
     const overlapping: boolean = await this.checkShiftOverlap(
       newShift,
-      employeeId
+      employeeId,
     );
     if (overlapping) {
       throw new Error(
-        `Employee with id: ${employeeId}, already has a shift assigned at this time.`
+        `Employee with id: ${employeeId}, already has a shift assigned at this time.`,
       );
     }
     return await assignShift(newShift, employeeId);
@@ -60,7 +60,7 @@ export class ShiftService {
 
   static async checkShiftOverlap(
     newShift: Shift,
-    employeeId: string
+    employeeId: string,
   ): Promise<boolean> {
     const existingShifts: Shift[] = await this.getShiftsByEmployee(employeeId);
     const newStart = new Date(newShift.time_start).getTime();
@@ -75,17 +75,17 @@ export class ShiftService {
   static async getShiftsByDepartment(employeeId: string): Promise<Shift[]> {
     // Get user's company id
     const { data: userData, error: userError } = await supabase
-      .from("profiles")
-      .select("company_id")
-      .eq("id", employeeId)
+      .from('profiles')
+      .select('company_id')
+      .eq('id', employeeId)
       .single();
 
     if (userError || !userData) {
-      throw new Error("Failed to fetch user company information");
+      throw new Error('Failed to fetch user company information');
     }
 
     const { data, error } = await supabase
-      .from("shifts")
+      .from('shifts')
       .select(
         `
       *,
@@ -93,10 +93,10 @@ export class ShiftService {
         first_name,
         last_name
       )
-    `
+    `,
       )
-      .eq("company_id", userData.company_id)
-      .order("time_start", { ascending: true });
+      .eq('company_id', userData.company_id)
+      .order('time_start', { ascending: true });
 
     if (error) {
       throw new Error(`Failed to fetch department shifts: ${error.message}`);
@@ -107,24 +107,24 @@ export class ShiftService {
 
   static async getShiftsByEmployeeFirstName(
     employeeId: string,
-    searchName: string
+    searchName: string,
   ): Promise<Shift[]> {
     // First get the user's company_id
     const { data: userData, error: userError } = await supabase
-      .from("profiles")
-      .select("company_id")
-      .eq("id", employeeId)
+      .from('profiles')
+      .select('company_id')
+      .eq('id', employeeId)
       .single();
     if (userError || !userData) {
-      throw new Error("Failed to fetch user company information");
+      throw new Error('Failed to fetch user company information');
     }
 
     // Search for employees by first name in the same company
     const { data: employees, error: employeeError } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("company_id", userData.company_id)
-      .ilike("first_name", `%${searchName}%`);
+      .from('profiles')
+      .select('id')
+      .eq('company_id', userData.company_id)
+      .ilike('first_name', `%${searchName}%`);
 
     if (employeeError) {
       throw new Error(`Failed to search employees: ${employeeError.message}`);
@@ -138,7 +138,7 @@ export class ShiftService {
 
     // Get shifts for matching employees
     const { data, error } = await supabase
-      .from("shifts")
+      .from('shifts')
       .select(
         `
     *,
@@ -146,10 +146,10 @@ export class ShiftService {
       first_name,
       last_name
     )
-  `
+  `,
       )
-      .in("employee_id", employeeIds)
-      .order("time_start", { ascending: true });
+      .in('employee_id', employeeIds)
+      .order('time_start', { ascending: true });
 
     if (error) {
       throw new Error(`Failed to fetch shifts: ${error.message}`);

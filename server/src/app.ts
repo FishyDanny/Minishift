@@ -15,6 +15,8 @@ app.get('/', (_, res) => res.send('Hello world!'));
 app.use('/auth', authRoutes);
 app.use('/shifts', shiftRoutes);
 app.use('/rosters', rosterRoutes);
-app.use('/user', userRoutes)
+app.use('/user', userRoutes);
 
-app.listen(port, () => console.log(`Server running on http://localhost:${port}`));
+app.listen(port, () =>
+  console.log(`Server running on http://localhost:${port}`),
+);

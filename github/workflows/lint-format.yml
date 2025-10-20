@@ -1,0 +1,47 @@
+name: Code Quality Checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-format:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm install
+
+      # --------------------------
+      # 1. ESLint Check
+      # --------------------------
+      - name: Run ESLint
+        # This assumes you have a 'lint' script in your package.json
+        run: npm run lint
+        # If you don't have a script, use the direct command:
+        # run: npx eslint .
+
+      # --------------------------
+      # 2. Prettier Check
+      # --------------------------
+      - name: Run Prettier Check
+        # The --check flag verifies if files need formatting but doesn't change them.
+        # This will fail the pipeline if any files are incorrectly formatted.
+        run: npx prettier . --check
