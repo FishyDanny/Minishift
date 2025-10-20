@@ -1,12 +1,12 @@
-import { Shift } from "../models/shift.model";
-import { ComplianceResult } from "../types/compliance.types";
-import { LABOUR_LAW_CONFIG } from "../constants/compliance.constants";
+import { Shift } from '../models/shift.model';
+import { ComplianceResult } from '../types/compliance.types';
+import { LABOUR_LAW_CONFIG } from '../constants/compliance.constants';
 import {
   isSameMonth,
   isSameDay,
   getShiftLength,
   getRestLength,
-} from "../utils/compliance.utils";
+} from '../utils/compliance.utils';
 
 export class ComplianceService {
   /**
@@ -17,7 +17,7 @@ export class ComplianceService {
    */
   static checkShiftCompliance(
     existingShifts: Shift[],
-    newShift: Shift
+    newShift: Shift,
   ): ComplianceResult {
     const warnings: string[] = [];
     const newStart: Date = new Date(newShift.time_start);
@@ -32,7 +32,7 @@ export class ComplianceService {
       .reduce((hours, s) => hours + getShiftLength(s), 0);
     if (sameDayHours + newShiftHours > LABOUR_LAW_CONFIG.maxDailyHours) {
       warnings.push(
-        "Non-compliant: if new shift is added, daily cap will exceed 12 hrs."
+        'Non-compliant: if new shift is added, daily cap will exceed 12 hrs.',
       );
     }
 
@@ -42,7 +42,7 @@ export class ComplianceService {
       .reduce((hours, s) => hours + getShiftLength(s), 0);
     if (sameMonthHours + newShiftHours > LABOUR_LAW_CONFIG.maxMonthlyHours) {
       warnings.push(
-        "Non-compliant: if new shift is added, monthly cap will exceed 152 hrs."
+        'Non-compliant: if new shift is added, monthly cap will exceed 152 hrs.',
       );
     }
 
@@ -50,23 +50,23 @@ export class ComplianceService {
 
     // check the day before and after newShift
     const prevShift: Shift = existingShifts
-      .filter((s) => new Date(s.time_end).getTime() <=newStart.getTime())
+      .filter((s) => new Date(s.time_end).getTime() <= newStart.getTime())
       .pop();
     const nextShift: Shift = existingShifts.find(
-      (s) => new Date(s.time_start).getTime() >= newEnd.getTime()
+      (s) => new Date(s.time_start).getTime() >= newEnd.getTime(),
     );
 
     if (prevShift && !isSameDay(prevShift, newShift)) {
       if (getRestLength(newShift, prevShift) < LABOUR_LAW_CONFIG.minRestHours)
         warnings.push(
-          "Non-compliant: less than 10 hrs between shift on previous day."
+          'Non-compliant: less than 10 hrs between shift on previous day.',
         );
     }
 
     if (nextShift && !isSameDay(newShift, nextShift)) {
       if (getRestLength(nextShift, newShift) < LABOUR_LAW_CONFIG.minRestHours)
         warnings.push(
-          "Non-compliant: less than 10 hrs between shift on next day."
+          'Non-compliant: less than 10 hrs between shift on next day.',
         );
     }
 

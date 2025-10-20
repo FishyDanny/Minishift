@@ -3,6 +3,7 @@ import { getUser, setUser, type SessionUser } from '../helpers/session';
 
 type AuthContextType = {
   user: SessionUser | null;
+  // eslint-disable-next-line no-unused-vars
   login: (u: SessionUser) => void;
   logout: () => void;
 };

@@ -1,7 +1,6 @@
-
-import  { getAssignableUsers } from '../data-access/auth.repository'
-import { supabase } from "../utils/database";
-import { randomBytes } from "crypto";
+import { getAssignableUsers } from '../data-access/auth.repository';
+import { supabase } from '../utils/database';
+import { randomBytes } from 'crypto';
 
 export class AuthService {
   static async register(
@@ -10,12 +9,12 @@ export class AuthService {
     firstName: string,
     lastName: string,
     companyName?: string,
-    inviteCode?: string
+    inviteCode?: string,
   ) {
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
     if (!passwordRegex.test(password)) {
       throw new Error(
-        "Password must be at least 8 characters long and include uppercase, lowercase, and a number."
+        'Password must be at least 8 characters long and include uppercase, lowercase, and a number.',
       );
     }
 
@@ -30,27 +29,27 @@ export class AuthService {
 
     const userId = signUpData.user.id;
     let companyId: string | null = null;
-    let role: string = "";
+    let role: string = '';
 
     // Company creation or joining
     if (companyName) {
       const { data: company, error: companyErr } = await supabase
-        .from("companies")
+        .from('companies')
         .insert({ name: companyName })
         .select()
         .single();
       if (companyErr) throw companyErr;
       companyId = company.id;
-      role = "admin";
+      role = 'admin';
     } else if (inviteCode) {
       const { data: codeRow, error: codeErr } = await supabase
-        .from("codes")
-        .select("company_id, is_valid, expires_at, role")
-        .eq("code", inviteCode)
+        .from('codes')
+        .select('company_id, is_valid, expires_at, role')
+        .eq('code', inviteCode)
         .single();
 
       if (codeErr || !codeRow || !codeRow.is_valid) {
-        throw new Error("Invalid or expired code");
+        throw new Error('Invalid or expired code');
       }
 
       role = codeRow.role;
@@ -58,23 +57,23 @@ export class AuthService {
 
       // Invalidate code
       await supabase
-        .from("codes")
+        .from('codes')
         .update({ is_valid: false, used_by: userId, used_at: new Date() })
-        .eq("code", inviteCode);
+        .eq('code', inviteCode);
     } else {
-      throw new Error("Must provide companyName or inviteCode");
+      throw new Error('Must provide companyName or inviteCode');
     }
 
     // Update profile info
     const { error: profileErr } = await supabase
-      .from("profiles")
+      .from('profiles')
       .update({
         first_name: firstName,
         last_name: lastName,
         role,
         company_id: companyId,
       })
-      .eq("id", userId);
+      .eq('id', userId);
     if (profileErr) throw profileErr;
 
     return { userId, companyId, role };
@@ -89,28 +88,27 @@ export class AuthService {
     return { user: data.user, session: data.session };
   }
 
-    static async getAssignableUsers (role: string, companyId: string) {
-        return await getAssignableUsers(role as string, companyId as string)
-    }
+  static async getAssignableUsers(role: string, companyId: string) {
+    return await getAssignableUsers(role as string, companyId as string);
+  }
 
   static async generateInviteCode(userId: string, role: string) {
-    
     const { data: profile, error: profileErr } = await supabase
-      .from("profiles")
-      .select("id, role, company_id")
-      .eq("id", userId)
+      .from('profiles')
+      .select('id, role, company_id')
+      .eq('id', userId)
       .single();
 
-    if (profileErr || !profile) throw new Error("User not found");
-    if (profile.role !== "admin")
-      throw new Error("Only admins can generate codes");
+    if (profileErr || !profile) throw new Error('User not found');
+    if (profile.role !== 'admin')
+      throw new Error('Only admins can generate codes');
 
-    const code = randomBytes(4).toString("hex").toUpperCase();
+    const code = randomBytes(4).toString('hex').toUpperCase();
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + 24);
 
     const { data, error } = await supabase
-      .from("codes")
+      .from('codes')
       .insert({
         code,
         company_id: profile.company_id,
@@ -126,15 +124,17 @@ export class AuthService {
 
   static async getProfile(userId: string) {
     const { data, error } = await supabase
-      .from("profiles")
-      .select(`
+      .from('profiles')
+      .select(
+        `
         *,
         company:companies!profiles_company_id_fkey(name)
-      `)
-      .eq("id", userId)
+      `,
+      )
+      .eq('id', userId)
       .single();
 
-    if (error || !data) throw error || new Error("Profile not found");
+    if (error || !data) throw error || new Error('Profile not found');
 
     const profile = {
       ...data,

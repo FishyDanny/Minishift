@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect, useState } from 'react';
+import axios from 'axios';
 import {
   Box,
   Typography,
@@ -16,16 +16,16 @@ import {
   Snackbar,
   Alert,
   Stack,
-} from "@mui/material";
-import { BACKEND_URL } from "../config";
-import { getUser } from "../helpers/session";
+} from '@mui/material';
+import { BACKEND_URL } from '../config';
+import { getUser } from '../helpers/session';
 
 export default function Staff() {
   const [staff, setStaff] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ open: boolean; message: string }>({
     open: false,
-    message: "",
+    message: '',
   });
 
   const u = getUser();
@@ -38,7 +38,7 @@ export default function Staff() {
       });
       setStaff(res.data);
     } catch (err) {
-      console.error("Failed to fetch staff", err);
+      console.error('Failed to fetch staff', err);
     } finally {
       setLoading(false);
     }
@@ -53,12 +53,12 @@ export default function Staff() {
         newRole,
       });
       setStaff((prev) =>
-        prev.map((s) => (s.id === staffId ? { ...s, role: newRole } : s))
+        prev.map((s) => (s.id === staffId ? { ...s, role: newRole } : s)),
       );
-      setToast({ open: true, message: "✅ Staff role updated" });
+      setToast({ open: true, message: '✅ Staff role updated' });
     } catch (err) {
-      console.error("Failed to update role", err);
-      setToast({ open: true, message: "❌ Failed to update role" });
+      console.error('Failed to update role', err);
+      setToast({ open: true, message: '❌ Failed to update role' });
     }
   };
 
@@ -79,7 +79,7 @@ export default function Staff() {
         p: 4,
         mt: 4,
         borderRadius: 3,
-        boxShadow: "0px 4px 12px rgba(0,0,0,0.1)",
+        boxShadow: '0px 4px 12px rgba(0,0,0,0.1)',
       }}
     >
       <Typography variant="h5" fontWeight="bold" gutterBottom>
@@ -114,10 +114,8 @@ export default function Staff() {
                       onChange={(e) =>
                         setStaff((prev) =>
                           prev.map((p) =>
-                            p.id === s.id
-                              ? { ...p, role: e.target.value }
-                              : p
-                          )
+                            p.id === s.id ? { ...p, role: e.target.value } : p,
+                          ),
                         )
                       }
                       sx={{ minWidth: 150 }}
@@ -136,9 +134,9 @@ export default function Staff() {
                       disabled={isSelf}
                       onClick={() => updateRole(s.id, s.role)}
                       sx={{
-                        textTransform: "none",
+                        textTransform: 'none',
                         borderRadius: 4,
-                        bgcolor: "primary.main",
+                        bgcolor: 'primary.main',
                       }}
                     >
                       Update
@@ -155,13 +153,13 @@ export default function Staff() {
       <Snackbar
         open={toast.open}
         autoHideDuration={3000}
-        onClose={() => setToast({ open: false, message: "" })}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        onClose={() => setToast({ open: false, message: '' })}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
         <Alert
-          onClose={() => setToast({ open: false, message: "" })}
-          severity={toast.message.startsWith("✅") ? "success" : "error"}
-          sx={{ width: "100%" }}
+          onClose={() => setToast({ open: false, message: '' })}
+          severity={toast.message.startsWith('✅') ? 'success' : 'error'}
+          sx={{ width: '100%' }}
         >
           {toast.message}
         </Alert>
