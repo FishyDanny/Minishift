@@ -28,20 +28,7 @@ jobs:
 
       - name: Install Dependencies
         run: npm install
-
-      # --------------------------
-      # 1. ESLint Check
-      # --------------------------
       - name: Run ESLint
-        # This assumes you have a 'lint' script in your package.json
         run: npm run lint
-        # If you don't have a script, use the direct command:
-        # run: npx eslint .
-
-      # --------------------------
-      # 2. Prettier Check
-      # --------------------------
       - name: Run Prettier Check
-        # The --check flag verifies if files need formatting but doesn't change them.
-        # This will fail the pipeline if any files are incorrectly formatted.
         run: npx prettier . --check
