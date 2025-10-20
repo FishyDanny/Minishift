@@ -1,8 +1,7 @@
-import { Request, Response } from "express";
-import { ShiftService } from "../services/shift.service";
-import { ComplianceService } from "../services/compliance.service";
-import { Shift } from "../models/shift.model";
-import { error } from "console";
+import { Request, Response } from 'express';
+import { ShiftService } from '../services/shift.service';
+import { ComplianceService } from '../services/compliance.service';
+import { Shift } from '../models/shift.model';
 /**
  * Get shifts for the authenticated employee.
  * Use employee ID from the request user object set by authentication middleware.
@@ -12,7 +11,7 @@ export async function getMyShifts(req: Request, res: Response) {
   try {
     const employee_id = req.user?.id;
     if (!employee_id) {
-      return res.status(400).json({ error: "Employee ID is required" });
+      return res.status(400).json({ error: 'Employee ID is required' });
     }
     const shifts = await ShiftService.getShiftsByEmployee(employee_id);
     res.status(200).json({
@@ -53,15 +52,8 @@ export async function getShiftById(req: Request, res: Response) {
 }
 
 export async function createShift(req: Request, res: Response) {
-  const {
-    start_time,
-    end_time,
-    role,
-    assigned,
-    rosterId,
-    creatorId,
-    companyId,
-  } = req.body;
+  const { start_time, end_time, role, rosterId, creatorId, companyId } =
+    req.body;
 
   try {
     const start = new Date(start_time);
@@ -69,13 +61,13 @@ export async function createShift(req: Request, res: Response) {
 
     // 🧠 Validation: start must be before end
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-      return res.status(400).json({ error: "Invalid date format" });
+      return res.status(400).json({ error: 'Invalid date format' });
     }
 
     if (end <= start) {
       return res
         .status(400)
-        .json({ error: "End time must be after start time" });
+        .json({ error: 'End time must be after start time' });
     }
 
     const shifts = await ShiftService.createShift(
@@ -84,7 +76,7 @@ export async function createShift(req: Request, res: Response) {
       role as Enumerator,
       rosterId as number,
       creatorId as string,
-      companyId as string
+      companyId as string,
     );
     res.status(200).json({ success: true, data: shifts });
   } catch (error) {
@@ -98,20 +90,19 @@ export async function assignShift(req: Request, res: Response) {
 
     const newShift: Shift = await ShiftService.getShiftById(shiftId);
 
-    if (!newShift) return res.status(500).json({ error: "Shift not found" });
+    if (!newShift) return res.status(500).json({ error: 'Shift not found' });
 
-    const existingShifts: Shift[] = await ShiftService.getShiftsByEmployee(
-      employeeId
-    );
+    const existingShifts: Shift[] =
+      await ShiftService.getShiftsByEmployee(employeeId);
     const compliance = ComplianceService.checkShiftCompliance(
       existingShifts,
-      newShift
+      newShift,
     );
 
     if (!compliance.compliant) {
       return res.status(400).json({
         success: false,
-        message: "Assign shift is non-compliant.",
+        message: 'Assign shift is non-compliant.',
         warnings: compliance.warnings,
       });
     }
@@ -123,7 +114,7 @@ export async function assignShift(req: Request, res: Response) {
       data: updatedShift,
     });
   } catch (error) {
-    console.error("Error with assigning shift:", error);
+    console.error('Error with assigning shift:', error);
     res.status(500).json({
       success: false,
       error: (error as Error).message,
@@ -138,7 +129,7 @@ export async function getDepartmentShifts(req: Request, res: Response) {
     if (!employee_id) {
       return res
         .status(401)
-        .json({ error: "Unauthorized: No employee ID found" });
+        .json({ error: 'Unauthorized: No employee ID found' });
     }
 
     const shifts = await ShiftService.getShiftsByDepartment(employee_id);
@@ -149,7 +140,7 @@ export async function getDepartmentShifts(req: Request, res: Response) {
       count: shifts.length,
     });
   } catch (error) {
-    console.error("Error fetching department shifts:", error);
+    console.error('Error fetching department shifts:', error);
     res.status(500).json({
       success: false,
       error: (error as Error).message,
@@ -165,16 +156,16 @@ export async function getShiftsByEmployeeName(req: Request, res: Response) {
     if (!employee_id) {
       return res
         .status(401)
-        .json({ error: "Unauthorized: No employee ID found" });
+        .json({ error: 'Unauthorized: No employee ID found' });
     }
 
     if (!searchName) {
-      return res.status(400).json({ error: "Search name is required" });
+      return res.status(400).json({ error: 'Search name is required' });
     }
 
     const shifts = await ShiftService.getShiftsByEmployeeFirstName(
       employee_id,
-      searchName
+      searchName,
     );
 
     res.status(200).json({
@@ -183,7 +174,7 @@ export async function getShiftsByEmployeeName(req: Request, res: Response) {
       count: shifts.length,
     });
   } catch (error) {
-    console.error("Error searching shifts:", error);
+    console.error('Error searching shifts:', error);
     res.status(500).json({
       success: false,
       error: (error as Error).message,
