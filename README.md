@@ -4,6 +4,8 @@ A comprehensive roster management system with shift trading and bidding, support
 
 ## Code Style & Linting
 
+Run the following commands in the root folder.
+
 ### `npm run lint`
 
 Runs ESLint to check for errors
