@@ -17,9 +17,9 @@
     "typescript-eslint": "^8.46.1"
   },
   "scripts": {
-    "lint": "eslint \"**/*.{js,jsx,ts,tsx}\"",
-    "lint:fix": "eslint \"**/*.{js,jsx,ts,tsx}\" --fix",
-    "format": "prettier \"**/*.{js,jsx,ts,tsx,json,css,md}\" --write",
-    "check-format": "prettier \"**/*.{js,jsx,ts,tsx,json,css,md}\" --check"
+    "lint": "eslint \"./client/**/*.{js,jsx,ts,tsx}\" \"./server/**/*.{js,ts}\"",
+    "lint:fix": "eslint --fix \"./client/**/*.{js,jsx,ts,tsx}\" \"./server/**/*.{js,ts}\"",
+    "format": "prettier --write \"./**/*.{js,jsx,ts,tsx,json,css,md}\"",
+    "check-format": "prettier --check \"./**/*.{js,jsx,ts,tsx,json,css,md}\""
   }
 }

@@ -20,8 +20,17 @@ import {
 import { BACKEND_URL } from '../config';
 import { getUser } from '../helpers/session';
 
+interface StaffMember {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  role: string;
+  employment_type: string;
+}
+
 export default function Staff() {
-  const [staff, setStaff] = useState<any[]>([]);
+  const [staff, setStaff] = useState<StaffMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ open: boolean; message: string }>({
     open: false,
