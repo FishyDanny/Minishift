@@ -1,5 +1,3 @@
-// server/src/models/user.model.ts
-
 export interface User {
   id: string;
   first_name: string;

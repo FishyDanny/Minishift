@@ -11,11 +11,14 @@ export async function changeUserRole(req: Request, res: Response) {
       data: updated_user,
       message: 'User role updated successfully',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An unexpected error occurred';
+
     return res.status(500).json({
       success: false,
       message: 'Failed to update user role',
-      error: error.message,
+      error: message,
     });
   }
 }
@@ -35,11 +38,14 @@ export async function getEmployees(req: Request, res: Response) {
     );
 
     return res.status(200).json(employees);
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An unexpected error occurred';
+
     return res.status(500).json({
       success: false,
       message: 'Failed to retrieve employees',
-      error: error.message,
+      error: message,
     });
   }
 }

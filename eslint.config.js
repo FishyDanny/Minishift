@@ -2,8 +2,8 @@ import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import react from 'eslint-plugin-react';
-import prettierConfig from 'eslint-config-prettier';
 import prettierPlugin from 'eslint-plugin-prettier';
+import prettierConfig from 'eslint-config-prettier';
 
 export default [
   {
@@ -11,6 +11,8 @@ export default [
       '**/node_modules/**',
       '**/dist/**',
       '**/build/**',
+      'client/dist/**',
+      'server/dist/**',
       '**/.next/**',
       '**/coverage/**',
       '**/supabase/**',
@@ -24,7 +26,6 @@ export default [
 
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  react.configs.flat.recommended,
   prettierConfig,
 
   {
@@ -32,20 +33,18 @@ export default [
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: {
-        ...globals.browser,
         ...globals.node,
-      },
-    },
-
-    settings: {
-      react: {
-        version: 'detect',
+        ...globals.browser,
       },
     },
 
     plugins: {
       react,
       prettier: prettierPlugin,
+    },
+
+    settings: {
+      react: { version: 'detect' },
     },
 
     rules: {
@@ -58,12 +57,39 @@ export default [
         { argsIgnorePattern: '^_' },
       ],
       '@typescript-eslint/no-explicit-any': 'off',
-      'prettier/prettier': [
-        'error',
-        {
-          endOfLine: 'auto',
-        },
+      'prettier/prettier': ['error', { endOfLine: 'auto' }],
+    },
+  },
+
+  {
+    files: ['server/**/*.{js,ts}'],
+    languageOptions: {
+      globals: globals.node,
+      parserOptions: {
+        project: './server/tsconfig.json',
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_' },
       ],
+    },
+  },
+
+  {
+    files: ['client/**/*.{js,jsx,ts,tsx}'],
+    languageOptions: {
+      globals: globals.browser,
+    },
+    settings: {
+      react: { version: 'detect' },
+    },
+    rules: {
+      'react/react-in-jsx-scope': 'off',
+      'react/prop-types': 'off',
+      '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
 ];
