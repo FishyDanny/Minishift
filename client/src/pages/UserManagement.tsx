@@ -64,8 +64,12 @@ export default function ManageUsers() {
         },
       });
       setEmployees(res.data);
-    } catch (err: any) {
-      console.error('Failed to fetch employees:', err);
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        console.error('Failed to fetch employees:', err.response?.data);
+      } else {
+        console.error('An unexpected error occurred:', err);
+      }
     }
   };
 
@@ -77,9 +81,13 @@ export default function ManageUsers() {
         role: inviteRole,
       });
       setInvite({ code: res.data.code, expiresAt: res.data.expiresAt });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setInvite(null);
-      alert(err?.response?.data?.error ?? 'Failed to generate code.');
+      let errorMessage = 'Failed to generate code.';
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+      alert(errorMessage);
     } finally {
       setLoadingInvite(false);
     }
@@ -102,8 +110,12 @@ export default function ManageUsers() {
       setSelectedEmployee('');
       setNewRole('');
       fetchEmployees();
-    } catch (err: any) {
-      alert(err?.response?.data?.error ?? 'Failed to update role.');
+    } catch (err: unknown) {
+      let errorMessage = 'Failed to update role.';
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+      alert(errorMessage);
     } finally {
       setLoadingRole(false);
     }

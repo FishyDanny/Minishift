@@ -25,6 +25,7 @@ import {
   FormControl,
   TextField,
   InputAdornment,
+  SelectChangeEvent,
 } from '@mui/material';
 import {
   ChevronLeft,
@@ -123,8 +124,14 @@ export default function ShiftCalendar() {
         },
       });
       setShifts(response.data.data || []);
-    } catch (err: any) {
-      setError(err?.response?.data?.error || 'Failed to fetch shifts');
+    } catch (err: unknown) {
+      let errorMessage = 'Failed to fetch shifts';
+
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+
+      setError(errorMessage);
       setShifts([]);
     } finally {
       setLoading(false);
@@ -138,8 +145,8 @@ export default function ShiftCalendar() {
     if (newView) setViewMode(newView);
   };
 
-  const handleCalendarModeChange = (event: any) => {
-    const newMode = event.target.value as CalendarMode;
+  const handleCalendarModeChange = (event: SelectChangeEvent<CalendarMode>) => {
+    const newMode = event.target.value;
     setCalendarMode(newMode);
     setSearchQuery('');
     setSearchInput('');

@@ -55,7 +55,7 @@ export default function AssignShift() {
     id: number;
     roster_name: string;
     date: string;
-    shifts: any[];
+    shifts: [];
     assigned: string | null;
   }
 
@@ -245,10 +245,15 @@ export default function AssignShift() {
         rosterName: rosterRes.data.data.roster_name,
       });
       addRoster(tempMap);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      let errorMessage = 'Roster send failed';
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+
       setMsg({
         type: 'error',
-        text: err?.response?.data?.error ?? 'Roster send failed',
+        text: errorMessage,
       });
     } finally {
       rosterOpen(false);
@@ -311,10 +316,16 @@ export default function AssignShift() {
       );
       // Store it in new object - then push that to the roster front-end map.
       tempMap.get(shiftRoster).shifts.push(displayShift);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      let errorMessage = 'Shift send failed';
+
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+
       setMsg({
         type: 'error',
-        text: err?.response?.data?.error ?? 'Shift send failed',
+        text: errorMessage,
       });
       addRoster(tempMap);
     } finally {
@@ -344,7 +355,7 @@ export default function AssignShift() {
 
       if (newRoster) {
         const shift = newRoster.shifts.find(
-          (s: { shiftId: any }) => s.shiftId == userData.id,
+          (s: { shiftId: string }) => s.shiftId == userData.id,
         );
 
         if (shift) {
@@ -353,10 +364,16 @@ export default function AssignShift() {
       }
 
       addRoster(new Map(tempMap));
-    } catch (err: any) {
+    } catch (err: unknown) {
+      let errorMessage = 'Shift assign failed';
+
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+
       setMsg({
         type: 'error',
-        text: err?.response?.data?.error ?? 'Shift assign failed',
+        text: errorMessage,
       });
     } finally {
       assignOpen(false);

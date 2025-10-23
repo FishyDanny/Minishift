@@ -56,10 +56,16 @@ export default function Login() {
       // redirect to dashboard
       setMsg({ type: 'success', text: 'Logged in successfully!' });
       setTimeout(() => navigate('/dashboard', { replace: true }), 600);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      let errorMessage = 'Login failed.';
+
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+
       setMsg({
         type: 'error',
-        text: err?.response?.data?.error ?? 'Login failed.',
+        text: errorMessage,
       });
     } finally {
       setLoading(false);

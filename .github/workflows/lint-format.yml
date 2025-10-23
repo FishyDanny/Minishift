@@ -27,8 +27,13 @@ jobs:
           cache: 'npm'
 
       - name: Install Dependencies
-        run: npm install
+        run: |
+          npm install
+          npm install --prefix client 
+          npm install --prefix server
+
       - name: Run ESLint
         run: npm run lint
+
       - name: Run Prettier Check
-        run: npx prettier . --check
+        run: npm run check-format
