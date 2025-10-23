@@ -36,8 +36,8 @@ export default function ManageUsers() {
     expiresAt: string;
   } | null>(null);
   const [inviteRole, setInviteRole] = useState<string>('employee');
+  const [confirmedRole, setConfirmedRole] = useState<string>('');
   const [loadingInvite, setLoadingInvite] = useState(false);
-
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmployee, setSelectedEmployee] = useState<string>('');
   const [newRole, setNewRole] = useState<string>('');
@@ -139,7 +139,10 @@ export default function ManageUsers() {
 
           <Button
             variant="contained"
-            onClick={genCode}
+            onClick={() => {
+              genCode();
+              setConfirmedRole(inviteRole);
+            }}
             disabled={loadingInvite}
             sx={{ alignSelf: 'flex-start' }}
           >
@@ -148,7 +151,7 @@ export default function ManageUsers() {
 
           {invite && (
             <Alert severity="success">
-              Invite Code: <b>{invite.code}</b> — Role: <b>{inviteRole}</b> —
+              Invite Code: <b>{invite.code}</b> — Role: <b>{confirmedRole}</b> —
               Expires: {new Date(invite.expiresAt).toLocaleString()}
             </Alert>
           )}
