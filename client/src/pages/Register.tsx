@@ -46,10 +46,16 @@ export default function Register() {
       await axios.post(`${BACKEND_URL}/auth/register`, form);
       setMsg({ type: 'success', text: 'Registered! Please log in.' });
       setTimeout(() => navigate('/login'), 900);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      let errorMessage = 'Registration failed.';
+
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+
       setMsg({
         type: 'error',
-        text: err?.response?.data?.error ?? 'Registration failed.',
+        text: errorMessage,
       });
     } finally {
       setLoading(false);
