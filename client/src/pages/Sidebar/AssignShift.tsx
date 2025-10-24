@@ -1,4 +1,6 @@
-import Container from '@mui/material/Container';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+
 import {
   DialogContent,
   DialogTitle,
@@ -8,17 +10,19 @@ import {
   MenuItem,
   Select,
   TextField,
+  Typography,
+  Container,
+  Box,
+  Button,
+  Dialog,
+  Snackbar,
+  Alert,
 } from '@mui/material';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
-import { Typography } from '@mui/material';
-import React, { useState, useEffect } from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import { Snackbar, Alert } from '@mui/material';
-import axios from 'axios';
+
 import { BACKEND_URL } from '../../config';
-import { getUser } from '../../helpers/session';
+import { getUser } from '../../utils/sessionUtils';
+// import { Shift } from '../../../../shared/types/shift.types';
 
 export default function AssignShift() {
   class Shift {
