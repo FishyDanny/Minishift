@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import axios from 'axios';
+
 import {
   Box,
   Card,
@@ -39,9 +41,10 @@ import {
   Person,
   Edit,
 } from '@mui/icons-material';
-import axios from 'axios';
+
 import { BACKEND_URL } from '../config';
-import { getUser } from '../helpers/session';
+import { getUser } from '../utils/sessionUtils';
+import CalendarView from './CalendarView';
 
 type Shift = {
   id: string;
@@ -597,309 +600,311 @@ export default function ShiftCalendar() {
   };
 
   return (
-    <Box sx={{ width: '100%' }}>
-      {/* Header Controls */}
-      <Stack
-        direction="row"
-        spacing={2}
-        alignItems="center"
-        mb={2}
-        flexWrap="wrap"
-      >
-        <ToggleButtonGroup
-          value={viewMode}
-          exclusive
-          onChange={handleViewChange}
-          size="small"
+    <div>
+      <CalendarView></CalendarView>
+      <Box sx={{ width: '100%' }}>
+        {/* Header Controls */}
+        <Stack
+          direction="row"
+          spacing={2}
+          alignItems="center"
+          mb={2}
+          flexWrap="wrap"
         >
-          <ToggleButton value="1d">1d</ToggleButton>
-          <ToggleButton value="3d">3d</ToggleButton>
-          <ToggleButton value="7d">7d</ToggleButton>
-          <ToggleButton value="1m">1m</ToggleButton>
-        </ToggleButtonGroup>
+          <ToggleButtonGroup
+            value={viewMode}
+            exclusive
+            onChange={handleViewChange}
+            size="small"
+          >
+            <ToggleButton value="1d">1d</ToggleButton>
+            <ToggleButton value="3d">3d</ToggleButton>
+            <ToggleButton value="7d">7d</ToggleButton>
+            <ToggleButton value="1m">1m</ToggleButton>
+          </ToggleButtonGroup>
 
-        <Stack direction="row" spacing={1} alignItems="center">
-          <IconButton onClick={() => navigateDate('prev')} size="small">
-            <ChevronLeft />
-          </IconButton>
-          <IconButton onClick={goToToday} size="medium" color="primary">
-            <CalendarToday />
-          </IconButton>
-          <IconButton onClick={() => navigateDate('next')} size="small">
-            <ChevronRight />
-          </IconButton>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <IconButton onClick={() => navigateDate('prev')} size="small">
+              <ChevronLeft />
+            </IconButton>
+            <IconButton onClick={goToToday} size="medium" color="primary">
+              <CalendarToday />
+            </IconButton>
+            <IconButton onClick={() => navigateDate('next')} size="small">
+              <ChevronRight />
+            </IconButton>
+          </Stack>
+
+          <Typography variant="h5" fontWeight="bold" sx={{ flexGrow: 1 }}>
+            {viewMode === '1d'
+              ? formatDate(currentDate)
+              : viewMode === '1m'
+                ? currentDate.toLocaleDateString('en-US', {
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                : `${formatDate(dateRange[0])} - ${formatDate(
+                    dateRange[dateRange.length - 1],
+                  )}`}
+          </Typography>
+
+          {calendarMode === 'search-shifts' && (
+            <TextField
+              size="small"
+              placeholder="Search by first name..."
+              value={searchInput}
+              onChange={handleSearchInputChange}
+              onKeyPress={handleSearchKeyPress}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search />
+                  </InputAdornment>
+                ),
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      onClick={handleSearchSubmit}
+                      edge="end"
+                    >
+                      <Search />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+              sx={{ minWidth: 250 }}
+            />
+          )}
+
+          <FormControl size="small" sx={{ minWidth: 220 }}>
+            <Select value={calendarMode} onChange={handleCalendarModeChange}>
+              <MenuItem value="my-shifts">My Shifts</MenuItem>
+              <MenuItem value="department-shifts">
+                Department Shifts (Manager)
+              </MenuItem>
+              <MenuItem value="search-shifts">Search Shifts (Manager)</MenuItem>
+            </Select>
+          </FormControl>
         </Stack>
 
-        <Typography variant="h5" fontWeight="bold" sx={{ flexGrow: 1 }}>
-          {viewMode === '1d'
-            ? formatDate(currentDate)
-            : viewMode === '1m'
-              ? currentDate.toLocaleDateString('en-US', {
-                  month: 'long',
-                  year: 'numeric',
-                })
-              : `${formatDate(dateRange[0])} - ${formatDate(
-                  dateRange[dateRange.length - 1],
-                )}`}
-        </Typography>
-
-        {calendarMode === 'search-shifts' && (
-          <TextField
-            size="small"
-            placeholder="Search by first name..."
-            value={searchInput}
-            onChange={handleSearchInputChange}
-            onKeyPress={handleSearchKeyPress}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search />
-                </InputAdornment>
-              ),
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    onClick={handleSearchSubmit}
-                    edge="end"
-                  >
-                    <Search />
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-            sx={{ minWidth: 250 }}
-          />
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
         )}
 
-        <FormControl size="small" sx={{ minWidth: 220 }}>
-          <Select value={calendarMode} onChange={handleCalendarModeChange}>
-            <MenuItem value="my-shifts">My Shifts</MenuItem>
-            <MenuItem value="department-shifts">
-              Department Shifts (Manager)
-            </MenuItem>
-            <MenuItem value="search-shifts">Search Shifts (Manager)</MenuItem>
-          </Select>
-        </FormControl>
-      </Stack>
+        {/* Calendar Views */}
+        {viewMode === '1m' ? renderMonthView() : renderDayViews()}
 
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      )}
-
-      {/* Calendar Views */}
-      {viewMode === '1m' ? renderMonthView() : renderDayViews()}
-
-      {/* Shift Detail Modal */}
-      <Modal
-        open={modalOpen}
-        onClose={handleCloseModal}
-        aria-labelledby="shift-detail-modal"
-      >
-        <Box
-          sx={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            width: { xs: '90%', sm: 500 },
-            bgcolor: 'background.paper',
-            boxShadow: 24,
-            borderRadius: 2,
-            p: 3,
-          }}
+        {/* Shift Detail Modal */}
+        <Modal
+          open={modalOpen}
+          onClose={handleCloseModal}
+          aria-labelledby="shift-detail-modal"
         >
-          <IconButton
-            onClick={handleCloseModal}
+          <Box
             sx={{
               position: 'absolute',
-              top: 8,
-              right: 8,
-              color: 'grey.500',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: { xs: '90%', sm: 500 },
+              bgcolor: 'background.paper',
+              boxShadow: 24,
+              borderRadius: 2,
+              p: 3,
             }}
           >
-            ×
-          </IconButton>
-          {selectedShift && (
-            <>
-              <Typography
-                variant="h5"
-                component="h2"
-                gutterBottom
-                fontWeight="bold"
-              >
-                Shift Details
-              </Typography>
+            <IconButton
+              onClick={handleCloseModal}
+              sx={{
+                position: 'absolute',
+                top: 8,
+                right: 8,
+                color: 'grey.500',
+              }}
+            >
+              ×
+            </IconButton>
+            {selectedShift && (
+              <>
+                <Typography
+                  variant="h5"
+                  component="h2"
+                  gutterBottom
+                  fontWeight="bold"
+                >
+                  Shift Details
+                </Typography>
 
-              <Divider sx={{ my: 2 }} />
+                <Divider sx={{ my: 2 }} />
 
-              <Stack spacing={2.5}>
-                {/* Time Range */}
-                <Box>
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    spacing={1}
-                    mb={0.5}
-                  >
-                    <Box display="flex">
-                      <AccessTime color="action" />
-                      <Typography
-                        variant="subtitle2"
-                        fontWeight="bold"
-                        color="text.secondary"
-                        sx={{ pl: 2 }}
-                      >
-                        Time
-                      </Typography>
-                    </Box>
-                    <Box sx={{ textAlign: 'right', width: '100%' }}>
-                      <Typography variant="body1" fontWeight="medium">
-                        {formatTime(selectedShift.time_start)} -{' '}
-                        {formatTime(selectedShift.time_end)}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {new Date(selectedShift.time_start).toLocaleDateString(
-                          'en-US',
-                          {
-                            weekday: 'long',
-                            month: 'long',
-                            day: 'numeric',
-                            year: 'numeric',
-                          },
-                        )}
-                      </Typography>
-                    </Box>
-                  </Stack>
-                </Box>
-                {/* Location */}
-                <Box>
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    spacing={1}
-                    mb={0.5}
-                  >
-                    <Box display="flex" alignItems="center">
-                      <LocationOn color="action" />
-                      <Typography
-                        variant="subtitle2"
-                        fontWeight="bold"
-                        color="text.secondary"
-                        sx={{ pl: 2 }}
-                      >
-                        Location
-                      </Typography>
-                    </Box>
-                    <Typography variant="body1" sx={{ fontSize: '14px' }}>
-                      {selectedShift.location}
-                    </Typography>
-                  </Stack>
-                </Box>
-
-                {/* Role */}
-                <Box>
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    spacing={1}
-                    mb={0.5}
-                  >
-                    <Box display="flex" alignItems="center">
-                      <Work color="action" />
-                      <Typography
-                        variant="subtitle2"
-                        fontWeight="bold"
-                        color="text.secondary"
-                        sx={{ pl: 2 }}
-                      >
-                        Role
-                      </Typography>
-                    </Box>
-                    <Typography variant="body1" sx={{ fontSize: '14px' }}>
-                      {selectedShift.role_tag}
-                    </Typography>
-                  </Stack>
-                </Box>
-
-                {/* Employee Name (if available) */}
-                {selectedShift.employee && (
+                <Stack spacing={2.5}>
+                  {/* Time Range */}
                   <Box>
                     <Stack
                       direction="row"
                       alignItems="center"
+                      justifyContent="space-between"
                       spacing={1}
                       mb={0.5}
                     >
-                      <Person color="action" />
-                      <Typography
-                        variant="subtitle2"
-                        fontWeight="bold"
-                        color="text.secondary"
-                      >
-                        Employee
+                      <Box display="flex">
+                        <AccessTime color="action" />
+                        <Typography
+                          variant="subtitle2"
+                          fontWeight="bold"
+                          color="text.secondary"
+                          sx={{ pl: 2 }}
+                        >
+                          Time
+                        </Typography>
+                      </Box>
+                      <Box sx={{ textAlign: 'right', width: '100%' }}>
+                        <Typography variant="body1" fontWeight="medium">
+                          {formatTime(selectedShift.time_start)} -{' '}
+                          {formatTime(selectedShift.time_end)}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {new Date(
+                            selectedShift.time_start,
+                          ).toLocaleDateString('en-US', {
+                            weekday: 'long',
+                            month: 'long',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })}
+                        </Typography>
+                      </Box>
+                    </Stack>
+                  </Box>
+                  {/* Location */}
+                  <Box>
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      justifyContent="space-between"
+                      spacing={1}
+                      mb={0.5}
+                    >
+                      <Box display="flex" alignItems="center">
+                        <LocationOn color="action" />
+                        <Typography
+                          variant="subtitle2"
+                          fontWeight="bold"
+                          color="text.secondary"
+                          sx={{ pl: 2 }}
+                        >
+                          Location
+                        </Typography>
+                      </Box>
+                      <Typography variant="body1" sx={{ fontSize: '14px' }}>
+                        {selectedShift.location}
                       </Typography>
                     </Stack>
-                    <Typography variant="body1" fontWeight="medium">
-                      {selectedShift.employee.first_name}{' '}
-                      {selectedShift.employee.last_name}
-                    </Typography>
                   </Box>
-                )}
 
-                {/* Status */}
-                <Box>
-                  <Typography
-                    variant="subtitle2"
-                    color="text.secondary"
-                    mb={0.5}
-                    fontWeight="bold"
+                  {/* Role */}
+                  <Box>
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      justifyContent="space-between"
+                      spacing={1}
+                      mb={0.5}
+                    >
+                      <Box display="flex" alignItems="center">
+                        <Work color="action" />
+                        <Typography
+                          variant="subtitle2"
+                          fontWeight="bold"
+                          color="text.secondary"
+                          sx={{ pl: 2 }}
+                        >
+                          Role
+                        </Typography>
+                      </Box>
+                      <Typography variant="body1" sx={{ fontSize: '14px' }}>
+                        {selectedShift.role_tag}
+                      </Typography>
+                    </Stack>
+                  </Box>
+
+                  {/* Employee Name (if available) */}
+                  {selectedShift.employee && (
+                    <Box>
+                      <Stack
+                        direction="row"
+                        alignItems="center"
+                        spacing={1}
+                        mb={0.5}
+                      >
+                        <Person color="action" />
+                        <Typography
+                          variant="subtitle2"
+                          fontWeight="bold"
+                          color="text.secondary"
+                        >
+                          Employee
+                        </Typography>
+                      </Stack>
+                      <Typography variant="body1" fontWeight="medium">
+                        {selectedShift.employee.first_name}{' '}
+                        {selectedShift.employee.last_name}
+                      </Typography>
+                    </Box>
+                  )}
+
+                  {/* Status */}
+                  <Box>
+                    <Typography
+                      variant="subtitle2"
+                      color="text.secondary"
+                      mb={0.5}
+                      fontWeight="bold"
+                    >
+                      Status
+                    </Typography>
+                    <Chip
+                      label={selectedShift.status}
+                      color={statusColors[selectedShift.status]}
+                      sx={{ textTransform: 'capitalize' }}
+                    />
+                  </Box>
+                </Stack>
+
+                <Divider sx={{ my: 3 }} />
+
+                {/* Action Buttons */}
+                <Stack direction="row" spacing={2} justifyContent="center">
+                  <Button
+                    variant="contained"
+                    startIcon={<Edit />}
+                    onClick={handleEditShift}
+                    sx={{
+                      bgcolor: 'purple',
+                      '&:hover': {
+                        bgcolor: 'darkviolet',
+                      },
+                    }}
                   >
-                    Status
-                  </Typography>
-                  <Chip
-                    label={selectedShift.status}
-                    color={statusColors[selectedShift.status]}
-                    sx={{ textTransform: 'capitalize' }}
-                  />
-                </Box>
-              </Stack>
-
-              <Divider sx={{ my: 3 }} />
-
-              {/* Action Buttons */}
-              <Stack direction="row" spacing={2} justifyContent="center">
-                <Button
-                  variant="contained"
-                  startIcon={<Edit />}
-                  onClick={handleEditShift}
-                  sx={{
-                    bgcolor: 'purple',
-                    '&:hover': {
-                      bgcolor: 'darkviolet',
-                    },
-                  }}
-                >
-                  Edit Shift
-                </Button>
-                <Button
-                  variant="contained"
-                  color="error"
-                  startIcon={<Cancel />}
-                  onClick={handleCancelShift}
-                >
-                  Cancel Shift
-                </Button>
-              </Stack>
-            </>
-          )}
-        </Box>
-      </Modal>
-    </Box>
+                    Edit Shift
+                  </Button>
+                  <Button
+                    variant="contained"
+                    color="error"
+                    startIcon={<Cancel />}
+                    onClick={handleCancelShift}
+                  >
+                    Cancel Shift
+                  </Button>
+                </Stack>
+              </>
+            )}
+          </Box>
+        </Modal>
+      </Box>
+    </div>
   );
 }
