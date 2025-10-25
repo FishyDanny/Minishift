@@ -46,9 +46,18 @@ class ShiftAutoScheduler:
         last_day = calendar.monthrange(year, month)[1]
         self.month_end = datetime(year, month, last_day, 23, 59, 59)
     
+    def _make_naive(self, dt: datetime) -> datetime:
+        """Convert timezone-aware datetime to naive datetime (UTC)"""
+        if dt.tzinfo is not None:
+            # Convert to UTC and remove timezone info
+            return dt.replace(tzinfo=None)
+        return dt
+    
     def _is_in_month(self, dt: datetime) -> bool:
         """Check if a datetime is within the target month"""
-        return self.month_start <= dt <= self.month_end
+        # Make sure both datetimes are naive for comparison
+        naive_dt = self._make_naive(dt)
+        return self.month_start <= naive_dt <= self.month_end
     
     def _filter_shifts_by_month(self, shifts: List[Dict]) -> List[Dict]:
         """Filter shifts to only include those in the target month"""

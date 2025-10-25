@@ -44,7 +44,7 @@ async def generate_schedule(request_data: ScheduleRequest):
         
         # Ensure shifts have proper format
         shifts_data = request_data.shifts
-        
+
         # Generate schedule
         result = scheduler.generate_schedule(
             shifts=shifts_data,
@@ -61,6 +61,7 @@ async def generate_schedule(request_data: ScheduleRequest):
         if result.get("status") == "infeasible":
             raise HTTPException(status_code=400, detail=result.get("message"))
         
+        print("Schedule generated successfully:", result)
         return {"success": True, "data": result}
     
     except KeyError as e:
