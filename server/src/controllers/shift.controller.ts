@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { ShiftService } from "../services/shift.service";
 import { ComplianceService } from "../services/compliance.service";
 import { Shift } from "../models/shift.model";
-import { error } from "console";
+
 /**
  * Get shifts for the authenticated employee.
  * Use employee ID from the request user object set by authentication middleware.
@@ -77,7 +77,6 @@ export async function createShift(req: Request, res: Response) {
         .status(400)
         .json({ error: "End time must be after start time" });
     }
-
     const shifts = await ShiftService.createShift(
       start_time as Date,
       end_time as Date,
@@ -184,6 +183,73 @@ export async function getShiftsByEmployeeName(req: Request, res: Response) {
     });
   } catch (error) {
     console.error("Error searching shifts:", error);
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message,
+    });
+  }
+}
+
+/**
+ * Get all unassigned shifts for a specific month and company
+ */
+export async function getUnassignedShiftsForMonth(req: Request, res: Response) {
+  try {
+    const employee_id = req.user?.id;
+    const { month, year, company_id } = req.query;
+
+    if (!employee_id) {
+      return res
+        .status(401)
+        .json({ error: "Unauthorized: No employee ID found" });
+    }
+
+    if (!month || !year || !company_id) {
+      return res
+        .status(400)
+        .json({
+          error: "Missing required parameters: month, year, company_id",
+        });
+    }
+
+    const shifts = await ShiftService.getUnassignedShiftsForMonth(
+      company_id as string,
+      parseInt(month as string),
+      parseInt(year as string)
+    );
+
+    res.status(200).json({
+      success: true,
+      data: shifts,
+      count: shifts.length,
+    });
+  } catch (error) {
+    console.error("Error fetching unassigned shifts:", error);
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message,
+    });
+  }
+}
+
+export async function bulkAssignShifts(req: Request, res: Response) {
+  try {
+    const { assignments } = req.body;
+
+    if (!assignments || !Array.isArray(assignments)) {
+      return res.status(400).json({
+        error: "Invalid request: assignments array required",
+      });
+    }
+
+    await ShiftService.bulkAssignShifts(assignments);
+
+    res.status(200).json({
+      success: true,
+      message: `Successfully assigned ${assignments.length} shifts`,
+    });
+  } catch (error) {
+    console.error("Error bulk assigning shifts:", error);
     res.status(500).json({
       success: false,
       error: (error as Error).message,

@@ -157,4 +157,69 @@ export class ShiftService {
 
     return data || [];
   }
+
+  /**
+   * Get all unassigned shifts for a specific month and company
+   */
+  static async getUnassignedShiftsForMonth(
+    company_id: string,
+    month: number,
+    year: number
+  ): Promise<any[]> {
+    // Calculate start and end dates for the month
+    const startDate = new Date(year, month - 1, 1).toISOString();
+    const endDate = new Date(year, month, 0, 23, 59, 59).toISOString();
+
+    const { data, error } = await supabase
+      .from("shifts")
+      .select("id, time_start, time_end, location, role_tag, status")
+      .eq("company_id", company_id)
+      .is("employee_id", null) // Only unassigned shifts
+      .gte("time_start", startDate)
+      .lte("time_start", endDate)
+      .order("time_start", { ascending: true });
+
+    if (error) {
+      throw new Error(`Failed to fetch unassigned shifts: ${error.message}`);
+    }
+
+    // Transform to format expected by Python scheduler
+    return (data || []).map((shift) => ({
+      id: shift.id,
+      start: shift.time_start,
+      end: shift.time_end,
+    }));
+  }
+
+  /**
+   * Bulk assign shifts to employees
+   * @param assignments Array of shift and employee ID pairs
+   */
+  static async bulkAssignShifts(
+    assignments: { shift_id: number; employee_id: string }[]
+  ): Promise<void> {
+    try {
+      // Update each shift with its assigned employee
+      const updates = assignments.map(async (assignment) => {
+        const { error } = await supabase
+          .from("shifts")
+          .update({ employee_id: assignment.employee_id })
+          .eq("id", assignment.shift_id);
+
+        if (error) {
+          console.error(
+            `Failed to assign shift ${assignment.shift_id}:`,
+            error
+          );
+          throw error;
+        }
+      });
+
+      await Promise.all(updates);
+    } catch (error) {
+      throw new Error(
+        `Failed to bulk assign shifts: ${(error as Error).message}`
+      );
+    }
+  }
 }
