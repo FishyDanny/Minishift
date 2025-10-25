@@ -32,12 +32,47 @@ export const router = createBrowserRouter([
     element: <App />,
     children: [
       { path: '/', element: <Home /> },
-      { path: '/register', element: <AnonOnlyRoute><Register /></AnonOnlyRoute> },
-      { path: '/login', element: <AnonOnlyRoute><Login /></AnonOnlyRoute> },
-      { path: '/dashboard', element: <ProtectedRoute><Dashboard /></ProtectedRoute> },
-       { path: '/manage-users', element: <ProtectedRoute><ManageUsers /></ProtectedRoute> },
+      {
+        path: '/register',
+        element: (
+          <AnonOnlyRoute>
+            <Register />
+          </AnonOnlyRoute>
+        ),
+      },
+      {
+        path: '/login',
+        element: (
+          <AnonOnlyRoute>
+            <Login />
+          </AnonOnlyRoute>
+        ),
+      },
+      {
+        path: '/dashboard',
+        element: (
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/manage-users',
+        element: (
+          <ProtectedRoute>
+            <ManageUsers />
+          </ProtectedRoute>
+        ),
+      },
       // { path: '/shifts', element: <ProtectedRoute><Shift /></ProtectedRoute>},
-      { path: '/assignshifts', element: <ProtectedRoute><AssignShift /></ProtectedRoute>},
+      {
+        path: '/assignshifts',
+        element: (
+          <ProtectedRoute>
+            <AssignShift />
+          </ProtectedRoute>
+        ),
+      },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

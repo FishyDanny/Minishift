@@ -1,23 +1,31 @@
 import { Request, Response } from 'express';
-import { supabase } from '../utils/database';
-import { AuthService } from "../services/auth.service";
+import { AuthService } from '../services/auth.service';
 
 export async function register(req: Request, res: Response) {
   try {
     const { email, password, firstName, lastName, companyName, inviteCode } =
       req.body;
 
-    const result = await AuthService.register(email,password,firstName,lastName,companyName, inviteCode);
+    const result = await AuthService.register(
+      email,
+      password,
+      firstName,
+      lastName,
+      companyName,
+      inviteCode,
+    );
 
     return res.json({
-      message: "Registration successful",
+      message: 'Registration successful',
       ...result,
     });
-  } catch (error: any) {
-    console.error("Registration error:", error.message);
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An unexpected error occurred';
+    console.error('Registration error:', message);
     return res.status(400).json({
       success: false,
-      error: error.message,
+      error: message,
     });
   }
 }
@@ -27,21 +35,28 @@ export async function login(req: Request, res: Response) {
     const { email, password } = req.body;
     const data = await AuthService.login(email, password);
     return res.json(data);
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An unexpected error occurred';
     return res.status(401).json({
       success: false,
-      error: error.message,
+      error: message,
     });
   }
 }
 
-export async function getAssignableUsers (req: Request, res: Response) {
+export async function getAssignableUsers(req: Request, res: Response) {
   try {
     const { role, companyId } = req.query;
-    const profile = await AuthService.getAssignableUsers(role as string, companyId as string);
-    res.status(200).json({success: true, data: profile})
-  } catch (err) {
-    res.status(400).json({success: false, error: err.message});
+    const profile = await AuthService.getAssignableUsers(
+      role as string,
+      companyId as string,
+    );
+    res.status(200).json({ success: true, data: profile });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An unexpected error occurred';
+    res.status(400).json({ success: false, error: message });
   }
 }
 
@@ -50,11 +65,13 @@ export async function generateInviteCode(req: Request, res: Response) {
     const { userId, role } = req.body;
     const data = await AuthService.generateInviteCode(userId, role);
     return res.json(data);
-  } catch (error: any) {
-    console.error("Code generation failed:", error);
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An unexpected error occurred';
+    console.error('Code generation failed:', error);
     return res.status(400).json({
       success: false,
-      error: error.message,
+      error: message,
     });
   }
 }
@@ -64,10 +81,12 @@ export async function getProfile(req: Request, res: Response) {
     const { userId } = req.body;
     const profile = await AuthService.getProfile(userId);
     return res.json(profile);
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An unexpected error occurred';
     return res.status(400).json({
       success: false,
-      error: error.message,
+      error: message,
     });
   }
 }

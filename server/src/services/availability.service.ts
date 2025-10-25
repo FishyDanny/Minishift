@@ -7,7 +7,7 @@ export class AvailabilityService {
   static async getAvailabilitiesForMonth(
     company_id: string,
     month: number,
-    year: number
+    year: number,
   ): Promise<Record<string, Array<{ start: string; end: string }>>> {
     // Calculate start and end dates for the month
     const startDate = new Date(year, month - 1, 1).toISOString();
@@ -27,7 +27,7 @@ export class AvailabilityService {
       return {};
     }
 
-    const employeeIds = employees.map(e => e.id);
+    const employeeIds = employees.map((e) => e.id);
 
     // Fetch availabilities for all employees in the month
     // NOTE: You'll need to create an 'availabilities' table if you don't have one
@@ -44,8 +44,8 @@ export class AvailabilityService {
 
     // Group by employee_id
     const result: Record<string, Array<{ start: string; end: string }>> = {};
-    
-    (availabilities || []).forEach(avail => {
+
+    (availabilities || []).forEach((avail) => {
       if (!result[avail.employee_id]) {
         result[avail.employee_id] = [];
       }

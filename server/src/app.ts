@@ -21,4 +21,6 @@ app.use('/user', userRoutes);
 app.use('/scheduler', schedulerRoutes);
 app.use('/availabilities', availabilityRoutes);
 
-app.listen(port, () => console.log(`Server running on http://localhost:${port}`));
+app.listen(port, () =>
+  console.log(`Server running on http://localhost:${port}`),
+);
