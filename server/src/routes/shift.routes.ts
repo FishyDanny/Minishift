@@ -6,7 +6,9 @@ import {
   createShift,
   getDepartmentShifts,
   getShiftsByEmployeeName,
-  assignShift
+  assignShift,
+  getUnassignedShiftsForMonth,
+  bulkAssignShifts,
 } from "../controllers/shift.controller";
 import { requireAuth } from "../middleware/auth.middleware";
 
@@ -19,5 +21,7 @@ router.get("/employee/:employee_id", requireAuth, getShiftsByEmployee);
 router.get("/shift-id/:shift_id", requireAuth, getShiftById);
 router.post("/create", requireAuth, createShift);
 router.patch("/assignShift", requireAuth, assignShift);
+router.get("/unassigned", requireAuth, getUnassignedShiftsForMonth);
+router.patch("/bulk-assign", requireAuth, bulkAssignShifts);
 
 export default router;

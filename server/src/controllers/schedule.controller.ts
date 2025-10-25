@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import axios from "axios";
+import { ShiftService } from "../services/shift.service";
 
 const SCHEDULER_URL = process.env.SCHEDULER_URL || "http://localhost:3081";
 
@@ -10,12 +11,12 @@ export async function autogenerateSchedule(req: Request, res: Response) {
     // Validate required fields
     if (!company_id || !month || !year || !shifts || !availabilities) {
       return res.status(400).json({
-        error: "Missing required fields: company_id, month, year, shifts, availabilities"
+        error:
+          "Missing required fields: company_id, month, year, shifts, availabilities",
       });
     }
 
-    console.log(`Calling scheduler at ${SCHEDULER_URL}/api/scheduler/generate-schedule`);
-
+    // Call the Python scheduler
     const response = await axios.post(
       `${SCHEDULER_URL}/api/scheduler/generate-schedule`,
       {
@@ -27,11 +28,39 @@ export async function autogenerateSchedule(req: Request, res: Response) {
       }
     );
 
-    return res.status(200).json(response.data);
+    if (response.data.success) {
+      const schedulerResult = response.data.data;
+      const scheduledShifts = schedulerResult.scheduled_shifts || [];
+      // Apply the assignments to the database
+      if (scheduledShifts.length > 0) {
+        const assignments = scheduledShifts.map((shift: any) => ({
+          shift_id: shift.shift_id,
+          employee_id: shift.employee_id,
+        }));
+
+        // Call the service directly instead of making an HTTP request
+        try {
+          await ShiftService.bulkAssignShifts(assignments);
+        } catch (assignError: any) {
+          console.error("Error applying shift assignments:", assignError);
+          return res.status(500).json({
+            error: "Schedule generated but failed to apply assignments",
+            details: assignError.message,
+          });
+        }
+      }
+
+      return res.status(200).json(response.data);
+    } else {
+      return res.status(400).json({
+        error: "Scheduler failed to generate schedule",
+        details: response.data,
+      });
+    }
   } catch (error: any) {
-    console.error("Error auto-generating schedule:", error?.response?.data || error.message);
     return res.status(500).json({
-      error: error?.response?.data?.detail || "Failed to auto-generate schedule"
+      error:
+        error?.response?.data?.detail || "Failed to auto-generate schedule",
     });
   }
 }
