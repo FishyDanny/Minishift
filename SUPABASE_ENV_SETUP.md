@@ -10,5 +10,5 @@ SUPABASE_SERVICE_KEY=your-service-role-key
 You can find these values in your Supabase dashboard under **Project Settings → API**.
 I also sent to discord chat.
 
-Make sure **not to commit** the `.env` file to version control 
+Make sure **not to commit** the `.env` file to version control
 (ensure it is in `.gitignore`)

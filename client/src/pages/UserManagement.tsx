@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Container,
   Typography,
@@ -11,11 +11,10 @@ import {
   TextField,
   MenuItem,
   Paper,
-} from "@mui/material";
-import axios from "axios";
-import { BACKEND_URL } from "../config";
-import { getUser } from "../helpers/session";
-
+} from '@mui/material';
+import axios from 'axios';
+import { BACKEND_URL } from '../config';
+import { getUser } from '../helpers/session';
 
 interface Employee {
   id: string;
@@ -26,7 +25,7 @@ interface Employee {
   company_id: string;
   created_at: string;
 }
-const ROLES = ["employee", "team_leader", "manager", "admin"];
+const ROLES = ['employee', 'team_leader', 'manager', 'admin'];
 
 export default function ManageUsers() {
   const navigate = useNavigate();
@@ -36,37 +35,41 @@ export default function ManageUsers() {
     code: string;
     expiresAt: string;
   } | null>(null);
-  const [inviteRole, setInviteRole] = useState<string>("employee");
+  const [inviteRole, setInviteRole] = useState<string>('employee');
+  const [confirmedRole, setConfirmedRole] = useState<string>('');
   const [loadingInvite, setLoadingInvite] = useState(false);
-
   const [employees, setEmployees] = useState<Employee[]>([]);
-  const [selectedEmployee, setSelectedEmployee] = useState<string>("");
-  const [newRole, setNewRole] = useState<string>("");
+  const [selectedEmployee, setSelectedEmployee] = useState<string>('');
+  const [newRole, setNewRole] = useState<string>('');
   const [loadingRole, setLoadingRole] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!u) navigate("/", { replace: true });
-    if (u?.role !== "admin") navigate("/dashboard", { replace: true });
+    if (!u) navigate('/', { replace: true });
+    if (u?.role !== 'admin') navigate('/dashboard', { replace: true });
   }, [u, navigate]);
 
   useEffect(() => {
-  if (u?.role === "admin") {
-    fetchEmployees();
-  }
-}, [u?.role]);
+    if (u?.role === 'admin') {
+      fetchEmployees();
+    }
+  }, [u?.role]);
 
   const fetchEmployees = async () => {
     try {
       const res = await axios.get(`${BACKEND_URL}/user/get-employees`, {
-      params: {
-        companyId: u!.company_id,
-        userId: u!.id
-      }
-    });
+        params: {
+          companyId: u!.company_id,
+          userId: u!.id,
+        },
+      });
       setEmployees(res.data);
-    } catch (err: any) {
-      console.error("Failed to fetch employees:", err);
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        console.error('Failed to fetch employees:', err.response?.data);
+      } else {
+        console.error('An unexpected error occurred:', err);
+      }
     }
   };
 
@@ -78,9 +81,13 @@ export default function ManageUsers() {
         role: inviteRole,
       });
       setInvite({ code: res.data.code, expiresAt: res.data.expiresAt });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setInvite(null);
-      alert(err?.response?.data?.error ?? "Failed to generate code.");
+      let errorMessage = 'Failed to generate code.';
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+      alert(errorMessage);
     } finally {
       setLoadingInvite(false);
     }
@@ -88,7 +95,7 @@ export default function ManageUsers() {
 
   const handleRoleChange = async () => {
     if (!selectedEmployee || !newRole) {
-      alert("Please select both an employee and a role.");
+      alert('Please select both an employee and a role.');
       return;
     }
 
@@ -99,18 +106,22 @@ export default function ManageUsers() {
       await axios.patch(`${BACKEND_URL}/user/${selectedEmployee}/change-role`, {
         role: newRole,
       });
-      setSuccessMessage("Role updated successfully!");
-      setSelectedEmployee("");
-      setNewRole("");
+      setSuccessMessage('Role updated successfully!');
+      setSelectedEmployee('');
+      setNewRole('');
       fetchEmployees();
-    } catch (err: any) {
-      alert(err?.response?.data?.error ?? "Failed to update role.");
+    } catch (err: unknown) {
+      let errorMessage = 'Failed to update role.';
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+      alert(errorMessage);
     } finally {
       setLoadingRole(false);
     }
   };
 
-  if (!u || u.role !== "admin") return null;
+  if (!u || u.role !== 'admin') return null;
 
   return (
     <Container sx={{ py: 6 }}>
@@ -140,16 +151,19 @@ export default function ManageUsers() {
 
           <Button
             variant="contained"
-            onClick={genCode}
+            onClick={() => {
+              genCode();
+              setConfirmedRole(inviteRole);
+            }}
             disabled={loadingInvite}
-            sx={{ alignSelf: "flex-start" }}
+            sx={{ alignSelf: 'flex-start' }}
           >
-            {loadingInvite ? "Generating…" : "Generate Invite Code"}
+            {loadingInvite ? 'Generating…' : 'Generate Invite Code'}
           </Button>
 
           {invite && (
             <Alert severity="success">
-              Invite Code: <b>{invite.code}</b> — Role: <b>{inviteRole}</b> —
+              Invite Code: <b>{invite.code}</b> — Role: <b>{confirmedRole}</b> —
               Expires: {new Date(invite.expiresAt).toLocaleString()}
             </Alert>
           )}
@@ -174,16 +188,18 @@ export default function ManageUsers() {
             <MenuItem value="">
               <em>Select an employee</em>
             </MenuItem>
-              {employees.map((employee) => (
-                <MenuItem key={employee.id} value={employee.id}>
+            {employees.map((employee) => (
+              <MenuItem key={employee.id} value={employee.id}>
+                <Box>
                   <Box>
-                    <Box>{employee.first_name} {employee.last_name}</Box>
-                    <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
-                      Current: {employee.role}
-                    </Box>
+                    {employee.first_name} {employee.last_name}
                   </Box>
-                </MenuItem>
-              ))}
+                  <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+                    Current: {employee.role}
+                  </Box>
+                </Box>
+              </MenuItem>
+            ))}
           </TextField>
 
           <TextField
@@ -208,14 +224,12 @@ export default function ManageUsers() {
             variant="contained"
             onClick={handleRoleChange}
             disabled={loadingRole || !selectedEmployee || !newRole}
-            sx={{ alignSelf: "flex-start" }}
+            sx={{ alignSelf: 'flex-start' }}
           >
-            {loadingRole ? "Updating…" : "Update Role"}
+            {loadingRole ? 'Updating…' : 'Update Role'}
           </Button>
 
-          {successMessage && (
-            <Alert severity="success">{successMessage}</Alert>
-          )}
+          {successMessage && <Alert severity="success">{successMessage}</Alert>}
         </Stack>
       </Paper>
     </Container>

@@ -17,14 +17,14 @@
  * @property {Date} created_at - Timestamp when the shift was created.
  */
 export interface Shift {
-    id: string;
-    company_id: string;
-    created_by: string;
-    employee_id: string;
-    role_tag: string;
-    time_start: Date;
-    time_end: Date;
-    location: string;
-    status: 'scheduled' | 'active' | 'completed' | 'cancelled';
-    created_at: Date;
+  id: string;
+  company_id: string;
+  created_by: string;
+  employee_id: string;
+  role_tag: string;
+  time_start: Date;
+  time_end: Date;
+  location: string;
+  status: 'scheduled' | 'active' | 'completed' | 'cancelled';
+  created_at: Date;
 }

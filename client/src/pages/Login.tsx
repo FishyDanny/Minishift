@@ -17,7 +17,10 @@ export default function Login() {
 
   const [form, setForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
-  const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [msg, setMsg] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   // Redirect if already logged in
   useEffect(() => {
@@ -42,7 +45,9 @@ export default function Login() {
       };
 
       // fetch extended profile
-      const profileRes = await axios.post(`${BACKEND_URL}/auth/profile`, { userId: user.id });
+      const profileRes = await axios.post(`${BACKEND_URL}/auth/profile`, {
+        userId: user.id,
+      });
       const fullUser = { ...user, ...profileRes.data };
 
       // store session globally with localStorage
@@ -51,8 +56,17 @@ export default function Login() {
       // redirect to dashboard
       setMsg({ type: 'success', text: 'Logged in successfully!' });
       setTimeout(() => navigate('/dashboard', { replace: true }), 600);
-    } catch (err: any) {
-      setMsg({ type: 'error', text: err?.response?.data?.error ?? 'Login failed.' });
+    } catch (err: unknown) {
+      let errorMessage = 'Login failed.';
+
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+
+      setMsg({
+        type: 'error',
+        text: errorMessage,
+      });
     } finally {
       setLoading(false);
     }

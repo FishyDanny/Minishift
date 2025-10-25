@@ -1,8 +1,8 @@
-import { Request, Response } from "express";
-import axios from "axios";
-import { ShiftService } from "../services/shift.service";
+import { Request, Response } from 'express';
+import axios from 'axios';
+import { ShiftService } from '../services/shift.service';
 
-const SCHEDULER_URL = process.env.SCHEDULER_URL || "http://localhost:3081";
+const SCHEDULER_URL = process.env.SCHEDULER_URL || 'http://localhost:3081';
 
 export async function autogenerateSchedule(req: Request, res: Response) {
   try {
@@ -12,7 +12,7 @@ export async function autogenerateSchedule(req: Request, res: Response) {
     if (!company_id || !month || !year || !shifts || !availabilities) {
       return res.status(400).json({
         error:
-          "Missing required fields: company_id, month, year, shifts, availabilities",
+          'Missing required fields: company_id, month, year, shifts, availabilities',
       });
     }
 
@@ -25,7 +25,7 @@ export async function autogenerateSchedule(req: Request, res: Response) {
         year,
         shifts,
         availabilities,
-      }
+      },
     );
 
     if (response.data.success) {
@@ -33,19 +33,21 @@ export async function autogenerateSchedule(req: Request, res: Response) {
       const scheduledShifts = schedulerResult.scheduled_shifts || [];
       // Apply the assignments to the database
       if (scheduledShifts.length > 0) {
-        const assignments = scheduledShifts.map((shift: any) => ({
-          shift_id: shift.shift_id,
-          employee_id: shift.employee_id,
-        }));
+        const assignments = scheduledShifts.map(
+          (shift: { shift_id: number; employee_id: string }) => ({
+            shift_id: shift.shift_id,
+            employee_id: shift.employee_id,
+          }),
+        );
 
         // Call the service directly instead of making an HTTP request
         try {
           await ShiftService.bulkAssignShifts(assignments);
-        } catch (assignError: any) {
-          console.error("Error applying shift assignments:", assignError);
+        } catch (assignError: unknown) {
+          console.error('Error applying shift assignments:', assignError);
           return res.status(500).json({
-            error: "Schedule generated but failed to apply assignments",
-            details: assignError.message,
+            error: 'Schedule generated but failed to apply assignments',
+            details: (assignError as Error).message,
           });
         }
       }
@@ -53,14 +55,14 @@ export async function autogenerateSchedule(req: Request, res: Response) {
       return res.status(200).json(response.data);
     } else {
       return res.status(400).json({
-        error: "Scheduler failed to generate schedule",
+        error: 'Scheduler failed to generate schedule',
         details: response.data,
       });
     }
-  } catch (error: any) {
+  } catch (error) {
     return res.status(500).json({
       error:
-        error?.response?.data?.detail || "Failed to auto-generate schedule",
+        error?.response?.data?.detail || 'Failed to auto-generate schedule',
     });
   }
 }
