@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import authRoutes from './routes/auth.routes';
 import shiftRoutes from './routes/shift.routes';
 import rosterRoutes from './routes/roster.routes';
@@ -8,8 +9,14 @@ import userRoutes from './routes/user.routes';
 const app = express();
 const port = process.env.PORT || 3080;
 
-app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:3000' }));
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+    credentials: true,
+  }),
+);
 app.use(express.json());
+app.use(cookieParser() as any);
 
 app.get('/', (_, res) => res.send('Hello world!'));
 app.use('/auth', authRoutes);

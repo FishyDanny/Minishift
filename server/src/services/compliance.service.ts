@@ -49,10 +49,10 @@ export class ComplianceService {
     // check shifts on consecutive days have >= 10 hours in between
 
     // check the day before and after newShift
-    const prevShift: Shift = existingShifts
+    const prevShift: Shift | undefined = existingShifts
       .filter((s) => new Date(s.time_end).getTime() <= newStart.getTime())
       .pop();
-    const nextShift: Shift = existingShifts.find(
+    const nextShift: Shift | undefined = existingShifts.find(
       (s) => new Date(s.time_start).getTime() >= newEnd.getTime(),
     );
 
