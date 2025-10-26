@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import {
   Container,
   Typography,
@@ -11,12 +12,9 @@ import {
   Avatar,
   Stack,
 } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import PersonIcon from '@mui/icons-material/Person';
-import EmailIcon from '@mui/icons-material/Email';
-import BusinessIcon from '@mui/icons-material/Business';
-import WorkIcon from '@mui/icons-material/Work';
-import { getUser } from '../helpers/session';
+import { ExpandMore, Person, Email, Business, Work } from '@mui/icons-material';
+
+import { getUser } from '../utils/sessionUtils';
 import ShiftCalendar from '../components/ShiftCalendar';
 
 export default function Dashboard() {
@@ -31,37 +29,29 @@ export default function Dashboard() {
   if (!u) return null;
 
   return (
-    <Container sx={{ py: 6 }}>
-      <Typography variant="h4" gutterBottom>
-        Dashboard
-      </Typography>
-
+    <Container sx={{ py: 2 }}>
       {/* Profile Details Section */}
       <Accordion
         sx={{
-          mb: 4,
           borderRadius: 2,
           boxShadow: 3,
           '&:before': { display: 'none' },
         }}
       >
         <AccordionSummary
-          expandIcon={<ExpandMoreIcon />}
+          expandIcon={<ExpandMore />}
           sx={{
             backgroundColor: '#f5f5f5',
-            borderRadius: '8px 8px 0 0',
           }}
         >
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
-            Profile Details
-          </Typography>
+          <Typography variant="h6">My Profile</Typography>
         </AccordionSummary>
 
         <AccordionDetails>
           <Stack spacing={2} alignItems="flex-start">
             <Box display="flex" alignItems="center" gap={2}>
               <Avatar sx={{ bgcolor: 'primary.main' }}>
-                <PersonIcon />
+                <Person />
               </Avatar>
               <Box>
                 <Typography variant="subtitle1" fontWeight="bold">
@@ -74,17 +64,17 @@ export default function Dashboard() {
             </Box>
 
             <Box display="flex" alignItems="center" gap={1.5}>
-              <EmailIcon color="action" />
+              <Email color="action" />
               <Typography>{u.email}</Typography>
             </Box>
 
             <Box display="flex" alignItems="center" gap={1.5}>
-              <BusinessIcon color="action" />
+              <Business color="action" />
               <Typography>{u.company_name}</Typography>
             </Box>
 
             <Box display="flex" alignItems="center" gap={1.5}>
-              <WorkIcon color="action" />
+              <Work color="action" />
               <Typography sx={{ textTransform: 'capitalize' }}>
                 {u.role}
               </Typography>
@@ -93,9 +83,9 @@ export default function Dashboard() {
         </AccordionDetails>
       </Accordion>
 
-      <Divider sx={{ my: 4 }} />
+      <Divider sx={{ my: 2 }} />
 
-      <Typography variant="h5" gutterBottom sx={{ mb: 3 }}>
+      <Typography variant="h5" gutterBottom sx={{ mb: 1 }}>
         Shift Calendar
       </Typography>
       <ShiftCalendar />

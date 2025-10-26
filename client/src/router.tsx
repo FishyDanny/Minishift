@@ -1,4 +1,3 @@
-// src/router.tsx
 import type { JSX } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import App from './App';
@@ -9,7 +8,8 @@ import Dashboard from './pages/Dashboard';
 import AssignShift from './pages/Sidebar/AssignShift';
 import ManageUsers from './pages/UserManagement';
 // import Shift from './pages/Sidebar/Shift';
-import { getUser } from './helpers/session';
+import Availability from './pages/Sidebar/Availability';
+import { getUser } from './utils/sessionUtils';
 
 // not logged in users get redirected to home
 // - for routes we only want logged in users to be able to reach
@@ -66,10 +66,18 @@ export const router = createBrowserRouter([
       },
       // { path: '/shifts', element: <ProtectedRoute><Shift /></ProtectedRoute>},
       {
-        path: '/assignshifts',
+        path: '/assign-shifts',
         element: (
           <ProtectedRoute>
             <AssignShift />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/availability',
+        element: (
+          <ProtectedRoute>
+            <Availability />
           </ProtectedRoute>
         ),
       },

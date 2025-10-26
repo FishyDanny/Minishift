@@ -1,8 +1,9 @@
-import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getUser } from '../helpers/session';
+
+import { Container, Typography } from '@mui/material';
+
+import { getUser } from '../utils/sessionUtils';
 
 export default function Home() {
   const navigate = useNavigate();

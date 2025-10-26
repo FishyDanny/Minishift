@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import axios from 'axios';
+
 import {
   Box,
   Button,
@@ -12,9 +14,9 @@ import {
   Container,
   Alert,
 } from '@mui/material';
-import axios from 'axios';
+
 import { BACKEND_URL } from '../config';
-import { getUser } from '../helpers/session';
+import { getUser } from '../utils/sessionUtils';
 
 export default function Register() {
   const navigate = useNavigate();
