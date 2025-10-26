@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+
 import {
   Container,
   Typography,
@@ -12,19 +14,14 @@ import {
   MenuItem,
   Paper,
 } from '@mui/material';
-import axios from 'axios';
-import { BACKEND_URL } from '../config';
-import { getUser } from '../helpers/session';
 
-interface Employee {
-  id: string;
-  first_name: string;
-  last_name: string;
-  role: string;
-  employment_type: string;
-  company_id: string;
-  created_at: string;
-}
+import { BACKEND_URL } from '../config';
+import { getUser } from '../utils/sessionUtils';
+import { Employee, Role } from '@shared/types/user.types';
+
+// can u change the below code to use the Role enum imported
+// something like --> const roleArray: Role[] = Object.values(Role);
+// but you might have to change the backend depending on what you named different things
 const ROLES = ['employee', 'team_leader', 'manager', 'admin'];
 
 export default function ManageUsers() {
@@ -46,11 +43,11 @@ export default function ManageUsers() {
 
   useEffect(() => {
     if (!u) navigate('/', { replace: true });
-    if (u?.role !== 'admin') navigate('/dashboard', { replace: true });
+    if (u?.role !== Role.Admin) navigate('/dashboard', { replace: true });
   }, [u, navigate]);
 
   useEffect(() => {
-    if (u?.role === 'admin') {
+    if (u?.role === Role.Admin) {
       fetchEmployees();
     }
   }, [u?.role]);
@@ -121,16 +118,16 @@ export default function ManageUsers() {
     }
   };
 
-  if (!u || u.role !== 'admin') return null;
+  if (!u || u.role !== Role.Admin) return null;
 
   return (
-    <Container sx={{ py: 6 }}>
-      <Typography variant="h4" gutterBottom>
+    <Container sx={{ py: 2 }}>
+      <Typography variant="h4" sx={{ pb: 2 }}>
         Manage Users
       </Typography>
 
-      <Paper elevation={2} sx={{ p: 3, mb: 4 }}>
-        <Typography variant="h6" gutterBottom>
+      <Paper elevation={2} sx={{ py: 2, px: 3 }}>
+        <Typography variant="h6" sx={{ pb: 2 }}>
           Generate Invite Code
         </Typography>
 
@@ -172,8 +169,8 @@ export default function ManageUsers() {
 
       <Divider sx={{ my: 4 }} />
 
-      <Paper elevation={2} sx={{ p: 3 }}>
-        <Typography variant="h6" gutterBottom>
+      <Paper elevation={2} sx={{ py: 2, px: 3 }}>
+        <Typography variant="h6" sx={{ pb: 2 }}>
           Change Employee Role
         </Typography>
 

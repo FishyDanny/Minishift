@@ -1,7 +1,6 @@
 import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
-import { getUser } from '../helpers/session';
+
 import {
   AppBar,
   Toolbar,
@@ -12,27 +11,31 @@ import {
   Stack,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
+
+import { useAuth } from '../context/AuthContext';
+import { getUser } from '../utils/sessionUtils';
+
 export default function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, toggleSidebar] = useState(false);
-  const sidebarOptions = ['Shifts', 'Avaliabilities', 'Bidding', 'Trade'];
+  const sidebarOptions = ['Shifts', 'Availability', 'Bidding', 'Trade'];
   const sidebarManagerOptions = [
     'Shifts',
-    'Avaliabilities',
+    'Availability',
     'Bidding',
     'Trade',
-    'AssignShifts',
+    'Assign Shifts',
     'Data',
   ];
   const sideBarAdminOptions = [
     'Dashboard',
     'Shifts',
-    'Avaliabilities',
+    'Availability',
     'Bidding',
     'Trade',
-    'AssignShifts',
+    'Assign Shifts',
     'Data',
     'Manage Users',
   ];
@@ -58,19 +61,21 @@ export default function Header() {
               onClose={() => {
                 toggleSidebar(false);
               }}
-              sx={{ '& .MuiDrawer-paper': { width: '15vw' } }}
+              sx={{
+                '& .MuiDrawer-paper': {
+                  width: '15vw',
+                  minWidth: '150px',
+                  maxWidth: '250px',
+                },
+              }}
             >
               <Stack direction="column">
                 <Stack
                   direction="row"
                   sx={{
-                    py: 2,
-                    px: 3,
-                    mb: 1,
-                    borderBottom: '1px solid',
-                    borderColor: 'divider',
                     bgcolor: 'primary.main',
                     color: 'primary.contrastText',
+                    padding: 2,
                   }}
                 >
                   <MenuIcon
@@ -78,7 +83,7 @@ export default function Header() {
                     color="inherit"
                     onClick={() => toggleSidebar(false)}
                   ></MenuIcon>
-                  <Typography sx={{ paddingLeft: 2 }} variant="h6">
+                  <Typography sx={{ marginX: 2 }} variant="h6">
                     Shiftopia
                   </Typography>
                 </Stack>
