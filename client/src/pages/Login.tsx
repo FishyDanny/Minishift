@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Container from '@mui/material/Container';
-import TextField from '@mui/material/TextField';
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import Stack from '@mui/material/Stack';
-import Alert from '@mui/material/Alert';
 import axios from 'axios';
+
+import {
+  Container,
+  Typography,
+  TextField,
+  Button,
+  Stack,
+  Alert,
+} from '@mui/material';
+
 import { BACKEND_URL } from '../config';
 import { useAuth } from '../context/AuthContext';
-import { getUser } from '../helpers/session';
+import { getUser } from '../utils/sessionUtils';
 
 export default function Login() {
   const navigate = useNavigate();
