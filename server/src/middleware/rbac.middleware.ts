@@ -1,13 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
-
-type Role = 'employee' | 'team_leader' | 'manager' | 'admin';
+import { Role } from '../../../shared/types/user.types';
 
 export function requireRole(...allowed: Role[]) {
-	return (req: Request, res: Response, next: NextFunction) => {
-		const role = req.user?.role as Role | undefined;
-		if (!role || !allowed.includes(role)) {
-			return res.status(403).json({ error: 'Forbidden' });
-		}
-		next();
-	};
+  return (req: Request, res: Response, next: NextFunction) => {
+    const role = req.user?.role as Role | undefined;
+    if (!role || !allowed.includes(role)) {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
+    next();
+  };
 }

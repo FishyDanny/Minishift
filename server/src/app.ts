@@ -16,6 +16,7 @@ app.use(
   }),
 );
 app.use(express.json());
+// eslint-disable-next-line
 app.use(cookieParser() as any);
 
 app.get('/', (_, res) => res.send('Hello world!'));

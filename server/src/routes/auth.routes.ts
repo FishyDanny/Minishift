@@ -8,12 +8,18 @@ import {
 } from '../controllers/auth.controller';
 import { requireAuth } from '../middleware/auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
+import { Role } from '../../../shared/types/user.types';
 
 const router = express.Router();
 
 router.post('/register', register);
 router.post('/login', login);
-router.post('/generate-code', requireAuth, requireRole('admin'), generateInviteCode);
+router.post(
+  '/generate-code',
+  requireAuth,
+  requireRole(Role.Admin),
+  generateInviteCode,
+);
 router.post('/profile', requireAuth, getProfile);
 router.get('/getAssignableUsers', requireAuth, getAssignableUsers);
 
