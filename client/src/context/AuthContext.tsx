@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { getUser, setUser, type SessionUser } from '../helpers/session';
+import { getUser, setUser, type SessionUser } from '../utils/sessionUtils';
 
 type AuthContextType = {
   user: SessionUser | null;
