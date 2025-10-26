@@ -46,7 +46,7 @@ export async function login(req: Request, res: Response) {
     }
 
     // return minimal info; token lives in HttpOnly cookie
-  return res.json({ user: { id: data.user?.id, email: data.user?.email } });
+    return res.json({ user: { id: data.user?.id, email: data.user?.email } });
   } catch (error: unknown) {
     const message =
       error instanceof Error ? error.message : 'An unexpected error occurred';
