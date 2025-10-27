@@ -5,7 +5,10 @@ import {
   createShift,
   assignShift,
 } from '../data-access/shift.repository';
-import { ShiftSubset } from '../../../shared/types/shift.types';
+import {
+  ShiftSubset,
+  ShiftAssignment,
+} from '../../../shared/types/shift.types';
 
 export class ShiftService {
   static async getShiftsByEmployee(employeeId: string): Promise<Shift[]> {
@@ -166,25 +169,29 @@ export class ShiftService {
     company_id: string,
     month: number,
     year: number,
-  ): Promise<ShiftSubset[]> {
-    // Calculate start and end dates for the month
-    const startDate = new Date(year, month - 1, 1).toISOString();
-    const endDate = new Date(year, month, 0, 23, 59, 59).toISOString();
+  ) {
+    // Calculate start and end dates for the month in ISO format
+    const startDate = new Date(Date.UTC(year, month - 1, 1));
+    const endDate = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
+
+    // Convert to ISO strings for Supabase query
+    const startISO = startDate.toISOString(); // Unsure why but ISO helps here and doesn't break things
+    const endISO = endDate.toISOString();
 
     const { data, error } = await supabase
       .from('shifts')
       .select('id, time_start, time_end, location, role_tag, status')
       .eq('company_id', company_id)
       .is('employee_id', null) // Only unassigned shifts
-      .gte('time_start', startDate)
-      .lte('time_start', endDate)
+      .gte('time_start', startISO)
+      .lte('time_start', endISO)
       .order('time_start', { ascending: true });
 
     if (error) {
       throw new Error(`Failed to fetch unassigned shifts: ${error.message}`);
     }
 
-    // Transform to format expected by Python scheduler
+    // Return shifts without converting dates (keep as ISO strings)
     return (data || []).map((shift) => ({
       id: shift.id,
       start: shift.time_start,
@@ -221,6 +228,59 @@ export class ShiftService {
       throw new Error(
         `Failed to bulk assign shifts: ${(error as Error).message}`,
       );
+    }
+  }
+
+  /**
+   * Get existing assigned shifts for scheduling
+   * Includes shifts from the current month and adjacent months (for rest period checking)
+   */
+  static async getExistingShiftsForScheduling(
+    company_id: string,
+    month: number,
+    year: number,
+  ): Promise<ShiftAssignment[]> {
+    try {
+      // Step 1: Get ALL assigned shifts for the company
+      const { data: allAssignedShifts, error } = await supabase
+        .from('shifts')
+        .select('id, employee_id, time_start, time_end')
+        .eq('company_id', company_id)
+        .not('employee_id', 'is', null); // Only assigned shifts
+
+      if (error) {
+        console.error('Supabase error fetching shifts:', error);
+        return [];
+      }
+
+      // Step 2: Check if we got any data at all
+      if (!allAssignedShifts || allAssignedShifts.length === 0) {
+        // This is expected on first run
+        return [];
+      }
+
+      // Step 3: Filter to relevant date range
+      const startDate = new Date(year, month - 1, 0, 0, 0, 0); // Last day of previous month
+      const endDate = new Date(year, month, 1, 23, 59, 59); // First day of next month (end of day)
+
+      const relevantShifts = allAssignedShifts.filter((shift) => {
+        const shiftDate = new Date(shift.time_start);
+        return shiftDate >= startDate && shiftDate <= endDate;
+      });
+
+      // Step 4: Transform to expected format
+      return relevantShifts.map((shift) => ({
+        id: shift.id,
+        employee_id: shift.employee_id,
+        start: shift.time_start,
+        end: shift.time_end,
+      }));
+    } catch (error) {
+      console.error(
+        'Unexpected error in getExistingShiftsForScheduling:',
+        error,
+      );
+      return [];
     }
   }
 }

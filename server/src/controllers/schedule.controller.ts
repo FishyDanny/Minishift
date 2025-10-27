@@ -8,7 +8,6 @@ export async function autogenerateSchedule(req: Request, res: Response) {
   try {
     const { company_id, month, year, shifts, availabilities } = req.body;
 
-    // Validate required fields
     if (!company_id || !month || !year || !shifts || !availabilities) {
       return res.status(400).json({
         error:
@@ -16,7 +15,15 @@ export async function autogenerateSchedule(req: Request, res: Response) {
       });
     }
 
-    // Call the Python scheduler
+    // Fetch existing assigned shifts from the end of previous month and start of next month
+    // to check rest period constraints across month boundaries
+    const existingShifts = await ShiftService.getExistingShiftsForScheduling(
+      company_id,
+      month,
+      year,
+    );
+
+    // Call the Python scheduler with existing shifts
     const response = await axios.post(
       `${SCHEDULER_URL}/api/scheduler/generate-schedule`,
       {
@@ -25,13 +32,14 @@ export async function autogenerateSchedule(req: Request, res: Response) {
         year,
         shifts,
         availabilities,
+        existing_shifts: existingShifts,
       },
     );
 
     if (response.data.success) {
       const schedulerResult = response.data.data;
       const scheduledShifts = schedulerResult.scheduled_shifts || [];
-      // Apply the assignments to the database
+
       if (scheduledShifts.length > 0) {
         const assignments = scheduledShifts.map(
           (shift: { shift_id: number; employee_id: string }) => ({
@@ -40,11 +48,13 @@ export async function autogenerateSchedule(req: Request, res: Response) {
           }),
         );
 
-        // Call the service directly instead of making an HTTP request
         try {
           await ShiftService.bulkAssignShifts(assignments);
         } catch (assignError: unknown) {
-          console.error('Error applying shift assignments:', assignError);
+          console.error(
+            'Error applying shift assignments:',
+            (assignError as Error).message,
+          );
           return res.status(500).json({
             error: 'Schedule generated but failed to apply assignments',
             details: (assignError as Error).message,
@@ -59,17 +69,10 @@ export async function autogenerateSchedule(req: Request, res: Response) {
         details: response.data,
       });
     }
-  } catch (error) {
-    if (error && typeof error === 'object' && 'response' in error) {
-      const errResponse = (error as { response: { data: { detail?: string } } })
-        .response;
-      return res.status(500).json({
-        error: errResponse.data?.detail || 'Failed to auto-generate schedule',
-      });
-    }
-
+  } catch (error: unknown) {
+    console.error('Error auto-generating schedule:', (error as Error).message);
     return res.status(500).json({
-      error: 'Failed to auto-generate schedule',
+      error: (error as Error).message,
     });
   }
 }
