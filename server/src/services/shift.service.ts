@@ -5,6 +5,7 @@ import {
   createShift,
   assignShift,
 } from '../data-access/shift.repository';
+import { ShiftSubset } from '../../../shared/types/shift.types';
 
 export class ShiftService {
   static async getShiftsByEmployee(employeeId: string): Promise<Shift[]> {
@@ -165,7 +166,7 @@ export class ShiftService {
     company_id: string,
     month: number,
     year: number,
-  ): Promise<Shift[]> {
+  ): Promise<ShiftSubset[]> {
     // Calculate start and end dates for the month
     const startDate = new Date(year, month - 1, 1).toISOString();
     const endDate = new Date(year, month, 0, 23, 59, 59).toISOString();

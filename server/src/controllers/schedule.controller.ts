@@ -60,9 +60,16 @@ export async function autogenerateSchedule(req: Request, res: Response) {
       });
     }
   } catch (error) {
+    if (error && typeof error === 'object' && 'response' in error) {
+      const errResponse = (error as { response: { data: { detail?: string } } })
+        .response;
+      return res.status(500).json({
+        error: errResponse.data?.detail || 'Failed to auto-generate schedule',
+      });
+    }
+
     return res.status(500).json({
-      error:
-        error?.response?.data?.detail || 'Failed to auto-generate schedule',
+      error: 'Failed to auto-generate schedule',
     });
   }
 }
