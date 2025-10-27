@@ -37,3 +37,10 @@ export interface ShiftSubset {
   start: string;
   end: string;
 }
+
+export interface ShiftAssignment {
+  id: number;
+  employee_id: string;
+  start: Date;
+  end: Date;
+}

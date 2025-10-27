@@ -1,13 +1,15 @@
 """
 Shift rostering solver using Google OR-Tools CP-SAT
 ---------------------------------------------------
-Assigns workers to shifts for the month based on availability and labour law constraints:
-- Max daily hours
-- Max monthly hours
-- Minimum rest hours (applies only when shifts cross days)
+Assigns workers to shifts for the month based on constraints:
+- (1) Each shift must be assigned to at most one worker
+- (2) Workers can only be assigned to shifts they are available for
+- (3) Workers cannot exceed daily and monthly hour limits
+- (4) Minimum rest periods between shifts on consecutive days
+- (5) No overlapping shifts for the same worker
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from collections import defaultdict
 from ortools.sat.python import cp_model
 import itertools
@@ -26,7 +28,7 @@ class ShiftAutoScheduler:
     MAX_MONTHLY_MINS = LABOUR_LAW_CONFIG["maxMonthlyHours"] * 60
     MIN_REST_MINS = LABOUR_LAW_CONFIG["minRestHours"] * 60
     
-    def __init__(self, company_id: str, month: int, year: int):
+    def __init__(self, company_id: str, month: int, year: int, existing_shifts: List[Dict] = None):
         """
         Initialize the scheduler for a specific company and month
         
@@ -34,12 +36,14 @@ class ShiftAutoScheduler:
             company_id: The company identifier
             month: Month number (1-12)
             year: Year
+            existing_shifts: Optional list of already-assigned shifts from adjacent months for rest period checks
         """
         self.company_id = company_id
         self.month = month
         self.year = year
         self.model = None
         self.assign = None
+        self.existing_shifts = existing_shifts or []
         
         # Calculate the date range for this month
         self.month_start = datetime(year, month, 1)
@@ -47,10 +51,9 @@ class ShiftAutoScheduler:
         self.month_end = datetime(year, month, last_day, 23, 59, 59)
     
     def _make_naive(self, dt: datetime) -> datetime:
-        """Convert timezone-aware datetime to naive datetime (UTC)"""
+        """Convert timezone-aware datetime to naive UTC datetime."""
         if dt.tzinfo is not None:
-            # Convert to UTC and remove timezone info
-            return dt.replace(tzinfo=None)
+            return dt.astimezone(timezone.utc).replace(tzinfo=None)
         return dt
     
     def _is_in_month(self, dt: datetime) -> bool:
@@ -73,15 +76,17 @@ class ShiftAutoScheduler:
         Returns:
             Filtered and processed list of shifts
         """
-
-        # Ensures all shifts have datetime objects
+        # Ensures all shifts have datetime objects and make them naive
         for s in shifts:
             if isinstance(s["start"], str):
                 s["start"] = datetime.fromisoformat(s["start"].replace('Z', '+00:00'))
             if isinstance(s["end"], str):
                 s["end"] = datetime.fromisoformat(s["end"].replace('Z', '+00:00'))
+            
+            s["start"] = self._make_naive(s["start"])
+            s["end"] = self._make_naive(s["end"])
         
-        # Filter shifts by month
+        # Filter shifts by month (now they're all naive)
         filtered_shifts = self._filter_shifts_by_month(shifts)
         
         # Calculate duration in minutes
@@ -93,33 +98,43 @@ class ShiftAutoScheduler:
     def _create_model(
         self,
         shifts: List[Dict],
-        availabilities: Dict[int, List[Tuple[datetime, datetime]]]
+        availabilities: Dict[str, List[Tuple[datetime, datetime]]],
+        employee_ids: List[str]
     ) -> Tuple[cp_model.CpModel, Dict]:
         """
         Create the CP-SAT model with all constraints
         
         Args:
             shifts: List of shift dictionaries
-            availabilities: Dict mapping worker_id to list of (start, end) tuples
+            availabilities: Dict mapping employee_id (UUID) to list of (start, end) tuples
+            employee_ids: Ordered list of employee IDs (index = worker index)
         
         Returns:
             Tuple of (model, assignment_variables)
         """
         model = cp_model.CpModel()
-        num_workers = len(availabilities)
+        num_workers = len(employee_ids)
         num_shifts = len(shifts)
+
+        availabilities_naive = {}
+        for emp_id, avail_list in availabilities.items():
+            availabilities_naive[emp_id] = [
+                (self._make_naive(a_start), self._make_naive(a_end))
+                for (a_start, a_end) in avail_list
+            ]
         
-        # Decision variables: assign[(worker_id, shift_idx)]
+        # Decision variables: assign[(worker_index, shift_idx)]
         assign = {}
         for w in range(num_workers):
+            employee_id = employee_ids[w]
             for s in range(num_shifts):
                 shift_start = shifts[s]["start"]
-                shift_end = shifts[s]["end"]
+                shift_end = shifts[s]["end"]  
                 
                 # Check if worker is available for this shift
                 available = any(
                     a_start <= shift_start and a_end >= shift_end
-                    for (a_start, a_end) in availabilities.get(w, [])
+                    for (a_start, a_end) in availabilities_naive.get(employee_id, [])
                 )
                 
                 if available:
@@ -128,11 +143,11 @@ class ShiftAutoScheduler:
                     # Worker not available - force to 0
                     assign[(w, s)] = model.NewConstant(0)
         
-        # Constraint 1: Each shift can have at most one worker - allows for unfilled shifts
+        # Constraint 1: Each shift can have at most one worker
         for s in range(num_shifts):
             model.Add(sum(assign[(w, s)] for w in range(num_workers)) <= 1)
         
-        # Constraint 2: Daily hour limits
+        # Constraint 2: Daily hour limits (12 hours per day)
         for w in range(num_workers):
             days_in_shifts = set(s["start"].date() for s in shifts)
             
@@ -144,7 +159,7 @@ class ShiftAutoScheduler:
                 )
                 model.Add(daily_minutes <= self.MAX_DAILY_MINS)
         
-        # Constraint 3: Monthly hour limits
+        # Constraint 3: Monthly hour limits (152 hours per month)
         for w in range(num_workers):
             monthly_minutes = sum(
                 assign[(w, s_idx)] * shifts[s_idx]["duration_mins"]
@@ -166,6 +181,66 @@ class ShiftAutoScheduler:
                     if rest_mins < self.MIN_REST_MINS:
                         model.Add(assign[(w, s1)] + assign[(w, s2)] <= 1)
         
+        # Constraint 5: No overlapping shifts for the same worker
+        for w in range(num_workers):
+            for s1 in range(num_shifts):
+                for s2 in range(s1 + 1, num_shifts):
+                    shift1_start = shifts[s1]["start"]
+                    shift1_end = shifts[s1]["end"]
+                    shift2_start = shifts[s2]["start"]
+                    shift2_end = shifts[s2]["end"]
+                    
+                    # Check if shifts overlap (including same time)
+                    # Shifts overlap if: start1 < end2 AND start2 < end1
+                    if shift1_start < shift2_end and shift2_start < shift1_end:
+                        model.Add(assign[(w, s1)] + assign[(w, s2)] <= 1)
+        
+        # Constraint 6: Rest period and overlap check with existing shifts
+        # Check rest periods and overlaps between existing shifts and new shifts being scheduled
+        for existing_shift in self.existing_shifts:
+            employee_id = existing_shift.get("employee_id")
+            try:
+                w = employee_ids.index(employee_id)
+            except ValueError:
+                continue
+            
+            existing_start = existing_shift["start"]
+            existing_end = existing_shift["end"]
+            
+            # Parse existing shift times
+            if isinstance(existing_start, str):
+                existing_start = datetime.fromisoformat(existing_start.replace('Z', '+00:00'))
+            if isinstance(existing_end, str):
+                existing_end = datetime.fromisoformat(existing_end.replace('Z', '+00:00'))
+            
+            existing_start = self._make_naive(existing_start)
+            existing_end = self._make_naive(existing_end)
+            
+            # Check against all new shifts
+            for s_idx in range(num_shifts):
+                new_shift_start = shifts[s_idx]["start"]
+                new_shift_end = shifts[s_idx]["end"]
+                
+                # Check 1: Overlap detection - prevent assignment if overlapping
+                if existing_start < new_shift_end and new_shift_start < existing_end:
+                    model.Add(assign[(w, s_idx)] == 0)
+                    continue
+                
+                # Check 2: Rest period (only if shifts don't overlap and are on different days)
+                if new_shift_start > existing_end:
+                    if new_shift_start.date() != existing_end.date():
+                        rest_mins = int((new_shift_start - existing_end).total_seconds() / 60)
+                        if rest_mins < self.MIN_REST_MINS:
+                            model.Add(assign[(w, s_idx)] == 0)
+                
+                # If existing shift starts after new shift ends
+                elif existing_start > new_shift_end:
+                    # Only apply rest constraint if they're on different days
+                    if existing_start.date() != new_shift_end.date():
+                        rest_mins = int((existing_start - new_shift_end).total_seconds() / 60)
+                        if rest_mins < self.MIN_REST_MINS:
+                            model.Add(assign[(w, s_idx)] == 0)
+
         # Objective: Maximize total number of assigned shifts. Does not guarantee fairness
         total_assigned = sum(
             assign[(w, s)]
@@ -179,7 +254,7 @@ class ShiftAutoScheduler:
     def generate_schedule(
         self,
         shifts: List[Dict],
-        availabilities: Dict[int, List[Tuple[datetime, datetime]]],
+        availabilities: Dict[str, List[Tuple[datetime, datetime]]],
         max_solve_time_seconds: int = 10
     ) -> Dict:
         """
@@ -187,7 +262,7 @@ class ShiftAutoScheduler:
         
         Args:
             shifts: List of shift dicts with 'id', 'start', 'end'
-            availabilities: Dict mapping worker_id to availability windows
+            availabilities: Dict mapping employee_id (UUID) to availability windows
             max_solve_time_seconds: Maximum time for solver (default: 10s)
         
         Returns:
@@ -208,15 +283,28 @@ class ShiftAutoScheduler:
                 }
             }
         
+        # Create ordered list of employee IDs (index becomes worker index)
+        employee_ids = list(availabilities.keys())
+        
         # Create and solve the model
-        self.model, self.assign = self._create_model(processed_shifts, availabilities)
+        self.model, self.assign = self._create_model(
+            processed_shifts, 
+            availabilities, 
+            employee_ids
+        )
         
         solver = cp_model.CpSolver()
         solver.parameters.max_time_in_seconds = max_solve_time_seconds
         status = solver.Solve(self.model)
         
         if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            return self._extract_solution(processed_shifts, availabilities, solver, status)
+            return self._extract_solution(
+                processed_shifts, 
+                availabilities, 
+                solver, 
+                status,
+                employee_ids
+            )
         else:
             return {
                 "status": "infeasible",
@@ -234,7 +322,8 @@ class ShiftAutoScheduler:
         shifts: List[Dict],
         availabilities: Dict,
         solver: cp_model.CpSolver,
-        status: int
+        status: int,
+        employee_ids: List[str]
     ) -> Dict:
         """
         Extract the solution from the solver
@@ -244,6 +333,7 @@ class ShiftAutoScheduler:
             availabilities: Worker availabilities
             solver: The CP-SAT solver with solution
             status: Solution status
+            employee_ids: Ordered list of employee IDs (index = worker index)
         
         Returns:
             Dict with scheduled shifts and statistics
@@ -264,9 +354,10 @@ class ShiftAutoScheduler:
                     break
             
             if assigned_worker is not None:
+                employee_id = employee_ids[assigned_worker]
                 scheduled_shifts.append({
                     "shift_id": shift["id"],
-                    "worker_id": assigned_worker,
+                    "employee_id": employee_id,
                     "start": shift["start"].isoformat(),
                     "end": shift["end"].isoformat(),
                     "duration_mins": shift["duration_mins"],
@@ -278,10 +369,10 @@ class ShiftAutoScheduler:
                     "end": shift["end"].isoformat(),
                 })
         
-        # Calculate worker statistics
+        # Calculate worker statistics (use employee IDs)
         worker_hours = defaultdict(int)
         for assigned_shift in scheduled_shifts:
-            worker_hours[assigned_shift["worker_id"]] += assigned_shift["duration_mins"]
+            worker_hours[assigned_shift["employee_id"]] += assigned_shift["duration_mins"]
         
         return {
             "status": "optimal" if status == cp_model.OPTIMAL else "feasible",
@@ -295,6 +386,6 @@ class ShiftAutoScheduler:
                 "total_shifts_scheduled": len(scheduled_shifts),
                 "unassigned_shifts": len(unassigned_shifts),
                 "workers_used": len(worker_hours),
-                "worker_hours": {w: mins // 60 for w, mins in worker_hours.items()},
+                "worker_hours": {emp_id: mins // 60 for emp_id, mins in worker_hours.items()},
             }
         }
