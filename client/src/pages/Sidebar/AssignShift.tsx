@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-
 import {
   DialogContent,
   DialogTitle,
@@ -35,6 +34,7 @@ import {
 } from '@mui/icons-material';
 import { BACKEND_URL } from '../../config';
 import { getUser } from '../../utils/sessionUtils';
+import { colors } from '../../theme/colors';
 // import { Shift } from '../../../../shared/types/shift.types';
 
 type ViewMode = '1d' | '3d' | '7d' | '1m';
@@ -608,7 +608,7 @@ export default function RosterScheduler() {
             <IconButton
               onClick={goToToday}
               size="small"
-              sx={{ color: '#3B82F6' }}
+              sx={{ color: colors.light.primary }}
             >
               <CalendarToday />
             </IconButton>
@@ -617,7 +617,10 @@ export default function RosterScheduler() {
             </IconButton>
           </Box>
 
-          <Typography variant="h5" sx={{ fontWeight: 600, color: '#1E293B' }}>
+          <Typography
+            variant="h5"
+            sx={{ fontWeight: 600, color: colors.light.heading }}
+          >
             {formatDisplayDate(currentDisplayDate)}
           </Typography>
         </Box>
@@ -635,8 +638,8 @@ export default function RosterScheduler() {
             onClick={handleAutoSchedule}
             disabled={autoScheduleLoading}
             sx={{
-              bgcolor: '#3B82F6',
-              '&:hover': { bgcolor: '#2563EB' },
+              bgcolor: colors.light.primary,
+              '&:hover': { bgcolor: colors.light.primaryHover },
               textTransform: 'none',
               fontWeight: 600,
             }}
@@ -658,8 +661,11 @@ export default function RosterScheduler() {
             <Card
               key={dateStr}
               sx={{
-                border: today ? '2px solid #3B82F6' : '1px solid #E5E7EB',
-                bgcolor: today ? '#EFF6FF' : '#FFFFFF',
+                border: today ? '2px solid' : '1px solid',
+                borderColor: today
+                  ? colors.light.primary
+                  : colors.light.background,
+                bgcolor: today ? colors.light.divider : colors.light.background,
               }}
             >
               <CardContent>
@@ -677,7 +683,7 @@ export default function RosterScheduler() {
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Typography
                       variant="h6"
-                      sx={{ fontWeight: 600, color: '#1E293B' }}
+                      sx={{ fontWeight: 600, color: colors.light.heading }}
                     >
                       {date.toLocaleDateString('en-US', {
                         weekday: 'short',
@@ -689,13 +695,19 @@ export default function RosterScheduler() {
                       <Chip
                         label="Today"
                         size="small"
-                        sx={{ bgcolor: '#3B82F6', color: '#FFFFFF' }}
+                        sx={{
+                          bgcolor: colors.light.primary,
+                          color: colors.light.background,
+                        }}
                       />
                     )}
                     <Chip
                       label={`${rosters.length} rosters`}
                       size="small"
-                      sx={{ bgcolor: '#E5E7EB' }}
+                      sx={{
+                        bgcolor: colors.light.secondaryText,
+                        color: colors.light.background,
+                      }}
                     />
                   </Box>
 
@@ -710,12 +722,12 @@ export default function RosterScheduler() {
                           setIsRosterOpen(true);
                         }}
                         sx={{
-                          borderColor: '#3B82F6',
-                          color: '#3B82F6',
+                          borderColor: colors.light.primary,
+                          color: colors.light.heading,
                           textTransform: 'none',
                           '&:hover': {
-                            borderColor: '#2563EB',
-                            bgcolor: '#EFF6FF',
+                            borderColor: colors.light.primary,
+                            bgcolor: colors.light.primaryHover,
                           },
                         }}
                       >
@@ -744,9 +756,10 @@ export default function RosterScheduler() {
                         key={roster.id}
                         sx={{
                           p: 2,
-                          bgcolor: '#F9FAFB',
+                          bgcolor: colors.light.surface,
                           borderRadius: 2,
-                          border: '1px solid #E5E7EB',
+                          border: '1px solid',
+                          borderColor: colors.light.divider,
                         }}
                       >
                         <Box
@@ -759,7 +772,10 @@ export default function RosterScheduler() {
                         >
                           <Typography
                             variant="h6"
-                            sx={{ fontWeight: 600, color: '#1E293B' }}
+                            sx={{
+                              fontWeight: 600,
+                              color: colors.light.heading,
+                            }}
                           >
                             {roster.roster_name}
                           </Typography>
@@ -772,9 +788,9 @@ export default function RosterScheduler() {
                               setIsShiftOpen(true);
                             }}
                             sx={{
-                              bgcolor: '#3B82F6',
+                              bgcolor: colors.light.primary,
                               textTransform: 'none',
-                              '&:hover': { bgcolor: '#2563EB' },
+                              '&:hover': { bgcolor: colors.light.primaryHover },
                             }}
                           >
                             Create Shift
@@ -791,7 +807,7 @@ export default function RosterScheduler() {
                           {roster.shifts.length === 0 ? (
                             <Typography
                               sx={{
-                                color: '#6B7280',
+                                color: colors.warning,
                                 fontStyle: 'italic',
                                 py: 2,
                                 textAlign: 'center',
@@ -813,12 +829,12 @@ export default function RosterScheduler() {
                                   p: 2,
                                   bgcolor:
                                     shift.assigned === 'Unassigned'
-                                      ? '#FEF3C7'
-                                      : '#D1FAE5',
+                                      ? colors.shift.unassigned.bg
+                                      : colors.shift.assigned.bg,
                                   border: `2px solid ${
                                     shift.assigned === 'Unassigned'
-                                      ? '#F59E0B'
-                                      : '#10B981'
+                                      ? colors.shift.unassigned.border
+                                      : colors.shift.assigned.border
                                   }`,
                                   borderRadius: 1,
                                   cursor: 'pointer',
@@ -828,8 +844,8 @@ export default function RosterScheduler() {
                                   '&:hover': {
                                     bgcolor:
                                       shift.assigned === 'Unassigned'
-                                        ? '#FDE68A'
-                                        : '#A7F3D0',
+                                        ? colors.shift.unassigned.bgHover
+                                        : colors.shift.assigned.bgHover,
                                   },
                                 }}
                               >
@@ -848,13 +864,16 @@ export default function RosterScheduler() {
                                     }
                                     size="small"
                                     sx={{
-                                      bgcolor: '#1E293B',
-                                      color: '#FFFFFF',
+                                      bgcolor: colors.light.heading,
+                                      color: colors.light.background,
                                       fontWeight: 600,
                                     }}
                                   />
                                   <Typography
-                                    sx={{ fontWeight: 600, color: '#1E293B' }}
+                                    sx={{
+                                      fontWeight: 600,
+                                      color: colors.light.heading,
+                                    }}
                                   >
                                     {shift.start_time} - {shift.end_time}
                                   </Typography>
@@ -864,8 +883,8 @@ export default function RosterScheduler() {
                                     fontWeight: 600,
                                     color:
                                       shift.assigned === 'Unassigned'
-                                        ? '#EF4444'
-                                        : '#10B981',
+                                        ? colors.shift.unassigned.text
+                                        : colors.shift.assigned.text,
                                   }}
                                 >
                                   {shift.assigned}
@@ -880,7 +899,7 @@ export default function RosterScheduler() {
                     {rosters.length === 0 && (
                       <Typography
                         sx={{
-                          color: '#6B7280',
+                          color: colors.warning,
                           fontStyle: 'italic',
                           py: 3,
                           textAlign: 'center',
@@ -899,7 +918,7 @@ export default function RosterScheduler() {
 
       {/* Dialogs */}
       <Dialog open={isRosterOpen} onClose={() => setIsRosterOpen(false)}>
-        <DialogTitle sx={{ color: '#1E293B', fontWeight: 600 }}>
+        <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}>
           Create Roster
         </DialogTitle>
         <DialogContent>
@@ -918,7 +937,10 @@ export default function RosterScheduler() {
             <Button
               type="submit"
               variant="contained"
-              sx={{ bgcolor: '#3B82F6', '&:hover': { bgcolor: '#2563EB' } }}
+              sx={{
+                bgcolor: colors.light.primary,
+                '&:hover': { bgcolor: colors.light.primaryHover },
+              }}
             >
               Submit
             </Button>
@@ -927,7 +949,7 @@ export default function RosterScheduler() {
       </Dialog>
 
       <Dialog open={isShiftOpen} onClose={() => setIsShiftOpen(false)}>
-        <DialogTitle sx={{ color: '#1E293B', fontWeight: 600 }}>
+        <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}>
           Create Shift
         </DialogTitle>
         <DialogContent>
@@ -970,7 +992,10 @@ export default function RosterScheduler() {
             <Button
               type="submit"
               variant="contained"
-              sx={{ bgcolor: '#3B82F6', '&:hover': { bgcolor: '#2563EB' } }}
+              sx={{
+                bgcolor: colors.light.primary,
+                '&:hover': { bgcolor: colors.light.primaryHover },
+              }}
             >
               Submit
             </Button>
@@ -979,14 +1004,20 @@ export default function RosterScheduler() {
       </Dialog>
 
       <Dialog open={isAssignShift} onClose={() => setIsAssignShift(false)}>
-        <DialogTitle sx={{ color: '#1E293B', fontWeight: 600 }}>
+        <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}>
           Assign Shift
         </DialogTitle>
         <DialogContent>
           <Box
             component="form"
             onSubmit={handleAssignSubmit}
-            sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}
+            sx={{
+              display: 'flex',
+              minWidth: '200px',
+              flexDirection: 'column',
+              gap: 2,
+              pt: 1,
+            }}
           >
             <FormControl fullWidth>
               <InputLabel>Assign Worker</InputLabel>
@@ -1013,7 +1044,10 @@ export default function RosterScheduler() {
             <Button
               type="submit"
               variant="contained"
-              sx={{ bgcolor: '#3B82F6', '&:hover': { bgcolor: '#2563EB' } }}
+              sx={{
+                bgcolor: colors.light.primary,
+                '&:hover': { bgcolor: colors.light.primaryHover },
+              }}
             >
               Submit
             </Button>
