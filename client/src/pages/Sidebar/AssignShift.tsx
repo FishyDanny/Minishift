@@ -120,17 +120,17 @@ export default function AssignShift() {
   }
 
   async function getValidUsers(role: string) {
-    const users = await axios.get(`${BACKEND_URL}/auth/getAssignableUsers`, {
-      params: { role: role, companyId: user?.company_id },
-      headers: { 'x-employee-id': user?.id },
-    });
-    const validUsers = users.data.data;
-
     const assignArray: Option[] = [];
 
+    const users = await axios.get(`${BACKEND_URL}/auth/getAssignableUsers`, {
+    params: { role: [role], companyId: user?.company_id },
+    headers: { 'x-employee-id': user?.id },
+    });
+
+    const validUsers = users.data.data;
     validUsers.map((value: Profile) => {
-      const name = `${value.first_name} ${value.last_name}`;
-      assignArray.push({ label: name, value: value.id });
+        const name = `${value.first_name} ${value.last_name}`;
+        assignArray.push({ label: name, value: value.id });
     });
 
     setOptions(assignArray);
@@ -215,7 +215,7 @@ export default function AssignShift() {
       addRoster(tempMap);
     };
     changeRoster();
-  }, [date]);
+  }, [date, user]);
 
   const handleRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -296,7 +296,7 @@ export default function AssignShift() {
       user.id,
       user.company_id ?? '',
     );
-    // Create the shift in the backend.
+
     try {
       const res = await axios.post(`${BACKEND_URL}/shifts/create`, newShift, {
         headers: { 'x-employee-id': user.id },
@@ -359,7 +359,7 @@ export default function AssignShift() {
 
       if (newRoster) {
         const shift = newRoster.shifts.find(
-          (s: { shiftId: string }) => s.shiftId == userData.id,
+          (s: { shiftId: string }) => s.shiftId === userData.id,
         );
 
         if (shift) {
