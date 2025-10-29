@@ -1,4 +1,7 @@
-import { supabase } from '../utils/database';
+import {
+  getEmployeesByCompany,
+  getAvailabilitiesByEmployeesAndDateRange,
+} from '../data-access/availability.repository';
 
 export class AvailabilityService {
   /**
@@ -14,14 +17,7 @@ export class AvailabilityService {
     const endDate = new Date(year, month, 0, 23, 59, 59).toISOString();
 
     // First, get all employees in the company
-    const { data: employees, error: empError } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('company_id', company_id);
-
-    if (empError) {
-      throw new Error(`Failed to fetch employees: ${empError.message}`);
-    }
+    const employees = await getEmployeesByCompany(company_id as string);
 
     if (!employees || employees.length === 0) {
       return {};
@@ -30,17 +26,11 @@ export class AvailabilityService {
     const employeeIds = employees.map((e) => e.id);
 
     // Fetch availabilities for all employees in the month
-    // NOTE: You'll need to create an 'availabilities' table if you don't have one
-    const { data: availabilities, error: availError } = await supabase
-      .from('availabilities')
-      .select('employee_id, start, end')
-      .in('employee_id', employeeIds)
-      .gte('start', startDate)
-      .lte('start', endDate);
-
-    if (availError) {
-      throw new Error(`Failed to fetch availabilities: ${availError.message}`);
-    }
+    const availabilities = await getAvailabilitiesByEmployeesAndDateRange(
+      employeeIds,
+      startDate,
+      endDate,
+    );
 
     // Group by employee_id
     const result: Record<string, Array<{ start: string; end: string }>> = {};
