@@ -34,7 +34,7 @@ export class ShiftService {
     const start = new Date(shiftStart);
     const end = new Date(shiftEnd);
     let isOvernight = false;
-      // If it's an overnight shift change the date.
+    // If it's an overnight shift change the date.
     if (start.getHours() >= 12 && end.getHours() < 12) {
       isOvernight = true;
     }
