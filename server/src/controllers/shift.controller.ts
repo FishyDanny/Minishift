@@ -63,13 +63,13 @@ export async function createShift(req: Request, res: Response) {
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       return res.status(400).json({ error: 'Invalid date format' });
     }
-
-    if (end <= start) {
+    // If the start is greater than the end AND it's not an overnight shift sack.
+    if (end <= start && !(start.getHours() >= 12 && end.getHours() < 12)) {
       return res
         .status(400)
-        .json({ error: 'End time must be after start time' });
+        .json({ error: 'End time must be after start time unless its an overnight shift' });
     }
-
+    
     const shifts = await ShiftService.createShift(
       start_time as Date,
       end_time as Date,

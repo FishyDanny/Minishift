@@ -19,72 +19,13 @@ import {
   Alert,
 } from '@mui/material';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
+import {Shift, Roster, Profile, Option, Role} from '../../utils/assignShift';
 
 import { BACKEND_URL } from '../../config';
 import { getUser } from '../../utils/sessionUtils';
 // import { Shift } from '../../../../shared/types/shift.types';
 
 export default function AssignShift() {
-  class Shift {
-    start_time: string;
-    end_time: string;
-    role: Role;
-    rosterId: number;
-    creatorId: string;
-    companyId: string;
-    shiftId: number | null;
-    assigned?: string | null;
-    constructor(
-      start_time: string,
-      end_time: string,
-      role: Role,
-      rosterId: number,
-      creatorId: string,
-      companyId: string,
-      shiftId?: number | null,
-      assigned: string | null = null,
-    ) {
-      this.start_time = start_time;
-      this.end_time = end_time;
-      this.role = role;
-      this.rosterId = rosterId;
-      this.creatorId = creatorId;
-      this.companyId = companyId;
-      this.shiftId = shiftId ?? null;
-      this.assigned = assigned;
-    }
-  }
-
-  interface Roster {
-    id: number;
-    roster_name: string;
-    date: string;
-    shifts: [];
-    assigned: string | null;
-  }
-
-  interface Profile {
-    company_id: string;
-    created_at: string;
-    employment_type: string;
-    first_name: string;
-    id: string;
-    last_name: string;
-    role: string;
-  }
-
-  interface Option {
-    label: string;
-    value: string | number;
-  }
-
-  enum Role {
-    // eslint-disable-next-line no-unused-vars
-    TeamLeader = 'team_leader',
-    // eslint-disable-next-line no-unused-vars
-    TeamMember = 'employee',
-  }
-
   const currentDate = new Date();
   const rosterMap = new Map();
   const [date, changeDate] = useState(currentDate.toDateString());
@@ -104,9 +45,9 @@ export default function AssignShift() {
     type: 'success' | 'error';
     text: string;
   } | null>(null);
-  const user = getUser();
 
-  // Some backend to get shifts from roster --> get roster info from date and then from there go crazy.
+  const [user] = useState(getUser());
+
   function dateTomorrow(date: string) {
     const newDate = new Date(date);
     newDate.setDate(newDate.getDate() + 1);
@@ -131,6 +72,7 @@ export default function AssignShift() {
     validUsers.map((value: Profile) => {
         const name = `${value.first_name} ${value.last_name}`;
         assignArray.push({ label: name, value: value.id });
+        return 0;
     });
 
     setOptions(assignArray);
@@ -142,14 +84,14 @@ export default function AssignShift() {
         setMsg({ type: 'error', text: 'User not found. Please log in again.' });
         return;
       }
-
+      // Get the roster for the current date and company.
       const rosterRes = await axios.get(`${BACKEND_URL}/rosters/my-roster`, {
         params: { date: date, companyId: user.company_id },
         headers: { 'x-employee-id': user.id },
       });
       const res = rosterRes.data.data;
       const tempMap = new Map();
-
+      // Map all the rosters - Promise.all ensures it doesn't get sent out of sync - just bc some rosters are bigger than others.
       await Promise.all(
         res.map(async (data: Roster, index: number) => {
           const dataArray: Shift[] = await Promise.all(
@@ -182,6 +124,7 @@ export default function AssignShift() {
                   shiftData.roster_id,
                   shiftData.created_by,
                   shiftData.company_id,
+                  shiftData.is_overnight,
                   id,
                   assignedUser,
                 );
@@ -197,6 +140,7 @@ export default function AssignShift() {
                   shiftData.roster_id,
                   shiftData.created_by,
                   shiftData.company_id,
+                  shiftData.is_overnight,
                   id,
                   assignedUser,
                 );
@@ -273,9 +217,7 @@ export default function AssignShift() {
     }
 
     const tempMap = new Map(roster);
-
     const localMidnight = new Date(`${date} 00:00:00`);
-
     const dateString =
       localMidnight.getFullYear() +
       '-' +
@@ -295,6 +237,7 @@ export default function AssignShift() {
       shiftRoster,
       user.id,
       user.company_id ?? '',
+      false,
     );
 
     try {
@@ -315,6 +258,7 @@ export default function AssignShift() {
         shiftRoster,
         user.id,
         user.company_id ?? '',
+        res.data.data.is_overnight,
         res.data.data.id,
         'Unassigned',
       );
@@ -642,6 +586,7 @@ export default function AssignShift() {
                     item.assigned === 'Unassigned'
                       ? 'warning.light'
                       : 'success.light',
+                    ...(item.isOvernight ? {backgroundColor: '#111184 '} : {}),
                   borderRadius: '1vh',
                   alignItems: 'center',
                   width: '45vw',
@@ -651,20 +596,28 @@ export default function AssignShift() {
                   marginBottom: '1vh',
                   display: 'flex',
                   gap: '2vw',
-                  colour: 'black',
+                  colour:'black',
                 }}
               >
+
+                {item.isOvernight && <Typography
+                  variant="subtitle1"
+                  component="span"
+                  sx={{ fontWeight: 'bold', color: 'white' }}>
+                    Overnight Shift
+                  </Typography>}
+
                 <Typography
                   variant="subtitle1"
                   component="span"
-                  sx={{ fontWeight: 'bold', color: 'black' }}
+                  sx={{ fontWeight: 'bold', color: item.isOvernight ? 'white' : 'black' }}
                 >
                   {item.role === Role.TeamLeader ? 'TL' : 'TM'}:
                 </Typography>
                 <Typography
                   variant="body1"
                   component="span"
-                  sx={{ fontWeight: 'bold', color: 'black' }}
+                  sx={{ fontWeight: 'bold', color: item.isOvernight ? 'white' : 'black' }}
                 >
                   {item.start_time} - {item.end_time}
                 </Typography>
