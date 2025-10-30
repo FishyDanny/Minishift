@@ -36,10 +36,15 @@ import { BACKEND_URL } from '../../config';
 import { getUser } from '../../utils/sessionUtils';
 import { colors } from '../../theme/colors';
 // import { Shift } from '../../../../shared/types/shift.types';
-import { ViewMode, Shift, Roster, Profile, Option, Role } from '../../utils/assignShift';
+import {
+  ViewMode,
+  Roster,
+  Profile,
+  Option,
+  Role,
+} from '../../utils/assignShift';
 
 export default function RosterScheduler() {
-  const currentDate = new Date();
   const [viewMode, setViewMode] = useState<ViewMode>('7d');
   const [currentDisplayDate, setCurrentDisplayDate] = useState(new Date());
   const [expandedDates, setExpandedDates] = useState<Set<string>>(new Set());
@@ -59,12 +64,10 @@ export default function RosterScheduler() {
   const [role, setRole] = useState(Role.TeamMember);
   const [options, setOptions] = useState<Option[]>([]);
   const [assignWorker, setWorker] = useState('');
-  const [workerName, setWorkerName] = useState('');
   const [msg, setMsg] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
-  const [loading, setLoading] = useState(false);
   const [autoScheduleLoading, setAutoScheduleLoading] = useState(false);
 
   const user = getUser();
@@ -254,7 +257,6 @@ export default function RosterScheduler() {
     e.preventDefault();
     const form = e.currentTarget;
     const formName = form.elements.namedItem('rostertype') as HTMLInputElement;
-    setLoading(true);
     setMsg(null);
 
     const newRoster = {
@@ -288,7 +290,6 @@ export default function RosterScheduler() {
         text: err?.response?.data?.error ?? 'Roster creation failed',
       });
     } finally {
-      setLoading(false);
       setIsRosterOpen(false);
     }
   };
@@ -300,7 +301,6 @@ export default function RosterScheduler() {
       return;
     }
 
-    setLoading(true);
     const localMidnight = new Date(`${selectedDate} 00:00:00`);
     const dateString =
       localMidnight.getFullYear() +
@@ -344,7 +344,6 @@ export default function RosterScheduler() {
         text: err?.response?.data?.error ?? 'Shift creation failed',
       });
     } finally {
-      setLoading(false);
       setIsShiftOpen(false);
     }
   };
@@ -356,7 +355,6 @@ export default function RosterScheduler() {
       return;
     }
 
-    setLoading(true);
     try {
       await axios.patch(
         `${BACKEND_URL}/shifts/assignShift`,
@@ -376,7 +374,6 @@ export default function RosterScheduler() {
         text: err?.response?.data?.error ?? 'Shift assignment failed',
       });
     } finally {
-      setLoading(false);
       setIsAssignShift(false);
     }
   };
@@ -793,13 +790,23 @@ export default function RosterScheduler() {
                                     shift.assigned === 'Unassigned'
                                       ? colors.shift.unassigned.bg
                                       : colors.shift.assigned.bg,
-                                      ...(shift.isOvernight ? {backgroundColor: colors.overnight.background} : {}),
-                                    
+                                  ...(shift.isOvernight
+                                    ? {
+                                        backgroundColor:
+                                          colors.overnight.background,
+                                      }
+                                    : {}),
+
                                   border: `2px solid ${
                                     shift.assigned === 'Unassigned'
                                       ? colors.shift.unassigned.border
                                       : colors.shift.assigned.border
-                                  }`, ...(shift.isOvernight ? {border:`2px solid ${colors.overnight.background}`} : {}),
+                                  }`,
+                                  ...(shift.isOvernight
+                                    ? {
+                                        border: `2px solid ${colors.overnight.background}`,
+                                      }
+                                    : {}),
                                   borderRadius: 1,
                                   cursor: 'pointer',
                                   display: 'flex',
@@ -828,27 +835,35 @@ export default function RosterScheduler() {
                                     }
                                     size="small"
                                     sx={{
-                                      bgcolor: shift.isOvernight ? colors.light.background : colors.light.heading,
-                                      color: shift.isOvernight ? colors.light.heading : colors.light.background,
+                                      bgcolor: shift.isOvernight
+                                        ? colors.light.background
+                                        : colors.light.heading,
+                                      color: shift.isOvernight
+                                        ? colors.light.heading
+                                        : colors.light.background,
                                       fontWeight: 600,
                                     }}
                                   />
                                   <Typography
                                     sx={{
                                       fontWeight: 600,
-                                      color: shift.isOvernight ? colors.overnight.primaryText : colors.light.heading,
+                                      color: shift.isOvernight
+                                        ? colors.overnight.primaryText
+                                        : colors.light.heading,
                                     }}
                                   >
                                     {shift.start_time} - {shift.end_time}
                                   </Typography>
                                 </Box>
-                                {shift.isOvernight && 
-                                <Typography
-                                  variant="subtitle1"
-                                  component="span"
-                                  sx={{ fontWeight: 'bold', color: 'white' }}>
+                                {shift.isOvernight && (
+                                  <Typography
+                                    variant="subtitle1"
+                                    component="span"
+                                    sx={{ fontWeight: 'bold', color: 'white' }}
+                                  >
                                     Overnight Shift
-                                </Typography>}
+                                  </Typography>
+                                )}
 
                                 <Typography
                                   sx={{
@@ -1001,7 +1016,6 @@ export default function RosterScheduler() {
                     (opt) => opt.value === e.target.value,
                   );
                   if (selected) {
-                    setWorkerName(selected.label);
                     setWorker(selected.value.toString());
                   }
                 }}
