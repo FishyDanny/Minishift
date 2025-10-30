@@ -1,14 +1,18 @@
 import { Outlet } from 'react-router-dom';
 import CssBaseline from '@mui/material/CssBaseline';
+import { ThemeProvider } from '@mui/material/styles';
 import Header from './components/Header';
 import { AuthProvider } from './context/AuthContext';
+import { theme } from './theme/theme';
 
 export default function App() {
   return (
-    <AuthProvider>
-      <CssBaseline />
-      <Header />
-      <Outlet />
-    </AuthProvider>
+    <ThemeProvider theme={theme}>
+      <AuthProvider>
+        <CssBaseline />
+        <Header />
+        <Outlet />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
