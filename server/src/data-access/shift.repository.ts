@@ -18,6 +18,7 @@ export const createShift = async (
   roster: number,
   userId: string,
   companyId: string,
+  isOvernight: boolean
 ) => {
   const { data, error } = await supabase
     .from('shifts')
@@ -28,6 +29,7 @@ export const createShift = async (
       roster_id: roster,
       created_by: userId,
       company_id: companyId,
+      is_overnight: isOvernight,
     })
     .select();
   if (error) throw new Error(error.message);
