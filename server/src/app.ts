@@ -4,6 +4,8 @@ import authRoutes from './routes/auth.routes';
 import shiftRoutes from './routes/shift.routes';
 import rosterRoutes from './routes/roster.routes';
 import userRoutes from './routes/user.routes';
+import schedulerRoutes from './routes/scheduler.routes';
+import availabilityRoutes from './routes/availability.routes';
 
 const app = express();
 const port = process.env.PORT || 3080;
@@ -16,6 +18,8 @@ app.use('/auth', authRoutes);
 app.use('/shifts', shiftRoutes);
 app.use('/rosters', rosterRoutes);
 app.use('/user', userRoutes);
+app.use('/scheduler', schedulerRoutes);
+app.use('/availabilities', availabilityRoutes);
 
 app.listen(port, () =>
   console.log(`Server running on http://localhost:${port}`),

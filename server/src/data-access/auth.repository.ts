@@ -9,4 +9,3 @@ export const getAssignableUsers = async (role: string[], companyId: string) => {
   if (error) throw new Error(error.message);
   return data;
 };
-

@@ -31,3 +31,16 @@ export interface Shift {
   status: ShiftStatus;
   created_at: string;
 }
+
+export interface ShiftSubset {
+  id: string;
+  start: string;
+  end: string;
+}
+
+export interface ShiftAssignment {
+  id: number;
+  employee_id: string;
+  start: Date;
+  end: Date;
+}
