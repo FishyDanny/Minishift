@@ -1,10 +1,10 @@
 import { supabase } from '../utils/database';
 
-export const getAssignableUsers = async (role: string, companyId: string) => {
+export const getAssignableUsers = async (role: string[], companyId: string) => {
   const { data, error } = await supabase
     .from('profiles')
     .select('*')
-    .eq('role', role)
+    .in('role', role)
     .eq('company_id', companyId);
   if (error) throw new Error(error.message);
   return data;
