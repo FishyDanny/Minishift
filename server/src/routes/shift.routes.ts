@@ -37,7 +37,12 @@ router.get(
 );
 router.get('/shift-id/:shift_id', requireAuth, getShiftById);
 router.get('/unassigned', requireAuth, getUnassignedShiftsForMonth);
-router.patch('/bulk-assign', requireAuth, bulkAssignShifts);
+router.patch(
+  '/bulk-assign',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  bulkAssignShifts,
+);
 router.post(
   '/create',
   requireAuth,
