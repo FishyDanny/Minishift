@@ -38,7 +38,7 @@ export async function requireAuth(
       return res.status(401).json({ error: 'Unauthorized: Profile not found' });
     }
 
-  req.user = profile as Employee;
+    req.user = profile as Employee;
     next();
   } catch (error) {
     return res
