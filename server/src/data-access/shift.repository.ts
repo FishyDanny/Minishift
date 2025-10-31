@@ -1,5 +1,6 @@
 import { supabase } from '../utils/database';
 import { Shift } from '../models/shift.model';
+import { Role } from '../../../shared/types';
 
 export const getShiftById = async (shiftId: number) => {
   const { data, error } = await supabase
@@ -14,7 +15,7 @@ export const getShiftById = async (shiftId: number) => {
 export const createShift = async (
   shiftStart: Date,
   shiftEnd: Date,
-  role: Enumerator,
+  role: Role,
   roster: number,
   userId: string,
   companyId: string,
