@@ -34,7 +34,9 @@ export interface Option {
   value: string | number;
 }
 
+/* eslint-disable no-unused-vars */
 export enum Role {
   TeamLeader = 'team_leader',
   TeamMember = 'employee',
 }
+/* eslint-enable no-unused-vars */

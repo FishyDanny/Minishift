@@ -1,25 +1,664 @@
-## ShiftoPia
+# 🌱 Shiftopia - Roster Scheduling & Workplace Management
 
-A comprehensive roster management system with shift trading and bidding, supporting employee agency whilst streamlining employee scheduling!
+## 📋 Project Background
 
-## Code Style & Linting
+### Problem Statement
 
-Run the following commands in the root folder.
+Manual shift management in large organizations is:
 
-### `npm run lint`
+- **Error-prone**: Spreadsheets lead to scheduling conflicts and compliance violations
+- **Time-consuming**: Managers spend hours on shift assignments and swap requests
+- **Opaque**: Employees lack visibility into available shifts and swap opportunities
+- **Non-compliant**: Risk of violating labour laws (12h daily cap, 152h monthly cap, 10h rest periods)
 
-Runs ESLint to check for errors
+**Impact**: Research shows 80% of workers would be more loyal to workplaces with flexible scheduling options (FlexJobs, 2019). Poor rostering contributes to employee stress, turnover, and productivity loss.
 
-### `npm run lint:fix`
+### Our Solution
 
-Runs ESLint and fixes errors and formatting
+Shiftopia addresses these challenges through:
 
-### `npm run check-format`
+1. **Automated Scheduling**: OR-Tools constraint solver generates optimal, compliant rosters
+2. **Self-Service Trading**: Open marketplace for shift swaps with manager oversight
+3. **Transparent Bidding**: Fair system for distributing cancelled/extra shifts
+4. **Compliance Enforcement**: Real-time validation of all labour law rules
+5. **Role-Based Access**: Streamlined workflows for employees, managers, and admins
 
-Runs Prettier to check for errors
+## ⭐️Features
 
-### `npm run format`
+### Shift Trading Marketplace (Novel Feature)
 
-Runs Prettier and fixes errors
+- **Open Trading**: Employees can list their shifts for trade on an open marketplace
+- **Trade Offers**: Other eligible employees can propose trades with their own shifts
+- **Manager Approval**: All trades require manager approval for compliance
+- **Compliance Checks**: Automatic validation against rest gaps, daily/monthly hours, and role eligibility
+- **Status Tracking**: Track trade status from posting → offers → acceptance → approval
+- **Audit Trail**: Full logging of all trade actions for transparency
 
-[![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=20543147&assignment_repo_type=AssignmentRepo)
+### Shift Bidding System (Novel Feature)
+
+- **Open Shifts**: Cancelled or unassigned shifts appear on the bidboard
+- **Employee Bidding**: Eligible employees can bid on available shifts
+- **Bulk Bidding**: Place bids on multiple shifts at once (W18ADATE-25)
+- **Manager Selection**: Managers review bids and select the most suitable candidate
+- **Fair Distribution**: All eligible employees receive notifications for new opportunities
+- **Compliance Enforcement**: Only compliant bids are allowed
+
+### **Smart Auto Rostering**
+
+- **AI-Powered Assignment**: Uses Google OR-Tools constraint programming solver for optimal shift allocation
+- **Compliance Enforcement**:
+  - 12-hour daily work cap per employee
+  - 152-hour monthly work cap per employee
+  - 10-hour minimum rest period between shifts (when crossing days)
+  - Prevents overlapping shift assignments
+  - Respects month boundary constraints
+- **Employee Availability**: Only assigns shifts when employees are available
+- **Conflict Prevention**: Automatically detects and prevents scheduling conflicts
+
+### **Shift Calendar**
+
+- **Multiple Views**: Switch between 1-day, 3-day, 7-day, and 1-month calendar views
+- **Role-Based Access**:
+  - Employees: View personal shifts
+  - Managers: View department-wide schedules
+  - Search shifts by employee name
+- **Real-Time Updates**: Changes reflect immediately across all views
+- **Status Tracking**: Monitor shift status (scheduled, active, completed, cancelled)
+
+### **Roster Management**
+
+- **Flexible Roster Creation**: Create and manage shift rosters by date
+- **Shift Assignment**: Assign shifts to team leaders and team members
+- **Role-Based Assignments**: Differentiate between Team Leader (TL) and Team Member (TM) roles
+- **Visual Status Indicators**: Color-coded shift cards (yellow for unassigned, green for assigned)
+
+### **User Management**
+
+- **Multi-Tenancy**: Company-based separation of data
+- **Role-Based Access Control**:
+  - **Employee**: View own shifts, submit availability
+  - **Team Leader**: View team schedules, assist with coordination
+  - **Manager**: View department schedules, create rosters, assign shifts, use auto-scheduler
+  - **Admin**: Full system access, user management, generate invite codes
+- **Secure Registration**: Invite code system for controlled user onboarding
+
+## Architecture
+
+```mermaid
+graph TD
+    A[React Frontend<br/>Port: 3000] -->|API Calls| B[Node.js Backend<br/>Port: 3080]
+    B -->|SQL Queries| C["Supabase<br/>PostgreSQL (Cloud)"]
+    B -->|Scheduling Requests| D[Python Scheduler<br/>FastAPI<br/>Port: 3081]
+
+```
+
+### Tech Stack
+
+#### Frontend
+
+- **React 19.2** with Typescript
+- **Material-UI (MUI)** - Component library
+- **React Router** - Client-side routing
+- **Axios** - HTTP client
+- **Context API** - State management
+
+#### Backend
+
+- **Node.js** with Express
+- **TypeScript** - Type safety
+- **Supabase** - PostgreSQL database (cloud-hosted)
+- **JWT** - Authentication
+
+#### Auto-scheduler microservice
+
+- **Python 3.11**
+- **FastAPI** - Modern web framework
+- **Google OR-Tools** - Constraint programming solver (CP-SAT)
+- **Pydantic** - Data validation
+
+## Quick Start
+
+### Pre-requisite
+
+- **Docker** and **Docker Compose** (recommended)
+- **Supabase Account** (free tier available at [supabase.com](https://supabase.com))
+- OR for local development:
+  - Node.js 18+
+  - Python 3.11+
+  - npm or yarn
+
+### Setup with Docker
+
+#### 1. Clone the Repository
+
+```bash
+git clone
+cd w18adate
+```
+
+#### 2. Configure Environment Variables
+
+```bash
+# Copy the example environment file
+cp .env.example .env
+```
+
+#### 3. Set Up Supabase
+
+1. Go to [supabase.com](https://supabase.com) and create a new project
+2. Navigate to **Project Settings → API**
+3. Copy your **Project URL** and **service_role key**
+4. Update `.env`:
+
+```env
+SUPABASE_URL=https://your-project-id.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here
+```
+
+#### 4. Build and Start Services
+
+```bash
+# Build and start all services in detached mode
+docker-compose up --build -d
+```
+
+#### 5. Access the Application
+
+- **Frontend**: [http://localhost:3000](http://localhost:3000)
+- **Backend API**: [http://localhost:3080](http://localhost:3080)
+- **Scheduler API**: [http://localhost:3081](http://localhost:3081)
+- **Scheduler Health Check**: [http://localhost:3081/health](http://localhost:3081/health)
+
+#### 6. View Logs
+
+```bash
+# View all logs
+docker-compose logs -f
+
+# View specific service logs
+docker-compose logs -f backend
+docker-compose logs -f scheduler
+docker-compose logs -f frontend
+```
+
+#### 7. Stop Services
+
+```bash
+docker-compose down
+```
+
+### Local Development Setup
+
+If you prefer running services individually:
+
+#### Backend
+
+```bash
+cd server
+npm install
+npm run dev
+```
+
+#### Python Scheduler
+
+```bash
+cd server/microservices/python-autoscheduler
+pip install -r requirements.txt
+python main.py
+```
+
+#### Frontend
+
+```bash
+cd client
+npm install
+npm start
+```
+
+## Project Structure
+
+```
+Shiftopia/
+├── client/                          # React frontend application
+│   ├── public/                      # Static assets
+│   ├── src/
+│   │   ├── components/              # Reusable UI components
+│   │   │   ├── CalendarView.tsx
+│   │   │   ├── Header.tsx
+│   │   │   └── ShiftCalendar.tsx    # Main calendar component
+│   │   ├── pages/                   # Page components
+│   │   │   ├── Dashboard.tsx
+│   │   │   ├── Home.tsx
+│   │   │   ├── Login.tsx
+│   │   │   ├── Register.tsx
+│   │   │   ├── Staff.tsx
+│   │   │   └── Sidebar/
+│   │   │       ├── AssignShift.tsx  # Roster management
+│   │   │       └── Availability.tsx # Availability management
+│   │   ├── context/                 # React Context providers
+│   │   │   └── AuthContext.tsx
+│   │   ├── theme/                   # Theme configuration
+│   │   │   ├── colors.ts            # Color palette
+│   │   │   └── theme.ts             # MUI theme
+│   │   ├── utils/                   # Utility functions
+│   │   │   ├── dateUtils.tsx
+│   │   │   └── sessionUtils.tsx
+│   │   ├── config.ts                # App configuration
+│   │   ├── router.tsx               # Route definitions
+│   │   └── App.tsx                  # Frontend
+│   ├── Dockerfile
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── server/                          # Node.js backend
+│   ├── src/
+│   │   ├── controllers/             # Request handlers
+│   │   │   ├── audit.controller.ts
+│   │   │   ├── auth.controller.ts
+│   │   │   ├── availability.controller.ts
+│   │   │   ├── bids.controller.ts
+│   │   │   ├── roster.controller.ts
+│   │   │   ├── schedule.controller.ts
+│   │   │   ├── shift.controller.ts
+│   │   │   ├── timecard.controller.ts
+│   │   │   ├── trade.controller.ts
+│   │   │   └── users.controller.ts
+│   │   ├── services/                # Business logic layer
+│   │   │   ├── auth.service.ts
+│   │   │   ├── availability.service.ts
+│   │   │   ├── bid.service.ts
+│   │   │   ├── compliance.service.ts
+│   │   │   ├── notification.service.ts
+│   │   │   ├── reporting.service.ts
+│   │   │   ├── roster.service.ts
+│   │   │   ├── shift.service.ts
+│   │   │   ├── timecard.service.ts
+│   │   │   └── user.service.ts
+│   │   ├── data-access/             # Data Access Layer
+│   │   │   ├── auth.repository.ts
+│   │   │   ├── shift.service.ts
+│   │   │   └── roster.service.ts
+│   │   ├── routes/                  # API route definitions
+│   │   │   ├── auth.routes.ts
+│   │   │   ├── availability.routes.ts
+│   │   │   ├── bids.routes.ts
+│   │   │   ├── roster.routes.ts
+│   │   │   ├── scheduler.routes.ts
+│   │   │   ├── shift.routes.ts
+│   │   │   └── user.routes.ts
+│   │   ├── middleware/              # Express middleware
+│   │   │   ├── auth.middleware.ts
+│   │   │   ├── rbac.middleware.ts
+│   │   │   └── validation.middleware.ts
+│   │   ├── models/                  # TypeScript type definitions
+│   │   │   ├── shift.model.ts
+│   │   │   ├── bid.model.ts
+│   │   │   ├── trade.model.ts
+│   │   │   └── user.model.ts
+│   │   ├── utils/                   # Utility functions
+│   │   │   ├── database.ts          # Supabase client
+│   │   │   ├── validators.ts
+│   │   │   ├── find.ts
+│   │   │   └── compliance.utils.ts
+│   │   └── app.ts                   # Express app entry point
+│   ├── microservices/
+│   │   └── python-autoscheduler/    # Python scheduler microservice
+│   │       ├── scheduler.py         # OR-Tools solver logic
+│   │       ├── schedulerAPI.py      # FastAPI routes
+│   │       ├── main.py              # FastAPI app entry point
+│   │       ├── requirements.txt
+│   │       └── Dockerfile
+│   ├── Dockerfile
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── shared/                          # Shared TypeScript types
+│   └── types/
+│       ├── shift.types.ts
+│       ├── user.types.ts
+│       └── index.ts
+│
+├── docker-compose.yml               # Docker orchestration
+├── .env.example                     # Environment template
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+## Key Technology
+
+### Why These Technologies?
+
+**Frontend: React + TypeScript + Material-UI**
+
+- Type-safe development prevents runtime errors
+- MUI provides production-ready, accessible components
+- Large ecosystem and community support
+
+**Backend: Node.js + Express + TypeScript**
+
+- Industry-standard with vast package ecosystem
+- Unified JavaScript/TypeScript across full stack
+- Excellent for I/O-heavy applications like scheduling systems
+
+**Database: Supabase (PostgreSQL)**
+
+- Managed hosting reduces infrastructure complexity
+- Built-in auth, real-time subscriptions, and row-level security
+- PostgreSQL's ACID compliance ensures data integrity for compliance tracking
+
+**Scheduler: Python + OR-Tools**
+
+- OR-Tools is Google's premier optimization library
+- CP-SAT solver excels at constraint satisfaction problems
+- Python's simplicity ideal for complex algorithmic logic
+- Microservice architecture isolates heavy computation
+
+**Containerization: Docker**
+
+- Consistent environments across development and production
+- Easy onboarding for team members
+- Simplified deployment and scaling
+
+## Database Schema
+
+### Key Tables
+
+#### `users` (profiles)
+
+- User authentication and profile information
+- Role-based permissions (employee, team_leader, manager, admin)
+- Company association for multi-tenancy
+
+#### `shifts`
+
+- Shift definitions with start/end times
+- Employee assignments
+- Status tracking
+- Company and roster associations
+
+#### `rosters`
+
+- Roster definitions for organizing shifts
+- Date-based grouping
+- Creator tracking
+
+#### `availabilities`
+
+- Employee availability windows
+- Used by auto-scheduler for optimal assignment
+
+#### `companies`
+
+- Organization/company data
+- Multi-tenant separation
+
+#### `trades`
+
+- Shift trade requests between employees
+- Links posted shifts with offered shifts
+- Status tracking for approval workflow
+- Manager review and compliance validation
+
+### Relationships
+
+- `shifts.employee_id` → `users.id`
+- `shifts.roster_id` → `rosters.id`
+- `shifts.company_id` → `companies.id`
+- `availabilities.employee_id` → `users.id`
+- `trades.posted_shift_id` → `shifts.id`
+- `trades.offered_shift_id` → `shifts.id`
+- `trades.shift_owner_id` → `users.id`
+- `trades.offering_employee_id` → `users.id`
+
+## Design System
+
+### Color Palette
+
+#### Universal Colors
+
+```typescript
+success: '#10B981'; // Green - completed/assigned
+warning: '#F59E0B'; // Amber - pending/unassigned
+error: '#EF4444'; // Red - cancelled/error
+```
+
+#### Light Mode
+
+```typescript
+background: '#F9FAFB'; // Page background
+surface: '#FFFFFF'; // Card/paper surfaces
+primary: '#3B82F6'; // Buttons, links
+primaryHover: '#2563EB'; // Button hover state
+secondaryText: '#6B7280'; // Helper text
+heading: '#1E293B'; // Headings, important text
+divider: '#E5E7EB'; // Borders, dividers
+```
+
+#### Dark Mode (Future Modification)
+
+```typescript
+background: '#0F172A';
+surface: '#1E293B';
+primary: '#8B5CF6';
+primaryHover: '#7C3AED';
+secondaryText: '#94A3B8';
+heading: '#F8FAFC';
+divider: '#334155';
+```
+
+## Docker Command Reference
+
+### Basic Operations
+
+```bash
+# Build and start all services
+docker-compose up -d
+
+# Build with no cache (clean build)
+docker-compose build --no-cache
+
+# Start services (already built)
+docker-compose up -d
+
+# Stop all services
+docker-compose down
+
+# Stop and remove volumes (WARNING: deletes data)
+docker-compose down -v
+```
+
+### Development Workflow
+
+```bash
+# Rebuild specific service after code changes
+docker-compose up -d --build backend
+docker-compose up -d --build scheduler
+docker-compose up -d --build frontend
+
+# Restart a service
+docker-compose restart backend
+
+# View logs (real-time)
+docker-compose logs -f
+
+# View logs for specific service
+docker-compose logs -f backend
+
+# View last 100 lines
+docker-compose logs --tail=100 backend
+```
+
+### Debugging
+
+```bash
+# List running containers
+docker-compose ps
+
+# Check resource usage
+docker stats
+
+# Access container shell
+docker exec -it w18adate-backend sh
+docker exec -it w18adate-scheduler sh
+docker exec -it w18adate-frontend sh
+
+# Run command in container
+docker exec w18adate-backend npm list
+docker exec w18adate-scheduler pip list
+```
+
+### Cleanup
+
+```bash
+# Remove stopped containers
+docker-compose rm
+
+# Remove all unused containers, networks, images
+docker system prune -f
+
+# Remove all (including volumes)
+docker system prune -a --volumes
+```
+
+## 🧪 Testing
+
+### Running Tests
+
+#### Backend Tests
+
+```bash
+cd server
+npm test
+```
+
+#### Frontend Tests
+
+```bash
+cd client
+npm test
+```
+
+#### Integration Testing Checklist
+
+**Authentication & Onboarding:**
+
+- [ ] User registers with valid invite code
+- [ ] User login with correct credentials
+- [ ] User logout invalidates session
+- [ ] Admin generates new invite codes
+
+**Shift Management:**
+
+- [ ] Manager creates shifts with role tags
+- [ ] Manager assigns shifts to eligible employees only
+- [ ] System prevents assigning conflicting shifts
+- [ ] Compliance warnings appear for violations
+
+**Calendar Views:**
+
+- [ ] Employee sees only their shifts
+- [ ] Manager sees all department shifts
+- [ ] All view modes work (1d, 3d, 7d, 1m)
+- [ ] Today indicator highlights correctly
+
+**Auto-Scheduler:**
+
+- [ ] Generates compliant rosters from availabilities
+- [ ] Respects 12h daily, 152h monthly caps
+- [ ] Enforces 10h rest between consecutive day shifts
+- [ ] Prevents overlapping shift assignments
+
+**Shift Trading:**
+
+- [ ] Employee posts shift to tradeboard
+- [ ] Other employees can offer trades
+- [ ] Manager approves/rejects with compliance check
+- [ ] Audit trail logs all actions
+
+**Shift Bidding:**
+
+- [ ] Cancelled shifts appear on bidboard
+- [ ] Employees can bid on eligible shifts
+- [ ] Bulk bidding works for multiple shifts
+- [ ] Manager selects winning bid
+
+## 🐛 Known Issues & Limitations
+
+### Current Limitations
+
+- Auto-scheduler requires employee availabilities to be set up beforehand
+- Month view may be slow with 100+ shifts
+- Shift trades require both employees to have compatible shifts for swapping
+- Auto-scheduler is a "black box" - employees may not understand allocation decisions
+
+### Design Considerations
+
+- **Trade Fairness**: More proactive employees may dominate trading. Mitigated by manager oversight and equal notifications to all eligible staff
+- **Bid Competition**: High-demand shifts may create competition. Mitigated by transparent bid review and audit trails
+- **Scheduler Trust**: Employees may distrust algorithmic assignments. Mitigated by manager override capability and transparent compliance rules
+
+### Workarounds
+
+- **Performance**: Use weekly view for large datasets
+- **Availabilities**: Managers can set default availabilities for regular staff
+- **Scheduler Transparency**: Provide "why was I assigned" explanations in future releases
+
+## User Stories Implemented
+
+### Sprint 1 ✅
+
+- ✅**W18ADATE-8**: As an Employee, I want to log in securely with my assigned role permissions (Admin/Manager/Team Leader/Team Member) so that I can see/use features that my role should allow me to access
+- ✅**W18ADATE-9**: As an Admin, I want to assign roles to users (Admin/Manager/Team Leader/Team Member) so that permissions are enforced correctly
+- ✅**W18ADATE-10**: As a Manager, I want to create shifts that are linked with specific role tags (e.g. Team Leader, Team Member) so only the wanted employees with roles that match the shift can be scheduled.
+- ✅**W18ADATE-11**: As an Employee, I want to see my assigned shifts in a calendar view so that I can track when I’m scheduled
+- ✅**W18ADATE-12**: As a Manager, I want to be warned if the shift I am currently assigning complies with labour laws (e.g. assigning shifts that exceed daily (12 hrs) or monthly (152 hrs) limits, not enough rest time between shifts on consecutive days)
+- ✅**W18ADATE-13**: As an Employee, I want to register securely so that I can log in and retrieve my personal info
+- ✅**W18ADATE-14**: As an Employee, I want to log out securely so I can’t be impersonated, and my personal information can’t be retrieved
+- ✅**W18ADATE-15**: As a Manager, I want to assign shifts to employees with the correct roles so that I can ensure an employee with the necessary skill set is scheduled
+- ✅**W18ADATE-16**: As a Manager, I want to view a calendar of all employee shifts in my department so that I can quickly see who is working on each day and ensure adequate staffing
+- ✅**W18ADATE-17**: As an Admin, I want to generate a one time invitation code for a new employee so that they can register or link their existing account to my organisation’s RMS
+- ✅**W18ADATE-18**: As an Employee, I want to use an invitation code to join an organisation’s RMS so that I can view my shifts and access features permitted by my role
+
+### Sprint 2 🔁
+
+- ✅**W18ADATE-20**: As a Manager, I want to use the auto-scheduler to assign shifts based on employee availability and compliance rules so that I can quickly generate rosters.
+- ⚠️**W18ADATE-21**: As an Employee, I want to offer my assigned shift for trade so that other eligible employees can request to swap with me.
+- ⚠️**W18ADATE-22**: As a Manager, I want to review and approve shift swap requests so that trades remain compliant and fair
+- ⚠️**W18ADATE-23**: As an Employee, I want to bid on open shifts so that I can take extra work when available
+- ⚠️**W18ADATE-24**: As a Manager, I want to select from employee bids so that I can assign shifts to the most suitable candidate
+- ⚠️**W18ADATE-25**: As an Employee, I want to place bids on multiple open shifts at once so that I can save time when bidding on several opportunities
+- ⚠️**W18ADATE-26**: As a Manager, I want to create and apply reusable roster templates so that I can quickly generate common shift patterns
+- ⚠️**W18ADATE-27**: As an Employee, I want to declare my availability in a calendar view so that managers can schedule me accurately.
+- ⚠️**W18ADATE-34**: As an Admin, I want the actions I input and the employees/shift data to persist so that the information is saved and retrievable even after the application restarts or refreshes.
+- ⚠️**W18ADATE-54**: As an Employee, I want to be able to set my availabilities in bulk with the ability to repeat daily/weekly/fortnightly/monthly so that I can save time when setting repetitive availabilities.
+
+### Sprint 3
+
+- **W18ADATE-28**: As a Manager, I want to view compliance and performance metrics so that I can monitor staffing and employee patterns.
+- **W18ADATE-29**: As a Manager, I want to filter and sort shifts by date, time, department, and role so that I can manage rosters efficiently
+- **W18ADATE-30**: As an Employee/Manager, I want to receive notifications about shift events so that I stay updated without manually checking
+- **W18ADATE-31**: As an Admin/Manager, I want to view a full audit trail of shift lifecycle events so that I can track actions
+- **W18ADATE-32**: As a Manager, I want to view and edit timecards so that shift attendance is accurately recorded for payroll processing
+
+## 📄 License
+
+This project is part of COMP3900 - Computer Science Project at UNSW.
+
+## 👥 Team
+
+**W18A-DATE**
+
+- Liem Phan (z5419546) **(Product Manager)**
+- Chloe Hu (z5418927) **(Scrum Master)**
+- Adib Akbari (z5488768) **(Developer)**
+- Benjamin Liu (z5425872) **(Developer)**
+- Danny Li (z5416979) **(Developer)**
+
+**Course**: COMP3900 - Computer Science Project  
+**Term**: 25T3  
+**University**: University of New South Wales (UNSW)
+
+---
+
+**Built with ❤️ by Team W18A-DATE**

@@ -182,6 +182,7 @@ export default function RosterScheduler() {
       });
 
       const rosters = await Promise.all(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         rosterRes.data.data.map(async (data: any) => {
           const shifts = await Promise.all(
             data.shifts.map(async (id: number) => {
@@ -288,6 +289,7 @@ export default function RosterScheduler() {
       setRostersByDate(newMap);
 
       setMsg({ type: 'success', text: 'Roster created successfully!' });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setMsg({
         type: 'error',
@@ -342,6 +344,7 @@ export default function RosterScheduler() {
       setRostersByDate(newMap);
 
       setMsg({ type: 'success', text: 'Shift created successfully!' });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setMsg({
         type: 'error',
@@ -372,6 +375,7 @@ export default function RosterScheduler() {
       setRostersByDate(newMap);
 
       setMsg({ type: 'success', text: 'Shift assigned successfully!' });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setMsg({
         type: 'error',
@@ -509,6 +513,7 @@ export default function RosterScheduler() {
         );
         setRostersByDate(newRostersByDate);
       }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error('Auto-scheduling error:', err);
       setMsg({
