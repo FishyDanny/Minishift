@@ -38,15 +38,18 @@ export default function ShiftTemplate() {
 
     useEffect(() => {
         const fetchAllTemplates = async () => {
-            // const published_template = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {
-            //     params: {companyId: user?.company_id, status: enumStatus.Published}, headers: {'x-employee-id': user?.id},
-            // });
-            // // published_template.data.data.map((value, _) => ) 
+            const published_template = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {
+                params: {companyId: user?.company_id, status: enumStatus.Published}, headers: {'x-employee-id': user?.id},
+            });
+            // published_template.data.data.map((value, _) => ) 
 
+            const draft_templates = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Draft}, headers: {'x-employee-id': user?.id}});
 
-            // const draft_templates = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Draft}, headers: {'x-employee-id': user?.id}});
+            const archive_templates = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Archived}, headers: {'x-employee-id': user?.id}});
 
-            // const archive_templates = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Archived}, headers: {'x-employee-id': user?.id}});
+            console.log('Published Templates: ', published_template.data.data);
+            console.log('Draft Templates: ', draft_templates.data.data);
+            console.log('Archived Templates: ', archive_templates.data.data);
         }
 
         fetchAllTemplates();

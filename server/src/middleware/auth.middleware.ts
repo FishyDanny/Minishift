@@ -1,10 +1,11 @@
 // server/src/middleware/auth.middleware.ts
 import { Request, Response, NextFunction } from 'express';
+import { AuthRequest } from '../types/auth-request';
 import { supabase } from '../utils/database';
 import { Employee } from '../../../shared/types/user.types';
 
 export async function requireAuth(
-  req: Request,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ) {
