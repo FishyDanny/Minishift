@@ -60,7 +60,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
             {weeks.map((week, i) => (
               <TableRow key={i}>
                 {week.map((date, j) => {
-                  const today = isToday(date, currentDate);
+                  const today = isToday(date, new Date());
                   const inMonth = isCurrentMonth(date, currentDate);
                   return (
                     <TableCell
@@ -105,7 +105,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         <TableHead>
           <TableRow>
             {dateRange.map((date, i) => {
-              const today = isToday(date, currentDate);
+              const today = isToday(date, new Date());
               return (
                 <TableCell
                   key={i}
@@ -139,7 +139,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                 onClick={() => onDateClick?.(date)}
                 sx={{
                   ...styles.dayCell,
-                  bgcolor: isToday(date, currentDate)
+                  bgcolor: isToday(date, new Date())
                     ? colors.dark.primary
                     : colors.dark.surface,
                 }}
