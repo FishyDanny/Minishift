@@ -27,6 +27,12 @@ export const colors = {
     divider: '#334155',
   },
 
+  overnight: {
+    background: '#1c1c94ff',
+    primaryHover: '#4993e3',
+    primaryText: '#F8FAFC',
+  },
+
   // Shift status colors
   shift: {
     unassigned: {

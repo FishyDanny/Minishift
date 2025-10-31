@@ -31,13 +31,22 @@ export class ShiftService {
     userId: string,
     companyId: string,
   ) {
+    const start = new Date(shiftStart);
+    const end = new Date(shiftEnd);
+    let isOvernight = false;
+    // If it's an overnight shift change the date.
+    if (start.getHours() >= 12 && end.getHours() < 12) {
+      isOvernight = true;
+    }
+
     return await createShift(
-      shiftStart,
-      shiftEnd,
-      role,
-      roster,
-      userId,
-      companyId,
+      shiftStart as Date,
+      shiftEnd as Date,
+      role as Enumerator,
+      roster as number,
+      userId as string,
+      companyId as string,
+      isOvernight as boolean,
     );
   }
 
