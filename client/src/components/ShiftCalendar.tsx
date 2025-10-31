@@ -44,7 +44,16 @@ import {
 
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
-import CalendarView from './CalendarView';
+import CalendarView from './calendar/CalendarView';
+import CalendarHeader from './calendar/CalendarHeader';
+import { ViewMode } from '@shared/types/shift.types';
+
+import {
+  isCurrentMonth,
+  isToday,
+  formatDate,
+  formatTime,
+} from '../utils/dateUtils';
 
 type Shift = {
   id: string;
@@ -62,7 +71,6 @@ type Shift = {
   };
 };
 
-type ViewMode = '1d' | '3d' | '7d' | '1m';
 type CalendarMode = 'my-shifts' | 'department-shifts' | 'search-shifts';
 
 const statusColors: Record<
@@ -89,7 +97,7 @@ export default function ShiftCalendar() {
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>('7d');
+  const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.Week);
   const [calendarMode, setCalendarMode] = useState<CalendarMode>('my-shifts');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedShift, setSelectedShift] = useState<Shift | null>(null);
@@ -251,35 +259,6 @@ export default function ShiftCalendar() {
     });
   };
 
-  const formatTime = (dateString: string): string => {
-    return new Date(dateString).toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
-  };
-
-  const formatDate = (date: Date): string => {
-    return date.toLocaleDateString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
-
-  const isToday = (date: Date): boolean => {
-    const today = new Date();
-    return (
-      date.getDate() === today.getDate() &&
-      date.getMonth() === today.getMonth() &&
-      date.getFullYear() === today.getFullYear()
-    );
-  };
-
-  const isCurrentMonth = (date: Date): boolean => {
-    return date.getMonth() === currentDate.getMonth();
-  };
-
   const handleShiftClick = (shift: Shift) => {
     setSelectedShift(shift);
     setModalOpen(true);
@@ -349,8 +328,8 @@ export default function ShiftCalendar() {
               <TableRow key={weekIdx}>
                 {week.map((date, dayIdx) => {
                   const dayShifts = getShiftsForDate(date);
-                  const today = isToday(date);
-                  const inCurrentMonth = isCurrentMonth(date);
+                  const today = isToday(date, currentDate);
+                  const inCurrentMonth = isCurrentMonth(date, currentDate);
 
                   return (
                     <TableCell
@@ -442,7 +421,7 @@ export default function ShiftCalendar() {
           <TableHead>
             <TableRow>
               {dateRange.map((date, idx) => {
-                const today = isToday(date);
+                const today = isToday(date, currentDate);
                 return (
                   <TableCell
                     key={idx}
@@ -475,7 +454,7 @@ export default function ShiftCalendar() {
             <TableRow>
               {dateRange.map((date, idx) => {
                 const dayShifts = getShiftsForDate(date);
-                const today = isToday(date);
+                const today = isToday(date, currentDate);
 
                 return (
                   <TableCell
@@ -601,7 +580,7 @@ export default function ShiftCalendar() {
 
   return (
     <div>
-      <CalendarView></CalendarView>
+      {/* <CalendarView></CalendarView> */}
       <Box sx={{ width: '100%' }}>
         {/* Header Controls */}
         <Stack
@@ -617,36 +596,20 @@ export default function ShiftCalendar() {
             onChange={handleViewChange}
             size="small"
           >
-            <ToggleButton value="1d">1d</ToggleButton>
-            <ToggleButton value="3d">3d</ToggleButton>
-            <ToggleButton value="7d">7d</ToggleButton>
-            <ToggleButton value="1m">1m</ToggleButton>
+            <ToggleButton value={ViewMode.Day}>1d</ToggleButton>
+            <ToggleButton value={ViewMode.ThreeDay}>3d</ToggleButton>
+            <ToggleButton value={ViewMode.Week}>7d</ToggleButton>
+            <ToggleButton value={ViewMode.Month}>1m</ToggleButton>
           </ToggleButtonGroup>
 
-          <Stack direction="row" spacing={1} alignItems="center">
-            <IconButton onClick={() => navigateDate('prev')} size="small">
-              <ChevronLeft />
-            </IconButton>
-            <IconButton onClick={goToToday} size="medium" color="primary">
-              <CalendarToday />
-            </IconButton>
-            <IconButton onClick={() => navigateDate('next')} size="small">
-              <ChevronRight />
-            </IconButton>
-          </Stack>
-
-          <Typography variant="h5" fontWeight="bold" sx={{ flexGrow: 1 }}>
-            {viewMode === '1d'
-              ? formatDate(currentDate)
-              : viewMode === '1m'
-                ? currentDate.toLocaleDateString('en-US', {
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                : `${formatDate(dateRange[0])} - ${formatDate(
-                    dateRange[dateRange.length - 1],
-                  )}`}
-          </Typography>
+          <Box sx={{ flexGrow: 1 }}>
+            <CalendarHeader
+              viewMode={viewMode}
+              currentDate={currentDate}
+              navigateDate={navigateDate}
+              goToToday={goToToday}
+            />{' '}
+          </Box>
 
           {calendarMode === 'search-shifts' && (
             <TextField
@@ -695,7 +658,7 @@ export default function ShiftCalendar() {
         )}
 
         {/* Calendar Views */}
-        {viewMode === '1m' ? renderMonthView() : renderDayViews()}
+        {viewMode === ViewMode.Month ? renderMonthView() : renderDayViews()}
 
         {/* Shift Detail Modal */}
         <Modal
