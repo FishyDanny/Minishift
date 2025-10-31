@@ -1,7 +1,7 @@
 // server/src/middleware/auth.middleware.ts
 import { Request, Response, NextFunction } from 'express';
 import { supabase } from '../utils/database';
-import { User } from '../models/user.model';
+import { Employee } from '../../../shared/types/user.types';
 
 export async function requireAuth(
   req: Request,
@@ -38,7 +38,7 @@ export async function requireAuth(
       return res.status(401).json({ error: 'Unauthorized: Profile not found' });
     }
 
-    req.user = profile as User;
+  req.user = profile as Employee;
     next();
   } catch (error) {
     return res
