@@ -290,11 +290,6 @@ Shiftopia/
 │   │   │   ├── auth.middleware.ts
 │   │   │   ├── rbac.middleware.ts
 │   │   │   └── validation.middleware.ts
-│   │   ├── models/                  # TypeScript type definitions
-│   │   │   ├── shift.model.ts
-│   │   │   ├── bid.model.ts
-│   │   │   ├── trade.model.ts
-│   │   │   └── user.model.ts
 │   │   ├── utils/                   # Utility functions
 │   │   │   ├── database.ts          # Supabase client
 │   │   │   ├── validators.ts
