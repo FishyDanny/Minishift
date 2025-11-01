@@ -185,11 +185,9 @@ export class ShiftService {
         end: shift.time_end,
       }));
     } catch (error) {
-      console.error(
-        'Unexpected error in getExistingShiftsForScheduling:',
-        error,
+      throw new Error(
+        `Failed to get existing shifts for scheduling: ${(error as Error).message}`,
       );
-      return [];
     }
   }
 }

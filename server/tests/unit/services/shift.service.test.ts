@@ -486,13 +486,11 @@ describe('ShiftService', () => {
         shiftRepository.getAssignedShiftsByCompany as jest.Mock
       ).mockRejectedValue(new Error('Database error'));
 
-      const result = await ShiftService.getExistingShiftsForScheduling(
-        companyId,
-        month,
-        year,
+      await expect(
+        ShiftService.getExistingShiftsForScheduling(companyId, month, year),
+      ).rejects.toThrow(
+        'Failed to get existing shifts for scheduling: Database error',
       );
-
-      expect(result).toEqual([]);
     });
   });
 });
