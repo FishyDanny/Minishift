@@ -34,7 +34,19 @@ export async function login(req: Request, res: Response) {
   try {
     const { email, password } = req.body;
     const data = await AuthService.login(email, password);
-    return res.json(data);
+
+    const accessToken = data.session?.access_token;
+    if (accessToken) {
+      res.cookie('sb-access-token', accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 1000 * 60 * 60 * 24, // 24 hours
+      });
+    }
+
+    // return minimal info; token lives in HttpOnly cookie
+    return res.json({ user: { id: data.user?.id, email: data.user?.email } });
   } catch (error: unknown) {
     const message =
       error instanceof Error ? error.message : 'An unexpected error occurred';
@@ -48,8 +60,13 @@ export async function login(req: Request, res: Response) {
 export async function getAssignableUsers(req: Request, res: Response) {
   try {
     const { role, companyId } = req.query;
+    const roles: string[] =
+      role === 'team_leader'
+        ? ['manager', 'team_leader']
+        : ['manager', 'team_leader', 'employee'];
+
     const profile = await AuthService.getAssignableUsers(
-      role as string,
+      roles as string[],
       companyId as string,
     );
     res.status(200).json({ success: true, data: profile });
@@ -62,7 +79,8 @@ export async function getAssignableUsers(req: Request, res: Response) {
 
 export async function generateInviteCode(req: Request, res: Response) {
   try {
-    const { userId, role } = req.body;
+    const { role } = req.body;
+    const userId = req.user!.id;
     const data = await AuthService.generateInviteCode(userId, role);
     return res.json(data);
   } catch (error: unknown) {
@@ -78,7 +96,7 @@ export async function generateInviteCode(req: Request, res: Response) {
 
 export async function getProfile(req: Request, res: Response) {
   try {
-    const { userId } = req.body;
+    const userId = req.user!.id;
     const profile = await AuthService.getProfile(userId);
     return res.json(profile);
   } catch (error: unknown) {
