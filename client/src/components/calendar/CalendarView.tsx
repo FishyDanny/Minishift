@@ -16,7 +16,8 @@ import {
   getDateRange,
   isToday,
   isCurrentMonth,
-  getShiftTimestamps,
+  endOfDay,
+  checkPast,
 } from '../../utils/dateUtils';
 import { colors } from '../../theme/colors';
 
@@ -50,7 +51,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
           <TableHead>
             <TableRow>
               {DAYS_OF_WEEK.map((day) => (
-                <TableCell key={day} align="center" sx={styles.daysHeader}>
+                <TableCell key={day} sx={styles.daysHeader}>
                   {day}
                 </TableCell>
               ))}
@@ -65,7 +66,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                   return (
                     <TableCell
                       key={j}
-                      onClick={() => onDateClick?.(date)}
+                      className={checkPast(date) ? 'past' : 'future'}
+                      onClick={() => {
+                        if (checkPast(date)) return;
+                        onDateClick?.(date);
+                      }}
                       sx={{
                         ...styles.monthCell,
                         bgcolor: today
@@ -105,16 +110,19 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         <TableHead>
           <TableRow>
             {dateRange.map((date, i) => {
-              const today = isToday(date, new Date());
               return (
                 <TableCell
                   key={i}
-                  align="center"
+                  className={endOfDay(date) < new Date() ? 'past' : 'future'}
+                  onClick={() => {
+                    if (endOfDay(date) < new Date()) return;
+                    onDateClick?.(date);
+                  }}
                   sx={{
-                    ...styles.daysHeader,
-                    bgcolor: today ? colors.dark.primary : colors.dark.surface,
-                    color: today ? colors.dark.background : colors.dark.heading,
-                    minWidth: viewMode === '1d' ? 'auto' : 150,
+                    ...styles.dayCell,
+                    bgcolor: isToday(date, new Date())
+                      ? colors.dark.primary
+                      : colors.dark.surface,
                   }}
                 >
                   <Typography variant="subtitle2" fontWeight="bold">
@@ -167,25 +175,42 @@ const styles = {
     minWidth: 120,
     width: 120,
     minHeight: 120,
+    textAlign: 'center',
   },
   monthCell: {
-    cursor: 'pointer',
     verticalAlign: 'top',
     p: 2,
     borderRight: '1px solid',
     borderColor: colors.dark.divider,
-    '&:hover': {
-      bgcolor: colors.dark.primaryHover,
+    '&.past': {
+      cursor: 'not-allowed',
+      '&:hover': {
+        bgcolor: colors.dark.divider,
+      },
+    },
+    '&.future': {
+      cursor: 'pointer',
+      '&:hover': {
+        bgcolor: colors.dark.primaryHover,
+      },
     },
   },
   dayCell: {
-    cursor: 'pointer',
     verticalAlign: 'top',
     p: 1,
     borderRight: '1px solid',
     borderColor: colors.dark.divider,
-    '&:hover': {
-      bgcolor: colors.dark.primaryHover,
+    '&.past': {
+      cursor: 'not-allowed',
+      '&:hover': {
+        bgcolor: colors.dark.divider,
+      },
+    },
+    '&.future': {
+      cursor: 'pointer',
+      '&:hover': {
+        bgcolor: colors.dark.primaryHover,
+      },
     },
   },
 };
