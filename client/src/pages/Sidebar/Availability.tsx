@@ -89,9 +89,9 @@ const Availability = () => {
       const isPast = endOfDay(date) < now;
       const isTodayDate = isToday(date, now);
 
-      let textColor = colors.dark.primary;
-      if (isPast) textColor = colors.dark.secondaryText;
-      else if (isTodayDate) textColor = colors.dark.heading;
+      let textColor = colors.light.primary;
+      if (isPast) textColor = colors.light.secondaryText;
+      else if (isTodayDate) textColor = colors.light.heading;
 
       return (
         <div key={a.id} style={{ fontSize: 12, color: textColor }}>
@@ -196,18 +196,18 @@ export default Availability;
 // stylesheet
 const styles = {
   pageContainer: {
-    bgcolor: colors.dark.background,
+    bgcolor: colors.light.background,
     minHeight: '100vh',
     p: 4,
   },
   pageTitle: {
-    color: colors.dark.heading,
+    color: colors.light.heading,
   },
   paperContainer: {
     p: 2,
     mb: 4,
-    bgcolor: colors.dark.surface,
-    border: `1px solid ${colors.dark.divider}`,
+    bgcolor: colors.light.surface,
+    border: `1px solid ${colors.light.divider}`,
   },
   titleContainer: {
     display: 'flex',
@@ -217,19 +217,19 @@ const styles = {
   },
   toggleGroup: {
     '& .MuiToggleButton-root': {
-      color: colors.dark.heading,
-      borderColor: colors.dark.divider,
+      color: colors.light.heading,
+      borderColor: colors.light.divider,
       fontSize: 12,
       padding: '4px 8px',
       '&.Mui-selected': {
-        color: colors.dark.background,
-        bgcolor: colors.dark.primary,
+        color: colors.light.background,
+        bgcolor: colors.light.primary,
         '&:hover': {
-          bgcolor: colors.dark.primaryHover,
+          bgcolor: colors.light.primaryHover,
         },
       },
       '&:hover': {
-        bgcolor: colors.dark.surface,
+        bgcolor: colors.light.surface,
       },
     },
   },
