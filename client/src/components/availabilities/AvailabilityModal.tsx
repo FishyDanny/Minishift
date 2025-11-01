@@ -332,13 +332,13 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
       </DialogContent>
 
       <DialogActions sx={styles.dialog}>
-        <Button onClick={onClose} sx={{ color: colors.dark.primary }}>
+        <Button onClick={onClose} sx={{ color: colors.light.primary }}>
           Cancel
         </Button>
         <Button
           onClick={handleSave}
           variant="contained"
-          sx={{ bgcolor: colors.dark.primary }}
+          sx={{ bgcolor: colors.light.primary }}
         >
           Save
         </Button>
@@ -361,43 +361,43 @@ export default AvailabilityModal;
 
 // stylesheet
 const baseInput = {
-  '& .MuiInputLabel-root': { color: colors.dark.secondaryText },
-  '& .MuiOutlinedInput-notchedOutline': { borderColor: colors.dark.divider },
+  '& .MuiInputLabel-root': { color: colors.light.secondaryText },
+  '& .MuiOutlinedInput-notchedOutline': { borderColor: colors.light.divider },
   '&:hover .MuiOutlinedInput-notchedOutline': {
-    borderColor: colors.dark.primary,
+    borderColor: colors.light.primary,
   },
   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    borderColor: colors.dark.primary,
+    borderColor: colors.light.primary,
   },
 };
 
 const styles = {
   dialog: {
-    bgcolor: colors.dark.surface,
-    color: colors.dark.heading,
+    bgcolor: colors.light.surface,
+    color: colors.light.heading,
   },
   switch: {
     '& .MuiSwitch-switchBase.Mui-checked': {
-      color: colors.dark.primary,
+      color: colors.light.primary,
     },
     '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-      bgcolor: colors.dark.primary,
+      bgcolor: colors.light.primary,
     },
   },
   input: {
     ...baseInput,
-    '& .MuiOutlinedInput-input': { color: colors.dark.heading },
+    '& .MuiOutlinedInput-input': { color: colors.light.heading },
   },
   formControl: {
     ...baseInput,
-    '& .MuiSelect-select': { color: colors.dark.heading },
+    '& .MuiSelect-select': { color: colors.light.heading },
   },
   currentAvail: {
     display: 'flex',
     flexDirection: 'row',
   },
   currentTimes: {
-    color: colors.dark.primary,
+    color: colors.light.primary,
     display: 'flex',
     flexDirection: 'column',
     ml: 3,

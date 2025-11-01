@@ -68,29 +68,29 @@ export default CalendarHeader;
 const styles = {
   headerContainer: {
     p: 1,
-    border: `1px solid ${colors.dark.divider}`,
+    border: `1px solid ${colors.light.divider}`,
     borderRadius: 1,
     display: 'flex',
     justifyContent: 'space-between',
     flexDirection: 'row',
   },
   iconButton: {
-    color: colors.dark.heading,
-    '&:hover': { bgcolor: colors.dark.divider },
+    color: colors.light.heading,
+    '&:hover': { bgcolor: colors.light.divider },
   },
   todayButton: {
-    color: colors.dark.primary,
-    '&:hover': { bgcolor: colors.dark.divider },
+    color: colors.light.primary,
+    '&:hover': { bgcolor: colors.light.divider },
   },
   icon: {
     fontSize: 20,
   },
   title: {
     ml: 1,
-    color: colors.dark.heading,
+    color: colors.light.heading,
   },
   newReqButton: {
-    color: colors.dark.primary,
-    '&:hover': { bgcolor: colors.dark.divider },
+    color: colors.light.primary,
+    '&:hover': { bgcolor: colors.light.divider },
   },
 };
