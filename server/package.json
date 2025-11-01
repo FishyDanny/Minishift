@@ -35,7 +35,9 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.74.0",
+    "@types/cookie-parser": "^1.4.10",
     "axios": "^1.12.2",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^4.21.2"
