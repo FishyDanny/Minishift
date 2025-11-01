@@ -81,7 +81,7 @@ export async function createShift(req: Request, res: Response) {
       creatorId as string,
       companyId as string,
     );
-    res.status(200).json({ success: true, data: shifts });
+    res.status(201).json({ success: true, data: shifts });
   } catch (error) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }

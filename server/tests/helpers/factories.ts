@@ -23,16 +23,17 @@ export const createTestUser = (overrides: Partial<Employee> = {}): Employee => {
 };
 
 export const createTestShift = (overrides: Partial<Shift> = {}): Shift => {
+  const numericId = Math.floor(Math.random() * 100000);
   const shift: Shift = {
-    id: Math.floor(Math.random() * 10000).toString(),
-    time_start: new Date('2025-11-01T09:00:00Z').toDateString(),
-    time_end: new Date('2025-11-01T17:00:00Z').toDateString(),
+    id: numericId.toString(), // Store as string but starts as number
+    time_start: new Date('2025-11-01T09:00:00Z').toISOString(),
+    time_end: new Date('2025-11-01T17:00:00Z').toISOString(),
     role_tag: Role.TeamMember,
     employee_id: 'test-user-123',
     company_id: 'test-company-123',
     status: 'scheduled',
     location: 'Office',
-    created_at: new Date().toDateString(),
+    created_at: new Date().toISOString(),
     created_by: 'test-user-123',
     ...overrides,
   };

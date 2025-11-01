@@ -156,8 +156,15 @@ class MockQueryBuilder<K extends keyof MockTables> {
         const value = item[filter.field];
         switch (filter.operator) {
           case 'eq':
+            // Special handling for ID fields - compare as strings
+            if (filter.field === 'id') {
+              return String(value) === String(filter.value);
+            }
             return value === filter.value;
           case 'neq':
+            if (filter.field === 'id') {
+              return String(value) !== String(filter.value);
+            }
             return value !== filter.value;
           case 'gte':
             return (
@@ -222,9 +229,11 @@ class MockQueryBuilder<K extends keyof MockTables> {
 // ===================
 // 🧱 Insert Builder
 // ===================
+// Mock insert builder
 class MockInsertBuilder<K extends keyof MockTables> {
   private table: K;
   private insertData: MockTables[K];
+  private shouldSelect: boolean = false;
 
   constructor(table: K, data: MockTables[K]) {
     this.table = table;
@@ -232,6 +241,7 @@ class MockInsertBuilder<K extends keyof MockTables> {
   }
 
   select(_fields: string = '*'): this {
+    this.shouldSelect = true;
     return this;
   }
 
@@ -240,10 +250,18 @@ class MockInsertBuilder<K extends keyof MockTables> {
     error: { message: string } | null;
   }> {
     const tableData = mockData[this.table];
+    if (!tableData) {
+      return { data: null, error: { message: 'Table not found' } };
+    }
+
     const id =
       this.insertData.id ||
       `${String(this.table)}-${Date.now()}-${Math.random()}`;
-    const newItem = { ...this.insertData, id } as MockTables[K];
+    const newItem = {
+      ...this.insertData,
+      id,
+      created_at: new Date().toISOString(),
+    } as MockTables[K];
     tableData.set(id, newItem);
     return { data: newItem, error: null };
   }
