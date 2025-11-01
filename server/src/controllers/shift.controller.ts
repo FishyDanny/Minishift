@@ -1,7 +1,8 @@
 import { Request, Response } from 'express';
 import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
-import { Shift } from '../models/shift.model';
+import { Shift } from '../../../shared/types/shift.types';
+import { Role } from '../../../shared/types';
 
 /**
  * Get shifts for the authenticated employee.
@@ -75,7 +76,7 @@ export async function createShift(req: Request, res: Response) {
     const shifts = await ShiftService.createShift(
       start_time as Date,
       end_time as Date,
-      role as Enumerator,
+      role as Role,
       rosterId as number,
       creatorId as string,
       companyId as string,

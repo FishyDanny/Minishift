@@ -1,4 +1,4 @@
-import { Shift } from '../models/shift.model';
+import { Shift } from '../../../shared/types/shift.types';
 import { ComplianceResult } from '../types/compliance.types';
 import { LABOUR_LAW_CONFIG } from '../constants/compliance.constants';
 import {
