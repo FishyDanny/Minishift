@@ -1,6 +1,8 @@
 {
   "type": "module",
   "dependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "cookie-parser": "^1.4.7",
     "express": "^5.1.0",
     "react": "^19.2.0"
   },

@@ -36,49 +36,15 @@ import { BACKEND_URL } from '../../config';
 import { getUser } from '../../utils/sessionUtils';
 import { colors } from '../../theme/colors';
 // import { Shift } from '../../../../shared/types/shift.types';
-
-type ViewMode = '1d' | '3d' | '7d' | '1m';
-
-interface Shift {
-  start_time: string;
-  end_time: string;
-  role: string;
-  assigned?: string | null;
-  rosterId: number;
-  creatorId: string;
-  companyId: string;
-  shiftId: number | null;
-}
-
-interface Roster {
-  id: number;
-  roster_name: string;
-  date: string;
-  shifts: Shift[];
-}
-
-interface Profile {
-  company_id: string;
-  created_at: string;
-  employment_type: string;
-  first_name: string;
-  id: string;
-  last_name: string;
-  role: string;
-}
-
-interface Option {
-  label: string;
-  value: string | number;
-}
-
-enum Role {
-  TeamLeader = 'team_leader',
-  TeamMember = 'employee',
-}
+import {
+  ViewMode,
+  Roster,
+  Profile,
+  Option,
+  Role,
+} from '../../utils/assignShift';
 
 export default function RosterScheduler() {
-  const currentDate = new Date();
   const [viewMode, setViewMode] = useState<ViewMode>('7d');
   const [currentDisplayDate, setCurrentDisplayDate] = useState(new Date());
   const [expandedDates, setExpandedDates] = useState<Set<string>>(new Set());
@@ -98,12 +64,10 @@ export default function RosterScheduler() {
   const [role, setRole] = useState(Role.TeamMember);
   const [options, setOptions] = useState<Option[]>([]);
   const [assignWorker, setWorker] = useState('');
-  const [workerName, setWorkerName] = useState('');
   const [msg, setMsg] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
-  const [loading, setLoading] = useState(false);
   const [autoScheduleLoading, setAutoScheduleLoading] = useState(false);
 
   const user = getUser();
@@ -214,6 +178,7 @@ export default function RosterScheduler() {
       });
 
       const rosters = await Promise.all(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         rosterRes.data.data.map(async (data: any) => {
           const shifts = await Promise.all(
             data.shifts.map(async (id: number) => {
@@ -248,6 +213,7 @@ export default function RosterScheduler() {
                 rosterId: shiftData.roster_id,
                 creatorId: shiftData.created_by,
                 companyId: shiftData.company_id,
+                isOvernight: shiftData.is_overnight,
                 shiftId: id,
               };
             }),
@@ -292,7 +258,6 @@ export default function RosterScheduler() {
     e.preventDefault();
     const form = e.currentTarget;
     const formName = form.elements.namedItem('rostertype') as HTMLInputElement;
-    setLoading(true);
     setMsg(null);
 
     const newRoster = {
@@ -320,13 +285,13 @@ export default function RosterScheduler() {
       setRostersByDate(newMap);
 
       setMsg({ type: 'success', text: 'Roster created successfully!' });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setMsg({
         type: 'error',
         text: err?.response?.data?.error ?? 'Roster creation failed',
       });
     } finally {
-      setLoading(false);
       setIsRosterOpen(false);
     }
   };
@@ -338,7 +303,6 @@ export default function RosterScheduler() {
       return;
     }
 
-    setLoading(true);
     const localMidnight = new Date(`${selectedDate} 00:00:00`);
     const dateString =
       localMidnight.getFullYear() +
@@ -376,13 +340,13 @@ export default function RosterScheduler() {
       setRostersByDate(newMap);
 
       setMsg({ type: 'success', text: 'Shift created successfully!' });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setMsg({
         type: 'error',
         text: err?.response?.data?.error ?? 'Shift creation failed',
       });
     } finally {
-      setLoading(false);
       setIsShiftOpen(false);
     }
   };
@@ -394,7 +358,6 @@ export default function RosterScheduler() {
       return;
     }
 
-    setLoading(true);
     try {
       await axios.patch(
         `${BACKEND_URL}/shifts/assignShift`,
@@ -408,13 +371,13 @@ export default function RosterScheduler() {
       setRostersByDate(newMap);
 
       setMsg({ type: 'success', text: 'Shift assigned successfully!' });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setMsg({
         type: 'error',
         text: err?.response?.data?.error ?? 'Shift assignment failed',
       });
     } finally {
-      setLoading(false);
       setIsAssignShift(false);
     }
   };
@@ -546,6 +509,7 @@ export default function RosterScheduler() {
         );
         setRostersByDate(newRostersByDate);
       }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error('Auto-scheduling error:', err);
       setMsg({
@@ -831,11 +795,23 @@ export default function RosterScheduler() {
                                     shift.assigned === 'Unassigned'
                                       ? colors.shift.unassigned.bg
                                       : colors.shift.assigned.bg,
+                                  ...(shift.isOvernight
+                                    ? {
+                                        backgroundColor:
+                                          colors.overnight.background,
+                                      }
+                                    : {}),
+
                                   border: `2px solid ${
                                     shift.assigned === 'Unassigned'
                                       ? colors.shift.unassigned.border
                                       : colors.shift.assigned.border
                                   }`,
+                                  ...(shift.isOvernight
+                                    ? {
+                                        border: `2px solid ${colors.overnight.background}`,
+                                      }
+                                    : {}),
                                   borderRadius: 1,
                                   cursor: 'pointer',
                                   display: 'flex',
@@ -864,20 +840,36 @@ export default function RosterScheduler() {
                                     }
                                     size="small"
                                     sx={{
-                                      bgcolor: colors.light.heading,
-                                      color: colors.light.background,
+                                      bgcolor: shift.isOvernight
+                                        ? colors.light.background
+                                        : colors.light.heading,
+                                      color: shift.isOvernight
+                                        ? colors.light.heading
+                                        : colors.light.background,
                                       fontWeight: 600,
                                     }}
                                   />
                                   <Typography
                                     sx={{
                                       fontWeight: 600,
-                                      color: colors.light.heading,
+                                      color: shift.isOvernight
+                                        ? colors.overnight.primaryText
+                                        : colors.light.heading,
                                     }}
                                   >
                                     {shift.start_time} - {shift.end_time}
                                   </Typography>
                                 </Box>
+                                {shift.isOvernight && (
+                                  <Typography
+                                    variant="subtitle1"
+                                    component="span"
+                                    sx={{ fontWeight: 'bold', color: 'white' }}
+                                  >
+                                    Overnight Shift
+                                  </Typography>
+                                )}
+
                                 <Typography
                                   sx={{
                                     fontWeight: 600,
@@ -1029,7 +1021,6 @@ export default function RosterScheduler() {
                     (opt) => opt.value === e.target.value,
                   );
                   if (selected) {
-                    setWorkerName(selected.label);
                     setWorker(selected.value.toString());
                   }
                 }}
