@@ -1,5 +1,5 @@
 import { supabase } from '../utils/database';
-import { Shift } from '../models/shift.model';
+import { Shift } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
 
 export const getShiftById = async (shiftId: number) => {

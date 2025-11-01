@@ -1,4 +1,4 @@
-import { Shift } from '../models/shift.model';
+import { Shift } from '../../../shared/types/shift.types';
 import {
   getShiftById,
   createShift,
