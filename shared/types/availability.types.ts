@@ -15,6 +15,8 @@ export interface AvailabilityEntry {
   full_day: boolean;
   repeat: RepeatOptions;
   repeatEnd?: Date;
+  created_at: Date;
+  created_by: string;
 }
 
 export interface AvailabilityEntryOverride {
@@ -35,4 +37,6 @@ export enum DefaultWorkTimes {
 export enum DayOptions {
   full = 'Full Day',
   custom = 'Custom Day',
+  multi = 'Multi Day',
+  single = 'Single Day',
 }

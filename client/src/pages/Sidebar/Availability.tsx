@@ -1,25 +1,36 @@
 import { useState } from 'react';
 
-import { Box, Typography, Paper, Stack, Button } from '@mui/material';
+import {
+  Box,
+  Typography,
+  Paper,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+} from '@mui/material';
 
 import CalendarView from 'src/components/calendar/CalendarView';
 import CalendarHeader from 'src/components/calendar/CalendarHeader';
 import AvailabilityModal from 'src/components/availabilities/AvailabilityModal';
+import AvailabilityCard from 'src/components/availabilities/AvailabilityCard';
+
 import {
   AvailabilityEntry,
   DefaultWorkTimes,
 } from '@shared/types/availability.types';
 import { ViewMode } from '@shared/types/shift.types';
-import { colors } from '../../theme/colors';
 import {
   endOfDay,
   getShiftTimestamps,
   isToday,
   startOfDay,
 } from 'src/utils/dateUtils';
+import { colors } from '../../theme/colors';
+import { sortAvailabilities } from 'src/utils/availabilityUtils';
 
 const Availability = () => {
-  const [viewMode] = useState<ViewMode>(ViewMode.Month); // now using enum
+  const [viewMode] = useState<ViewMode>(ViewMode.Month);
+  const [listView, setListView] = useState(true);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -28,12 +39,10 @@ const Availability = () => {
   const [availabilities, setAvailabilities] = useState<AvailabilityEntry[]>([]);
 
   const navigateDate = (direction: 'prev' | 'next') => {
-    const newDate = new Date(currentDate);
-    if (direction === 'prev') {
-      newDate.setMonth(currentDate.getMonth() - 1);
-    } else {
-      newDate.setMonth(currentDate.getMonth() + 1);
-    }
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth() + (direction === 'prev' ? -1 : 1);
+
+    const newDate = new Date(year, month, 1);
     setCurrentDate(newDate);
   };
 
@@ -42,6 +51,10 @@ const Availability = () => {
   };
 
   const handleDateClick = (date: Date) => {
+    const now = new Date();
+
+    if (endOfDay(date) < now) return;
+
     const { dateString } = getShiftTimestamps(
       date,
       DefaultWorkTimes.start,
@@ -51,19 +64,18 @@ const Availability = () => {
     const modalDate = new Date(dateString);
 
     setSelectedDate(modalDate);
-
-    const existing = availabilities.find(
-      (a) => modalDate >= a.date_start && modalDate <= a.date_end,
-    );
-
-    setSelectedAvailability(existing || null);
     setModalOpen(true);
+  };
+  const handleDeleteAvailability = (id: string) => {
+    setAvailabilities((prev) => prev.filter((a) => a.id !== id));
   };
 
   const renderCellContent = (date: Date) => {
-    const dayAvailabilities = availabilities.filter(
-      (a) => startOfDay(a.date_start) <= date && endOfDay(a.date_end) >= date,
-    );
+    const dayAvailabilities = availabilities
+      .filter(
+        (a) => startOfDay(a.date_start) <= date && endOfDay(a.date_end) >= date,
+      )
+      .sort((a, b) => a.time_start.localeCompare(b.time_start));
 
     return dayAvailabilities.map((a) => {
       let displayStart = a.time_start;
@@ -73,8 +85,16 @@ const Availability = () => {
         displayStart = DefaultWorkTimes.dayStart;
       if (!isToday(date, a.date_end)) displayEnd = DefaultWorkTimes.dayEnd;
 
+      const now = new Date();
+      const isPast = endOfDay(date) < now;
+      const isTodayDate = isToday(date, now);
+
+      let textColor = colors.dark.primary;
+      if (isPast) textColor = colors.dark.secondaryText;
+      else if (isTodayDate) textColor = colors.dark.heading;
+
       return (
-        <div key={a.id} style={{ fontSize: 12, color: colors.dark.primary }}>
+        <div key={a.id} style={{ fontSize: 12, color: textColor }}>
           {a.full_day ? 'Full Day' : `${displayStart} - ${displayEnd}`}
         </div>
       );
@@ -95,9 +115,22 @@ const Availability = () => {
   };
   return (
     <Box sx={styles.pageContainer}>
-      <Typography variant="h4" sx={styles.pageTitle}>
-        Availabilities
-      </Typography>
+      <Box sx={styles.titleContainer}>
+        <Typography variant="h4" sx={styles.pageTitle}>
+          Availabilities
+        </Typography>
+        <ToggleButtonGroup
+          value={listView ? 'list' : 'calendar'}
+          exclusive
+          onChange={(_, newView) => {
+            if (newView !== null) setListView(newView === 'list');
+          }}
+          sx={styles.toggleGroup}
+        >
+          <ToggleButton value="list">List View</ToggleButton>
+          <ToggleButton value="calendar">Calendar View</ToggleButton>
+        </ToggleButtonGroup>
+      </Box>
 
       <Paper sx={styles.paperContainer}>
         <CalendarHeader
@@ -105,21 +138,53 @@ const Availability = () => {
           currentDate={currentDate}
           navigateDate={navigateDate}
           goToToday={goToToday}
-          onNewRequest={() => setModalOpen(true)}
+          onNewRequest={() => {
+            setSelectedDate(null);
+            setSelectedAvailability(null);
+            setModalOpen(true);
+          }}
         />
 
-        <CalendarView
-          viewMode={viewMode}
-          currentDate={currentDate}
-          onDateClick={handleDateClick}
-          renderCellContent={renderCellContent}
-        />
+        {listView ? (
+          <Stack>
+            {sortAvailabilities(availabilities, currentDate).map((a) => (
+              <AvailabilityCard
+                key={a.id}
+                availability={a}
+                onEdit={(availability) => {
+                  setSelectedAvailability(availability);
+                  setSelectedDate(availability.date_start);
+                  setModalOpen(true);
+                }}
+                onDelete={handleDeleteAvailability}
+              />
+            ))}
+          </Stack>
+        ) : (
+          <CalendarView
+            viewMode={viewMode}
+            currentDate={currentDate}
+            onDateClick={handleDateClick}
+            renderCellContent={renderCellContent}
+          />
+        )}
         <AvailabilityModal
           open={modalOpen}
-          onClose={() => setModalOpen(false)}
+          onClose={() => {
+            setModalOpen(false);
+            setSelectedDate(null);
+            setSelectedAvailability(null);
+          }}
           date={selectedDate}
           availability={selectedAvailability}
+          availabilities={availabilities.filter(
+            (a) =>
+              selectedDate &&
+              startOfDay(a.date_start) <= selectedDate &&
+              endOfDay(a.date_end) >= selectedDate,
+          )}
           onSave={handleSaveAvailability}
+          onDelete={handleDeleteAvailability}
         />
       </Paper>
     </Box>
@@ -137,12 +202,35 @@ const styles = {
   },
   pageTitle: {
     color: colors.dark.heading,
-    mb: 3,
   },
   paperContainer: {
     p: 2,
     mb: 4,
     bgcolor: colors.dark.surface,
     border: `1px solid ${colors.dark.divider}`,
+  },
+  titleContainer: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    mb: 2,
+  },
+  toggleGroup: {
+    '& .MuiToggleButton-root': {
+      color: colors.dark.heading,
+      borderColor: colors.dark.divider,
+      fontSize: 12,
+      padding: '4px 8px',
+      '&.Mui-selected': {
+        color: colors.dark.background,
+        bgcolor: colors.dark.primary,
+        '&:hover': {
+          bgcolor: colors.dark.primaryHover,
+        },
+      },
+      '&:hover': {
+        bgcolor: colors.dark.surface,
+      },
+    },
   },
 };

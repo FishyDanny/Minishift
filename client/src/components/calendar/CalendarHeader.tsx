@@ -35,13 +35,9 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
         : `${formatDate(dateRange[0])} - ${formatDate(dateRange[dateRange.length - 1])}`;
 
   return (
-    <Stack direction="row" sx={styles.headerContainer}>
-      <Stack direction="row" spacing={1} alignItems="center">
-        <IconButton
-          onClick={() => navigateDate('prev')}
-          size="small"
-          sx={styles.iconButton}
-        >
+    <Stack sx={styles.headerContainer}>
+      <Stack direction="row" alignItems="center">
+        <IconButton onClick={() => navigateDate('prev')} sx={styles.iconButton}>
           <ChevronLeft sx={styles.icon} />
         </IconButton>
 
@@ -49,11 +45,7 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
           <CalendarToday sx={styles.icon} />
         </IconButton>
 
-        <IconButton
-          onClick={() => navigateDate('next')}
-          size="small"
-          sx={styles.iconButton}
-        >
+        <IconButton onClick={() => navigateDate('next')} sx={styles.iconButton}>
           <ChevronRight sx={styles.icon} />
         </IconButton>
 
@@ -61,9 +53,11 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
           {title}
         </Typography>
       </Stack>
-      <Button sx={styles.newReqButton} onClick={onNewRequest}>
-        New Request
-      </Button>
+      {window.location.pathname === '/availability' && (
+        <Button sx={styles.newReqButton} onClick={onNewRequest}>
+          New Request
+        </Button>
+      )}
     </Stack>
   );
 };
@@ -73,14 +67,12 @@ export default CalendarHeader;
 //stylesheet
 const styles = {
   headerContainer: {
-    bgcolor: colors.dark.surface,
     p: 1,
     border: `1px solid ${colors.dark.divider}`,
     borderRadius: 1,
-    mb: 2,
-    display: 'flex', // make it a flex container
-    alignItems: 'center', // vertical alignment of items
+    display: 'flex',
     justifyContent: 'space-between',
+    flexDirection: 'row',
   },
   iconButton: {
     color: colors.dark.heading,
