@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { AuthRequest } from '../types/auth-request';
 import { AuthService } from '../services/auth.service';
 
 export async function register(req: Request, res: Response) {
@@ -77,7 +78,7 @@ export async function getAssignableUsers(req: Request, res: Response) {
   }
 }
 
-export async function generateInviteCode(req: Request, res: Response) {
+export async function generateInviteCode(req: AuthRequest, res: Response) {
   try {
     const { role } = req.body;
     const userId = req.user!.id;
@@ -94,7 +95,7 @@ export async function generateInviteCode(req: Request, res: Response) {
   }
 }
 
-export async function getProfile(req: Request, res: Response) {
+export async function getProfile(req: AuthRequest, res: Response) {
   try {
     const userId = req.user!.id;
     const profile = await AuthService.getProfile(userId);

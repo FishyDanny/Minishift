@@ -28,6 +28,7 @@ export default function Header() {
     'Shift Trading',
     'Assign Shifts',
     'Data',
+    'ShiftTemplates',
   ];
   const sideBarAdminOptions = [
     'Dashboard',
@@ -37,6 +38,7 @@ export default function Header() {
     'Shift Trading',
     'Assign Shifts',
     'Data',
+    'Shift Templates',
     'Manage Users',
   ];
   const u = getUser();
