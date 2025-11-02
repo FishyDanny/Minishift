@@ -157,4 +157,112 @@ export class ShiftService {
 
     return data || [];
   }
+
+  tatic async postShift(shiftId: string) {
+    const { data: shift, error: fetchError } = await supabase
+      .from('shifts')
+      .select('id, is_trading, company_id')
+      .eq('id', shiftId)
+      .single();
+
+    if (fetchError) {
+      throw new Error('Shift not found');
+    }
+
+    if (shift.is_trading) {
+      throw new Error('Shift already posted for trade');
+    }
+
+    const { error } = await supabase
+      .from('shifts')
+      .update({ is_trading: true })
+      .eq('id', shiftId);
+
+    if (error) {
+      throw new Error(`Error: Shift could not be posted`);
+    }
+  }
+
+  static async cancelPostShift(shiftId: string, userId: string) {
+    const { data, error } = await supabase
+      .from('shifts')
+      .update({ is_trading: false })
+      .eq('id', shiftId)
+      .eq('employee_id', userId)
+      .select()
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') {
+        throw new Error(
+          'Shift not found or you do not have permission to cancel this post',
+        );
+      }
+      throw new Error(`Error: Shift could not be cancelled - ${error.message}`);
+    }
+
+    if (!data) {
+      throw new Error('Shift not found or already cancelled');
+    }
+
+    const { error: tradesError } = await supabase
+      .from('trades')
+      .update({
+        owner_review_status: 'rejected',
+        manager_review_status: 'cancelled',
+      })
+      .eq('posted_shift_id', shiftId);
+
+    if (tradesError) {
+      console.error('Error updating related trades:', tradesError);
+    }
+
+    return data;
+  }
+
+  static async getPostedShiftsByEmployee(
+    employeeId: string,
+  ): Promise<MyPostedShift[]> {
+    const { data, error } = await supabase
+      .from('shifts')
+      .select('*')
+      .eq('employee_id', employeeId)
+      .eq('status', 'scheduled')
+      .eq('is_trading', true)
+      .order('time_start', { ascending: true });
+
+    if (error)
+      throw new Error(`Error fetching posted shifts: ${error.message}`);
+    if (!data) return [];
+
+    const postedShifts = await Promise.all(
+      data.map(async (shift) => {
+        const offers = await this.getTradeOffersByShift(shift.id);
+        const currShift = await this.getShiftById(shift.id);
+
+        const { data: acceptedTrades } = await supabase
+          .from('trades')
+          .select('owner_review_status, manager_review_status')
+          .eq('posted_shift_id', shift.id)
+          .eq('owner_review_status', 'accepted');
+
+        const hasAcceptedOffer = acceptedTrades && acceptedTrades.length > 0;
+        const managerApprovedOffer =
+          acceptedTrades && acceptedTrades.length > 0
+            ? acceptedTrades[0].manager_review_status
+            : null;
+
+        return {
+          shift_id: shift.id.toString(),
+          shift: currShift,
+          offers,
+          posted_at: new Date(),
+          accepted_offer: hasAcceptedOffer,
+          manager_reviewed_offer: managerApprovedOffer,
+        } as MyPostedShift;
+      }),
+    );
+
+    return postedShifts;
+  }
 }
