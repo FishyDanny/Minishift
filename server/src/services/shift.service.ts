@@ -265,4 +265,94 @@ export class ShiftService {
 
     return postedShifts;
   }
+
+  static async getAvailableShifts(
+    employeeId: string,
+    companyId: string,
+  ): Promise<Shift[]> {
+    const { data, error } = await supabase
+      .from('shifts')
+      .select('id')
+      .neq('employee_id', employeeId)
+      .eq('company_id', companyId)
+      .eq('status', 'scheduled')
+      .eq('is_trading', true)
+      .order('time_start', { ascending: true });
+
+    if (error) {
+      throw new Error(`Error fetching available shifts: ${error.message}`);
+    }
+
+    if (!data || data.length === 0) return [];
+
+    const availableShifts = await Promise.all(
+      data.map(async (shift) => {
+        const fullShift = await this.getShiftById(shift.id);
+        return fullShift;
+      }),
+    );
+    return availableShifts;
+  }
+  static async createTradeOffer(
+    posted_shift_id: number,
+    offered_shift_id: number,
+    company_id: string,
+    shift_owner_id: string,
+    offering_employee_id: string,
+    notes: string,
+    shift_start_date: Date,
+  ): Promise<{
+    id: string;
+    posted_shift_id: number;
+    offered_shift_id: number;
+    company_id: string;
+    shift_owner_id: string;
+    offering_employee_id: string;
+    owner_review_status: string;
+    manager_review_status: string;
+    notes: string | null;
+    created_at: string;
+    shift_start_date: string;
+    reviewed_by: string | null;
+    rejection_reason?: string | null;
+  }> {
+    const { data: existingTrade, error: checkError } = await supabase
+      .from('trades')
+      .select('id')
+      .eq('posted_shift_id', posted_shift_id)
+      .eq('offered_shift_id', offered_shift_id)
+      .eq('offering_employee_id', offering_employee_id)
+      .eq('owner_review_status', 'pending')
+      .maybeSingle();
+
+    if (checkError) {
+      throw new Error(`Error checking existing trades: ${checkError.message}`);
+    }
+
+    if (existingTrade) {
+      throw new Error('A trade offer already exists for these shifts');
+    }
+
+    const { data, error } = await supabase
+      .from('trades')
+      .insert({
+        posted_shift_id,
+        offered_shift_id,
+        company_id,
+        shift_owner_id,
+        offering_employee_id,
+        notes,
+        reviewed_by: null,
+        owner_review_status: 'pending',
+        shift_start_date,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      throw new Error(`Error creating trade offer: ${error.message}`);
+    }
+
+    return data;
+  }
 }

@@ -276,3 +276,24 @@ export async function cancelPostShift(req: Request, res: Response) {
     });
   }
 }
+
+export async function getAvailableShifts(req: Request, res: Response) {
+  try {
+    const employee_id = req.user?.id;
+    const company_id = req.user!.company_id;
+    if (!employee_id) {
+      return res.status(400).json({ error: 'Employee ID is required' });
+    }
+    const shifts = await ShiftService.getAvailableShifts(
+      employee_id,
+      company_id,
+    );
+    res.status(200).json({
+      success: true,
+      data: shifts,
+      count: shifts.length,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+}
