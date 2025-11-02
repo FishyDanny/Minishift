@@ -8,24 +8,13 @@ export enum RepeatOptions {
 
 export interface AvailabilityEntry {
   id: string;
-  date_start: Date;
-  date_end: Date;
-  time_start: string;
-  time_end: string;
+  start: string;
+  end: string;
   full_day: boolean;
   repeat: RepeatOptions;
-  repeatEnd?: Date;
-  created_at: Date;
+  repeatEnd?: string;
   employee_id: string;
   parent_id?: string;
-}
-
-export interface AvailabilityEntryOverride {
-  id: string;
-  date: Date;
-  time_start: string;
-  time_end: string;
-  parent_id: string;
 }
 
 export enum DefaultWorkTimes {

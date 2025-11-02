@@ -11,6 +11,7 @@ import {
 import { AvailabilityEntry } from '@shared/types/availability.types';
 import { colors } from '../../theme/colors';
 import { formatDate, checkPast } from 'src/utils/dateUtils';
+import { DefaultWorkTimes } from '@shared/types/availability.types';
 
 interface AvailabilityCardProps {
   availability: AvailabilityEntry;
@@ -25,9 +26,14 @@ const AvailabilityCard: React.FC<AvailabilityCardProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const { date_start, date_end, time_start, time_end, full_day } = availability;
+  const { start, end, full_day } = availability;
 
-  const isPast = checkPast(date_end);
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  const isPast = checkPast(endDate);
+
+  const startTime = startDate.toTimeString().substring(0, 5);
+  const endTime = endDate.toTimeString().substring(0, 5);
 
   return (
     <Card
@@ -40,11 +46,11 @@ const AvailabilityCard: React.FC<AvailabilityCardProps> = ({
         <Stack spacing={1} sx={styles.rowStack}>
           <Stack>
             <Typography sx={{ color: colors.light.heading }}>
-              {formatDate(date_start)} - {formatDate(date_end)}
+              {formatDate(startDate)} - {formatDate(endDate)}
             </Typography>
 
             <Typography sx={{ color: colors.light.secondaryText }}>
-              {full_day ? 'Full Day' : `${time_start} - ${time_end}`}
+              {full_day ? 'Full Day' : `${startTime} - ${endTime}`}
             </Typography>
 
             {overridesCount && overridesCount > 0 && (

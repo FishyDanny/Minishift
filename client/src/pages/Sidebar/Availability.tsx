@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   Box,
@@ -21,12 +21,15 @@ import {
 import { ViewMode } from '@shared/types/shift.types';
 import {
   endOfDay,
+  formatTime,
   getShiftTimestamps,
   isToday,
   startOfDay,
 } from 'src/utils/dateUtils';
 import { colors } from '../../theme/colors';
 import { sortAvailabilities } from 'src/utils/availabilityUtils';
+import { getAvailabilitiesForMonth } from 'src/api/availability.api';
+import { getUser } from 'src/utils/sessionUtils';
 
 const Availability = () => {
   const [viewMode] = useState<ViewMode>(ViewMode.Month);
@@ -37,6 +40,40 @@ const Availability = () => {
   const [selectedAvailability, setSelectedAvailability] =
     useState<AvailabilityEntry | null>(null);
   const [availabilities, setAvailabilities] = useState<AvailabilityEntry[]>([]);
+
+  const user = getUser();
+  if (!user) throw new Error('User not found');
+  console.log(user);
+  useEffect(() => {
+    const fetchAvailabilities = async () => {
+      try {
+        const month = currentDate.getMonth() + 1;
+        const year = currentDate.getFullYear();
+        const company_id = user.company_id;
+        if (!company_id) throw new Error('Company not found');
+        const data = await getAvailabilitiesForMonth(month, year, company_id);
+
+        const flattened: AvailabilityEntry[] = Object.values(data)
+          .flat()
+          .map((a: any) => ({
+            id: a.id,
+            start: a.start,
+            end: a.end,
+            full_day: a.full_day ?? false,
+            repeat: a.repeat ?? 'None',
+            employee_id: a.employee_id,
+            parent_id: a.parent_id ?? null,
+            repeatEnd: a.repeat_end ?? null,
+          }));
+
+        setAvailabilities(flattened);
+      } catch (err) {
+        console.error('Failed to fetch availabilities:', err);
+      }
+    };
+
+    fetchAvailabilities();
+  }, [currentDate]);
 
   const navigateDate = (direction: 'prev' | 'next') => {
     const year = currentDate.getFullYear();
@@ -55,14 +92,13 @@ const Availability = () => {
 
     if (endOfDay(date) < now) return;
 
-    const { dateString } = getShiftTimestamps(
+    const { startString, endString } = getShiftTimestamps(
       date,
       DefaultWorkTimes.start,
       DefaultWorkTimes.end,
     );
 
-    const modalDate = new Date(dateString);
-
+    const modalDate = new Date(startString);
     setSelectedDate(modalDate);
     setModalOpen(true);
   };
@@ -73,17 +109,21 @@ const Availability = () => {
   const renderCellContent = (date: Date) => {
     const dayAvailabilities = availabilities
       .filter(
-        (a) => startOfDay(a.date_start) <= date && endOfDay(a.date_end) >= date,
+        (a) =>
+          startOfDay(new Date(a.start)) <= date &&
+          endOfDay(new Date(a.end)) >= date,
       )
-      .sort((a, b) => a.time_start.localeCompare(b.time_start));
+      .sort((a, b) => a.start.localeCompare(b.start));
 
     return dayAvailabilities.map((a) => {
-      let displayStart = a.time_start;
-      let displayEnd = a.time_end;
+      let displayStart = a.full_day
+        ? DefaultWorkTimes.dayStart
+        : formatTime(a.start);
+      let displayEnd = a.full_day ? DefaultWorkTimes.dayEnd : formatTime(a.end);
 
-      if (!isToday(date, a.date_start))
+      if (!isToday(date, new Date(a.start)))
         displayStart = DefaultWorkTimes.dayStart;
-      if (!isToday(date, a.date_end)) displayEnd = DefaultWorkTimes.dayEnd;
+      if (!isToday(date, new Date(a.end))) displayEnd = DefaultWorkTimes.dayEnd;
 
       const now = new Date();
       const isPast = endOfDay(date) < now;
@@ -153,7 +193,7 @@ const Availability = () => {
                 availability={a}
                 onEdit={(availability) => {
                   setSelectedAvailability(availability);
-                  setSelectedDate(availability.date_start);
+                  setSelectedDate(new Date(availability.start));
                   setModalOpen(true);
                 }}
                 onDelete={handleDeleteAvailability}
@@ -180,8 +220,8 @@ const Availability = () => {
           availabilities={availabilities.filter(
             (a) =>
               selectedDate &&
-              startOfDay(a.date_start) <= selectedDate &&
-              endOfDay(a.date_end) >= selectedDate,
+              startOfDay(new Date(a.start)) <= selectedDate &&
+              endOfDay(new Date(a.end)) >= selectedDate,
           )}
           onSave={handleSaveAvailability}
           onDelete={handleDeleteAvailability}

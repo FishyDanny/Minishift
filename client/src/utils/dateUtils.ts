@@ -134,34 +134,14 @@ export const getShiftTimestamps = (
   selectedDate: Date,
   start: string,
   end: string,
-): {
-  dateString: string;
-  startTimestamp: Date;
-  endTimestamp: Date;
-} => {
-  const localMidnight = new Date(
-    selectedDate.getFullYear(),
-    selectedDate.getMonth(),
-    selectedDate.getDate(),
-    0,
-    0,
-    0,
-  );
-
-  const dateString =
-    localMidnight.getFullYear() +
-    '-' +
-    String(localMidnight.getMonth() + 1).padStart(2, '0') +
-    '-' +
-    String(localMidnight.getDate()).padStart(2, '0');
-
-  const startTimestamp = new Date(`${dateString}T${start}:00`);
-  const endTimestamp = new Date(`${dateString}T${end}:00`);
+): { startString: string; endString: string } => {
+  const year = selectedDate.getFullYear();
+  const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+  const day = String(selectedDate.getDate()).padStart(2, '0');
 
   return {
-    dateString,
-    startTimestamp,
-    endTimestamp,
+    startString: `${year}-${month}-${day}T${start}:00`, // local time
+    endString: `${year}-${month}-${day}T${end}:00`,
   };
 };
 
@@ -190,72 +170,4 @@ export const parseDateFromInput = (value: string): Date | null => {
   if (!value) return null;
   const d = new Date(value);
   return isNaN(d.getTime()) ? null : d;
-};
-
-export const doesOverlap = (a: AvailabilityEntry, b: AvailabilityEntry) => {
-  const aStart = new Date(`${a.date_start.toDateString()} ${a.time_start}`);
-  const aEnd = new Date(`${a.date_end.toDateString()} ${a.time_end}`);
-  const bStart = new Date(`${b.date_start.toDateString()} ${b.time_start}`);
-  const bEnd = new Date(`${b.date_end.toDateString()} ${b.time_end}`);
-
-  return aStart < bEnd && aEnd > bStart;
-};
-
-/**
- * Generates an array of repeating dates based on repeat option
- *
- * @param startDate
- * @param endDate
- * @param repeat - The repeat option (None | Daily | Weekly | Monthly
- * @param repeatEnd - The final date to stop repeating (inclusive)
- * @returns An array of { startDate, endDate }
- */
-export const generateRepeats = (
-  startDate: Date,
-  endDate: Date,
-  repeat: RepeatOptions,
-  repeatEnd?: Date,
-): { startDate: Date; endDate: Date }[] => {
-  if (repeat === RepeatOptions.None) {
-    return [{ startDate, endDate }];
-  }
-
-  const results: { startDate: Date; endDate: Date }[] = [];
-  let currentStart = new Date(startDate);
-  let currentEnd = new Date(endDate);
-  const limit = repeatEnd ? new Date(repeatEnd) : new Date(endDate);
-
-  const addDays = (date: Date, days: number) =>
-    new Date(date.getTime() + days * 24 * 60 * 60 * 1000);
-
-  while (currentStart <= limit) {
-    results.push({
-      startDate: new Date(currentStart),
-      endDate: new Date(currentEnd),
-    });
-
-    switch (repeat) {
-      case RepeatOptions.Daily:
-        currentStart = addDays(currentStart, 1);
-        currentEnd = addDays(currentEnd, 1);
-        break;
-      case RepeatOptions.Weekly:
-        currentStart = addDays(currentStart, 7);
-        currentEnd = addDays(currentEnd, 7);
-        break;
-      case RepeatOptions.Fortnightly:
-        currentStart = addDays(currentStart, 14);
-        currentEnd = addDays(currentEnd, 14);
-        break;
-      case RepeatOptions.Monthly:
-        currentStart = new Date(
-          currentStart.setMonth(currentStart.getMonth() + 1),
-        );
-        currentEnd = new Date(currentEnd.setMonth(currentEnd.getMonth() + 1));
-        break;
-      default:
-        return results;
-    }
-  }
-  return results;
 };

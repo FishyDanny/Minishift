@@ -9,7 +9,6 @@ export async function getAvailabilitiesForMonth(
   try {
     const employee_id = req.user?.id;
     const { month, year, company_id } = req.query;
-
     if (!employee_id) {
       return res
         .status(401)
@@ -33,6 +32,36 @@ export async function getAvailabilitiesForMonth(
   } catch (error) {
     console.error('Error fetching availabilities:', error);
     res.status(500).json({
+      success: false,
+      error: (error as Error).message,
+    });
+  }
+}
+/**
+ * POST create a new availability
+ */
+export async function createAvailability(req: AuthRequest, res: Response) {
+  try {
+    const employee_id = req.user?.id;
+    if (!employee_id) {
+      return res.status(400).json({ error: 'Employee ID is required' });
+    }
+
+    const availability = {
+      ...req.body,
+      employee_id,
+    };
+
+    const createdAvailability =
+      await AvailabilityService.createAvailability(availability);
+
+    res.status(201).json({
+      success: true,
+      data: createdAvailability,
+    });
+  } catch (error) {
+    console.error('Error creating availability:', error);
+    res.status(400).json({
       success: false,
       error: (error as Error).message,
     });

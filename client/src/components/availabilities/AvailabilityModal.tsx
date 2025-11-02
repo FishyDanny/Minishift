@@ -31,13 +31,11 @@ import {
   formatDateForInput,
   parseDateFromInput,
   startOfDay,
-  doesOverlap,
   checkPast,
+  getShiftTimestamps,
 } from 'src/utils/dateUtils';
-import {
-  buildAvailabilities,
-  validateAvailability,
-} from 'src/utils/availabilityUtils';
+import { getUser } from '../../utils/sessionUtils';
+import { createAvailability } from 'src/api/availability.api';
 
 interface AvailabilityModalProps {
   open: boolean;
@@ -69,21 +67,43 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   const [showError, setShowError] = useState(false);
   const [multiDay, setMultiDay] = useState(false);
 
+  const user = getUser();
+  if (!user) throw new Error('User not found');
+  const combineDateAndTime = (date: Date, time: string) => {
+    const [hours, minutes] = time.split(':').map(Number);
+    const combined = new Date(date);
+    combined.setHours(hours, minutes, 0, 0);
+    return combined;
+  };
   // set initial form state when modal opens/when you click on a specific date
   useEffect(() => {
     if (open) {
       if (availability) {
-        setStartDate(availability.date_start);
-        setEndDate(availability.date_end);
-        setStartTime(availability.time_start);
-        setEndTime(availability.time_end);
+        const start = new Date(availability.start);
+        const end = new Date(availability.end);
+
+        setStartDate(start);
+        setEndDate(end);
+        setStartTime(
+          start.toLocaleTimeString('en-AU', {
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        );
+        setEndTime(
+          end.toLocaleTimeString('en-AU', {
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        );
         setFullDay(availability.full_day);
         setRepeat(availability.repeat || RepeatOptions.None);
-        setRepeatEnd(availability.repeatEnd || null);
-        setMultiDay(
-          availability.date_start.toDateString() !==
-            availability.date_end.toDateString(),
+        setRepeatEnd(
+          availability.repeatEnd ? new Date(availability.repeatEnd) : null,
         );
+        setMultiDay(start.toDateString() !== end.toDateString());
       } else if (date) {
         setStartDate(date);
         setEndDate(date);
@@ -119,7 +139,6 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
     }
   };
 
-  // ensures that when you select single day, the start and end dates are synced
   useEffect(() => {
     if (!multiDay && startDate) {
       setEndDate(startDate);
@@ -133,51 +152,58 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
     }
   };
 
-  const handleSave = () => {
-    const errorMessage = validateAvailability(
-      startDate,
-      endDate,
-      startTime,
-      endTime,
-      fullDay,
-      repeatEnd,
-    );
-
-    if (errorMessage) {
-      setError(errorMessage);
+  const handleSave = async () => {
+    if (!startDate || !endDate) {
+      setError('Please select start and end dates');
+      setShowError(true);
+      return;
+    }
+    if (!user?.id) {
+      setError('No user found');
       setShowError(true);
       return;
     }
 
-    const allAvailabilities = buildAvailabilities(
-      startDate!,
-      endDate!,
-      startTime,
-      endTime,
-      fullDay,
+    const { startString: start, endString: end } = fullDay
+      ? {
+          startString: `${startDate.getFullYear()}-${String(
+            startDate.getMonth() + 1,
+          ).padStart(
+            2,
+            '0',
+          )}-${String(startDate.getDate()).padStart(2, '0')}T00:00:00`,
+          endString: `${endDate.getFullYear()}-${String(
+            endDate.getMonth() + 1,
+          ).padStart(
+            2,
+            '0',
+          )}-${String(endDate.getDate()).padStart(2, '0')}T23:59:59`,
+        }
+      : getShiftTimestamps(startDate, startTime, endTime);
+
+    const newAvailability: AvailabilityEntry = {
+      id: availability?.id ?? crypto.randomUUID(),
+      start,
+      end,
+      full_day: fullDay,
       repeat,
-      repeatEnd,
-      new Date(),
-      'temp user',
-      // change created_by and parent id
-      null,
-    );
+      repeatEnd: repeatEnd
+        ? `${repeatEnd.getFullYear()}-${String(
+            repeatEnd.getMonth() + 1,
+          ).padStart(2, '0')}-${String(repeatEnd.getDate()).padStart(2, '0')}`
+        : undefined,
+      employee_id: user.id,
+      parent_id: availability?.parent_id,
+    };
 
-    if (
-      availabilities &&
-      allAvailabilities.some((entry) =>
-        availabilities.some((a) => doesOverlap(a, entry)),
-      )
-    ) {
-      setError(
-        'One or more repeated availabilities overlap with existing ones',
-      );
+    try {
+      const saved = await createAvailability(newAvailability);
+      onSave(saved);
+      onClose();
+    } catch (err: any) {
+      setError(err.message);
       setShowError(true);
-      return;
     }
-
-    allAvailabilities.forEach((entry) => onSave(entry));
-    onClose();
   };
 
   return (
@@ -214,11 +240,11 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
           {date &&
             availabilities &&
             (() => {
-              const dayAvailabilities = availabilities.filter(
-                (a) =>
-                  startOfDay(a.date_start) <= date &&
-                  endOfDay(a.date_end) >= date,
-              );
+              const dayAvailabilities = availabilities.filter((a) => {
+                const start = new Date(a.start);
+                const end = new Date(a.end);
+                return startOfDay(start) <= date && endOfDay(end) >= date;
+              });
 
               if (dayAvailabilities.length === 0) return null;
 
@@ -231,9 +257,9 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
                         <Typography>
                           {a.full_day
                             ? 'Full Day'
-                            : `${a.time_start} - ${a.time_end}`}
+                            : `${new Date(a.start).toLocaleTimeString('en-AU', { hour12: false, hour: '2-digit', minute: '2-digit' })} - ${new Date(a.end).toLocaleTimeString('en-AU', { hour12: false, hour: '2-digit', minute: '2-digit' })}`}
                         </Typography>
-                        {a?.date_end && !checkPast(a.date_end) && (
+                        {a?.end && !checkPast(new Date(a.end)) && (
                           <Button
                             size="small"
                             color="error"
