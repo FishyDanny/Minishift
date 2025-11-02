@@ -18,7 +18,7 @@ import {
   Stack,
 } from '@mui/material';
 import { BACKEND_URL } from '../config';
-import { getUser } from '../helpers/session';
+import { getUser } from '../utils/sessionUtils';
 
 interface StaffMember {
   id: string;

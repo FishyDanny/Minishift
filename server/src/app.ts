@@ -1,21 +1,33 @@
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import authRoutes from './routes/auth.routes';
 import shiftRoutes from './routes/shift.routes';
 import rosterRoutes from './routes/roster.routes';
 import userRoutes from './routes/user.routes';
+import schedulerRoutes from './routes/scheduler.routes';
+import availabilityRoutes from './routes/availability.routes';
 
 const app = express();
 const port = process.env.PORT || 3080;
 
-app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:3000' }));
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+    credentials: true,
+  }),
+);
 app.use(express.json());
+// eslint-disable-next-line
+app.use(cookieParser() as any);
 
 app.get('/', (_, res) => res.send('Hello world!'));
 app.use('/auth', authRoutes);
 app.use('/shifts', shiftRoutes);
 app.use('/rosters', rosterRoutes);
 app.use('/user', userRoutes);
+app.use('/scheduler', schedulerRoutes);
+app.use('/availabilities', availabilityRoutes);
 
 app.listen(port, () =>
   console.log(`Server running on http://localhost:${port}`),
