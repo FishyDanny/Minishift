@@ -25,7 +25,7 @@ export async function getMyShifts(req: AuthRequest, res: Response) {
   }
 }
 
-export async function getShiftsByEmployee(req: Request, res: Response) {
+export async function getShiftsByEmployee(req: AuthRequest, res: Response) {
   const employee_id = req.params.employee_id;
 
   try {
@@ -41,7 +41,7 @@ export async function getShiftsByEmployee(req: Request, res: Response) {
   }
 }
 
-export async function getShiftById(req: Request, res: Response) {
+export async function getShiftById(req: AuthRequest, res: Response) {
   const shift_id = Number(req.params.shift_id);
   try {
     const shifts = await ShiftService.getShiftById(shift_id);
@@ -52,7 +52,7 @@ export async function getShiftById(req: Request, res: Response) {
   }
 }
 
-export async function createShift(req: Request, res: Response) {
+export async function createShift(req: AuthRequest, res: Response) {
   const { start_time, end_time, role, rosterId, creatorId, companyId } =
     req.body;
 
@@ -85,7 +85,7 @@ export async function createShift(req: Request, res: Response) {
   }
 }
 
-export async function assignShift(req: Request, res: Response) {
+export async function assignShift(req: AuthRequest, res: Response) {
   try {
     const { shiftId, employeeId } = req.body;
 
@@ -222,7 +222,7 @@ export async function getUnassignedShiftsForMonth(req: AuthRequest, res: Respons
   }
 }
 
-export async function bulkAssignShifts(req: Request, res: Response) {
+export async function bulkAssignShifts(req: AuthRequest, res: Response) {
   try {
     const { assignments } = req.body;
 
@@ -247,7 +247,7 @@ export async function bulkAssignShifts(req: Request, res: Response) {
   }
 }
 
-export async function postShift(req: Request, res: Response) {
+export async function postShift(req: AuthRequest, res: Response) {
   const data = req.body;
 
   try {
@@ -289,7 +289,7 @@ export async function postShift(req: Request, res: Response) {
   }
 }
 
-export async function getPostedShifts(req: Request, res: Response) {
+export async function getPostedShifts(req: AuthRequest, res: Response) {
   try {
     const employee_id = req.user?.id;
     if (!employee_id) {
@@ -308,7 +308,7 @@ export async function getPostedShifts(req: Request, res: Response) {
   }
 }
 
-export async function getAvailableShifts(req: Request, res: Response) {
+export async function getAvailableShifts(req: AuthRequest, res: Response) {
   try {
     const employee_id = req.user?.id;
     const company_id = req.user!.company_id;
@@ -329,7 +329,7 @@ export async function getAvailableShifts(req: Request, res: Response) {
   }
 }
 
-export async function createTradeOffer(req: Request, res: Response) {
+export async function createTradeOffer(req: AuthRequest, res: Response) {
   try {
     const { postedShiftId, offeredShiftId, notes } = req.body;
 
@@ -413,7 +413,7 @@ export async function createTradeOffer(req: Request, res: Response) {
   }
 }
 
-export async function getTradeRequestsByCompany(req: Request, res: Response) {
+export async function getTradeRequestsByCompany(req: AuthRequest, res: Response) {
   try {
     const company_id = req.user?.company_id;
 
@@ -440,7 +440,7 @@ export async function getTradeRequestsByCompany(req: Request, res: Response) {
   }
 }
 
-export async function cancelPostShift(req: Request, res: Response) {
+export async function cancelPostShift(req: AuthRequest, res: Response) {
   const { shiftId } = req.body;
 
   try {
@@ -475,7 +475,7 @@ export async function cancelPostShift(req: Request, res: Response) {
   }
 }
 
-export async function ownerRespondToOffer(req: Request, res: Response) {
+export async function ownerRespondToOffer(req: AuthRequest, res: Response) {
   const { tradeRequestId, action } = req.body;
 
   try {
@@ -518,7 +518,7 @@ export async function ownerRespondToOffer(req: Request, res: Response) {
   }
 }
 
-export async function managerRespondToTrade(req: Request, res: Response) {
+export async function managerRespondToTrade(req: AuthRequest, res: Response) {
   const { tradeRequestId, action, reason } = req.body;
 
   try {
@@ -568,7 +568,7 @@ export async function managerRespondToTrade(req: Request, res: Response) {
     });
   }
 }
-export async function getMyOutgoingTrades(req: Request, res: Response) {
+export async function getMyOutgoingTrades(req: AuthRequest, res: Response) {
   try {
     const employeeId = req.user?.id;
 
