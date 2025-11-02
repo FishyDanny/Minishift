@@ -63,6 +63,7 @@ export default [
 
   {
     files: ['server/**/*.{js,ts}'],
+    ignores: ['server/src/types/**/*.d.ts'],
     languageOptions: {
       globals: globals.node,
       parserOptions: {
@@ -75,6 +76,13 @@ export default [
         'warn',
         { argsIgnorePattern: '^_' },
       ],
+    },
+  },
+  {
+    files: ['**/*.d.ts'],
+    rules: {
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
     },
   },
 

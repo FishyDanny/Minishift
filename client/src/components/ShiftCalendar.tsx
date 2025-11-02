@@ -30,9 +30,6 @@ import {
   SelectChangeEvent,
 } from '@mui/material';
 import {
-  ChevronLeft,
-  ChevronRight,
-  CalendarToday,
   AccessTime,
   LocationOn,
   Work,
@@ -44,16 +41,10 @@ import {
 
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
-import CalendarView from './calendar/CalendarView';
 import CalendarHeader from './calendar/CalendarHeader';
 import { ViewMode } from '@shared/types/shift.types';
 
-import {
-  isCurrentMonth,
-  isToday,
-  formatDate,
-  formatTime,
-} from '../utils/dateUtils';
+import { isCurrentMonth, isToday, formatTime } from '../utils/dateUtils';
 
 type Shift = {
   id: string;

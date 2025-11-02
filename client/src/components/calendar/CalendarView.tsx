@@ -21,11 +21,11 @@ import {
 } from '../../utils/dateUtils';
 import { colors } from '../../theme/colors';
 
-interface CalendarViewProps<T = any> {
+interface CalendarViewProps {
   viewMode: ViewMode;
   currentDate: Date;
-  onDateClick?: (date: Date) => void;
-  renderCellContent?: (date: Date) => React.ReactNode;
+  onDateClick?: (_date: Date) => void;
+  renderCellContent?: (_date: Date) => React.ReactNode;
 }
 const CalendarView: React.FC<CalendarViewProps> = ({
   viewMode,

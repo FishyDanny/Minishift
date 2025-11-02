@@ -36,7 +36,6 @@ import {
 } from 'src/utils/dateUtils';
 import {
   buildAvailabilities,
-  generateRepeatAvailabilities,
   validateAvailability,
 } from 'src/utils/availabilityUtils';
 
@@ -46,8 +45,8 @@ interface AvailabilityModalProps {
   date: Date | null;
   availability?: AvailabilityEntry | null;
   availabilities?: AvailabilityEntry[];
-  onSave: (availability: AvailabilityEntry) => void;
-  onDelete?: (id: string) => void;
+  onSave: (_availability: AvailabilityEntry) => void;
+  onDelete?: (_id: string) => void;
 }
 
 const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
@@ -160,6 +159,8 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
       repeatEnd,
       new Date(),
       'temp user',
+      // change created_by and parent id
+      null,
     );
 
     if (

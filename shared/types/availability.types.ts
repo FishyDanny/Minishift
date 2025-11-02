@@ -16,7 +16,8 @@ export interface AvailabilityEntry {
   repeat: RepeatOptions;
   repeatEnd?: Date;
   created_at: Date;
-  created_by: string;
+  employee_id: string;
+  parent_id?: string;
 }
 
 export interface AvailabilityEntryOverride {

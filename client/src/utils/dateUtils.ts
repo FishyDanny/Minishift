@@ -1,4 +1,4 @@
-import { DAYS_OF_WEEK, ViewMode } from '@shared/types/shift.types';
+import { ViewMode } from '@shared/types/shift.types';
 import {
   RepeatOptions,
   AvailabilityEntry,
