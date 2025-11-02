@@ -1,4 +1,5 @@
 import { supabase } from '../utils/database';
+import { AvailabilityEntry } from '../../../shared/types/availability.types';
 
 /**
  * Get all employees for a specific company
@@ -36,4 +37,34 @@ export const getAvailabilitiesByEmployeesAndDateRange = async (
   }
 
   return data || [];
+};
+
+type CreateAvailabilityPayload = Partial<AvailabilityEntry> & {
+  employee_id: string;
+  start: string;
+  end: string;
+};
+
+export const createAvailability = async (
+  availability: CreateAvailabilityPayload,
+) => {
+  const { data, error } = await supabase
+    .from('availabilities')
+    .insert([
+      {
+        employee_id: availability.employee_id,
+        start: availability.start,
+        end: availability.end,
+        repeat: availability.repeat || 'None',
+        repeat_end: availability.repeatEnd || null,
+        parent_id: availability.parent_id || null,
+      },
+    ])
+    .select();
+
+  if (error) {
+    throw new Error(`Failed to create avail: ${error.message}`);
+  }
+
+  return data[0];
 };
