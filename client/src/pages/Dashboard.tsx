@@ -23,7 +23,6 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!u) navigate('/', { replace: true });
-    console.log(u);
   }, [u, navigate]);
 
   if (!u) return null;
