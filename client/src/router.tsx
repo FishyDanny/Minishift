@@ -74,7 +74,7 @@ export const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      
+
       {
         path: '/availability',
         element: (
