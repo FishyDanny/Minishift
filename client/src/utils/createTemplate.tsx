@@ -2,20 +2,21 @@ export interface Template {
     id: string,
     company_id: string,
     name: string,
-    status: typeof enumStatus,
-    roster: string[],
+    status: string,
+    roster: number[],
+    created_by: string,
 }
 
 export interface TemplateRoster {
-    id: string, 
+    id: number, 
     name: string,
-    shifts: string[],
+    shifts: number[],
 }
 
 export interface TemplateShift {
     id: string,
-    time_start: Date, 
-    time_end: Date,
+    time_start: string, 
+    time_end: string,
     role: string,
 }
 
@@ -27,14 +28,15 @@ export interface DraftTemplate {
 }
 
 export interface DraftRoster {
-    id: string | null | undefined, 
+    id: number,
     name: string,
     shifts: DraftShift[],
 }
 
+
 export interface DraftShift {
-    time_start: Date, 
-    time_end: Date,
+    time_start: string, 
+    time_end: string,
     role: string,
 }
 

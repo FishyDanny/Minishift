@@ -3,7 +3,7 @@
  */
 export enum Role {
   TeamLeader = 'team_leader',
-  TeamMember = 'team_member',
+  TeamMember = 'employee',
   Manager = 'manager',
   Admin = 'admin',
 }
