@@ -1,36 +1,44 @@
 // server/src/middleware/auth.middleware.ts
 import { Request, Response, NextFunction } from 'express';
 import { supabase } from '../utils/database';
-import { User } from '../models/user.model';
+import { Employee } from '../../../shared/types/user.types';
 
 export async function requireAuth(
   req: Request,
   res: Response,
   next: NextFunction,
 ) {
-  const employee_id = req.headers['x-employee-id'];
+  // prefer HttpOnly cookie set by server after login - allow Authorization: Bearer <token> fallback
+  const bearer = req.headers.authorization?.split(' ')[1];
+  const token =
+    // eslint-disable-next-line
+    (req as any).cookies?.['sb-access-token'] ||
+    (typeof bearer === 'string' ? bearer : undefined);
 
-  if (!employee_id || typeof employee_id !== 'string') {
-    return res
-      .status(401)
-      .json({ error: 'Unauthorized: Employee ID header missing or invalid' });
+  if (!token) {
+    return res.status(401).json({ error: 'Unauthorized: Missing token' });
   }
 
   try {
-    // Fetch the full user from database
-    const { data: user, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', employee_id)
-      .single();
-
-    if (error || !user) {
-      return res
-        .status(401)
-        .json({ error: 'Unauthorized: Invalid employee ID' });
+    // validate access token and get auth user
+    const { data: authData, error: authErr } =
+      await supabase.auth.getUser(token);
+    if (authErr || !authData?.user) {
+      return res.status(401).json({ error: 'Unauthorized: Invalid token' });
     }
 
-    req.user = user as User;
+    // fetch full profile
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', authData.user.id)
+      .single();
+
+    if (error || !profile) {
+      return res.status(401).json({ error: 'Unauthorized: Profile not found' });
+    }
+
+    req.user = profile as Employee;
     next();
   } catch (error) {
     return res

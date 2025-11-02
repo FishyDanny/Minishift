@@ -78,3 +78,16 @@ export interface TradeRequest {
   created_at: string;
   rejection_reason: string;
 }
+
+export interface ShiftSubset {
+  id: string;
+  start: string;
+  end: string;
+}
+
+export interface ShiftAssignment {
+  id: number;
+  employee_id: string;
+  start: Date;
+  end: Date;
+}

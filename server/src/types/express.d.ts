@@ -1,9 +1,9 @@
-import { User } from '../models/user.model';
+import { Employee } from '../../../shared/types/user.types';
 
 declare global {
   namespace Express {
     interface Request {
-      user?: User;
+      user?: Employee;
     }
   }
 }
