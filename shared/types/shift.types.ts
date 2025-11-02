@@ -21,13 +21,60 @@ export type ShiftStatus = 'scheduled' | 'active' | 'completed' | 'cancelled';
  */
 export interface Shift {
   id: string;
+  employee_id: string;
   company_id: string;
-  created_by?: string;
-  employee_id?: string | null;
-  role_tag: Role;
-  time_start: string;
-  time_end: string;
+  time_start: Date;
+  time_end: Date;
   location: string;
-  status: ShiftStatus;
+  role_tag: string;
+  status: 'scheduled' | 'active' | 'completed' | 'cancelled';
+  created_at: Date;
+  employee: {
+    first_name: string;
+    last_name: string;
+  };
+  is_trading: boolean;
+}
+
+export interface TradeOffer {
+  offer_id: string;
+  offering_employee_id: string;
+  offering_employee: {
+    first_name: string;
+    last_name: string;
+  };
+  offered_shift: Shift;
+  notes?: string;
+}
+
+export interface MyPostedShift {
+  shift_id: string;
+  shift: Shift;
+  offers: TradeOffer[];
+  posted_at: Date;
+  accepted_offer: boolean
+  manager_reviewed_offer: 'pending' | 'approved' | 'rejected' | 'cancelled' | null;
+}
+
+export interface TradeRequest {
+  id: string;
+  posted_shift_id: string;
+  offered_shift_id: string;
+  requester_id: string;
+  requester: {
+    first_name: string;
+    last_name: string;
+  };
+  owner_id: string;
+  owner: {
+    first_name: string;
+    last_name: string;
+  };
+  posted_shift: Shift;
+  offered_shift: Shift;
+  owner_review_status: 'pending' | 'accepted' | 'rejected';
+  manager_review_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  notes?: string;
   created_at: string;
+  rejection_reason: string;
 }
