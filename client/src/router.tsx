@@ -8,7 +8,6 @@ import Dashboard from './pages/Dashboard';
 import AssignShift from './pages/Sidebar/AssignShift';
 import ManageUsers from './pages/UserManagement';
 import ShiftTrading from './pages/ShiftTrading';
-import ShiftTemplate from './pages/ShiftTemplate';
 // import Shift from './pages/Sidebar/Shift';
 import Availability from './pages/Sidebar/Availability';
 import { getUser } from './utils/sessionUtils';
@@ -75,14 +74,7 @@ export const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      {
-        path: '/shift-templates',
-        element: (
-          <ProtectedRoute>
-            <ShiftTemplate />
-          </ProtectedRoute>
-        )
-      },
+      
       {
         path: '/availability',
         element: (

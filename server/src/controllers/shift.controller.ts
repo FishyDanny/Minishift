@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
@@ -185,7 +185,10 @@ export async function getShiftsByEmployeeName(req: AuthRequest, res: Response) {
 /**
  * Get all unassigned shifts for a specific month and company
  */
-export async function getUnassignedShiftsForMonth(req: AuthRequest, res: Response) {
+export async function getUnassignedShiftsForMonth(
+  req: AuthRequest,
+  res: Response,
+) {
   try {
     const employee_id = req.user?.id;
     const { month, year, company_id } = req.query;
@@ -413,7 +416,10 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
   }
 }
 
-export async function getTradeRequestsByCompany(req: AuthRequest, res: Response) {
+export async function getTradeRequestsByCompany(
+  req: AuthRequest,
+  res: Response,
+) {
   try {
     const company_id = req.user?.company_id;
 
