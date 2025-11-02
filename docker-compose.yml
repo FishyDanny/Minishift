@@ -4,7 +4,7 @@ services:
   # Node.js Backend
   backend:
     build:
-      context: . 
+      context: .
       dockerfile: ./server/Dockerfile
     container_name: w18adate-backend
     environment:
@@ -15,7 +15,7 @@ services:
       - CORS_ORIGIN=http://localhost:3000
       - SCHEDULER_URL=http://scheduler:3081
     ports:
-      - "3080:3080"
+      - '3080:3080'
     depends_on:
       - scheduler
     networks:
@@ -31,7 +31,7 @@ services:
     environment:
       - PORT=3081
     ports:
-      - "3081:3081"
+      - '3081:3081'
     networks:
       - w18adate-network
     restart: unless-stopped
@@ -39,13 +39,13 @@ services:
   # React Frontend
   frontend:
     build:
-      context: . 
+      context: .
       dockerfile: ./client/Dockerfile
     container_name: w18adate-frontend
     environment:
       - REACT_APP_BACKEND_URL=http://localhost:3080
     ports:
-      - "3000:3000"
+      - '3000:3000'
     depends_on:
       - backend
     networks:

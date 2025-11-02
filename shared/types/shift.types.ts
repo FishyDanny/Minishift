@@ -52,8 +52,13 @@ export interface MyPostedShift {
   shift: Shift;
   offers: TradeOffer[];
   posted_at: Date;
-  accepted_offer: boolean
-  manager_reviewed_offer: 'pending' | 'approved' | 'rejected' | 'cancelled' | null;
+  accepted_offer: boolean;
+  manager_reviewed_offer:
+    | 'pending'
+    | 'approved'
+    | 'rejected'
+    | 'cancelled'
+    | null;
 }
 
 export interface TradeRequest {
