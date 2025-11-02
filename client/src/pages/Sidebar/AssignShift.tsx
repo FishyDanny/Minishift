@@ -36,17 +36,9 @@ import { BACKEND_URL } from '../../config';
 import { getUser } from '../../utils/sessionUtils';
 import { colors } from '../../theme/colors';
 // import { Shift } from '../../../../shared/types/shift.types';
-import {
-  ViewMode,
-  Roster,
-  Option,
-  Role
-} from '../../utils/assignShift';
+import { ViewMode, Roster, Option, Role } from '../../utils/assignShift';
 
-import {
-  Employee,
-}
- from '../../../../shared/types/user.types';
+import { Employee } from '../../../../shared/types/user.types';
 
 export default function RosterScheduler() {
   const [viewMode, setViewMode] = useState<ViewMode>('7d');

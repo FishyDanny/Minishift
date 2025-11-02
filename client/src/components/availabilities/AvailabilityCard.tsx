@@ -15,8 +15,8 @@ import { formatDate, checkPast } from 'src/utils/dateUtils';
 interface AvailabilityCardProps {
   availability: AvailabilityEntry;
   overridesCount?: number;
-  onEdit?: (availability: AvailabilityEntry) => void;
-  onDelete: (id: string) => void;
+  onEdit?: (_availability: AvailabilityEntry) => void;
+  onDelete: (_id: string) => void;
 }
 
 const AvailabilityCard: React.FC<AvailabilityCardProps> = ({

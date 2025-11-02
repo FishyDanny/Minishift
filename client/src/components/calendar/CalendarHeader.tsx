@@ -10,7 +10,7 @@ import { colors } from '../../theme/colors';
 interface CalendarHeaderProps {
   viewMode: ViewMode;
   currentDate: Date;
-  navigateDate: (direction: 'prev' | 'next') => void;
+  navigateDate: (_direction: 'prev' | 'next') => void;
   goToToday: () => void;
   onNewRequest?: () => void;
 }

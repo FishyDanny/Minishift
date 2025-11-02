@@ -90,7 +90,7 @@ export const generateRepeatAvailabilities = (
     date_start: startDate,
     date_end: endDate,
     created_at: baseAvailability.created_at,
-    created_by: baseAvailability.created_by,
+    employee_id: baseAvailability.employee_id,
   }));
 };
 
@@ -127,7 +127,8 @@ export function buildAvailabilities(
   repeat: RepeatOptions,
   repeatEnd: Date | null,
   createdAt: Date,
-  createdBy: string,
+  employeeId: string,
+  parentId: string | null,
 ): AvailabilityEntry[] {
   const base: AvailabilityEntry = {
     id: crypto.randomUUID(),
@@ -139,7 +140,8 @@ export function buildAvailabilities(
     repeat,
     repeatEnd: repeatEnd || undefined,
     created_at: createdAt,
-    created_by: createdBy,
+    employee_id: employeeId,
+    parent_id: parentId || undefined,
   };
   return generateRepeatAvailabilities(base);
 }
