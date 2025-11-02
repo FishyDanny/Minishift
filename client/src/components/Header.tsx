@@ -20,12 +20,12 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const [open, toggleSidebar] = useState(false);
-  const sidebarOptions = ['Shifts', 'Availability', 'Bidding', 'Trade'];
+  const sidebarOptions = ['Shifts', 'Availability', 'Bidding', 'Shift Trading'];
   const sidebarManagerOptions = [
     'Shifts',
     'Availability',
     'Bidding',
-    'Trade',
+    'Shift Trading',
     'Assign Shifts',
     'Data',
   ];
@@ -34,7 +34,7 @@ export default function Header() {
     'Shifts',
     'Availability',
     'Bidding',
-    'Trade',
+    'Shift Trading',
     'Assign Shifts',
     'Data',
     'Manage Users',
@@ -90,7 +90,14 @@ export default function Header() {
                 {u &&
                   (u.role === 'employee' || u.role === 'team_leader') &&
                   sidebarOptions.map((item, index) => (
-                    <Button key={index}>{item} </Button>
+                    <Button
+                      key={index}
+                      onClick={() =>
+                        navigate(`/${item.toLowerCase().replace(' ', '-')}`)
+                      }
+                    >
+                      {item}
+                    </Button>
                   ))}
                 {u &&
                   u.role === 'manager' &&
