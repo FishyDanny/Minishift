@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
-import { Shift } from '../models/shift.model';
+import { Shift } from '../../../shared/types/shift.types';
 /**
  * Get shifts for the authenticated employee.
  * Use employee ID from the request user object set by authentication middleware.
@@ -42,11 +42,11 @@ export async function getShiftsByEmployee(req: Request, res: Response) {
 
 export async function getShiftById(req: Request, res: Response) {
   const shift_id = Number(req.params.shift_id);
-
   try {
     const shifts = await ShiftService.getShiftById(shift_id);
-    res.status(200).json({ success: true, data: shifts, count: shifts.length });
+    res.status(200).json({ success: true, data: shifts });
   } catch (error) {
+    console.log(shift_id);
     res.status(500).json({ success: false, error: (error as Error).message });
   }
 }
@@ -59,7 +59,6 @@ export async function createShift(req: Request, res: Response) {
     const start = new Date(start_time);
     const end = new Date(end_time);
 
-    // 🧠 Validation: start must be before end
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       return res.status(400).json({ error: 'Invalid date format' });
     }
@@ -98,7 +97,6 @@ export async function assignShift(req: Request, res: Response) {
       existingShifts,
       newShift,
     );
-
     if (!compliance.compliant) {
       return res.status(400).json({
         success: false,
@@ -181,6 +179,7 @@ export async function getShiftsByEmployeeName(req: Request, res: Response) {
     });
   }
 }
+
 export async function postShift(req: Request, res: Response) {
   const data = req.body;
 
@@ -239,41 +238,6 @@ export async function getPostedShifts(req: Request, res: Response) {
     });
   } catch (error) {
     res.status(500).json({ success: false, error: (error as Error).message });
-  }
-}
-
-export async function cancelPostShift(req: Request, res: Response) {
-  const { shiftId } = req.body;
-
-  try {
-    if (!shiftId || !req.user?.id) {
-      return res.status(400).json({
-        success: false,
-        error: 'Missing required fields: shiftId and userId are required',
-      });
-    }
-
-    if (isNaN(shiftId)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid shift ID format',
-      });
-    }
-
-    const result = await ShiftService.cancelPostShift(shiftId, req.user.id);
-
-    res.status(200).json({
-      success: true,
-      message: 'Shift trade post cancelled successfully',
-      data: result,
-    });
-  } catch (error) {
-    console.error('Error cancelling shift trade post:', error);
-
-    res.status(500).json({
-      success: false,
-      error: (error as Error).message || 'Failed to cancel shift trade post',
-    });
   }
 }
 
@@ -405,6 +369,160 @@ export async function getTradeRequestsByCompany(req: Request, res: Response) {
     res.status(500).json({
       success: false,
       error: (error as Error).message,
+    });
+  }
+}
+
+export async function cancelPostShift(req: Request, res: Response) {
+  const { shiftId } = req.body;
+
+  try {
+    if (!shiftId || !req.user?.id) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields: shiftId and userId are required',
+      });
+    }
+
+    if (isNaN(shiftId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid shift ID format',
+      });
+    }
+
+    const result = await ShiftService.cancelPostShift(shiftId, req.user.id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Shift trade post cancelled successfully',
+      data: result,
+    });
+  } catch (error) {
+    console.error('Error cancelling shift trade post:', error);
+
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message || 'Failed to cancel shift trade post',
+    });
+  }
+}
+
+export async function ownerRespondToOffer(req: Request, res: Response) {
+  const { tradeRequestId, action } = req.body;
+
+  try {
+    if (!tradeRequestId || !action || !req.user?.id) {
+      return res.status(400).json({
+        success: false,
+        error:
+          'Missing required fields: offerId, action, and userId are required',
+      });
+    }
+
+    if (!['accepted', 'rejected'].includes(action)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid action. Must be 'accepted' or 'rejected'",
+      });
+    }
+
+    const result = await ShiftService.ownerRespondToOffer(
+      tradeRequestId,
+      req.user.id,
+      action,
+    );
+
+    res.status(200).json({
+      success: true,
+      message:
+        action === 'accepted'
+          ? 'Trade offer accepted successfully. Awaiting manager approval.'
+          : 'Trade offer rejected successfully',
+      data: result,
+    });
+  } catch (error) {
+    console.error('Error responding to trade offer:', error);
+
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message || 'Failed to respond to trade offer',
+    });
+  }
+}
+
+export async function managerRespondToTrade(req: Request, res: Response) {
+  const { tradeRequestId, action, reason } = req.body;
+
+  try {
+    if (!tradeRequestId || !action || !req.user?.id) {
+      return res.status(400).json({
+        success: false,
+        error:
+          'Missing required fields: requestId, action, and managerId are required',
+      });
+    }
+
+    if (!['approve', 'reject'].includes(action)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid action. Must be 'approve' or 'reject'",
+      });
+    }
+
+    if (action === 'reject' && !reason) {
+      return res.status(400).json({
+        success: false,
+        error: 'Reason is required for rejections',
+      });
+    }
+
+    const result = await ShiftService.managerRespondToTrade(
+      tradeRequestId,
+      req.user.id,
+      action,
+      reason,
+    );
+
+    res.status(200).json({
+      success: true,
+      message:
+        action === 'approve'
+          ? 'Trade request approved successfully. Shifts have been swapped.'
+          : 'Trade request rejected successfully',
+      data: result,
+    });
+  } catch (error) {
+    console.error('Error processing trade request:', error);
+
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message || 'Failed to process trade request',
+    });
+  }
+}
+export async function getMyOutgoingTrades(req: Request, res: Response) {
+  try {
+    const employeeId = req.user?.id;
+
+    if (!employeeId) {
+      return res.status(401).json({
+        success: false,
+        error: 'User not authenticated',
+      });
+    }
+
+    const trades = await ShiftService.getMyOutgoingTrades(employeeId);
+
+    res.status(200).json({
+      success: true,
+      data: trades,
+    });
+  } catch (error) {
+    console.error('Error fetching outgoing trades:', error);
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message || 'Failed to fetch outgoing trades',
     });
   }
 }
