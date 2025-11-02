@@ -297,3 +297,114 @@ export async function getAvailableShifts(req: Request, res: Response) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }
 }
+
+export async function createTradeOffer(req: Request, res: Response) {
+  try {
+    const { postedShiftId, offeredShiftId, notes } = req.body;
+
+    const postedShift: Shift = await ShiftService.getShiftById(postedShiftId);
+    if (!postedShift) {
+      return res
+        .status(404)
+        .json({ success: false, message: 'Posted shift not found.' });
+    }
+    const offeredShift: Shift = await ShiftService.getShiftById(offeredShiftId);
+    if (!offeredShift) {
+      return res
+        .status(404)
+        .json({ success: false, message: 'Offered shift not found.' });
+    }
+
+    const ownerShifts = await ShiftService.getShiftsByEmployee(
+      postedShift.employee_id,
+    );
+    const complianceOwner = ComplianceService.checkShiftCompliance(
+      ownerShifts,
+      offeredShift,
+    );
+    if (!complianceOwner.compliant) {
+      return res.status(400).json({
+        success: false,
+        message: 'Trade offer is non-compliant for owner of posted shift',
+        warnings: complianceOwner.warnings,
+      });
+    }
+
+    const OffererShifts = await ShiftService.getShiftsByEmployee(
+      offeredShift.employee_id,
+    );
+    const complianceOfferer = ComplianceService.checkShiftCompliance(
+      OffererShifts,
+      postedShift,
+    );
+    if (!complianceOwner.compliant) {
+      return res.status(400).json({
+        success: false,
+        message: 'Trade offer is non-compliant with your shifts',
+        warnings: complianceOfferer.warnings,
+      });
+    }
+
+    const now = new Date();
+    const postedShiftDiff = Math.abs(
+      now.getTime() - new Date(postedShift.time_end).getTime(),
+    );
+    const offeredShiftDiff = Math.abs(
+      now.getTime() - new Date(offeredShift.time_end).getTime(),
+    );
+
+    const closerShift =
+      postedShiftDiff < offeredShiftDiff
+        ? postedShift.time_end
+        : offeredShift.time_end;
+
+    const tradeRequest = await ShiftService.createTradeOffer(
+      postedShiftId,
+      offeredShiftId,
+      postedShift.company_id,
+      postedShift.employee_id,
+      offeredShift.employee_id,
+      notes,
+      closerShift,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: `Trade offer submitted successfully for posted shift ${postedShiftId}.`,
+      data: tradeRequest,
+    });
+  } catch (error) {
+    console.error('Error submitting trade offer:', error);
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message,
+    });
+  }
+}
+
+export async function getTradeRequestsByCompany(req: Request, res: Response) {
+  try {
+    const company_id = req.user?.company_id;
+
+    if (!company_id) {
+      return res
+        .status(401)
+        .json({ error: 'Unauthorized: Company ID not found' });
+    }
+
+    const trade_requests =
+      await ShiftService.getTradeRequestsByCompany(company_id);
+
+    res.status(200).json({
+      success: true,
+      data: trade_requests,
+      count: trade_requests.length,
+    });
+  } catch (error) {
+    console.error('Error searching trade requests:', error);
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message,
+    });
+  }
+}
