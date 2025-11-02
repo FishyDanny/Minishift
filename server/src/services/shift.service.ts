@@ -355,4 +355,130 @@ export class ShiftService {
 
     return data;
   }
+
+  static async getTradeRequestsByCompany(
+    companyId: string,
+  ): Promise<TradeRequest[]> {
+    const { data, error } = await supabase
+      .from('trades')
+      .select('*')
+      .eq('company_id', companyId)
+      .eq('owner_review_status', 'accepted')
+      .eq('manager_review_status', 'pending')
+      .order('shift_start_date', { ascending: true });
+
+    if (error) {
+      throw new Error(
+        `Error fetching trade requests for company ${companyId}: ${error.message}`,
+      );
+    }
+
+    if (!data || data.length === 0) return [];
+
+    const tradeRequests = await Promise.all(
+      data.map(async (trade) => {
+        const postedShift = await this.getShiftById(trade.posted_shift_id);
+        const offeredShift = await this.getShiftById(trade.offered_shift_id);
+
+        const { data: requesterData } = await supabase
+          .from('profiles')
+          .select('first_name, last_name')
+          .eq('id', trade.offering_employee_id)
+          .single();
+
+        const { data: targetData } = await supabase
+          .from('profiles')
+          .select('first_name, last_name')
+          .eq('id', trade.shift_owner_id)
+          .single();
+
+        return {
+          id: trade.id.toString(),
+          posted_shift_id: trade.posted_shift_id.toString(),
+          offered_shift_id: trade.offered_shift_id.toString(),
+          requester_id: trade.offering_employee_id,
+          requester: {
+            first_name: requesterData?.first_name || 'Unknown',
+            last_name: requesterData?.last_name || '',
+          },
+          owner_id: trade.shift_owner_id,
+          owner: {
+            first_name: targetData?.first_name || 'Unknown',
+            last_name: targetData?.last_name || '',
+          },
+          posted_shift: postedShift,
+          offered_shift: offeredShift,
+          owner_review_status: trade.owner_review_status,
+          manager_review_status: trade.manager_review_status,
+          notes: trade.notes || '',
+          created_at: trade.created_at,
+        } as TradeRequest;
+      }),
+    );
+
+    return tradeRequests;
+  }
+
+  static async createTradeOffer(
+    posted_shift_id: number,
+    offered_shift_id: number,
+    company_id: string,
+    shift_owner_id: string,
+    offering_employee_id: string,
+    notes: string,
+    shift_start_date: Date,
+  ): Promise<{
+    id: string;
+    posted_shift_id: number;
+    offered_shift_id: number;
+    company_id: string;
+    shift_owner_id: string;
+    offering_employee_id: string;
+    owner_review_status: string;
+    manager_review_status: string;
+    notes: string | null;
+    created_at: string;
+    shift_start_date: string;
+    reviewed_by: string | null;
+    rejection_reason?: string | null;
+  }> {
+    const { data: existingTrade, error: checkError } = await supabase
+      .from('trades')
+      .select('id')
+      .eq('posted_shift_id', posted_shift_id)
+      .eq('offered_shift_id', offered_shift_id)
+      .eq('offering_employee_id', offering_employee_id)
+      .eq('owner_review_status', 'pending')
+      .maybeSingle();
+
+    if (checkError) {
+      throw new Error(`Error checking existing trades: ${checkError.message}`);
+    }
+
+    if (existingTrade) {
+      throw new Error('A trade offer already exists for these shifts');
+    }
+
+    const { data, error } = await supabase
+      .from('trades')
+      .insert({
+        posted_shift_id,
+        offered_shift_id,
+        company_id,
+        shift_owner_id,
+        offering_employee_id,
+        notes,
+        reviewed_by: null,
+        owner_review_status: 'pending',
+        shift_start_date,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      throw new Error(`Error creating trade offer: ${error.message}`);
+    }
+
+    return data;
+  }
 }
