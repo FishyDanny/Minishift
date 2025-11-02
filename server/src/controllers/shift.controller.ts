@@ -181,3 +181,98 @@ export async function getShiftsByEmployeeName(req: Request, res: Response) {
     });
   }
 }
+export async function postShift(req: Request, res: Response) {
+  const data = req.body;
+
+  try {
+    if (!data.shiftId) {
+      return res.status(400).json({
+        success: false,
+        error:
+          'Missing required fields: shiftId, userId, and companyId are required',
+      });
+    }
+    const result = await ShiftService.postShift(data.shiftId);
+
+    res.status(201).json({
+      success: true,
+      message: 'Shift trade posted successfully',
+      data: result,
+    });
+  } catch (error) {
+    console.error('Error posting shift trade:', error);
+
+    if ((error as Error).message.includes('not found')) {
+      return res.status(404).json({
+        success: false,
+        error: (error as Error).message,
+      });
+    }
+
+    if ((error as Error).message.includes('already posted')) {
+      return res.status(409).json({
+        success: false,
+        error: (error as Error).message,
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error while posting shift trade',
+    });
+  }
+}
+
+export async function getPostedShifts(req: Request, res: Response) {
+  try {
+    const employee_id = req.user?.id;
+    if (!employee_id) {
+      return res.status(400).json({ error: 'Employee ID is required' });
+    }
+
+    const shifts = await ShiftService.getPostedShiftsByEmployee(employee_id);
+
+    res.status(200).json({
+      success: true,
+      data: shifts,
+      count: shifts.length,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+}
+
+export async function cancelPostShift(req: Request, res: Response) {
+  const { shiftId } = req.body;
+
+  try {
+    if (!shiftId || !req.user?.id) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields: shiftId and userId are required',
+      });
+    }
+
+    if (isNaN(shiftId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid shift ID format',
+      });
+    }
+
+    const result = await ShiftService.cancelPostShift(shiftId, req.user.id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Shift trade post cancelled successfully',
+      data: result,
+    });
+  } catch (error) {
+    console.error('Error cancelling shift trade post:', error);
+
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message || 'Failed to cancel shift trade post',
+    });
+  }
+}
