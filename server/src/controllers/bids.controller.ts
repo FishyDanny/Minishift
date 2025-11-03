@@ -41,11 +41,11 @@ export const postBid = async (req: AuthRequest, res: Response) => {
       );
       if (result === 'created') return res.status(201).json({ success: true });
       return res.status(200).json({ success: true });
-    } catch (err) {
-      const status = (err as any).status || 500;
-      const body: any = { success: false, error: (err as Error).message };
-      if ((err as any).details) body.details = (err as any).details;
-      return res.status(status).json(body);
+    } catch (err: unknown) {
+      return res.status(500).json({
+        error: 'Failed to post bid',
+        details: (err as Error).message,
+      });
     }
   } catch (e) {
     res.status(500).json({ success: false, error: (e as Error).message });

@@ -1,6 +1,7 @@
 import { supabase } from '../utils/database';
 import { Shift as SharedShift } from '../../../shared/types/shift.types';
 import { getBiddableRoles } from '../utils/roles';
+import { BidCountRow, ShiftBidRow } from '../../../shared/types/bid.types';
 
 type SharedBase = Pick<
   SharedShift,
@@ -34,9 +35,10 @@ export const fetchBidCountsForShiftIds = async (
   if (error) throw new Error(`Failed to fetch bid counts: ${error.message}`);
 
   const map: Record<number, number> = {};
-  (data || []).forEach((row: any) => {
-    map[row.shift_id as number] = row.bid_count as number;
+  (data as BidCountRow[] | null)?.forEach((row) => {
+    map[row.shift_id] = row.bid_count;
   });
+
   return map;
 };
 
@@ -79,7 +81,8 @@ export const fetchAvailableShifts = async (
 
   if (error)
     throw new Error(`Failed to fetch available shifts: ${error.message}`);
-  return (data as any) || [];
+
+  return (data as ShiftListItem[] | null) ?? [];
 };
 
 export const fetchMyBidShiftIds = async (
@@ -93,7 +96,7 @@ export const fetchMyBidShiftIds = async (
     .eq('bidder_id', bidderId);
 
   if (error) throw new Error(`Failed to fetch my bids: ${error.message}`);
-  return (data || []).map((r: any) => r.shift_id as number);
+  return (data as ShiftBidRow[] | null)?.map((r) => r.shift_id) ?? [];
 };
 
 export const fetchShiftsByIds = async (
@@ -112,7 +115,7 @@ export const fetchShiftsByIds = async (
     .order('time_start', { ascending: true });
 
   if (error) throw new Error(`Failed to fetch shifts: ${error.message}`);
-  return (data as any) || [];
+  return (data as ShiftListItem[]) || [];
 };
 
 export const insertBidIfNotExists = async (

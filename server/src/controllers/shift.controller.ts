@@ -189,7 +189,10 @@ export async function getShiftsByEmployeeName(req: AuthRequest, res: Response) {
 /**
  * Get all unassigned shifts for a specific month and company
  */
-export async function getUnassignedShiftsForMonth(req: AuthRequest, res: Response) {
+export async function getUnassignedShiftsForMonth(
+  req: AuthRequest,
+  res: Response,
+) {
   try {
     const employee_id = req.user?.id;
     const { month, year, company_id } = req.query;

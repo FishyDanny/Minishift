@@ -13,13 +13,8 @@ import {
 } from '../data-access/shift.repository';
 import { ComplianceService } from './compliance.service';
 import { canBidOnShift } from '../utils/roles';
-
-export interface BulkBidResult {
-  shiftId: number;
-  success: boolean;
-  error?: string;
-  details?: string[];
-}
+import { BulkBidResult } from '../../../shared/types/bid.types';
+import { Shift } from '../../../shared/types/shift.types';
 
 export class BidService {
   /**
@@ -40,10 +35,9 @@ export class BidService {
     const myBidIds = await fetchMyBidShiftIds(companyId, bidderId);
     const myBidsSet = new Set(myBidIds);
 
-	
     const withCounts: (ShiftWithCount & { hasBid: boolean })[] = shifts.map(
       (s) => ({
-        ...(s as any),
+        ...s,
         bid_count: counts[s.id] ?? 0,
         hasBid: myBidsSet.has(s.id),
       }),
@@ -71,7 +65,7 @@ export class BidService {
           : 'lost';
 
       return {
-        ...(s as any),
+        ...s,
         bid_count: counts[s.id] ?? 0,
         derivedStatus,
       };
@@ -98,39 +92,34 @@ export class BidService {
     // validate shift exists and same company
     const shift = await getShiftById(shiftId);
     if (!shift || shift.company_id !== companyId) {
-      const err: any = new Error('Shift not found');
-      err.status = 404;
+      const err = new Error('Shift not found');
       throw err;
     }
 
     // check if shift open
     if (shift.employee_id) {
-      const err: any = new Error('Shift is no longer open');
-      err.status = 409;
+      const err = new Error('Shift is no longer open');
       throw err;
     }
 
     // role compatibility - check hierarchy
     if (!canBidOnShift(role, String(shift.role_tag))) {
-      const err: any = new Error(
+      const err = new Error(
         'Role hierarchy mismatch - cannot bid on this shift',
       );
-      err.status = 400;
       throw err;
     }
 
     // compliance check
     const existing = await getShiftsByEmployee(bidderId);
     const compliance = ComplianceService.checkShiftCompliance(
-      existing as any,
-      shift as any,
+      existing as Shift[],
+      shift as Shift,
     );
     if (!compliance.compliant) {
-      const err: any = new Error(
+      const err = new Error(
         compliance.warnings.join(' | ') || 'Compliance check failed',
       );
-      err.status = 400;
-      err.details = compliance.warnings;
       throw err;
     }
 
@@ -167,13 +156,12 @@ export class BidService {
           shiftId,
           success: true,
         });
-      } catch (err: any) {
+      } catch (err: unknown) {
         // Individual bid failed - capture the error but continue processing
         results.push({
           shiftId,
           success: false,
-          error: err.message || 'Unknown error',
-          details: err.details || [],
+          error: (err as Error).message || 'Unknown error',
         });
       }
     }
