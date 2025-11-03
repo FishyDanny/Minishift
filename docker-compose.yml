@@ -6,10 +6,11 @@ services:
     build:
       context: .
       dockerfile: ./server/Dockerfile
+      target: development
     container_name: w18adate-backend
     environment:
       - PORT=3080
-      - NODE_ENV=production
+      - NODE_ENV=development
       - SUPABASE_URL=${SUPABASE_URL}
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
       - CORS_ORIGIN=http://localhost:3000
@@ -21,29 +22,40 @@ services:
     networks:
       - w18adate-network
     restart: unless-stopped
+    volumes:
+      - ./server:/app/server
+      - ./shared:/app/shared
+      - /app/server/node_modules
 
-  # Python Auto-Scheduler Microservice
+  # Python FastAPI Auto-Scheduler Microservice
   scheduler:
     build:
       context: ./server/microservices/python-autoscheduler
       dockerfile: Dockerfile
+      target: development
     container_name: w18adate-scheduler
     environment:
       - PORT=3081
+      - PYTHONUNBUFFERED=1
     ports:
       - '3081:3081'
     networks:
       - w18adate-network
     restart: unless-stopped
+    volumes:
+      - ./server/microservices/python-autoscheduler:/app
 
   # React Frontend
   frontend:
     build:
       context: .
       dockerfile: ./client/Dockerfile
+      target: development
     container_name: w18adate-frontend
     environment:
       - REACT_APP_BACKEND_URL=http://localhost:3080
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
     ports:
       - '3000:3000'
     depends_on:
@@ -53,6 +65,10 @@ services:
     restart: unless-stopped
     stdin_open: true
     tty: true
+    volumes:
+      - ./client:/app/client
+      - ./shared:/app/shared
+      - /app/client/node_modules
 
 networks:
   w18adate-network:

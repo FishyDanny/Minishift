@@ -1,5 +1,6 @@
 import { supabase } from '../utils/database';
 import { Shift } from '../../../shared/types/shift.types';
+import { Role } from '../../../shared/types';
 
 export const getShiftById = async (shiftId: number): Promise<Shift> => {
   const { data, error } = await supabase
@@ -62,7 +63,7 @@ export const getShiftById = async (shiftId: number): Promise<Shift> => {
 export const createShift = async (
   shiftStart: Date,
   shiftEnd: Date,
-  role: Enumerator,
+  role: Role,
   roster: number,
   userId: string,
   companyId: string,
