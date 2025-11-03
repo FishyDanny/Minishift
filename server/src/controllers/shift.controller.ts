@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { AuthRequest } from '../types/auth-request';
 import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
 import { Shift } from '../../../shared/types/shift.types';
@@ -9,7 +10,7 @@ import { Role } from '../../../shared/types';
  * Use employee ID from the request user object set by authentication middleware.
  */
 
-export async function getMyShifts(req: Request, res: Response) {
+export async function getMyShifts(req: AuthRequest, res: Response) {
   try {
     const employee_id = req.user?.id;
     if (!employee_id) {
@@ -125,7 +126,7 @@ export async function assignShift(req: Request, res: Response) {
   }
 }
 
-export async function getDepartmentShifts(req: Request, res: Response) {
+export async function getDepartmentShifts(req: AuthRequest, res: Response) {
   try {
     const employee_id = req.user?.id;
 
@@ -151,7 +152,7 @@ export async function getDepartmentShifts(req: Request, res: Response) {
   }
 }
 
-export async function getShiftsByEmployeeName(req: Request, res: Response) {
+export async function getShiftsByEmployeeName(req: AuthRequest, res: Response) {
   try {
     const employee_id = req.user?.id;
     const searchName = req.query.name as string;
@@ -188,7 +189,10 @@ export async function getShiftsByEmployeeName(req: Request, res: Response) {
 /**
  * Get all unassigned shifts for a specific month and company
  */
-export async function getUnassignedShiftsForMonth(req: Request, res: Response) {
+export async function getUnassignedShiftsForMonth(
+  req: AuthRequest,
+  res: Response,
+) {
   try {
     const employee_id = req.user?.id;
     const { month, year, company_id } = req.query;

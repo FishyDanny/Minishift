@@ -1,7 +1,11 @@
 import { Request, Response } from 'express';
+import { AuthRequest } from '../types/auth-request';
 import { AvailabilityService } from '../services/availability.service';
 
-export async function getAvailabilitiesForMonth(req: Request, res: Response) {
+export async function getAvailabilitiesForMonth(
+  req: AuthRequest,
+  res: Response,
+) {
   try {
     const employee_id = req.user?.id;
     const { month, year, company_id } = req.query;
