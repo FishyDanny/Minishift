@@ -15,6 +15,7 @@ export interface AvailabilityEntry {
   repeatEnd?: string;
   employee_id: string;
   parent_id?: string;
+  company_id: string;
 }
 
 export enum DefaultWorkTimes {

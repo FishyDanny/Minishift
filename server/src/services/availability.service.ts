@@ -3,43 +3,39 @@ import {
   getAvailabilitiesByEmployeesAndDateRange,
   createAvailability,
 } from '../data-access/availability.repository';
-import { AvailabilityEntry } from '../../../shared/types/availability.types';
+import {
+  AvailabilityEntry,
+  RepeatOptions,
+} from '../../../shared/types/availability.types';
 
 /**
  * Validation helper for creating availabilities
  */
 const validateAvailability = ({
-  startDate,
-  endDate,
-  startTime,
-  endTime,
-  fullDay,
+  start,
+  end,
   repeatEnd,
 }: {
-  startDate: Date;
-  endDate: Date;
-  startTime: string;
-  endTime: string;
-  fullDay: boolean;
-  repeatEnd?: Date | null;
+  start: string;
+  end: string;
+  repeatEnd?: string | null;
 }): string | null => {
+  if (!start || !end) return 'Start and end are required';
+
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  const repeatEndDate = repeatEnd ? new Date(repeatEnd) : null;
   const now = new Date();
 
-  if (!startDate || !endDate) return 'Start date and end date are required';
+  if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()))
+    return 'Invalid date format';
   if (startDate < now || endDate < now)
-    return 'Can only create availabilities for future dates';
-  if (startDate > endDate)
-    return 'Start date must be before or equal to end date';
-  if (
-    !fullDay &&
-    startDate.toDateString() === endDate.toDateString() &&
-    startTime > endTime
-  )
-    return 'Start time must be before end time for the same day';
-  if (repeatEnd && repeatEnd < endDate)
-    return 'Repeat date must be after or equal to the end date';
+    return 'Cannot create availability in the past';
+  if (startDate > endDate) return 'Start date must be before end date';
+  if (repeatEndDate && repeatEndDate < endDate)
+    return 'Repeat end date must be after or equal to end date';
 
-  return null;
+  return null; // valid
 };
 
 export class AvailabilityService {
@@ -74,41 +70,23 @@ export class AvailabilityService {
       if (!result[avail.employee_id]) {
         result[avail.employee_id] = [];
       }
-      result[avail.employee_id].push({
-        start: avail.start,
-        end: avail.end,
-      });
+      result[avail.employee_id].push(avail);
     });
+    // console.log('in service, got db result', availabilities);
 
     return result;
   }
   /**
    * Create a new availability
    */
-  static async createAvailability(
-    availability: Partial<AvailabilityEntry> & {
-      start: string;
-      end: string;
-      employee_id: string;
-      full_day?: boolean;
-    },
-  ) {
-    const startDate = new Date(availability.start);
-    const endDate = new Date(availability.end);
-    const repeatEnd = availability.repeatEnd
-      ? new Date(availability.repeatEnd)
-      : null;
-
-    const startTime = startDate.toTimeString().slice(0, 5);
-    const endTime = endDate.toTimeString().slice(0, 5);
+  static async createAvailability(availability: AvailabilityEntry) {
+    // Validate input
+    // console.log('🧩 Service → Received availability:', availability);
 
     const error = validateAvailability({
-      startDate,
-      endDate,
-      startTime,
-      endTime,
-      fullDay: availability.full_day ?? false,
-      repeatEnd,
+      start: availability.start,
+      end: availability.end,
+      repeatEnd: availability.repeatEnd || undefined,
     });
 
     if (error) throw new Error(error);
@@ -118,10 +96,15 @@ export class AvailabilityService {
       start: availability.start,
       end: availability.end,
       repeat: availability.repeat,
-      repeatEnd: availability.repeatEnd,
-      parent_id: availability.parent_id,
+      repeat_end: availability.repeatEnd || undefined,
+      parent_id: availability.parent_id || undefined,
+      company_id: availability.company_id,
     };
+    // console.log('💾 Service → Sending to DB:', dbPayload);
 
-    return await createAvailability(dbPayload);
+    const created = await createAvailability(dbPayload);
+    // console.log('✅ Service → Created availability from DB:', created);
+
+    return created;
   }
 }

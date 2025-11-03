@@ -1,9 +1,12 @@
 import axios from 'axios';
-import { AvailabilityEntry, RepeatOptions } from '@shared/types';
+import { AvailabilityEntry } from '@shared/types';
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 
-type NewAvailability = Omit<AvailabilityEntry, 'id' | 'employee_id'>;
+export type NewAvailability = Omit<
+  AvailabilityEntry,
+  'id' | 'employee_id' | 'parent_id' | 'company_id'
+>;
 
 export const createAvailability = async (
   availability: NewAvailability,
@@ -37,5 +40,5 @@ export const getAvailabilitiesForMonth = async (
   const response = await axios.get(`${BACKEND_URL}/availabilities/month`, {
     params: { month, year, company_id },
   });
-  return response.data.data; // This is the object keyed by employee_id
+  return response.data.data;
 };

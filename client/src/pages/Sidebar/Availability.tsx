@@ -43,7 +43,7 @@ const Availability = () => {
 
   const user = getUser();
   if (!user) throw new Error('User not found');
-  console.log(user);
+
   useEffect(() => {
     const fetchAvailabilities = async () => {
       try {
@@ -51,8 +51,9 @@ const Availability = () => {
         const year = currentDate.getFullYear();
         const company_id = user.company_id;
         if (!company_id) throw new Error('Company not found');
-        const data = await getAvailabilitiesForMonth(month, year, company_id);
 
+        const data = await getAvailabilitiesForMonth(month, year, company_id);
+        console.log(data);
         const flattened: AvailabilityEntry[] = Object.values(data)
           .flat()
           .map((a: any) => ({
@@ -64,6 +65,7 @@ const Availability = () => {
             employee_id: a.employee_id,
             parent_id: a.parent_id ?? null,
             repeatEnd: a.repeat_end ?? null,
+            company_id: a.company_id,
           }));
 
         setAvailabilities(flattened);

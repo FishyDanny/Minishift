@@ -35,7 +35,7 @@ import {
   getShiftTimestamps,
 } from 'src/utils/dateUtils';
 import { getUser } from '../../utils/sessionUtils';
-import { createAvailability } from 'src/api/availability.api';
+import { createAvailability, NewAvailability } from 'src/api/availability.api';
 
 interface AvailabilityModalProps {
   open: boolean;
@@ -69,12 +69,7 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
 
   const user = getUser();
   if (!user) throw new Error('User not found');
-  const combineDateAndTime = (date: Date, time: string) => {
-    const [hours, minutes] = time.split(':').map(Number);
-    const combined = new Date(date);
-    combined.setHours(hours, minutes, 0, 0);
-    return combined;
-  };
+
   // set initial form state when modal opens/when you click on a specific date
   useEffect(() => {
     if (open) {
@@ -181,8 +176,13 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
         }
       : getShiftTimestamps(startDate, startTime, endTime);
 
-    const newAvailability: AvailabilityEntry = {
-      id: availability?.id ?? crypto.randomUUID(),
+    if (!user?.company_id) {
+      setError('No company found for user');
+      setShowError(true);
+      return;
+    }
+
+    const newAvailability: NewAvailability = {
       start,
       end,
       full_day: fullDay,
@@ -192,8 +192,6 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
             repeatEnd.getMonth() + 1,
           ).padStart(2, '0')}-${String(repeatEnd.getDate()).padStart(2, '0')}`
         : undefined,
-      employee_id: user.id,
-      parent_id: availability?.parent_id,
     };
 
     try {

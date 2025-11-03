@@ -1,5 +1,8 @@
 import { supabase } from '../utils/database';
-import { AvailabilityEntry } from '../../../shared/types/availability.types';
+import {
+  AvailabilityEntry,
+  RepeatOptions,
+} from '../../../shared/types/availability.types';
 
 /**
  * Get all employees for a specific company
@@ -27,7 +30,7 @@ export const getAvailabilitiesByEmployeesAndDateRange = async (
 ) => {
   const { data, error } = await supabase
     .from('availabilities')
-    .select('employee_id, start, end')
+    .select('*')
     .in('employee_id', employeeIds)
     .gte('start', startDate)
     .lte('start', endDate);
@@ -43,6 +46,7 @@ type CreateAvailabilityPayload = Partial<AvailabilityEntry> & {
   employee_id: string;
   start: string;
   end: string;
+  repeat: RepeatOptions;
 };
 
 export const createAvailability = async (
@@ -55,9 +59,10 @@ export const createAvailability = async (
         employee_id: availability.employee_id,
         start: availability.start,
         end: availability.end,
-        repeat: availability.repeat || 'None',
-        repeat_end: availability.repeatEnd || null,
-        parent_id: availability.parent_id || null,
+        repeat: availability.repeat,
+        repeat_end: availability.repeatEnd || undefined,
+        parent_id: availability.parent_id || undefined,
+        company_id: availability.company_id,
       },
     ])
     .select();
