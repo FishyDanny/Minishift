@@ -8,6 +8,8 @@ import {
   deleteAvailability,
   updateAvailability,
   getAvailabilitiesByEmployee,
+  getAvailabilitySeries,
+  getAvailabilityById,
 } from '../data-access/availability.repository';
 import {
   AvailabilityEntry,
@@ -271,11 +273,79 @@ export class AvailabilityService {
       end: availability.end,
       repeatEnd: availability.repeat_end,
     });
-
     if (error) throw new Error(error);
 
-    const updated = await updateAvailability(availability);
+    // Determine the parent ID
+    const parent_id = availability.parent_id
+      ? availability.parent_id
+      : availability.id;
 
-    return updated;
+    const series = await getAvailabilitySeries(parent_id);
+    if (series.length === 0) {
+      throw new Error('No availabilities found for this series.');
+    }
+
+    const parent = series.find((a) => a.id === parent_id)!;
+    const repeatChanged =
+      availability.repeat !== parent.repeat ||
+      availability.repeat_end !== parent.repeat_end;
+
+    if (repeatChanged) {
+      const children = series.filter((a) => a.id !== parent_id);
+      await Promise.all(children.map((c) => deleteAvailability(c.id)));
+
+      const updatedParent = await updateAvailability({
+        ...parent,
+        start: availability.start,
+        end: availability.end,
+        repeat: availability.repeat,
+        repeat_end: availability.repeat_end,
+        full_day: availability.full_day,
+      });
+
+      const occurrences = generateRepeats(
+        updatedParent.id,
+        updatedParent.start,
+        updatedParent.end,
+        updatedParent.repeat,
+        updatedParent.repeat_end,
+      );
+
+      const newChildren: AvailabilityEntry[] = [];
+      for (const occ of occurrences) {
+        const child = await createAvailability({
+          employee_id: updatedParent.employee_id,
+          start: occ.start,
+          end: occ.end,
+          repeat: updatedParent.repeat,
+          repeat_end: updatedParent.repeat_end,
+          parent_id: updatedParent.id,
+          company_id: updatedParent.company_id,
+          full_day: updatedParent.full_day,
+        });
+        newChildren.push(child);
+      }
+
+      return [updatedParent, ...newChildren];
+    } else {
+      const updatedSeries = await Promise.all(
+        series.map((a) => {
+          const originalStartDate = a.start.split('T')[0];
+          const originalEndDate = a.end.split('T')[0];
+
+          const newStartTime = availability.start.split('T')[1];
+          const newEndTime = availability.end.split('T')[1];
+
+          return updateAvailability({
+            ...a,
+            start: `${originalStartDate}T${newStartTime}`,
+            end: `${originalEndDate}T${newEndTime}`,
+            full_day: availability.full_day,
+          });
+        }),
+      );
+
+      return updatedSeries;
+    }
   }
 }

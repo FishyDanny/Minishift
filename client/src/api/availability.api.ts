@@ -5,7 +5,7 @@ import { getUser } from '../utils/sessionUtils';
 
 export type NewAvailability = Omit<
   AvailabilityEntry,
-  'id' | 'employee_id' | 'parent_id' | 'company_id'
+  'id' | 'employee_id' | 'company_id'
 >;
 
 export const createAvailability = async (
@@ -13,7 +13,6 @@ export const createAvailability = async (
 ): Promise<AvailabilityEntry> => {
   const user = getUser();
   if (!user) throw new Error('User not found');
-  console.log(availability);
   try {
     const res = await axios.post(
       `${BACKEND_URL}/availabilities`,

@@ -100,7 +100,9 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
         setFullDay(availability.full_day);
         setRepeat(availability.repeat || RepeatOptions.None);
         setRepeatEnd(
-          availability.repeat_end ? new Date(availability.repeat_end) : null,
+          availability.repeat_end
+            ? new Date(getDate(availability.repeat_end))
+            : null,
         );
         setMultiDay(start.toDateString() !== end.toDateString());
       } else if (date) {
@@ -191,6 +193,7 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
               DefaultWorkTimes.dayEnd,
             )
           : undefined,
+      parent_id: availability?.parent_id,
     };
 
     try {
@@ -246,6 +249,8 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
             availabilities &&
             (() => {
               const dayAvailabilities = availabilities.filter((a) => {
+                if (!date) return false;
+
                 const start = new Date(getDate(a.start));
                 const end = new Date(getDate(a.end));
 

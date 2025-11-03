@@ -166,3 +166,37 @@ export const updateAvailability = async (
 
   return data[0];
 };
+
+export async function getAvailabilitySeries(
+  parent_id: string,
+): Promise<AvailabilityEntry[]> {
+  if (!parent_id) return [];
+
+  const { data, error } = await supabase
+    .from('availabilities')
+    .select('*')
+    .or(`id.eq.${parent_id},parent_id.eq.${parent_id}`);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data || [];
+}
+
+export async function getAvailabilityById(
+  id: string,
+): Promise<AvailabilityEntry[]> {
+  if (!id) return [];
+
+  const { data, error } = await supabase
+    .from('availabilities')
+    .select('*')
+    .eq('id', id);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data || [];
+}
