@@ -32,10 +32,16 @@ import {
   parseDateFromInput,
   startOfDay,
   checkPast,
-  getShiftTimestamps,
+  getTime,
+  getDate,
+  combineDateAndTime,
 } from 'src/utils/dateUtils';
 import { getUser } from '../../utils/sessionUtils';
-import { createAvailability, NewAvailability } from 'src/api/availability.api';
+import {
+  createAvailability,
+  NewAvailability,
+  updateAvailability,
+} from 'src/api/availability.api';
 
 interface AvailabilityModalProps {
   open: boolean;
@@ -43,8 +49,9 @@ interface AvailabilityModalProps {
   date: Date | null;
   availability?: AvailabilityEntry | null;
   availabilities?: AvailabilityEntry[];
-  onSave: (_availability: AvailabilityEntry) => void;
+  onSave: (availability: AvailabilityEntry | AvailabilityEntry[]) => void;
   onDelete?: (_id: string) => void;
+  onEdit?: (_availability: AvailabilityEntry) => void;
 }
 
 const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
@@ -55,10 +62,11 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   availabilities,
   onSave,
   onDelete,
+  onEdit,
 }) => {
   const [fullDay, setFullDay] = useState(false);
-  const [startTime, setStartTime] = useState<string>(DefaultWorkTimes.start);
-  const [endTime, setEndTime] = useState<string>(DefaultWorkTimes.end);
+  const [startTime, setStartTime] = useState<string>('');
+  const [endTime, setEndTime] = useState<string>('');
   const [startDate, setStartDate] = useState<Date | null>(date);
   const [endDate, setEndDate] = useState<Date | null>(date);
   const [repeat, setRepeat] = useState<RepeatOptions>(RepeatOptions.None);
@@ -66,37 +74,33 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   const [error, setError] = useState('');
   const [showError, setShowError] = useState(false);
   const [multiDay, setMultiDay] = useState(false);
-
+  const [startDateStr, setStartDateStr] = useState(
+    startDate ? formatDateForInput(startDate) : '',
+  );
+  const [endDateStr, setEndDateStr] = useState(
+    endDate ? formatDateForInput(endDate) : '',
+  );
+  const [repeatEndString, setRepeatEndString] = useState(
+    repeatEnd ? formatDateForInput(repeatEnd) : '',
+  );
   const user = getUser();
   if (!user) throw new Error('User not found');
+  const isEditMode = !!availability?.id;
 
   // set initial form state when modal opens/when you click on a specific date
   useEffect(() => {
     if (open) {
       if (availability) {
-        const start = new Date(availability.start);
-        const end = new Date(availability.end);
-
+        const start = new Date(getDate(availability.start));
+        const end = new Date(getDate(availability.end));
         setStartDate(start);
         setEndDate(end);
-        setStartTime(
-          start.toLocaleTimeString('en-AU', {
-            hour12: false,
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-        );
-        setEndTime(
-          end.toLocaleTimeString('en-AU', {
-            hour12: false,
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-        );
+        setStartTime(getTime(availability.start));
+        setEndTime(getTime(availability.end));
         setFullDay(availability.full_day);
         setRepeat(availability.repeat || RepeatOptions.None);
         setRepeatEnd(
-          availability.repeatEnd ? new Date(availability.repeatEnd) : null,
+          availability.repeat_end ? new Date(availability.repeat_end) : null,
         );
         setMultiDay(start.toDateString() !== end.toDateString());
       } else if (date) {
@@ -113,8 +117,8 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
         setRepeat(RepeatOptions.None);
         setRepeatEnd(null);
         setMultiDay(false);
-        setStartTime(DefaultWorkTimes.start);
-        setEndTime(DefaultWorkTimes.end);
+        setStartTime('');
+        setEndTime('');
       }
     }
   }, [open, availability, date]);
@@ -122,7 +126,17 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   useEffect(() => {
     setError('');
   }, [startDate, endDate, startTime, endTime, fullDay, repeatEnd]);
+  useEffect(() => {
+    setStartDateStr(startDate ? formatDateForInput(startDate) : '');
+  }, [startDate]);
 
+  useEffect(() => {
+    setEndDateStr(endDate ? formatDateForInput(endDate) : '');
+  }, [endDate]);
+
+  useEffect(() => {
+    setRepeatEndString(repeatEnd ? formatDateForInput(repeatEnd) : '');
+  }, [repeatEnd]);
   const handleFullDayChange = (checked: boolean) => {
     setFullDay(checked);
     if (checked) {
@@ -159,44 +173,37 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
       return;
     }
 
-    const { startString: start, endString: end } = fullDay
-      ? {
-          startString: `${startDate.getFullYear()}-${String(
-            startDate.getMonth() + 1,
-          ).padStart(
-            2,
-            '0',
-          )}-${String(startDate.getDate()).padStart(2, '0')}T00:00:00`,
-          endString: `${endDate.getFullYear()}-${String(
-            endDate.getMonth() + 1,
-          ).padStart(
-            2,
-            '0',
-          )}-${String(endDate.getDate()).padStart(2, '0')}T23:59:59`,
-        }
-      : getShiftTimestamps(startDate, startTime, endTime);
-
     if (!user?.company_id) {
       setError('No company found for user');
       setShowError(true);
       return;
     }
 
-    const newAvailability: NewAvailability = {
-      start,
-      end,
+    const payload: NewAvailability = {
+      start: combineDateAndTime(formatDateForInput(startDate), startTime),
+      end: combineDateAndTime(formatDateForInput(endDate), endTime),
       full_day: fullDay,
       repeat,
-      repeatEnd: repeatEnd
-        ? `${repeatEnd.getFullYear()}-${String(
-            repeatEnd.getMonth() + 1,
-          ).padStart(2, '0')}-${String(repeatEnd.getDate()).padStart(2, '0')}`
-        : undefined,
+      repeat_end:
+        repeat !== RepeatOptions.None && repeatEnd
+          ? combineDateAndTime(
+              formatDateForInput(repeatEnd),
+              DefaultWorkTimes.dayEnd,
+            )
+          : undefined,
     };
 
     try {
-      const saved = await createAvailability(newAvailability);
-      onSave(saved);
+      let saved: AvailabilityEntry | AvailabilityEntry[];
+
+      if (isEditMode) {
+        saved = await updateAvailability({ ...payload, id: availability!.id });
+        onSave(saved);
+      } else {
+        saved = await createAvailability(payload);
+        onSave(saved);
+      }
+
       onClose();
     } catch (err: any) {
       setError(err.message);
@@ -207,7 +214,7 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   return (
     <Dialog open={open} onClose={onClose}>
       <DialogTitle sx={styles.dialog}>
-        {availability ? 'Edit Availability' : 'New Availability'}
+        {isEditMode ? 'Edit Availability' : 'New Availability'}
       </DialogTitle>
 
       <DialogContent sx={styles.dialog}>
@@ -239,8 +246,9 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
             availabilities &&
             (() => {
               const dayAvailabilities = availabilities.filter((a) => {
-                const start = new Date(a.start);
-                const end = new Date(a.end);
+                const start = new Date(getDate(a.start));
+                const end = new Date(getDate(a.end));
+
                 return startOfDay(start) <= date && endOfDay(end) >= date;
               });
 
@@ -255,20 +263,33 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
                         <Typography>
                           {a.full_day
                             ? 'Full Day'
-                            : `${new Date(a.start).toLocaleTimeString('en-AU', { hour12: false, hour: '2-digit', minute: '2-digit' })} - ${new Date(a.end).toLocaleTimeString('en-AU', { hour12: false, hour: '2-digit', minute: '2-digit' })}`}
+                            : `${getTime(a.start)}-${getTime(a.end)}`}
                         </Typography>
-                        {a?.end && !checkPast(new Date(a.end)) && (
-                          <Button
-                            size="small"
-                            color="error"
-                            onClick={() => {
-                              if (!onDelete) return;
 
-                              onDelete(a.id);
-                            }}
-                          >
-                            Delete
-                          </Button>
+                        {!checkPast(new Date(a.end)) && (
+                          <>
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              onClick={() => {
+                                if (!onEdit) return;
+                                onEdit(a);
+                              }}
+                            >
+                              Edit
+                            </Button>
+
+                            {onDelete && (
+                              <Button
+                                size="small"
+                                color="error"
+                                variant="outlined"
+                                onClick={() => onDelete(a.id)}
+                              >
+                                Delete
+                              </Button>
+                            )}
+                          </>
                         )}
                       </Stack>
                     ))}
@@ -280,19 +301,24 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
             <TextField
               label="Start Date"
               type="date"
-              value={formatDateForInput(startDate)}
-              onChange={(e) => setStartDate(parseDateFromInput(e.target.value))}
-              fullWidth
-              sx={styles.input}
-              InputLabelProps={{
-                shrink: true,
+              value={startDateStr}
+              onChange={(e) => setStartDateStr(e.target.value)}
+              onBlur={() => {
+                const parsed = parseDateFromInput(startDateStr);
+                setStartDate(parsed);
               }}
+              fullWidth
+              InputLabelProps={{ shrink: true }}
             />
             <TextField
               label="End Date"
               type="date"
-              value={formatDateForInput(endDate)}
-              onChange={(e) => setEndDate(parseDateFromInput(e.target.value))}
+              value={endDateStr}
+              onChange={(e) => setEndDateStr(e.target.value)}
+              onBlur={() => {
+                const parsed = parseDateFromInput(startDateStr);
+                setStartDate(parsed);
+              }}
               fullWidth
               sx={styles.input}
               InputLabelProps={{
@@ -345,8 +371,12 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
             <TextField
               label="Repeat End Date"
               type="date"
-              value={formatDateForInput(repeatEnd)}
-              onChange={(e) => setRepeatEnd(parseDateFromInput(e.target.value))}
+              value={repeatEndString}
+              onChange={(e) => setRepeatEndString(e.target.value)}
+              onBlur={() => {
+                const parsed = parseDateFromInput(repeatEndString);
+                setRepeatEnd(parsed);
+              }}
               sx={styles.input}
               InputLabelProps={{
                 shrink: true,
@@ -365,7 +395,7 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
           variant="contained"
           sx={{ bgcolor: colors.light.primary }}
         >
-          Save
+          {isEditMode ? 'Edit' : 'Save'}
         </Button>
       </DialogActions>
       <Snackbar

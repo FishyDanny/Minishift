@@ -21,14 +21,18 @@ import {
 import { ViewMode } from '@shared/types/shift.types';
 import {
   endOfDay,
-  formatTime,
+  getDate,
   getShiftTimestamps,
+  getTime,
   isToday,
   startOfDay,
 } from 'src/utils/dateUtils';
 import { colors } from '../../theme/colors';
 import { sortAvailabilities } from 'src/utils/availabilityUtils';
-import { getAvailabilitiesForMonth } from 'src/api/availability.api';
+import {
+  getAvailabilities,
+  deleteAvailability,
+} from 'src/api/availability.api';
 import { getUser } from 'src/utils/sessionUtils';
 
 const Availability = () => {
@@ -40,6 +44,7 @@ const Availability = () => {
   const [selectedAvailability, setSelectedAvailability] =
     useState<AvailabilityEntry | null>(null);
   const [availabilities, setAvailabilities] = useState<AvailabilityEntry[]>([]);
+  useState<AvailabilityEntry | null>(null);
 
   const user = getUser();
   if (!user) throw new Error('User not found');
@@ -49,26 +54,8 @@ const Availability = () => {
       try {
         const month = currentDate.getMonth() + 1;
         const year = currentDate.getFullYear();
-        const company_id = user.company_id;
-        if (!company_id) throw new Error('Company not found');
-
-        const data = await getAvailabilitiesForMonth(month, year, company_id);
-        console.log(data);
-        const flattened: AvailabilityEntry[] = Object.values(data)
-          .flat()
-          .map((a: any) => ({
-            id: a.id,
-            start: a.start,
-            end: a.end,
-            full_day: a.full_day ?? false,
-            repeat: a.repeat ?? 'None',
-            employee_id: a.employee_id,
-            parent_id: a.parent_id ?? null,
-            repeatEnd: a.repeat_end ?? null,
-            company_id: a.company_id,
-          }));
-
-        setAvailabilities(flattened);
+        const data = await getAvailabilities(month, year);
+        setAvailabilities(data[user.id] || []);
       } catch (err) {
         console.error('Failed to fetch availabilities:', err);
       }
@@ -92,9 +79,10 @@ const Availability = () => {
   const handleDateClick = (date: Date) => {
     const now = new Date();
 
+    // prevent user from adding avail to past dates
     if (endOfDay(date) < now) return;
 
-    const { startString, endString } = getShiftTimestamps(
+    const { startString } = getShiftTimestamps(
       date,
       DefaultWorkTimes.start,
       DefaultWorkTimes.end,
@@ -104,57 +92,78 @@ const Availability = () => {
     setSelectedDate(modalDate);
     setModalOpen(true);
   };
-  const handleDeleteAvailability = (id: string) => {
-    setAvailabilities((prev) => prev.filter((a) => a.id !== id));
-  };
 
-  const renderCellContent = (date: Date) => {
-    const dayAvailabilities = availabilities
-      .filter(
-        (a) =>
-          startOfDay(new Date(a.start)) <= date &&
-          endOfDay(new Date(a.end)) >= date,
-      )
-      .sort((a, b) => a.start.localeCompare(b.start));
-
-    return dayAvailabilities.map((a) => {
-      let displayStart = a.full_day
-        ? DefaultWorkTimes.dayStart
-        : formatTime(a.start);
-      let displayEnd = a.full_day ? DefaultWorkTimes.dayEnd : formatTime(a.end);
-
-      if (!isToday(date, new Date(a.start)))
-        displayStart = DefaultWorkTimes.dayStart;
-      if (!isToday(date, new Date(a.end))) displayEnd = DefaultWorkTimes.dayEnd;
-
-      const now = new Date();
-      const isPast = endOfDay(date) < now;
-      const isTodayDate = isToday(date, now);
-
-      let textColor = colors.light.primary;
-      if (isPast) textColor = colors.light.secondaryText;
-      else if (isTodayDate) textColor = colors.light.heading;
-
-      return (
-        <div key={a.id} style={{ fontSize: 12, color: textColor }}>
-          {a.full_day ? 'Full Day' : `${displayStart} - ${displayEnd}`}
-        </div>
-      );
-    });
-  };
-
-  const handleSaveAvailability = (availability: AvailabilityEntry) => {
-    setAvailabilities((prev) => {
-      const existingIndex = prev.findIndex((a) => a.id === availability.id);
-      if (existingIndex > -1) {
-        const updated = [...prev];
-        updated[existingIndex] = availability;
-        return updated;
-      } else {
-        return [...prev, availability];
+  const handleDeleteAvailability = async (id: string) => {
+    try {
+      await deleteAvailability(id);
+      setAvailabilities((prev) => prev.filter((a) => a.id !== id));
+      if (selectedAvailability?.id === id) {
+        setSelectedAvailability(null);
+        setSelectedDate(null);
+        setModalOpen(false);
       }
+    } catch (err) {
+      console.error('Failed to delete availability:', err);
+    }
+  };
+  const handleEdit = (availability: AvailabilityEntry) => {
+    setSelectedAvailability(availability);
+    setModalOpen(true);
+  };
+
+  const renderCellContent = (cellDate: Date) => {
+    const shiftedDate = new Date(cellDate);
+    shiftedDate.setDate(shiftedDate.getDate() + 1);
+    const cellDateStr = shiftedDate.toISOString().slice(0, 10);
+
+    return availabilities
+      .filter(
+        (a) => getDate(a.start) <= cellDateStr && getDate(a.end) >= cellDateStr,
+      )
+      .map((a) => {
+        let displayStart: string;
+        let displayEnd: string;
+
+        if (getDate(a.start) === cellDateStr) {
+          displayStart = getTime(a.start);
+        } else {
+          displayStart = '00:00';
+        }
+
+        if (getDate(a.end) === cellDateStr) {
+          displayEnd = getTime(a.end);
+        } else {
+          displayEnd = '23:59';
+        }
+
+        return (
+          <div key={a.id} style={{ fontSize: 12 }}>
+            {a.full_day ? 'Full Day' : `${displayStart} - ${displayEnd}`}
+          </div>
+        );
+      });
+  };
+  const handleSaveAvailability = (
+    avail: AvailabilityEntry | AvailabilityEntry[],
+  ) => {
+    const newAvailabilities = Array.isArray(avail) ? avail : [avail];
+
+    setAvailabilities((prev) => {
+      const updated = [...prev];
+
+      newAvailabilities.forEach((a) => {
+        const existingIndex = updated.findIndex((e) => e.id === a.id);
+        if (existingIndex > -1) {
+          updated[existingIndex] = a;
+        } else {
+          updated.push(a);
+        }
+      });
+
+      return updated;
     });
   };
+
   return (
     <Box sx={styles.pageContainer}>
       <Box sx={styles.titleContainer}>
@@ -227,6 +236,7 @@ const Availability = () => {
           )}
           onSave={handleSaveAvailability}
           onDelete={handleDeleteAvailability}
+          onEdit={handleEdit}
         />
       </Paper>
     </Box>

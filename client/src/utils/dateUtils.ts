@@ -117,13 +117,18 @@ export const formatTime = (dateString: string): string => {
   });
 };
 
-/**
- * Converts a  `Date` into a string showing the weekday, month and date
- * @param date
- * @returns `string` showing the date
- */
-export const formatDate = (date: Date): string => {
-  return date.toLocaleDateString('en-US', {
+export const formatDate = (date: Date | string): string => {
+  let dateObj: Date;
+
+  if (typeof date === 'string') {
+    // If string is "YYYY-MM-DD", create a local Date
+    const [year, month, day] = date.split('-').map(Number);
+    dateObj = new Date(year, month - 1, day);
+  } else {
+    dateObj = date;
+  }
+
+  return dateObj.toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -140,7 +145,7 @@ export const getShiftTimestamps = (
   const day = String(selectedDate.getDate()).padStart(2, '0');
 
   return {
-    startString: `${year}-${month}-${day}T${start}:00`, // local time
+    startString: `${year}-${month}-${day}T${start}:00`,
     endString: `${year}-${month}-${day}T${end}:00`,
   };
 };
@@ -161,13 +166,30 @@ export const startOfDay = (d: Date) =>
 export const endOfDay = (d: Date) =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59);
 
-export const formatDateForInput = (date: Date | null): string =>
-  date instanceof Date && !isNaN(date.getTime())
-    ? date.toISOString().substring(0, 10)
-    : '';
+export const formatDateForInput = (date: Date | null): string => {
+  if (!date || isNaN(date.getTime())) return '';
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+};
 
 export const parseDateFromInput = (value: string): Date | null => {
+  console.log(value);
   if (!value) return null;
   const d = new Date(value);
   return isNaN(d.getTime()) ? null : d;
+};
+export const getTime = (date: string): string => {
+  return date.slice(11, 16);
+};
+
+export const getDate = (date: string): string => {
+  return date.slice(0, 10);
+};
+
+export const combineDateAndTime = (date: string, time: string) => {
+  return `${date} ${time}:00+00`;
 };

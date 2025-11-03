@@ -1,12 +1,26 @@
+import { addDays, addWeeks, addMonths } from 'date-fns';
+
 import {
   getEmployeesByCompany,
   getAvailabilitiesByEmployeesAndDateRange,
   createAvailability,
+  getAvailabilities,
+  deleteAvailability,
+  updateAvailability,
+  getAvailabilitiesByEmployee,
 } from '../data-access/availability.repository';
 import {
   AvailabilityEntry,
   RepeatOptions,
 } from '../../../shared/types/availability.types';
+import { Role } from '../../../shared/types';
+
+interface Employee {
+  id: string;
+  role: Role;
+  first_name: string;
+  last_name: string;
+}
 
 /**
  * Validation helper for creating availabilities
@@ -35,7 +49,57 @@ const validateAvailability = ({
   if (repeatEndDate && repeatEndDate < endDate)
     return 'Repeat end date must be after or equal to end date';
 
-  return null; // valid
+  return null;
+};
+
+const generateRepeats = (
+  parentId: string,
+  start: string,
+  end: string,
+  repeat: RepeatOptions,
+  repeatEnd?: string,
+): { start: string; end: string; parent_id: string }[] => {
+  const occurrences: { start: string; end: string; parent_id: string }[] = [];
+
+  let currentStart = new Date(start);
+  let currentEnd = new Date(end);
+  const repeatEndDate = repeatEnd ? new Date(repeatEnd) : null;
+
+  const formatForDB = (date: Date) =>
+    date.toISOString().replace('T', ' ').replace('.000Z', '+00');
+
+  do {
+    if (currentStart.toISOString() !== new Date(start).toISOString()) {
+      occurrences.push({
+        start: formatForDB(currentStart),
+        end: formatForDB(currentEnd),
+        parent_id: parentId,
+      });
+    }
+
+    if (!repeat || repeat === RepeatOptions.None) break;
+
+    switch (repeat) {
+      case RepeatOptions.Daily:
+        currentStart = addDays(currentStart, 1);
+        currentEnd = addDays(currentEnd, 1);
+        break;
+      case RepeatOptions.Weekly:
+        currentStart = addWeeks(currentStart, 1);
+        currentEnd = addWeeks(currentEnd, 1);
+        break;
+      case RepeatOptions.Fortnightly:
+        currentStart = addWeeks(currentStart, 2);
+        currentEnd = addWeeks(currentEnd, 2);
+        break;
+      case RepeatOptions.Monthly:
+        currentStart = addMonths(currentStart, 1);
+        currentEnd = addMonths(currentEnd, 1);
+        break;
+    }
+  } while (repeatEndDate && currentStart <= repeatEndDate);
+
+  return occurrences;
 };
 
 export class AvailabilityService {
@@ -70,41 +134,148 @@ export class AvailabilityService {
       if (!result[avail.employee_id]) {
         result[avail.employee_id] = [];
       }
-      result[avail.employee_id].push(avail);
+      result[avail.employee_id].push({
+        start: avail.start,
+        end: avail.end,
+      });
     });
-    // console.log('in service, got db result', availabilities);
 
     return result;
   }
+
+  /**
+   * choles func
+   */
+  static async getAvailabilities(
+    company_id: string,
+    month: number,
+    year: number,
+  ): Promise<Record<string, Array<{ start: string; end: string }>>> {
+    const firstOfMonth = new Date(year, month - 1, 1);
+    const lastOfMonth = new Date(year, month, 0, 23, 59, 59);
+
+    const startDate = new Date(firstOfMonth);
+    startDate.setDate(startDate.getDate() - 7);
+    const endDate = new Date(lastOfMonth);
+    endDate.setDate(endDate.getDate() + 7);
+
+    const startISOString = startDate.toISOString();
+    const endISOString = endDate.toISOString();
+    const employees = await getEmployeesByCompany(company_id as string);
+
+    if (!employees || employees.length === 0) {
+      return {};
+    }
+
+    const employeeIds = employees.map((e) => e.id);
+
+    const availabilities = await getAvailabilities(
+      employeeIds,
+      startISOString,
+      endISOString,
+    );
+
+    const result: Record<string, Array<{ start: string; end: string }>> = {};
+
+    (availabilities || []).forEach((avail) => {
+      if (!result[avail.employee_id]) {
+        result[avail.employee_id] = [];
+      }
+      result[avail.employee_id].push(avail);
+    });
+
+    return result;
+  }
+
   /**
    * Create a new availability
    */
   static async createAvailability(availability: AvailabilityEntry) {
-    // Validate input
-    // console.log('🧩 Service → Received availability:', availability);
-
     const error = validateAvailability({
       start: availability.start,
       end: availability.end,
-      repeatEnd: availability.repeatEnd || undefined,
+      repeatEnd: availability.repeat_end || undefined,
     });
 
     if (error) throw new Error(error);
+    const existing = await getAvailabilitiesByEmployee(
+      availability.employee_id,
+    );
 
-    const dbPayload = {
+    const startDate = new Date(availability.start);
+    const endDate = new Date(availability.end);
+
+    const hasOverlap = existing.some((a) => {
+      const existingStart = new Date(a.start);
+      const existingEnd = new Date(a.end);
+      return startDate < existingEnd && endDate > existingStart;
+    });
+    if (hasOverlap) {
+      throw new Error('You already have availability during this time.');
+    }
+
+    const parentPayload = {
       employee_id: availability.employee_id,
       start: availability.start,
       end: availability.end,
       repeat: availability.repeat,
-      repeat_end: availability.repeatEnd || undefined,
-      parent_id: availability.parent_id || undefined,
+      repeat_end: availability.repeat_end || undefined,
       company_id: availability.company_id,
+      parent_id: undefined,
+      full_day: availability.full_day,
     };
-    // console.log('💾 Service → Sending to DB:', dbPayload);
 
-    const created = await createAvailability(dbPayload);
-    // console.log('✅ Service → Created availability from DB:', created);
+    const parent = await createAvailability(parentPayload);
 
-    return created;
+    let allSaved: AvailabilityEntry[] = [parent];
+
+    if (availability.repeat && availability.repeat !== RepeatOptions.None) {
+      const occurrences = generateRepeats(
+        parent.id,
+        availability.start,
+        availability.end,
+        availability.repeat,
+        availability.repeat_end,
+      );
+
+      for (const occ of occurrences) {
+        const savedOcc = await createAvailability({
+          employee_id: availability.employee_id,
+          start: occ.start,
+          end: occ.end,
+          repeat: availability.repeat,
+          repeat_end: availability.repeat_end || undefined,
+          parent_id: parent.id,
+          company_id: availability.company_id,
+          full_day: availability.full_day,
+        });
+        allSaved.push(savedOcc);
+      }
+    }
+
+    return allSaved;
+  }
+
+  static async deleteAvailability(id: string) {
+    if (!id) throw new Error('Availability ID is required');
+
+    const deleted = await deleteAvailability(id);
+    return deleted;
+  }
+
+  static async updateAvailability(availability: AvailabilityEntry) {
+    if (!availability.id) throw new Error('Availability ID is required');
+
+    const error = validateAvailability({
+      start: availability.start,
+      end: availability.end,
+      repeatEnd: availability.repeat_end,
+    });
+
+    if (error) throw new Error(error);
+
+    const updated = await updateAvailability(availability);
+
+    return updated;
   }
 }
