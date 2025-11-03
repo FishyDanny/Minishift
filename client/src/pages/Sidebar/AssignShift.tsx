@@ -36,13 +36,9 @@ import { BACKEND_URL } from '../../config';
 import { getUser } from '../../utils/sessionUtils';
 import { colors } from '../../theme/colors';
 // import { Shift } from '../../../../shared/types/shift.types';
-import {
-  ViewMode,
-  Roster,
-  Profile,
-  Option,
-  Role,
-} from '../../utils/assignShift';
+import { ViewMode, Roster, Option, Role } from '../../utils/assignShift';
+
+import { Employee } from '../../../../shared/types/user.types';
 
 export default function RosterScheduler() {
   const [viewMode, setViewMode] = useState<ViewMode>('7d');
@@ -390,7 +386,7 @@ export default function RosterScheduler() {
         headers: { 'x-employee-id': user.id },
       });
 
-      const assignArray: Option[] = users.data.data.map((value: Profile) => ({
+      const assignArray: Option[] = users.data.data.map((value: Employee) => ({
         label: `${value.first_name} ${value.last_name}`,
         value: value.id,
       }));

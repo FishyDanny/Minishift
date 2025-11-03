@@ -28,6 +28,7 @@ export default function Header() {
     'Trade',
     'Assign Shifts',
     'Data',
+    'ShiftTemplates',
   ];
   const sideBarAdminOptions = [
     'Dashboard',
@@ -37,6 +38,7 @@ export default function Header() {
     'Trade',
     'Assign Shifts',
     'Data',
+    'Shift Templates',
     'Manage Users',
   ];
   const u = getUser();
@@ -90,7 +92,14 @@ export default function Header() {
                 {u &&
                   (u.role === 'employee' || u.role === 'team_leader') &&
                   sidebarOptions.map((item, index) => (
-                    <Button key={index}>{item} </Button>
+                    <Button
+                      key={index}
+                      onClick={() =>
+                        navigate(`/${item.toLowerCase().replace(' ', '-')}`)
+                      }
+                    >
+                      {item}
+                    </Button>
                   ))}
                 {u &&
                   u.role === 'manager' &&

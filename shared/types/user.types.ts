@@ -2,8 +2,8 @@
  * enum containing 4 roles: team leader, team member, manager, admin
  */
 export enum Role {
+  TeamMember = 'employee',
   TeamLeader = 'team_leader',
-  TeamMember = 'team_member',
   Manager = 'manager',
   Admin = 'admin',
 }
@@ -26,12 +26,11 @@ export type EmploymentType = 'casual' | 'part-time' | 'full-time';
  *
  */
 export interface Employee {
-  id: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  role: Role;
-  employment_type: EmploymentType;
   company_id: string;
   created_at: string;
+  employment_type: string;
+  first_name: string;
+  id: string;
+  last_name: string;
+  role: string;
 }
