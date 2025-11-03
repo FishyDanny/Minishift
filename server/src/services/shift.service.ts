@@ -1,4 +1,4 @@
-import { Shift } from '../models/shift.model';
+import { Shift } from '../../../shared/types/shift.types';
 import {
   getShiftById,
   createShift,
@@ -13,6 +13,7 @@ import {
   getAssignedShiftsByCompany,
 } from '../data-access/shift.repository';
 import { ShiftAssignment } from '../../../shared/types/shift.types';
+import { Role } from '../../../shared/types';
 
 export class ShiftService {
   static async getShiftsByEmployee(employeeId: string): Promise<Shift[]> {
@@ -26,7 +27,7 @@ export class ShiftService {
   static async createShift(
     shiftStart: Date,
     shiftEnd: Date,
-    role: Enumerator,
+    role: Role,
     roster: number,
     userId: string,
     companyId: string,
@@ -42,7 +43,7 @@ export class ShiftService {
     return await createShift(
       shiftStart as Date,
       shiftEnd as Date,
-      role as Enumerator,
+      role as Role,
       roster as number,
       userId as string,
       companyId as string,
@@ -184,11 +185,9 @@ export class ShiftService {
         end: shift.time_end,
       }));
     } catch (error) {
-      console.error(
-        'Unexpected error in getExistingShiftsForScheduling:',
-        error,
+      throw new Error(
+        `Failed to get existing shifts for scheduling: ${(error as Error).message}`,
       );
-      return [];
     }
   }
 }
