@@ -2,8 +2,8 @@
  * enum containing 4 roles: team leader, team member, manager, admin
  */
 export enum Role {
+  TeamMember = 'employee',
   TeamLeader = 'team_leader',
-  TeamMember = 'team_member',
   Manager = 'manager',
   Admin = 'admin',
 }

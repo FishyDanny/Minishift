@@ -1,9 +1,16 @@
 import { supabase } from '../utils/database';
 import { Shift as SharedShift } from '../../../shared/types/shift.types';
+import { getBiddableRoles } from '../utils/roles';
 
 type SharedBase = Pick<
   SharedShift,
-  'company_id' | 'employee_id' | 'role_tag' | 'location' | 'status' | 'time_start' | 'time_end'
+  | 'company_id'
+  | 'employee_id'
+  | 'role_tag'
+  | 'location'
+  | 'status'
+  | 'time_start'
+  | 'time_end'
 >;
 
 export type ShiftListItem = Omit<SharedBase, 'location'> & {
@@ -33,11 +40,23 @@ export const fetchBidCountsForShiftIds = async (
   return map;
 };
 
+/**
+ * Fetch available shifts for bidding based on role hierarchy
+ * Employees can bid on shifts at or below their role level
+ * Admins cannot bid on any shifts
+ */
 export const fetchAvailableShifts = async (
   companyId: string,
   role: string,
   excludePast = true,
 ): Promise<ShiftListItem[]> => {
+  const biddableRoles = getBiddableRoles(role);
+
+  // If no biddable roles (e.g., admin), return empty array
+  if (biddableRoles.length === 0) {
+    return [];
+  }
+
   let query = supabase
     .from('shifts')
     .select(
@@ -46,19 +65,20 @@ export const fetchAvailableShifts = async (
     .eq('company_id', companyId)
     .is('employee_id', null)
     .in('status', ['scheduled', 'cancelled'])
-    .eq('role_tag', role);
+    .in('role_tag', biddableRoles);
 
   if (excludePast) {
     const nowIso = new Date().toISOString();
     query = query.gte('time_end', nowIso);
   }
 
-  const { data, error } = await query
-    .order('date', { ascending: true, nullsFirst: false })
-    .order('time_start', { ascending: true, nullsFirst: true })
-    .order('id', { ascending: true });
+  const { data, error } = await query.order('time_start', {
+    ascending: true,
+    nullsFirst: true,
+  });
 
-  if (error) throw new Error(`Failed to fetch available shifts: ${error.message}`);
+  if (error)
+    throw new Error(`Failed to fetch available shifts: ${error.message}`);
   return (data as any) || [];
 };
 
@@ -89,9 +109,7 @@ export const fetchShiftsByIds = async (
     )
     .eq('company_id', companyId)
     .in('id', shiftIds)
-    .order('date', { ascending: true })
-    .order('time_start', { ascending: true })
-    .order('id', { ascending: true });
+    .order('time_start', { ascending: true });
 
   if (error) throw new Error(`Failed to fetch shifts: ${error.message}`);
   return (data as any) || [];
