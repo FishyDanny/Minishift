@@ -20,7 +20,7 @@ export default [
       '**/*.config.cjs',
       '**/*.config.mjs',
       'docker-compose.yml',
-      "**/*.d.ts",
+      '**/*.d.ts',
       'Dockerfile',
     ],
   },
