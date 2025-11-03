@@ -16,3 +16,10 @@ export interface Bid {
   created_at: string;
   priority?: number;
 }
+
+export interface AvailabilitySubset {
+  id: string;
+  employee_id: string;
+  start: string;
+  end: string;
+}

@@ -1,25 +1,13 @@
 import { supabase } from '../utils/database';
-
-interface Employee {
-  id: string;
-  role: string;
-  first_name: string;
-  last_name: string;
-}
-
-interface Availability {
-  id: string;
-  employee_id: string;
-  start: string;
-  end: string;
-}
+import { EmployeeSubset } from '../../../shared/types';
+import { AvailabilitySubset } from '../../../shared/types/availability.types';
 
 /**
  * Get all employees for a company with their roles
  */
 export async function getEmployeesByCompany(
   company_id: string,
-): Promise<Employee[]> {
+): Promise<EmployeeSubset[]> {
   const { data, error } = await supabase
     .from('profiles')
     .select('id, role, first_name, last_name')
@@ -41,7 +29,7 @@ export async function getAvailabilitiesByEmployeesAndDateRange(
   employee_ids: string[],
   startISO: string,
   endISO: string,
-): Promise<Availability[]> {
+): Promise<AvailabilitySubset[]> {
   const { data, error } = await supabase
     .from('availabilities')
     .select('id, employee_id, start, end')
