@@ -35,3 +35,10 @@ export interface Employee {
   company_id: string;
   created_at: string;
 }
+
+export interface EmployeeSubset {
+  id: string;
+  role: string;
+  first_name: string;
+  last_name: string;
+}

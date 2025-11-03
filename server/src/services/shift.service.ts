@@ -39,7 +39,7 @@ export class ShiftService {
     if (start.getHours() >= 12 && end.getHours() < 12) {
       isOvernight = true;
     }
-    
+
     return await createShift(
       shiftStart as Date,
       shiftEnd as Date,

@@ -2,14 +2,6 @@ import {
   getEmployeesByCompany,
   getAvailabilitiesByEmployeesAndDateRange,
 } from '../data-access/availability.repository';
-import { Role } from '../../../shared/types';
-
-interface Employee {
-  id: string;
-  role: Role;
-  first_name: string;
-  last_name: string;
-}
 
 export class AvailabilityService {
   /**
