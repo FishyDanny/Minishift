@@ -81,7 +81,7 @@ export const router = createBrowserRouter([
           <ProtectedRoute>
             <ShiftTemplate />
           </ProtectedRoute>
-        )
+        ),
       },
       {
         path: '/availability',
