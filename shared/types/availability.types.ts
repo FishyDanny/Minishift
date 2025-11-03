@@ -12,7 +12,7 @@ export interface AvailabilityEntry {
   end: string;
   full_day: boolean;
   repeat: RepeatOptions;
-  repeatEnd?: string;
+  repeat_end?: string;
   employee_id: string;
   parent_id?: string;
   company_id: string;

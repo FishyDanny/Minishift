@@ -28,12 +28,13 @@ const AvailabilityCard: React.FC<AvailabilityCardProps> = ({
 }) => {
   const { start, end, full_day } = availability;
 
-  const startDate = new Date(start);
-  const endDate = new Date(end);
-  const isPast = checkPast(endDate);
+  const startDate = start.slice(0, 10);
+  const endDate = end.slice(0, 10);
 
-  const startTime = startDate.toTimeString().substring(0, 5);
-  const endTime = endDate.toTimeString().substring(0, 5);
+  const isPast = checkPast(new Date(endDate));
+
+  const startTime = start.slice(11, 16);
+  const endTime = end.slice(11, 16);
 
   return (
     <Card
