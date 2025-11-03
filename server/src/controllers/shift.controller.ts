@@ -3,6 +3,8 @@ import { AuthRequest } from '../types/auth-request';
 import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
 import { Shift } from '../../../shared/types/shift.types';
+import { Role } from '../../../shared/types';
+
 /**
  * Get shifts for the authenticated employee.
  * Use employee ID from the request user object set by authentication middleware.
@@ -74,12 +76,12 @@ export async function createShift(req: AuthRequest, res: Response) {
     const shifts = await ShiftService.createShift(
       start_time as Date,
       end_time as Date,
-      role as Enumerator,
+      role as Role,
       rosterId as number,
       creatorId as string,
       companyId as string,
     );
-    res.status(200).json({ success: true, data: shifts });
+    res.status(201).json({ success: true, data: shifts });
   } catch (error) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }
