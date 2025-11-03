@@ -96,8 +96,10 @@ export async function generateInviteCode(req: Request, res: Response) {
 
 export async function getProfile(req: Request, res: Response) {
   try {
-    const userId = req.user!.id;
-    const profile = await AuthService.getProfile(userId);
+    // Check params (for GET), body (for POST), or fallback to authenticated user
+    const userId = req.params.userId || req.body.userId || req.user!.id;
+
+    const profile = await AuthService.getProfile(userId as string);
     return res.json(profile);
   } catch (error: unknown) {
     const message =

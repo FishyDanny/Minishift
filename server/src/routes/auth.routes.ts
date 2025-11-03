@@ -20,6 +20,7 @@ router.post(
   requireRole(Role.Admin),
   generateInviteCode,
 );
+router.get('/profile/:userId?', requireAuth, getProfile); 
 router.post('/profile', requireAuth, getProfile);
 router.get('/getAssignableUsers', requireAuth, getAssignableUsers);
 
