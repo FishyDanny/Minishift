@@ -96,7 +96,11 @@ const Availability = () => {
   const handleDeleteAvailability = async (id: string) => {
     try {
       await deleteAvailability(id);
-      setAvailabilities((prev) => prev.filter((a) => a.id !== id));
+
+      setAvailabilities((prev) =>
+        prev.filter((a) => a.id !== id && a.parent_id !== id),
+      );
+
       if (selectedAvailability?.id === id) {
         setSelectedAvailability(null);
         setSelectedDate(null);
@@ -106,6 +110,7 @@ const Availability = () => {
       console.error('Failed to delete availability:', err);
     }
   };
+
   const handleEdit = (availability: AvailabilityEntry) => {
     setSelectedAvailability(availability);
     setModalOpen(true);
@@ -149,18 +154,16 @@ const Availability = () => {
     const newAvailabilities = Array.isArray(avail) ? avail : [avail];
 
     setAvailabilities((prev) => {
-      const updated = [...prev];
+      const parentIds = newAvailabilities
+        .map((a) => a.parent_id || a.id)
+        .filter(Boolean);
 
-      newAvailabilities.forEach((a) => {
-        const existingIndex = updated.findIndex((e) => e.id === a.id);
-        if (existingIndex > -1) {
-          updated[existingIndex] = a;
-        } else {
-          updated.push(a);
-        }
-      });
+      const filtered = prev.filter(
+        (a) =>
+          !parentIds.includes(a.id) && !parentIds.includes(a.parent_id || ''),
+      );
 
-      return updated;
+      return [...filtered, ...newAvailabilities];
     });
   };
 
@@ -228,12 +231,7 @@ const Availability = () => {
           }}
           date={selectedDate}
           availability={selectedAvailability}
-          availabilities={availabilities.filter(
-            (a) =>
-              selectedDate &&
-              startOfDay(new Date(a.start)) <= selectedDate &&
-              endOfDay(new Date(a.end)) >= selectedDate,
-          )}
+          availabilities={availabilities}
           onSave={handleSaveAvailability}
           onDelete={handleDeleteAvailability}
           onEdit={handleEdit}
