@@ -1,12 +1,12 @@
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Container, 
-  Alert, 
-  Box, 
-  ToggleButtonGroup, 
-  ToggleButton, 
-  Typography 
+import {
+  Container,
+  Alert,
+  Box,
+  ToggleButtonGroup,
+  ToggleButton,
+  Typography,
 } from '@mui/material';
 import { getUser } from '../../utils/sessionUtils';
 import { Shift, MyPostedShift, TradeRequest } from '@shared/types/shift.types';
@@ -68,7 +68,9 @@ export default function ShiftTrading() {
           setMyOutgoingTrades(outgoing);
           setAvailableShifts(available);
 
-          const postedIds = new Set(posted.map((p: MyPostedShift) => p.shift_id));
+          const postedIds = new Set(
+            posted.map((p: MyPostedShift) => p.shift_id),
+          );
           const filtered = allShifts.filter((s: Shift) => !postedIds.has(s.id));
           setShifts(filtered);
           setShiftsForTrade(allShifts.map(shiftService.convertDates));
@@ -102,9 +104,9 @@ export default function ShiftTrading() {
     return (
       <Container sx={{ py: 6 }}>
         {successMessage && (
-          <Alert 
-            severity="success" 
-            sx={{ 
+          <Alert
+            severity="success"
+            sx={{
               mb: 3,
               bgcolor: `${colors.success}15`,
               color: colors.light.heading,
@@ -128,14 +130,18 @@ export default function ShiftTrading() {
 
   return (
     <Container sx={{ py: 6 }}>
-      <Typography variant="h4" gutterBottom sx={{ color: colors.light.heading, mb: 3 }}>
+      <Typography
+        variant="h4"
+        gutterBottom
+        sx={{ color: colors.light.heading, mb: 3 }}
+      >
         Shift Trading
       </Typography>
 
       {successMessage && (
-        <Alert 
-          severity="success" 
-          sx={{ 
+        <Alert
+          severity="success"
+          sx={{
             mb: 3,
             bgcolor: `${colors.success}15`,
             color: colors.light.heading,

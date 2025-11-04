@@ -89,16 +89,20 @@ export default function PostedShiftsView({
 
   return (
     <>
-      <Paper 
-        elevation={2} 
-        sx={{ 
-          p: 3, 
+      <Paper
+        elevation={2}
+        sx={{
+          p: 3,
           mb: 4,
           bgcolor: colors.light.surface,
           borderRadius: 2,
         }}
       >
-        <Typography variant="h6" gutterBottom sx={{ color: colors.light.heading }}>
+        <Typography
+          variant="h6"
+          gutterBottom
+          sx={{ color: colors.light.heading }}
+        >
           Post Shift for Trade
         </Typography>
         <Stack spacing={2}>
@@ -124,13 +128,16 @@ export default function PostedShiftsView({
               <MenuItem key={shift.id} value={shift.id}>
                 <Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography variant="body1" sx={{ color: colors.light.heading }}>
+                    <Typography
+                      variant="body1"
+                      sx={{ color: colors.light.heading }}
+                    >
                       {shiftService.formatDate(shift.time_start)}
                     </Typography>
-                    <Chip 
-                      label={shift.role_tag} 
-                      size="small" 
-                      sx={{ 
+                    <Chip
+                      label={shift.role_tag}
+                      size="small"
+                      sx={{
                         bgcolor: colors.light.primary,
                         color: '#FFFFFF',
                       }}
@@ -151,7 +158,7 @@ export default function PostedShiftsView({
             variant="contained"
             onClick={handlePostShift}
             disabled={loadingPost || !selectedShiftToPost}
-            sx={{ 
+            sx={{
               alignSelf: 'flex-start',
               bgcolor: colors.light.primary,
               '&:hover': {
@@ -164,7 +171,11 @@ export default function PostedShiftsView({
         </Stack>
       </Paper>
 
-      <Typography variant="h6" gutterBottom sx={{ color: colors.light.heading }}>
+      <Typography
+        variant="h6"
+        gutterBottom
+        sx={{ color: colors.light.heading }}
+      >
         My Posted Shifts
       </Typography>
       {myPostedShifts.length === 0 ? (
@@ -187,7 +198,7 @@ export default function PostedShiftsView({
                     <Chip
                       label={posted.shift.role_tag ?? 'Unknown'}
                       size="small"
-                      sx={{ 
+                      sx={{
                         bgcolor: colors.light.primary,
                         color: '#FFFFFF',
                       }}
@@ -211,7 +222,7 @@ export default function PostedShiftsView({
                       }
                       size="small"
                       sx={{
-                        bgcolor: 
+                        bgcolor:
                           posted.accepted_offer &&
                           (posted.manager_reviewed_offer === null ||
                             posted.manager_reviewed_offer === 'pending')
@@ -225,53 +236,91 @@ export default function PostedShiftsView({
                                 : posted.offers?.length
                                   ? colors.success
                                   : colors.light.divider,
-                        color: posted.offers?.length || posted.accepted_offer ? '#FFFFFF' : colors.light.secondaryText,
+                        color:
+                          posted.offers?.length || posted.accepted_offer
+                            ? '#FFFFFF'
+                            : colors.light.secondaryText,
                       }}
                     />
                   </Box>
-                  <Typography variant="body1" fontWeight="bold" sx={{ color: colors.light.heading }}>
+                  <Typography
+                    variant="body1"
+                    fontWeight="bold"
+                    sx={{ color: colors.light.heading }}
+                  >
                     {shiftService.formatDate(posted.shift?.time_start)}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: colors.light.secondaryText }}>
+                  <Typography
+                    variant="body2"
+                    sx={{ color: colors.light.secondaryText }}
+                  >
                     {shiftService.formatTime(posted.shift?.time_start)} -{' '}
                     {shiftService.formatTime(posted.shift?.time_end)}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: colors.light.secondaryText }}>
+                  <Typography
+                    variant="body2"
+                    sx={{ color: colors.light.secondaryText }}
+                  >
                     {posted.shift?.location}
                   </Typography>
 
                   {posted.offers && posted.offers.length > 0 && (
                     <Box sx={{ mt: 2 }}>
-                      <Typography variant="subtitle2" gutterBottom sx={{ color: colors.light.heading }}>
+                      <Typography
+                        variant="subtitle2"
+                        gutterBottom
+                        sx={{ color: colors.light.heading }}
+                      >
                         Trade Offers:
                       </Typography>
                       {posted.offers.map((offer) => (
                         <Paper
                           key={offer.offer_id}
-                          sx={{ 
-                            p: 1.5, 
-                            mb: 1, 
+                          sx={{
+                            p: 1.5,
+                            mb: 1,
                             bgcolor: colors.light.background,
                             border: `1px solid ${colors.light.divider}`,
                           }}
                         >
-                          <Typography variant="body2" fontWeight="bold" sx={{ color: colors.light.heading }}>
+                          <Typography
+                            variant="body2"
+                            fontWeight="bold"
+                            sx={{ color: colors.light.heading }}
+                          >
                             From:{' '}
                             {offer.offering_employee.first_name +
                               ' ' +
                               offer.offering_employee.last_name}
                           </Typography>
-                          <Typography variant="body2" sx={{ color: colors.light.secondaryText }}>
-                            {shiftService.formatDate(offer.offered_shift?.time_start)} •{' '}
-                            {shiftService.formatTime(offer.offered_shift?.time_start)} -{' '}
-                            {shiftService.formatTime(offer.offered_shift?.time_end)}
+                          <Typography
+                            variant="body2"
+                            sx={{ color: colors.light.secondaryText }}
+                          >
+                            {shiftService.formatDate(
+                              offer.offered_shift?.time_start,
+                            )}{' '}
+                            •{' '}
+                            {shiftService.formatTime(
+                              offer.offered_shift?.time_start,
+                            )}{' '}
+                            -{' '}
+                            {shiftService.formatTime(
+                              offer.offered_shift?.time_end,
+                            )}
                           </Typography>
-                          <Typography variant="body2" sx={{ color: colors.light.secondaryText }}>
+                          <Typography
+                            variant="body2"
+                            sx={{ color: colors.light.secondaryText }}
+                          >
                             {offer.offered_shift?.role_tag} •{' '}
                             {offer.offered_shift?.location}
                           </Typography>
                           {offer.notes && (
-                            <Typography variant="caption" sx={{ color: colors.light.secondaryText }}>
+                            <Typography
+                              variant="caption"
+                              sx={{ color: colors.light.secondaryText }}
+                            >
                               Notes: {offer.notes}
                             </Typography>
                           )}

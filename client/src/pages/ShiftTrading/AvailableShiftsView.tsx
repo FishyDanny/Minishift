@@ -30,7 +30,8 @@ export default function AvailableShiftsView({
   onShiftsUpdate,
   onSuccessMessage,
 }: AvailableShiftsViewProps) {
-  const [selectedAvailableShift, setSelectedAvailableShift] = useState<string>('');
+  const [selectedAvailableShift, setSelectedAvailableShift] =
+    useState<string>('');
   const [selectedShiftForSwap, setSelectedShiftForSwap] = useState<string>('');
   const [tradeNotes, setTradeNotes] = useState<string>('');
   const [loadingTrade, setLoadingTrade] = useState(false);
@@ -73,15 +74,19 @@ export default function AvailableShiftsView({
   };
 
   return (
-    <Paper 
-      elevation={2} 
-      sx={{ 
+    <Paper
+      elevation={2}
+      sx={{
         p: 3,
         bgcolor: colors.light.surface,
         borderRadius: 2,
       }}
     >
-      <Typography variant="h6" gutterBottom sx={{ color: colors.light.heading }}>
+      <Typography
+        variant="h6"
+        gutterBottom
+        sx={{ color: colors.light.heading }}
+      >
         Available Shifts for Trade
       </Typography>
 
@@ -112,7 +117,10 @@ export default function AvailableShiftsView({
               <MenuItem key={posted.id} value={posted.id}>
                 <Box sx={{ width: '100%' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography variant="body1" sx={{ color: colors.light.heading }}>
+                    <Typography
+                      variant="body1"
+                      sx={{ color: colors.light.heading }}
+                    >
                       {shiftService.formatDate(posted.time_start)}
                     </Typography>
                     <Chip
@@ -129,11 +137,17 @@ export default function AvailableShiftsView({
                     sx={{ color: colors.light.secondaryText, mt: 0.5 }}
                   >
                     {shiftService.formatTime(posted.time_start)} -{' '}
-                    {shiftService.formatTime(posted.time_end)} • {posted.location}
+                    {shiftService.formatTime(posted.time_end)} •{' '}
+                    {posted.location}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: colors.light.secondaryText }}>
+                  <Typography
+                    variant="caption"
+                    sx={{ color: colors.light.secondaryText }}
+                  >
                     Posted by:{' '}
-                    {posted.employee?.first_name + ' ' + posted.employee?.last_name}
+                    {posted.employee?.first_name +
+                      ' ' +
+                      posted.employee?.last_name}
                   </Typography>
                 </Box>
               </MenuItem>
@@ -162,11 +176,14 @@ export default function AvailableShiftsView({
               <MenuItem key={shift.id} value={shift.id}>
                 <Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography variant="body1" sx={{ color: colors.light.heading }}>
+                    <Typography
+                      variant="body1"
+                      sx={{ color: colors.light.heading }}
+                    >
                       {shiftService.formatDate(shift.time_start)}
                     </Typography>
-                    <Chip 
-                      label={shift.role_tag} 
+                    <Chip
+                      label={shift.role_tag}
                       size="small"
                       sx={{
                         bgcolor: colors.light.primary,
@@ -210,7 +227,7 @@ export default function AvailableShiftsView({
             disabled={
               loadingTrade || !selectedAvailableShift || !selectedShiftForSwap
             }
-            sx={{ 
+            sx={{
               alignSelf: 'flex-start',
               bgcolor: colors.light.primary,
               '&:hover': {
