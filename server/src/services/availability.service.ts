@@ -9,20 +9,12 @@ import {
   updateAvailability,
   getAvailabilitiesByEmployee,
   getAvailabilitySeries,
-  getAvailabilityById,
 } from '../data-access/availability.repository';
 import {
   AvailabilityEntry,
   RepeatOptions,
 } from '../../../shared/types/availability.types';
 import { Role } from '../../../shared/types';
-
-interface Employee {
-  id: string;
-  role: Role;
-  first_name: string;
-  last_name: string;
-}
 
 /**
  * Validation helper for creating availabilities
@@ -97,6 +89,23 @@ const generateRepeats = (
       case RepeatOptions.Monthly:
         currentStart = addMonths(currentStart, 1);
         currentEnd = addMonths(currentEnd, 1);
+        break;
+      case RepeatOptions.Weekday:
+        currentStart = addDays(currentStart, 1);
+        currentEnd = addDays(currentEnd, 1);
+        while (currentStart.getDay() === 0 || currentStart.getDay() === 6) {
+          currentStart = addDays(currentStart, 1);
+          currentEnd = addDays(currentEnd, 1);
+        }
+        break;
+
+      case RepeatOptions.Weekend:
+        currentStart = addDays(currentStart, 1);
+        currentEnd = addDays(currentEnd, 1);
+        while (currentStart.getDay() >= 1 && currentStart.getDay() <= 5) {
+          currentStart = addDays(currentStart, 1);
+          currentEnd = addDays(currentEnd, 1);
+        }
         break;
     }
   } while (repeatEndDate && currentStart <= repeatEndDate);
@@ -286,6 +295,27 @@ export class AvailabilityService {
     }
 
     const parent = series.find((a) => a.id === parent_id)!;
+
+    const existing = await getAvailabilitiesByEmployee(
+      availability.employee_id,
+    );
+
+    const startDate = new Date(availability.start);
+    const endDate = new Date(availability.end);
+
+    const seriesIds = series.map((a) => a.id);
+
+    const hasOverlap = existing.some((a) => {
+      if (seriesIds.includes(a.id)) return false;
+      const existingStart = new Date(a.start);
+      const existingEnd = new Date(a.end);
+      return startDate < existingEnd && endDate > existingStart;
+    });
+
+    if (hasOverlap) {
+      throw new Error('This availability overlaps with another one.');
+    }
+
     const repeatChanged =
       availability.repeat !== parent.repeat ||
       availability.repeat_end !== parent.repeat_end;

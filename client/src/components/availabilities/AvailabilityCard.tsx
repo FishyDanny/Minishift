@@ -1,40 +1,28 @@
 import React from 'react';
-import {
-  Card,
-  CardContent,
-  Typography,
-  Stack,
-  Chip,
-  Button,
-} from '@mui/material';
+
+import { Card, CardContent, Typography, Stack, Button } from '@mui/material';
 
 import { AvailabilityEntry } from '@shared/types/availability.types';
 import { colors } from '../../theme/colors';
-import { formatDate, checkPast } from 'src/utils/dateUtils';
-import { DefaultWorkTimes } from '@shared/types/availability.types';
+
+import { formatDate, checkPast, getDate, getTime } from 'src/utils/dateUtils';
 
 interface AvailabilityCardProps {
   availability: AvailabilityEntry;
-  overridesCount?: number;
+  availabilities: AvailabilityEntry[];
   onEdit?: (_availability: AvailabilityEntry) => void;
   onDelete: (_id: string) => void;
 }
 
 const AvailabilityCard: React.FC<AvailabilityCardProps> = ({
   availability,
-  overridesCount,
+  availabilities,
   onEdit,
   onDelete,
 }) => {
   const { start, end, full_day } = availability;
 
-  const startDate = start.slice(0, 10);
-  const endDate = end.slice(0, 10);
-
-  const isPast = checkPast(new Date(endDate));
-
-  const startTime = start.slice(11, 16);
-  const endTime = end.slice(11, 16);
+  const isPast = checkPast(new Date(getDate(end)));
 
   return (
     <Card
@@ -47,20 +35,12 @@ const AvailabilityCard: React.FC<AvailabilityCardProps> = ({
         <Stack spacing={1} sx={styles.rowStack}>
           <Stack>
             <Typography sx={{ color: colors.light.heading }}>
-              {formatDate(startDate)} - {formatDate(endDate)}
+              {formatDate(getDate(start))} - {formatDate(getDate(end))}
             </Typography>
 
             <Typography sx={{ color: colors.light.secondaryText }}>
-              {full_day ? 'Full Day' : `${startTime} - ${endTime}`}
+              {full_day ? 'Full Day' : `${getTime(start)} - ${getTime(end)}`}
             </Typography>
-
-            {overridesCount && overridesCount > 0 && (
-              <Chip
-                label={`${overridesCount} override${overridesCount > 1 ? 's' : ''}`}
-                size="small"
-                sx={styles.overrideChip}
-              />
-            )}
           </Stack>
 
           <Stack sx={styles.rowStack}>
@@ -69,7 +49,15 @@ const AvailabilityCard: React.FC<AvailabilityCardProps> = ({
                 variant="outlined"
                 size="small"
                 sx={styles.editButton}
-                onClick={() => onEdit(availability)}
+                onClick={() => {
+                  if (!onEdit) return;
+                  const parentAvailability = availability.parent_id
+                    ? availabilities.find(
+                        (a) => a.id === availability.parent_id,
+                      )
+                    : availability;
+                  onEdit(parentAvailability || availability);
+                }}
               >
                 Edit
               </Button>
@@ -102,12 +90,6 @@ const styles = {
       borderColor: colors.light.primary,
     },
     mt: 1,
-  },
-  overrideChip: {
-    bgcolor: colors.warning,
-    color: colors.light.surface,
-    fontWeight: 500,
-    width: 'fit-content',
   },
   editButton: {
     color: colors.light.primary,

@@ -12,7 +12,6 @@ export const createAvailability = async (
   availability: NewAvailability,
 ): Promise<AvailabilityEntry> => {
   const user = getUser();
-  console.log('in api', availability);
   if (!user) throw new Error('User not found');
   try {
     const res = await axios.post(

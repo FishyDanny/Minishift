@@ -17,7 +17,10 @@ import {
   Snackbar,
   Alert,
   Typography,
+  Box,
+  Tooltip,
 } from '@mui/material';
+import { InfoOutlined } from '@mui/icons-material';
 
 import { colors } from '../../theme/colors';
 import {
@@ -35,13 +38,20 @@ import {
   getTime,
   getDate,
   combineDateAndTime,
+  shiftDateForRepeat,
 } from 'src/utils/dateUtils';
 import { getUser } from '../../utils/sessionUtils';
+
 import {
   createAvailability,
   NewAvailability,
   updateAvailability,
 } from 'src/api/availability.api';
+import {
+  getInitialAvailabilityState,
+  handleFullDayToggle,
+  handleMultiDayToggle,
+} from 'src/utils/availabilityUtils';
 
 interface AvailabilityModalProps {
   open: boolean;
@@ -83,51 +93,32 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   const [repeatEndString, setRepeatEndString] = useState(
     repeatEnd ? formatDateForInput(repeatEnd) : '',
   );
+  const [showShiftToast, setShowShiftToast] = useState(false);
+  const [shiftMessage, setShiftMessage] = useState('');
+
   const user = getUser();
   if (!user) throw new Error('User not found');
   const isEditMode = !!availability?.id;
 
-  // set initial form state when modal opens/when you click on a specific date
+  // set initial state
   useEffect(() => {
-    if (open) {
-      if (availability) {
-        const start = new Date(getDate(availability.start));
-        const end = new Date(getDate(availability.end));
-        setStartDate(start);
-        setEndDate(end);
-        setStartTime(getTime(availability.start));
-        setEndTime(getTime(availability.end));
-        setFullDay(availability.full_day);
-        setRepeat(availability.repeat || RepeatOptions.None);
-        setRepeatEnd(
-          availability.repeat_end
-            ? new Date(getDate(availability.repeat_end))
-            : null,
-        );
-        setMultiDay(start.toDateString() !== end.toDateString());
-      } else if (date) {
-        setStartDate(date);
-        setEndDate(date);
-        setRepeat(RepeatOptions.None);
-        setRepeatEnd(null);
-        setMultiDay(false);
-        setStartTime(DefaultWorkTimes.start);
-        setEndTime(DefaultWorkTimes.end);
-      } else {
-        setStartDate(null);
-        setEndDate(null);
-        setRepeat(RepeatOptions.None);
-        setRepeatEnd(null);
-        setMultiDay(false);
-        setStartTime('');
-        setEndTime('');
-      }
-    }
+    if (!open) return;
+    const state = getInitialAvailabilityState(date, availability);
+
+    setStartDate(state.startDate);
+    setEndDate(state.endDate);
+    setStartTime(state.startTime);
+    setEndTime(state.endTime);
+    setFullDay(state.fullDay);
+    setRepeat(state.repeat);
+    setRepeatEnd(state.repeatEnd);
+    setMultiDay(state.multiDay);
   }, [open, availability, date]);
 
   useEffect(() => {
     setError('');
   }, [startDate, endDate, startTime, endTime, fullDay, repeatEnd]);
+
   useEffect(() => {
     setStartDateStr(startDate ? formatDateForInput(startDate) : '');
   }, [startDate]);
@@ -139,16 +130,6 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   useEffect(() => {
     setRepeatEndString(repeatEnd ? formatDateForInput(repeatEnd) : '');
   }, [repeatEnd]);
-  const handleFullDayChange = (checked: boolean) => {
-    setFullDay(checked);
-    if (checked) {
-      setStartTime(DefaultWorkTimes.dayStart);
-      setEndTime(DefaultWorkTimes.dayEnd);
-    } else {
-      setStartTime(DefaultWorkTimes.start);
-      setEndTime(DefaultWorkTimes.end);
-    }
-  };
 
   useEffect(() => {
     if (!multiDay && startDate) {
@@ -156,11 +137,24 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
     }
   }, [startDate, multiDay]);
 
-  const handleMultiDayChange = (checked: boolean) => {
-    setMultiDay(checked);
-    if (!checked && startDate) {
-      setEndDate(startDate);
+  useEffect(() => {
+    if (!startDate) return;
+    const { newDate, message } = shiftDateForRepeat(startDate, repeat);
+    if (newDate.getTime() !== startDate.getTime()) {
+      setStartDate(newDate);
+      setShiftMessage(message!);
+      setShowShiftToast(true);
     }
+  }, [repeat, startDate]);
+
+  const handleFullDayChange = (checked: boolean) => {
+    setFullDay(checked); // still need to update the state in modal
+    handleFullDayToggle(checked, setStartTime, setEndTime);
+  };
+
+  const handleMultiDayChange = (checked: boolean) => {
+    setMultiDay(checked); // update modal state
+    handleMultiDayToggle(checked, startDate, setEndDate);
   };
 
   const handleSave = async () => {
@@ -196,7 +190,6 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
       parent_id: availability?.parent_id,
     };
 
-    console.log('in modal', payload);
     try {
       let saved: AvailabilityEntry | AvailabilityEntry[];
 
@@ -264,41 +257,53 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
                 <Stack sx={styles.currentAvail}>
                   <Typography>Current Availabilities:</Typography>
                   <Stack sx={styles.currentTimes}>
-                    {dayAvailabilities.map((a) => (
-                      <Stack key={a.id} sx={styles.rowStack}>
-                        <Typography>
-                          {a.full_day
-                            ? 'Full Day'
-                            : `${getTime(a.start)}-${getTime(a.end)}`}
-                        </Typography>
+                    {dayAvailabilities.map((a) => {
+                      return (
+                        <Stack key={a.id} sx={styles.rowStack}>
+                          <Box sx={styles.currAvailPill}>
+                            {a.full_day
+                              ? 'Full Day'
+                              : `${new Date(
+                                  getDate(a.start),
+                                ).toLocaleDateString('en-AU', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                })} ${getTime(a.start)} - ${new Date(
+                                  getDate(a.end),
+                                ).toLocaleDateString('en-AU', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                })} ${getTime(a.end)}`}
+                          </Box>
 
-                        {!checkPast(new Date(a.end)) && (
-                          <>
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              onClick={() => {
-                                if (!onEdit) return;
-                                onEdit(a);
-                              }}
-                            >
-                              Edit
-                            </Button>
-
-                            {onDelete && (
+                          {!checkPast(new Date(a.end)) && (
+                            <>
                               <Button
                                 size="small"
-                                color="error"
                                 variant="outlined"
-                                onClick={() => onDelete(a.id)}
+                                onClick={() => {
+                                  if (!onEdit) return;
+                                  onEdit(a);
+                                }}
                               >
-                                Delete
+                                Edit
                               </Button>
-                            )}
-                          </>
-                        )}
-                      </Stack>
-                    ))}
+
+                              {onDelete && (
+                                <Button
+                                  size="small"
+                                  color="error"
+                                  variant="outlined"
+                                  onClick={() => onDelete(a.id)}
+                                >
+                                  Delete
+                                </Button>
+                              )}
+                            </>
+                          )}
+                        </Stack>
+                      );
+                    })}
                   </Stack>
                 </Stack>
               );
@@ -308,26 +313,27 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
               label="Start Date"
               type="date"
               value={startDateStr}
-              onChange={(e) => {
-                setStartDateStr(e.target.value);
-                setStartDate(parseDateFromInput(e.target.value));
+              onChange={(e) => setStartDateStr(e.target.value)}
+              onBlur={() => {
+                const parsed = parseDateFromInput(startDateStr);
+                setStartDate(parsed);
               }}
               fullWidth
               InputLabelProps={{ shrink: true }}
             />
+
             <TextField
               label="End Date"
               type="date"
               value={endDateStr}
-              onChange={(e) => {
-                setEndDateStr(e.target.value);
-                setEndDate(parseDateFromInput(e.target.value));
+              onChange={(e) => setEndDateStr(e.target.value)}
+              onBlur={() => {
+                const parsed = parseDateFromInput(endDateStr);
+                setEndDate(parsed);
               }}
               fullWidth
               sx={styles.input}
-              InputLabelProps={{
-                shrink: true,
-              }}
+              InputLabelProps={{ shrink: true }}
               disabled={!multiDay}
             />
           </Stack>
@@ -365,9 +371,26 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
               value={repeat}
               onChange={(e) => setRepeat(e.target.value as RepeatOptions)}
             >
-              {Object.values(RepeatOptions).map((option) => (
-                <MenuItem value={option}>{option}</MenuItem>
-              ))}
+              {Object.values(RepeatOptions).map((option) => {
+                return (
+                  <MenuItem key={option} value={option}>
+                    {option}
+                    {(option === RepeatOptions.Weekday ||
+                      option === RepeatOptions.Weekend) && (
+                      <Tooltip
+                        title={
+                          option === RepeatOptions.Weekday
+                            ? 'Repeats on weekdays only'
+                            : 'Repeats on weekends only'
+                        }
+                        placement="right"
+                      >
+                        <InfoOutlined fontSize="small" sx={{ ml: 0.5 }} />
+                      </Tooltip>
+                    )}
+                  </MenuItem>
+                );
+              })}
             </Select>
           </FormControl>
 
@@ -399,7 +422,7 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
           variant="contained"
           sx={{ bgcolor: colors.light.primary }}
         >
-          {isEditMode ? 'Edit' : 'Save'}
+          Save
         </Button>
       </DialogActions>
       <Snackbar
@@ -410,6 +433,20 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
       >
         <Alert severity="error" onClose={() => setShowError(false)}>
           {error}
+        </Alert>
+      </Snackbar>
+      <Snackbar
+        open={showShiftToast}
+        autoHideDuration={4000}
+        onClose={() => setShowShiftToast(false)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert
+          severity="info"
+          onClose={() => setShowShiftToast(false)}
+          sx={{ width: '100%' }}
+        >
+          {shiftMessage}
         </Alert>
       </Snackbar>
     </Dialog>
@@ -453,18 +490,28 @@ const styles = {
   },
   currentAvail: {
     display: 'flex',
-    flexDirection: 'row',
+    flexDirection: 'col',
+    gap: 1,
   },
   currentTimes: {
     color: colors.light.primary,
     display: 'flex',
     flexDirection: 'column',
-    ml: 3,
+    gap: 1,
   },
   rowStack: {
     display: 'flex',
     flexDirection: 'row',
     gap: 1,
     alignItems: 'center',
+  },
+  currAvailPill: {
+    bgcolor: colors.success,
+    color: colors.light.surface,
+    px: 1.5,
+    py: 0.5,
+    borderRadius: '9999px',
+    fontSize: '0.875rem',
+    fontWeight: 550,
   },
 };

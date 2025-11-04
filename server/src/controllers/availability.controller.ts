@@ -176,7 +176,9 @@ export async function updateAvailability(req: AuthRequest, res: Response) {
     if (!id || !start || !end || !repeat) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
-
+    if (!Object.values(RepeatOptions).includes(repeat)) {
+      return res.status(400).json({ error: 'Invalid repeat option' });
+    }
     const availability: AvailabilityEntry = {
       id,
       employee_id,
