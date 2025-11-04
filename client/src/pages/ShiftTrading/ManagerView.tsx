@@ -34,10 +34,14 @@ export default function ManagerView({
   onRequestsUpdate,
   onSuccessMessage,
 }: ManagerViewProps) {
-  const [selectedRequest, setSelectedRequest] = useState<TradeRequest | null>(null);
+  const [selectedRequest, setSelectedRequest] = useState<TradeRequest | null>(
+    null,
+  );
   const [rejectReason, setRejectReason] = useState<string>('');
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogType, setDialogType] = useState<'approve' | 'reject' | null>(null);
+  const [dialogType, setDialogType] = useState<'approve' | 'reject' | null>(
+    null,
+  );
 
   const openDialog = (request: TradeRequest, type: 'approve' | 'reject') => {
     setSelectedRequest(request);
@@ -76,14 +80,18 @@ export default function ManagerView({
   };
 
   const getStatusColor = (status: string | null) => {
-    if (status === 'pending' ||  status === null) return colors.warning;
+    if (status === 'pending' || status === null) return colors.warning;
     if (status === 'approved') return colors.success;
     return colors.error;
   };
 
   return (
     <>
-      <Typography variant="h4" gutterBottom sx={{ color: colors.light.heading }}>
+      <Typography
+        variant="h4"
+        gutterBottom
+        sx={{ color: colors.light.heading }}
+      >
         Shift Trade Requests
       </Typography>
 
@@ -109,60 +117,99 @@ export default function ManagerView({
                     />
                   </Box>
 
-                  <Typography variant="h6" gutterBottom sx={{ color: colors.light.heading }}>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{ color: colors.light.heading }}
+                  >
                     Trade Request
                   </Typography>
 
-                  <Paper 
-                    sx={{ 
-                      p: 2, 
-                      mb: 2, 
+                  <Paper
+                    sx={{
+                      p: 2,
+                      mb: 2,
                       bgcolor: `${colors.light.primary}15`,
                       border: `1px solid ${colors.light.primary}`,
                     }}
                   >
-                    <Typography 
+                    <Typography
                       variant="subtitle2"
                       sx={{ color: colors.light.primary, fontWeight: 600 }}
                     >
                       Shift A -{' '}
-                      {request.requester.first_name + ' ' + request.requester.last_name}
+                      {request.requester.first_name +
+                        ' ' +
+                        request.requester.last_name}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: colors.light.heading }}>
-                      {shiftService.formatDate(request.posted_shift?.time_start)} •{' '}
-                      {shiftService.formatTime(request.posted_shift?.time_start)} -{' '}
+                    <Typography
+                      variant="body2"
+                      sx={{ color: colors.light.heading }}
+                    >
+                      {shiftService.formatDate(
+                        request.posted_shift?.time_start,
+                      )}{' '}
+                      •{' '}
+                      {shiftService.formatTime(
+                        request.posted_shift?.time_start,
+                      )}{' '}
+                      -{' '}
                       {shiftService.formatTime(request.posted_shift?.time_end)}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: colors.light.secondaryText }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: colors.light.secondaryText }}
+                    >
                       {request.posted_shift?.role_tag} •{' '}
                       {request.posted_shift?.location}
                     </Typography>
                   </Paper>
 
                   <Box sx={{ textAlign: 'center', my: 1 }}>
-                    <Typography variant="h6" sx={{ color: colors.light.secondaryText }}>⇄</Typography>
+                    <Typography
+                      variant="h6"
+                      sx={{ color: colors.light.secondaryText }}
+                    >
+                      ⇄
+                    </Typography>
                   </Box>
 
-                  <Paper 
-                    sx={{ 
-                      p: 2, 
-                      mb: 2, 
+                  <Paper
+                    sx={{
+                      p: 2,
+                      mb: 2,
                       bgcolor: colors.light.background,
                       border: `1px solid ${colors.light.divider}`,
                     }}
                   >
-                    <Typography 
+                    <Typography
                       variant="subtitle2"
-                      sx={{ color: colors.light.secondaryText, fontWeight: 600 }}
+                      sx={{
+                        color: colors.light.secondaryText,
+                        fontWeight: 600,
+                      }}
                     >
-                      Shift B - {request.owner.first_name + ' ' + request.owner.last_name}
+                      Shift B -{' '}
+                      {request.owner.first_name + ' ' + request.owner.last_name}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: colors.light.heading }}>
-                      {shiftService.formatDate(request.offered_shift?.time_start)} •{' '}
-                      {shiftService.formatTime(request.offered_shift?.time_start)} -{' '}
+                    <Typography
+                      variant="body2"
+                      sx={{ color: colors.light.heading }}
+                    >
+                      {shiftService.formatDate(
+                        request.offered_shift?.time_start,
+                      )}{' '}
+                      •{' '}
+                      {shiftService.formatTime(
+                        request.offered_shift?.time_start,
+                      )}{' '}
+                      -{' '}
                       {shiftService.formatTime(request.offered_shift?.time_end)}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: colors.light.secondaryText }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: colors.light.secondaryText }}
+                    >
                       {request.offered_shift?.role_tag} •{' '}
                       {request.offered_shift?.location}
                     </Typography>
@@ -170,7 +217,10 @@ export default function ManagerView({
 
                   {request.notes && (
                     <Box sx={{ mt: 2 }}>
-                      <Typography variant="caption" sx={{ color: colors.light.secondaryText }}>
+                      <Typography
+                        variant="caption"
+                        sx={{ color: colors.light.secondaryText }}
+                      >
                         Notes: {request.notes}
                       </Typography>
                     </Box>
@@ -217,13 +267,13 @@ export default function ManagerView({
         )}
       </Grid>
 
-      <Dialog 
-        open={dialogOpen} 
+      <Dialog
+        open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         PaperProps={{
           sx: {
             bgcolor: colors.light.surface,
-          }
+          },
         }}
       >
         <DialogTitle sx={{ color: colors.light.heading }}>
@@ -238,7 +288,7 @@ export default function ManagerView({
               label="Reason for Rejection"
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              sx={{ 
+              sx={{
                 mt: 2,
                 '& .MuiOutlinedInput-root': {
                   '&:hover fieldset': {
@@ -256,14 +306,14 @@ export default function ManagerView({
           )}
         </DialogContent>
         <DialogActions>
-          <Button 
+          <Button
             onClick={() => setDialogOpen(false)}
             sx={{ color: colors.light.secondaryText }}
           >
             Cancel
           </Button>
-          <Button 
-            onClick={handleManagerAction} 
+          <Button
+            onClick={handleManagerAction}
             variant="contained"
             sx={{
               bgcolor: colors.light.primary,

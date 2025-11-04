@@ -344,7 +344,7 @@ export const getPostedShiftsByEmployee = async (employeeId: string) => {
     .order('time_start', { ascending: true });
 
   if (error) throw new Error(`Error fetching posted shifts: ${error.message}`);
-  
+
   return data || [];
 };
 

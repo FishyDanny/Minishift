@@ -1,4 +1,13 @@
-import { Typography, Box, Alert, Paper, Chip, Card, CardContent, Grid } from '@mui/material';
+import {
+  Typography,
+  Box,
+  Alert,
+  Paper,
+  Chip,
+  Card,
+  CardContent,
+  Grid,
+} from '@mui/material';
 import { TradeRequest } from '@shared/types/shift.types';
 import * as shiftService from '../../api/ShiftTradingApi';
 import { colors } from '../../theme/colors';
@@ -19,13 +28,18 @@ export default function OutgoingTradesView({
   };
 
   const getStatusTextColor = (trade: TradeRequest) => {
-    if (trade.owner_review_status === 'pending') return colors.light.secondaryText;
+    if (trade.owner_review_status === 'pending')
+      return colors.light.secondaryText;
     return '#FFFFFF';
   };
 
   return (
     <>
-      <Typography variant="h6" gutterBottom sx={{ color: colors.light.heading }}>
+      <Typography
+        variant="h6"
+        gutterBottom
+        sx={{ color: colors.light.heading }}
+      >
         My Outgoing Trade Requests
       </Typography>
       {myOutgoingTrades.length === 0 ? (
@@ -43,7 +57,10 @@ export default function OutgoingTradesView({
                       mb: 2,
                     }}
                   >
-                    <Typography variant="subtitle2" sx={{ color: colors.light.secondaryText }}>
+                    <Typography
+                      variant="subtitle2"
+                      sx={{ color: colors.light.secondaryText }}
+                    >
                       Trade Request #{trade.id}
                     </Typography>
                     <Chip
@@ -70,16 +87,16 @@ export default function OutgoingTradesView({
                     />
                   </Box>
 
-                  <Paper 
-                    sx={{ 
-                      p: 2, 
-                      mb: 2, 
+                  <Paper
+                    sx={{
+                      p: 2,
+                      mb: 2,
                       bgcolor: `${colors.light.primary}15`,
                       border: `1px solid ${colors.light.primary}`,
                     }}
                   >
-                    <Typography 
-                      variant="subtitle2" 
+                    <Typography
+                      variant="subtitle2"
                       gutterBottom
                       sx={{ color: colors.light.primary, fontWeight: 600 }}
                     >
@@ -88,75 +105,104 @@ export default function OutgoingTradesView({
                     <Chip
                       label={trade.posted_shift?.role_tag ?? 'Unknown'}
                       size="small"
-                      sx={{ 
+                      sx={{
                         mb: 1,
                         bgcolor: colors.light.primary,
                         color: '#FFFFFF',
                       }}
                     />
-                    <Typography variant="body2" sx={{ color: colors.light.heading }}>
-                      {shiftService.formatDate(trade.posted_shift?.time_start)} •{' '}
-                      {shiftService.formatTime(trade.posted_shift?.time_start)} -{' '}
-                      {shiftService.formatTime(trade.posted_shift?.time_end)}
+                    <Typography
+                      variant="body2"
+                      sx={{ color: colors.light.heading }}
+                    >
+                      {shiftService.formatDate(trade.posted_shift?.time_start)}{' '}
+                      •{' '}
+                      {shiftService.formatTime(trade.posted_shift?.time_start)}{' '}
+                      - {shiftService.formatTime(trade.posted_shift?.time_end)}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: colors.light.secondaryText }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: colors.light.secondaryText }}
+                    >
                       {trade.posted_shift?.location}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: colors.light.secondaryText }}>
-                      Posted by: {trade.owner?.first_name} {trade.owner?.last_name}
+                    <Typography
+                      variant="caption"
+                      sx={{ color: colors.light.secondaryText }}
+                    >
+                      Posted by: {trade.owner?.first_name}{' '}
+                      {trade.owner?.last_name}
                     </Typography>
                   </Paper>
 
                   <Box sx={{ textAlign: 'center', my: 1 }}>
-                    <Typography variant="h6" sx={{ color: colors.light.secondaryText }}>⇄</Typography>
+                    <Typography
+                      variant="h6"
+                      sx={{ color: colors.light.secondaryText }}
+                    >
+                      ⇄
+                    </Typography>
                   </Box>
 
-                  <Paper 
-                    sx={{ 
-                      p: 2, 
-                      mb: 2, 
+                  <Paper
+                    sx={{
+                      p: 2,
+                      mb: 2,
                       bgcolor: colors.light.background,
                       border: `1px solid ${colors.light.divider}`,
                     }}
                   >
-                    <Typography 
-                      variant="subtitle2" 
+                    <Typography
+                      variant="subtitle2"
                       gutterBottom
-                      sx={{ color: colors.light.secondaryText, fontWeight: 600 }}
+                      sx={{
+                        color: colors.light.secondaryText,
+                        fontWeight: 600,
+                      }}
                     >
                       You're offering:
                     </Typography>
                     <Chip
                       label={trade.offered_shift?.role_tag ?? 'Unknown'}
                       size="small"
-                      sx={{ 
+                      sx={{
                         mb: 1,
                         bgcolor: colors.light.secondaryText,
                         color: '#FFFFFF',
                       }}
                     />
-                    <Typography variant="body2" sx={{ color: colors.light.heading }}>
-                      {shiftService.formatDate(trade.offered_shift?.time_start)} •{' '}
-                      {shiftService.formatTime(trade.offered_shift?.time_start)} -{' '}
-                      {shiftService.formatTime(trade.offered_shift?.time_end)}
+                    <Typography
+                      variant="body2"
+                      sx={{ color: colors.light.heading }}
+                    >
+                      {shiftService.formatDate(trade.offered_shift?.time_start)}{' '}
+                      •{' '}
+                      {shiftService.formatTime(trade.offered_shift?.time_start)}{' '}
+                      - {shiftService.formatTime(trade.offered_shift?.time_end)}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: colors.light.secondaryText }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: colors.light.secondaryText }}
+                    >
                       {trade.offered_shift?.location}
                     </Typography>
                   </Paper>
 
                   {trade.notes && (
                     <Box sx={{ mt: 2 }}>
-                      <Typography variant="caption" sx={{ color: colors.light.secondaryText }}>
+                      <Typography
+                        variant="caption"
+                        sx={{ color: colors.light.secondaryText }}
+                      >
                         Your notes: {trade.notes}
                       </Typography>
                     </Box>
                   )}
 
                   {trade.rejection_reason && (
-                    <Alert 
-                      severity="error" 
-                      sx={{ 
+                    <Alert
+                      severity="error"
+                      sx={{
                         mt: 2,
                         bgcolor: `${colors.error}10`,
                         '& .MuiAlert-icon': {
@@ -164,8 +210,12 @@ export default function OutgoingTradesView({
                         },
                       }}
                     >
-                      <Typography variant="caption" sx={{ color: colors.light.heading }}>
-                        <strong>Rejection reason:</strong> {trade.rejection_reason}
+                      <Typography
+                        variant="caption"
+                        sx={{ color: colors.light.heading }}
+                      >
+                        <strong>Rejection reason:</strong>{' '}
+                        {trade.rejection_reason}
                       </Typography>
                     </Alert>
                   )}
