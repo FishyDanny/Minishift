@@ -32,7 +32,7 @@ export interface Employee {
   first_name: string;
   id: string;
   last_name: string;
-  role: string;
+  role: Role;
 }
 
 export interface EmployeeSubset {
