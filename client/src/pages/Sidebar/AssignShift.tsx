@@ -23,6 +23,7 @@ import {
   Snackbar,
   Alert,
   CircularProgress,
+  Tooltip,
 } from '@mui/material';
 import {
   ChevronLeft,
@@ -31,6 +32,9 @@ import {
   ExpandMore,
   ExpandLess,
   AutoAwesome,
+  PlaylistAdd,
+  BuildCircle,
+  EventAvailable,
 } from '@mui/icons-material';
 import { BACKEND_URL } from '../../config';
 import { getUser } from '../../utils/sessionUtils';
@@ -40,13 +44,15 @@ import {
   ViewMode,
   Roster,
   Option,
-  Role
+  Role,
+  TemporaryTemplate,
 } from '../../utils/assignShift';
 
 import {
   Employee,
 }
  from '../../../../shared/types/user.types';
+import { DraftShift, enumStatus } from 'src/utils/createTemplate';
 
 export default function RosterScheduler() {
   const [viewMode, setViewMode] = useState<ViewMode>('7d');
@@ -58,8 +64,11 @@ export default function RosterScheduler() {
 
   const [isRosterOpen, setIsRosterOpen] = useState(false);
   const [isShiftOpen, setIsShiftOpen] = useState(false);
+  const [ isTemplateOpen, setIsTemplateOpen ] = useState(false);
   const [isAssignShift, setIsAssignShift] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
+  const [ templates, setTemplates ] = useState<TemporaryTemplate[]>([]);
+  const [ chosenTemplate, setChosenTemplate ] = useState<string>('');
 
   const [assignShift, setAssignShift] = useState('');
   const [shiftStart, setShiftStart] = useState('');
@@ -73,6 +82,7 @@ export default function RosterScheduler() {
     text: string;
   } | null>(null);
   const [autoScheduleLoading, setAutoScheduleLoading] = useState(false);
+  const [reload, setReload] = useState(false);
 
   const user = getUser();
 
@@ -256,7 +266,22 @@ export default function RosterScheduler() {
     };
 
     fetchAllRosters();
-  }, [currentDisplayDate, viewMode]);
+  }, [currentDisplayDate, viewMode, reload]);
+
+  useEffect(() => {
+    const fetchAllTemplates = async() => {
+      const published_template = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Published, created_by: user?.id }, headers: {'x-employee-id': user?.id},});
+      const temp_array: TemporaryTemplate[] = [];
+
+      for (const template of published_template.data.data) {
+        temp_array.push({value: template.id, label: template.template_name});
+      }
+
+      setTemplates(temp_array);
+    }
+
+    fetchAllTemplates();
+  })
 
   const handleRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -296,6 +321,7 @@ export default function RosterScheduler() {
         text: err?.response?.data?.error ?? 'Roster creation failed',
       });
     } finally {
+      setReload(!reload);
       setIsRosterOpen(false);
     }
   };
@@ -351,6 +377,7 @@ export default function RosterScheduler() {
         text: err?.response?.data?.error ?? 'Shift creation failed',
       });
     } finally {
+      setReload(!reload);
       setIsShiftOpen(false);
     }
   };
@@ -385,6 +412,103 @@ export default function RosterScheduler() {
       setIsAssignShift(false);
     }
   };
+
+  const handleTemplateSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const template = await axios.get(`${BACKEND_URL}/templates/get-template`, {params: {id: chosenTemplate}, headers: {'x-employee-id': user?.id}});
+    const templateData = template.data.data[0];
+
+    // GET THE ROSTERS YOU ARE CLONING
+    const roster = await Promise.all(templateData.rosters.map(async (rosterId: string) => {
+
+        // Now I have a map of every single rosterId - and from this I want to return the rosters. But I would need to return the shifts first.
+        const rosterRes = await axios.get(`${BACKEND_URL}/templates/get-roster`, {params: {id: rosterId}, headers: {'x-employee-id': user?.id}});
+        const rosterArray = rosterRes.data.data;
+        
+        return Promise.all(
+          // MAP IS OF EVERY SINGLE ROSTER.
+          rosterArray.map(async (roster: any) => {
+
+            const parsedShifts = JSON.parse(roster.shifts || '[]');
+            const shifts = await Promise.all(parsedShifts.map(async (id: number) => {
+                const shiftRes = await axios.get(`${BACKEND_URL}/templates/get-shift`, {params: {id}, headers: {'x-employee-id': user?.id}});
+                const shift = shiftRes.data.data[0];
+
+                return {
+                    id: shift.id,
+                    time_start: shift.time_start,
+                    time_end: shift.time_stop,
+                    role: shift.role
+                }
+            }))
+
+            return {
+              id: roster.id,
+              name: roster.roster_name,
+              shifts,
+            }
+          })
+        )
+      }));
+
+    const flattenedRosters = roster.flat();
+
+    // Create rosters first and get the rosters.
+    await Promise.all(flattenedRosters.map(async (rosters) => {
+      // For every roster - create shifts and collect the ids, create the roster, then patch the roster id through to all its shifts.
+      // Promise.all that takes all the ids created for this roster.
+      const shift = await Promise.all(rosters.shifts.map(async (tempShifts: DraftShift) => {
+        const localMidnight = new Date(`${selectedDate} 00:00:00`);
+        const dateString =
+          localMidnight.getFullYear() +
+          '-' +
+          String(localMidnight.getMonth() + 1).padStart(2, '0') +
+          '-' +
+          String(localMidnight.getDate()).padStart(2, '0');
+
+        const startTimestamp = new Date(`${dateString}T${tempShifts.time_start}:00`);
+        const endTimestamp = new Date(`${dateString}T${tempShifts.time_end}:00`);
+
+        const newShift = {
+          start_time: startTimestamp,
+          end_time: endTimestamp,
+          role: tempShifts.role,
+          creatorId: user?.id,
+          companyId: user?.company_id ?? '',
+        };
+        
+
+        try {
+          const shiftTemp = await axios.post(`${BACKEND_URL}/shifts/createShiftNoRoster`, newShift, {headers: {'x-employee-id': user?.id}});
+          return shiftTemp.data.data.id;
+        } catch (error) {
+          setMsg({ type: 'error', text: 'Shift can not be created' });
+          return;
+        }
+      }))
+      // Create roster and put shift ids in it. 
+      const newRoster = {
+        date: selectedDate,
+        rosterName: rosters.name,
+        shifts: shift,
+        assigned: null,
+        companyId: user?.company_id,
+        createdBy: user?.id,
+      };
+
+      const rosterRes = await axios.post(`${BACKEND_URL}/rosters/my-roster`, newRoster, {
+        headers: { 'x-employee-id': user?.id },
+      });
+
+      shift.map((tempShifts) => {
+        axios.patch(`${BACKEND_URL}/shifts/patchRosterToShifts`, {shiftId: tempShifts, rosterId: rosterRes.data.data.id}, {headers: {'x-employee-id': user?.id}});
+      })
+    }))
+
+    setReload(!reload);
+    setIsTemplateOpen(false);
+  }
 
   const getValidUsers = async (roleType: string) => {
     if (!user) return;
@@ -681,26 +805,19 @@ export default function RosterScheduler() {
 
                   <Box sx={{ display: 'flex', gap: 1 }}>
                     {isExpanded && (
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedDate(dateStr);
-                          setIsRosterOpen(true);
-                        }}
-                        sx={{
-                          borderColor: colors.light.primary,
-                          color: colors.light.heading,
-                          textTransform: 'none',
-                          '&:hover': {
-                            borderColor: colors.light.primary,
-                            bgcolor: colors.light.primaryHover,
-                          },
-                        }}
-                      >
-                        Add Roster
-                      </Button>
+                      <Box>
+                        <Tooltip title="Add Roster">
+                          <IconButton onClick={() => {setSelectedDate(dateStr); setIsRosterOpen(true)}}>
+                              <PlaylistAdd fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        
+                        <Tooltip title="Use Template">
+                            <IconButton onClick={() => {setSelectedDate(dateStr); setIsTemplateOpen(true)}}>
+                              <BuildCircle fontSize="small"/>
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
                     )}
                     {viewMode !== '1d' && (
                       <IconButton size="small">
@@ -747,22 +864,15 @@ export default function RosterScheduler() {
                           >
                             {roster.roster_name}
                           </Typography>
-                          <Button
-                            variant="contained"
-                            size="small"
-                            onClick={() => {
+                          <Tooltip title="Create Shift" >
+                            <IconButton onClick={() => {
                               setShiftRoster(roster.id);
                               setSelectedDate(dateStr);
                               setIsShiftOpen(true);
-                            }}
-                            sx={{
-                              bgcolor: colors.light.primary,
-                              textTransform: 'none',
-                              '&:hover': { bgcolor: colors.light.primaryHover },
-                            }}
-                          >
-                            Create Shift
-                          </Button>
+                            }}>
+                              <EventAvailable /> 
+                            </IconButton>
+                          </Tooltip>
                         </Box>
 
                         <Box
@@ -1016,7 +1126,7 @@ export default function RosterScheduler() {
             }}
           >
             <FormControl fullWidth>
-              <InputLabel>Assign Worker</InputLabel>
+              <InputLabel> Assign Worker</InputLabel>
               <Select
                 value={assignWorker}
                 label="Assign Worker"
@@ -1049,6 +1159,58 @@ export default function RosterScheduler() {
           </Box>
         </DialogContent>
       </Dialog>
+
+        {/* Dialogs */}
+      <Dialog open={isTemplateOpen} onClose={() => setIsTemplateOpen(false)}>
+        <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}>
+          Set Template
+        </DialogTitle>
+        <DialogContent>
+          <Box
+            component="form"
+            onSubmit={handleTemplateSubmit}
+            sx={{
+              display: 'flex',
+              minWidth: '200px',
+              flexDirection: 'column',
+              gap: 2,
+              pt: 1,
+            }}
+          >
+            <FormControl fullWidth>
+              <InputLabel> Choose Template </InputLabel>
+              <Select
+                value={chosenTemplate}
+                label="Choose Template"
+                onChange={(e) => {
+                  const selected = templates.find(
+                    (opt) => opt.value.toString() === e.target.value.toString(),
+                  );
+                  if (selected) {
+                    setChosenTemplate(selected.value.toString());
+                  }
+                }}
+              >
+                {templates.map((template) => (
+                  <MenuItem key={template.value} value={template.value}>
+                    {template.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <Button
+              type="submit"
+              variant="contained"
+              sx={{
+                bgcolor: colors.light.primary,
+                '&:hover': { bgcolor: colors.light.primaryHover },
+              }}
+            >
+              Submit
+            </Button>
+          </Box>
+        </DialogContent>
+      </Dialog>       
     </Container>
   );
 }
