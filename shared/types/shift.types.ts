@@ -5,7 +5,12 @@ import { Role } from './user.types';
  */
 export type ShiftStatus = 'scheduled' | 'active' | 'completed' | 'cancelled';
 
-export type ManagerReviewStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | null;
+export type ManagerReviewStatus =
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | 'cancelled'
+  | null;
 
 export type OwnerReviewStatus = 'pending' | 'accepted' | 'rejected';
 
@@ -57,7 +62,7 @@ export interface MyPostedShift {
   offers: TradeOffer[];
   posted_at: Date;
   accepted_offer: boolean;
-  manager_reviewed_offer: ManagerReviewStatus
+  manager_reviewed_offer: ManagerReviewStatus;
 }
 
 export interface TradeRequest {
