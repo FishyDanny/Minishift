@@ -32,6 +32,8 @@ export const getShift = async(id: string) => {
 
 export const getTemplate = async (id: string) =>  {
     const { data, error } = await supabase.from('templates').select('*').eq('id', id);
+    console.log("GET TEMPLATE");
+    console.log(error?.message);
 
     if (error) throw new Error(error.message);
     return data;

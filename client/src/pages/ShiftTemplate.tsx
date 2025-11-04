@@ -1,13 +1,12 @@
 import { Box, Container, Typography, Tabs, Tab, Button, Dialog, DialogContent, DialogTitle, TextField, DialogActions, FormControl, InputLabel, Select, MenuItem, Chip, Snackbar, Alert, Card, CardContent, IconButton, Collapse, Tooltip } from '@mui/material';
 import axios from 'axios';
-import React, { use, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { colors } from '../theme/colors';
 import { getUser } from 'src/utils/sessionUtils';
-import { DraftTemplate, enumStatus, Template, TemplateRoster, DraftRoster, DraftShift, TemplateShift } from '../utils/createTemplate';
+import { DraftTemplate, enumStatus, Template, TemplateRoster, DraftShift } from '../utils/createTemplate';
 import { BACKEND_URL } from 'src/config';
-import { ExpandMore, ExpandLess, ContentCopy, PlaylistAdd, RocketLaunch } from '@mui/icons-material';
-import { Role, Shift } from '@shared/types';
-import { promiseHooks } from 'v8';
+import { ExpandMore, ExpandLess, ContentCopy, PlaylistAdd, RocketLaunch, EventAvailable } from '@mui/icons-material';
+import { Role } from '@shared/types';
 
 export default function ShiftTemplate() {
     const [ status, setStatus ] = useState(enumStatus.Published);
@@ -26,8 +25,8 @@ export default function ShiftTemplate() {
     const [templateName, setTemplateName] = useState('');
     const [shiftStart, setShiftStart] = useState('');
     const [shiftEnd, setShiftEnd] = useState('');
-    const [ shiftArray, setShiftArray ] = useState<number[]>([]);
-    const [ rosterArray , setRosterArray ] = useState<number[]>([]);
+    const [ shiftArray ] = useState<number[]>([]);
+    const [ rosterArray ] = useState<number[]>([]);
     const [ reload, setReload ] = useState(false);
     const [msg, setMsg] = useState<{
         type: 'success' | 'error';
@@ -522,9 +521,15 @@ export default function ShiftTemplate() {
                                                         <Box sx={{display: 'flex', flexDirection: 'column', backgroundColor: colors.light.surface, borderRadius: 2, border: '1px solid', borderColor: 'white', minHeight: '20vh', gap: '1vh'}}>
                                                             <Box sx={{display: 'flex', justifyContent: 'space-between'}}> 
                                                                 <Typography variant="h5" sx={{fontWeight: 600, color: colors.light.heading, paddingLeft: '2vw', paddingTop: '1vh'}}> {roster[0].name} </Typography> 
-                                                                <Button onClick={() => {setShiftRoster(Number(roster[0].id)); openShift(true)}} sx={{color: 'white', textTransform: 'none', bgcolor: colors.light.primaryHover, marginRight: '3vw', marginTop: '1vh'}}> 
-                                                                    Create Shift 
-                                                                </Button>
+
+                                                                <Tooltip title="Create Shift" >
+                                                                    <IconButton onClick={() => {
+                                                                        setShiftRoster(Number(roster[0].id));
+                                                                        openShift(true);
+                                                                    }}>
+                                                                        <EventAvailable /> 
+                                                                    </IconButton>
+                                                                </Tooltip>
                                                             </Box>
 
                                                             {roster[0].shifts.map((shift: DraftShift) => 
@@ -690,9 +695,11 @@ export default function ShiftTemplate() {
                                 <Box sx={{p: 2, border: '2px solid', borderColor: colors.light.primary, color: colors.light.heading, backgroundColor: '#e5e7eb', minHeight: '65vh', display: 'flex', flexDirection: 'column', gap: '2vh'}}>
                                     <Box sx={{display: 'flex', justifyContent: 'space-between'}}> 
                                         <Typography variant="h5" sx={{fontWeight: '600', paddingBottom: '1vh', paddingLeft: '3vw'}}> {currentTemplate?.name} </Typography> 
-                                        <Button onClick={() => openRoster(true)} sx={{color: 'black', textTransform: 'none', marginRight: '3vw', border: '1px solid', borderColor: colors.light.primary, marginBottom: '1vh', '&:hover': {bgcolor: colors.light.primaryHover}}}> 
-                                            Add Roster 
-                                        </Button>
+                                        <Tooltip title="Add Roster">
+                                            <IconButton onClick={() => {openRoster(true)}}>
+                                                <PlaylistAdd fontSize="small" />
+                                            </IconButton>
+                                        </Tooltip>
                                     </Box>
 
                                     {currentTemplate?.roster.map((roster, _) => 
@@ -700,9 +707,15 @@ export default function ShiftTemplate() {
                                         <Box sx={{display: 'flex', flexDirection: 'column', backgroundColor: colors.light.surface, borderRadius: 2, border: '1px solid', borderColor: 'white', minHeight: '20vh', gap: '1vh'}}>
                                             <Box sx={{display: 'flex', justifyContent: 'space-between'}}> 
                                                 <Typography variant="h5" sx={{fontWeight: 600, color: colors.light.heading, paddingLeft: '2vw', paddingTop: '1vh'}}> {roster.name} </Typography> 
-                                                <Button onClick={() => {setShiftRoster(roster.id); openShift(true)}} sx={{color: 'white', textTransform: 'none', bgcolor: colors.light.primaryHover, marginRight: '3vw', marginTop: '1vh'}}> 
-                                                    Create Shift 
-                                                </Button>
+                                                
+                                                <Tooltip title="Create Shift" >
+                                                    <IconButton onClick={() => {
+                                                        setShiftRoster(roster.id);
+                                                        openShift(true);
+                                                    }}>
+                                                        <EventAvailable /> 
+                                                    </IconButton>
+                                                </Tooltip>
                                             </Box>
 
                                             {roster.shifts.map((shift, _) => 

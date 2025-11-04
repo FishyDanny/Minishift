@@ -9,6 +9,8 @@ import {
   assignShift,
   getUnassignedShiftsForMonth,
   bulkAssignShifts,
+  createShiftNoRoster,
+  patchRosterToShifts,
 } from '../controllers/shift.controller';
 import { requireAuth } from '../middleware/auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
@@ -49,6 +51,21 @@ router.post(
   requireRole(Role.Manager, Role.Admin),
   createShift,
 );
+
+router.post(
+  '/createShiftNoRoster',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  createShiftNoRoster
+)
+
+router.patch(
+  '/patchRosterToShifts',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  patchRosterToShifts
+)
+
 router.patch(
   '/assignShift',
   requireAuth,

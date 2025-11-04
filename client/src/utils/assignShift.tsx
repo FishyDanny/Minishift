@@ -34,6 +34,11 @@ export interface Option {
   value: string | number;
 }
 
+export interface TemporaryTemplate {
+  label: string;
+  value: string;
+}
+
 /* eslint-disable no-unused-vars */
 export enum Role {
   TeamLeader = 'team_leader',

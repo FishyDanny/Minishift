@@ -39,6 +39,7 @@ export async function getShift(req: Request, res: Response) {
 export async function getTemplate(req: Request, res: Response) {
     try {
         const { id } = req.query;
+
         const template = await TemplateService.getTemplate(id as string); 
         res.status(200).json({success: true, data: template});
     } catch (error: unknown) {
