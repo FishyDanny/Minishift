@@ -7,13 +7,14 @@ Assigns workers to shifts for the month based on constraints:
 - (3) Workers cannot exceed daily and monthly hour limits
 - (4) Minimum rest periods between shifts on consecutive days
 - (5) No overlapping shifts for the same worker
+- (6) Workers must have appropriate role level for the shift
 """
 
 from datetime import datetime, timezone
 from collections import defaultdict
 from ortools.sat.python import cp_model
 import itertools
-from typing import List, Dict, Tuple
+from typing import List, Dict, Tuple, Optional
 import calendar
 
 class ShiftAutoScheduler:
@@ -27,6 +28,14 @@ class ShiftAutoScheduler:
     MAX_DAILY_MINS = LABOUR_LAW_CONFIG["maxDailyHours"] * 60
     MAX_MONTHLY_MINS = LABOUR_LAW_CONFIG["maxMonthlyHours"] * 60
     MIN_REST_MINS = LABOUR_LAW_CONFIG["minRestHours"] * 60
+    
+    # Role hierarchy mapping (lower number = lower privilege)
+    ROLE_HIERARCHY = {
+        "team_member": 1,
+        "team_leader": 2,
+        "manager": 3,
+        "admin": 4,  # Admin excluded from scheduling
+    }
     
     def __init__(self, company_id: str, month: int, year: int, existing_shifts: List[Dict] = None):
         """
@@ -66,12 +75,34 @@ class ShiftAutoScheduler:
         """Filter shifts to only include those in the target month"""
         return [s for s in shifts if self._is_in_month(s["start"])]
     
+    def _can_fulfill_role(self, employee_role: str, shift_role: str) -> bool:
+        """
+        Check if an employee with given role can fulfill a shift requiring shift_role.
+        Admin role is excluded from being assigned to shifts.
+        
+        Args:
+            employee_role: Role of the employee (e.g., 'team_member', 'team_leader', 'manager', 'admin')
+            shift_role: Required role for the shift
+        
+        Returns:
+            True if employee can fulfill the shift, False otherwise
+        """
+        # Admin cannot be assigned to shifts
+        if employee_role == "admin":
+            return False
+        
+        employee_level = self.ROLE_HIERARCHY.get(employee_role, 0)
+        shift_level = self.ROLE_HIERARCHY.get(shift_role, 0)
+        
+        # Employee must have equal or higher role level than shift requires
+        return employee_level >= shift_level
+    
     def _preprocess_shifts(self, shifts: List[Dict]) -> List[Dict]:
         """
         Preprocess shifts: filter by month and calculate durations
         
         Args:
-            shifts: List of shift dictionaries with 'id', 'start', 'end'
+            shifts: List of shift dictionaries with 'id', 'start', 'end', 'role_tag'
         
         Returns:
             Filtered and processed list of shifts
@@ -99,7 +130,8 @@ class ShiftAutoScheduler:
         self,
         shifts: List[Dict],
         availabilities: Dict[str, List[Tuple[datetime, datetime]]],
-        employee_ids: List[str]
+        employee_ids: List[str],
+        employee_roles: Dict[str, str]
     ) -> Tuple[cp_model.CpModel, Dict]:
         """
         Create the CP-SAT model with all constraints
@@ -108,6 +140,7 @@ class ShiftAutoScheduler:
             shifts: List of shift dictionaries
             availabilities: Dict mapping employee_id (UUID) to list of (start, end) tuples
             employee_ids: Ordered list of employee IDs (index = worker index)
+            employee_roles: Dict mapping employee_id to their role
         
         Returns:
             Tuple of (model, assignment_variables)
@@ -127,9 +160,12 @@ class ShiftAutoScheduler:
         assign = {}
         for w in range(num_workers):
             employee_id = employee_ids[w]
+            employee_role = employee_roles.get(employee_id, "team_member")
+            
             for s in range(num_shifts):
                 shift_start = shifts[s]["start"]
-                shift_end = shifts[s]["end"]  
+                shift_end = shifts[s]["end"]
+                shift_role = shifts[s].get("role_tag", "team_member")
                 
                 # Check if worker is available for this shift
                 available = any(
@@ -137,10 +173,13 @@ class ShiftAutoScheduler:
                     for (a_start, a_end) in availabilities_naive.get(employee_id, [])
                 )
                 
-                if available:
+                # Check if worker has appropriate role level for this shift
+                role_qualified = self._can_fulfill_role(employee_role, shift_role)
+                
+                if available and role_qualified:
                     assign[(w, s)] = model.NewBoolVar(f'assign_w{w}_s{s}')
                 else:
-                    # Worker not available - force to 0
+                    # Worker not available or not qualified - force to 0
                     assign[(w, s)] = model.NewConstant(0)
         
         # Constraint 1: Each shift can have at most one worker
@@ -255,14 +294,16 @@ class ShiftAutoScheduler:
         self,
         shifts: List[Dict],
         availabilities: Dict[str, List[Tuple[datetime, datetime]]],
+        employee_roles: Dict[str, str],
         max_solve_time_seconds: int = 10
     ) -> Dict:
         """
         Generate an optimal shift schedule for the company and month
         
         Args:
-            shifts: List of shift dicts with 'id', 'start', 'end'
+            shifts: List of shift dicts with 'id', 'start', 'end', 'role_tag'
             availabilities: Dict mapping employee_id (UUID) to availability windows
+            employee_roles: Dict mapping employee_id to their role
             max_solve_time_seconds: Maximum time for solver (default: 10s)
         
         Returns:
@@ -290,7 +331,8 @@ class ShiftAutoScheduler:
         self.model, self.assign = self._create_model(
             processed_shifts, 
             availabilities, 
-            employee_ids
+            employee_ids,
+            employee_roles
         )
         
         solver = cp_model.CpSolver()
@@ -367,6 +409,7 @@ class ShiftAutoScheduler:
                     "shift_id": shift["id"],
                     "start": shift["start"].isoformat(),
                     "end": shift["end"].isoformat(),
+                    "role_tag": shift.get("role_tag", "team_member"),
                 })
         
         # Calculate worker statistics (use employee IDs)

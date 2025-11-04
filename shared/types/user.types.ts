@@ -2,8 +2,8 @@
  * enum containing 4 roles: team leader, team member, manager, admin
  */
 export enum Role {
+  TeamMember = 'employee',
   TeamLeader = 'team_leader',
-  TeamMember = 'team_member',
   Manager = 'manager',
   Admin = 'admin',
 }
@@ -32,5 +32,12 @@ export interface Employee {
   first_name: string;
   id: string;
   last_name: string;
+  role: Role;
+}
+
+export interface EmployeeSubset {
+  id: string;
   role: string;
+  first_name: string;
+  last_name: string;
 }

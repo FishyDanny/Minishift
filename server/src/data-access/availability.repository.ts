@@ -1,4 +1,6 @@
 import { supabase } from '../utils/database';
+import { EmployeeSubset } from '../../../shared/types';
+import { AvailabilitySubset } from '../../../shared/types/availability.types';
 import {
   AvailabilityEntry,
   RepeatOptions,
@@ -10,12 +12,14 @@ interface Availability {
   end: string;
 }
 /**
- * Get all employees for a specific company
+ * Get all employees for a company with their roles
  */
-export const getEmployeesByCompany = async (company_id: string) => {
+export async function getEmployeesByCompany(
+  company_id: string,
+): Promise<EmployeeSubset[]> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id')
+    .select('id, role, first_name, last_name')
     .eq('company_id', company_id);
 
   if (error) {
@@ -23,7 +27,7 @@ export const getEmployeesByCompany = async (company_id: string) => {
   }
 
   return data || [];
-};
+}
 
 /**
  * Get availabilities for specific employees within a date range
@@ -34,7 +38,7 @@ export async function getAvailabilitiesByEmployeesAndDateRange(
   employee_ids: string[],
   startISO: string,
   endISO: string,
-): Promise<Availability[]> {
+): Promise<AvailabilitySubset[]> {
   const { data, error } = await supabase
     .from('availabilities')
     .select('id, employee_id, start, end')
