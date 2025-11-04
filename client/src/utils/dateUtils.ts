@@ -1,8 +1,7 @@
+import { addDays } from 'date-fns';
+
 import { ViewMode } from '@shared/types/shift.types';
-import {
-  RepeatOptions,
-  AvailabilityEntry,
-} from '@shared/types/availability.types';
+import { RepeatOptions } from '@shared/types/availability.types';
 
 /**
  * Returns all dates between two Date objects (inclusive).
@@ -177,7 +176,6 @@ export const formatDateForInput = (date: Date | null): string => {
 };
 
 export const parseDateFromInput = (value: string): Date | null => {
-  console.log(value);
   if (!value) return null;
   const d = new Date(value);
   return isNaN(d.getTime()) ? null : d;
@@ -193,3 +191,29 @@ export const getDate = (date: string): string => {
 export const combineDateAndTime = (date: string, time: string) => {
   return `${date} ${time}:00+00`;
 };
+
+export function shiftDateForRepeat(
+  date: Date,
+  repeat: RepeatOptions,
+): { newDate: Date; message?: string } {
+  let newDate = new Date(date);
+  let message;
+  const day = date.getDay();
+
+  if (repeat === RepeatOptions.Weekday) {
+    if (day === 6) {
+      newDate = addDays(date, 2);
+      message = 'Moved to Monday';
+    }
+    if (day === 0) {
+      newDate = addDays(date, 1);
+      message = 'Moved to Monday';
+    }
+  }
+  if (repeat === RepeatOptions.Weekend && day >= 1 && day <= 5) {
+    newDate = addDays(date, 6 - day);
+    message = 'Moved to Saturday';
+  }
+
+  return { newDate, message };
+}

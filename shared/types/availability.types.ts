@@ -4,6 +4,8 @@ export enum RepeatOptions {
   Weekly = 'Weekly',
   Fortnightly = 'Fortnightly',
   Monthly = 'Monthly',
+  Weekday = 'Weekday',
+  Weekend = 'Weekend',
 }
 
 export interface AvailabilityEntry {

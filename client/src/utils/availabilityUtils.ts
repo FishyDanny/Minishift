@@ -1,5 +1,9 @@
-import { AvailabilityEntry, RepeatOptions } from '@shared/types';
-import { checkPast, endOfDay, startOfDay } from './dateUtils';
+import {
+  AvailabilityEntry,
+  DefaultWorkTimes,
+  RepeatOptions,
+} from '@shared/types';
+import { checkPast, endOfDay, getDate, getTime, startOfDay } from './dateUtils';
 
 /**
  * Sorts the availabilities for list view display
@@ -11,14 +15,14 @@ export const sortAvailabilities = (
   availabilities: AvailabilityEntry[],
   currentDate: Date,
 ): AvailabilityEntry[] => {
-  const filtered = filterCurrentMonth(availabilities, currentDate);
+  const filtered = filterCurrentMonthForList(availabilities, currentDate);
 
   const active = filtered
-    .filter((a) => isActiveAvailability(a, currentDate))
+    .filter((a) => isActiveAvailability(a)) // today is default
     .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
   const inactive = filtered
-    .filter((a) => !isActiveAvailability(a, currentDate))
+    .filter((a) => !isActiveAvailability(a))
     .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
   return [...active, ...inactive];
@@ -55,10 +59,10 @@ export const filterCurrentMonth = (
  */
 export const isActiveAvailability = (
   availability: AvailabilityEntry,
-  today: Date = new Date(),
+  referenceDate: Date = new Date(),
 ): boolean => {
-  const todayStart = startOfDay(today);
-  return startOfDay(new Date(availability.end)) > todayStart;
+  const refStart = startOfDay(referenceDate);
+  return startOfDay(new Date(availability.end)) >= refStart;
 };
 
 export function validateAvailability(
@@ -84,3 +88,102 @@ export function validateAvailability(
     return 'Repeat date must be after or equal to the end date';
   return null;
 }
+
+interface AvailabilityFormState {
+  startDate: Date | null;
+  endDate: Date | null;
+  startTime: string;
+  endTime: string;
+  fullDay: boolean;
+  repeat: RepeatOptions;
+  repeatEnd: Date | null;
+  multiDay: boolean;
+}
+
+export const getInitialAvailabilityState = (
+  date: Date | null,
+  availability?: AvailabilityEntry | null,
+): AvailabilityFormState => {
+  if (availability) {
+    const start = new Date(getDate(availability.start));
+    const end = new Date(getDate(availability.end));
+
+    return {
+      startDate: start,
+      endDate: end,
+      startTime: getTime(availability.start),
+      endTime: getTime(availability.end),
+      fullDay: availability.full_day,
+      repeat: availability.repeat || RepeatOptions.None,
+      repeatEnd: availability.repeat_end
+        ? new Date(getDate(availability.repeat_end))
+        : null,
+      multiDay: start.toDateString() !== end.toDateString(),
+    };
+  }
+
+  if (date) {
+    return {
+      startDate: date,
+      endDate: date,
+      startTime: DefaultWorkTimes.start,
+      endTime: DefaultWorkTimes.end,
+      fullDay: false,
+      repeat: RepeatOptions.None,
+      repeatEnd: null,
+      multiDay: false,
+    };
+  }
+
+  return {
+    startDate: null,
+    endDate: null,
+    startTime: '',
+    endTime: '',
+    fullDay: false,
+    repeat: RepeatOptions.None,
+    repeatEnd: null,
+    multiDay: false,
+  };
+};
+
+export const handleFullDayToggle = (
+  checked: boolean,
+  setStartTime: (val: string) => void,
+  setEndTime: (val: string) => void,
+) => {
+  if (checked) {
+    setStartTime(DefaultWorkTimes.dayStart);
+    setEndTime(DefaultWorkTimes.dayEnd);
+  } else {
+    setStartTime(DefaultWorkTimes.start);
+    setEndTime(DefaultWorkTimes.end);
+  }
+};
+
+export const handleMultiDayToggle = (
+  checked: boolean,
+  startDate: Date | null,
+  setEndDate: (val: Date | null) => void,
+) => {
+  if (!checked && startDate) setEndDate(startDate);
+};
+
+export const filterCurrentMonthForList = (
+  availabilities: AvailabilityEntry[],
+  currentDate: Date,
+) => {
+  const month = currentDate.getMonth();
+  const year = currentDate.getFullYear();
+
+  // Start and end of month, as local dates
+  const monthStart = new Date(year, month, 1);
+  const monthEnd = new Date(year, month + 1, 0);
+
+  return availabilities.filter((a) => {
+    const start = new Date(getDate(a.start));
+    const end = new Date(getDate(a.end));
+
+    return start <= monthEnd && end >= monthStart;
+  });
+};

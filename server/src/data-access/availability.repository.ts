@@ -183,20 +183,3 @@ export async function getAvailabilitySeries(
 
   return data || [];
 }
-
-export async function getAvailabilityById(
-  id: string,
-): Promise<AvailabilityEntry[]> {
-  if (!id) return [];
-
-  const { data, error } = await supabase
-    .from('availabilities')
-    .select('*')
-    .eq('id', id);
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return data || [];
-}

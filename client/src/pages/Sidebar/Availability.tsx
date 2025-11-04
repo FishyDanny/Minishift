@@ -19,21 +19,24 @@ import {
   DefaultWorkTimes,
 } from '@shared/types/availability.types';
 import { ViewMode } from '@shared/types/shift.types';
+
 import {
   endOfDay,
   getDate,
   getShiftTimestamps,
   getTime,
-  isToday,
-  startOfDay,
 } from 'src/utils/dateUtils';
 import { colors } from '../../theme/colors';
-import { sortAvailabilities } from 'src/utils/availabilityUtils';
+import {
+  filterCurrentMonthForList,
+  sortAvailabilities,
+} from 'src/utils/availabilityUtils';
+import { getUser } from 'src/utils/sessionUtils';
+
 import {
   getAvailabilities,
   deleteAvailability,
 } from 'src/api/availability.api';
-import { getUser } from 'src/utils/sessionUtils';
 
 const Availability = () => {
   const [viewMode] = useState<ViewMode>(ViewMode.Month);
@@ -130,11 +133,15 @@ const Availability = () => {
     shiftedDate.setDate(shiftedDate.getDate() + 1);
     const cellDateStr = shiftedDate.toISOString().slice(0, 10);
 
+    const now = new Date();
+
     return availabilities
       .filter(
         (a) => getDate(a.start) <= cellDateStr && getDate(a.end) >= cellDateStr,
       )
       .map((a) => {
+        const isPast = endOfDay(shiftedDate) < now;
+
         let displayStart: string;
         let displayEnd: string;
 
@@ -151,9 +158,16 @@ const Availability = () => {
         }
 
         return (
-          <div key={a.id} style={{ fontSize: 12 }}>
+          <Box
+            key={a.id}
+            sx={{
+              ...styles.currAvailPil,
+              bgcolor: isPast ? colors.light.divider : colors.success,
+              color: isPast ? colors.light.heading : colors.light.surface,
+            }}
+          >
             {a.full_day ? 'Full Day' : `${displayStart} - ${displayEnd}`}
-          </div>
+          </Box>
         );
       });
   };
@@ -210,10 +224,14 @@ const Availability = () => {
 
         {listView ? (
           <Stack>
-            {sortAvailabilities(availabilities, currentDate).map((a) => (
+            {sortAvailabilities(
+              filterCurrentMonthForList(availabilities, currentDate),
+              currentDate,
+            ).map((a) => (
               <AvailabilityCard
                 key={a.id}
                 availability={a}
+                availabilities={availabilities}
                 onEdit={(availability) => {
                   setSelectedAvailability(availability);
                   setSelectedDate(new Date(availability.start));
@@ -291,5 +309,19 @@ const styles = {
         bgcolor: colors.light.surface,
       },
     },
+  },
+  currAvailPil: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    px: 1.5,
+    py: 0.5,
+    borderRadius: '9999px',
+    fontSize: { xs: '0.75rem', sm: '0.875rem' },
+    fontWeight: 400,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    maxWidth: '100%',
   },
 };
