@@ -23,11 +23,16 @@ export const createAvailability = async (
     );
 
     return res.data.data as AvailabilityEntry;
-  } catch (err: any) {
-    const message =
-      err?.response?.data?.error ||
-      err?.response?.data?.detail ||
-      'Failed to create availability';
+  } catch (err: unknown) {
+    let message = 'Failed to create availability';
+
+    if (axios.isAxiosError(err)) {
+      message =
+        err.response?.data?.error || err.response?.data?.detail || message;
+    } else if (err instanceof Error) {
+      message = err.message;
+    }
+
     throw new Error(message);
   }
 };
@@ -50,11 +55,14 @@ export const deleteAvailability = async (id: string) => {
     });
 
     return response.data.data;
-  } catch (err: any) {
-    const message =
-      err?.response?.data?.error ||
-      err?.response?.data?.detail ||
-      'Failed to delete availability';
+  } catch (err: unknown) {
+    let message = 'Failed to delete availability';
+    if (axios.isAxiosError(err)) {
+      message =
+        err.response?.data?.error || err.response?.data?.detail || message;
+    } else if (err instanceof Error) {
+      message = err.message;
+    }
     throw new Error(message);
   }
 };
@@ -75,11 +83,14 @@ export const updateAvailability = async (
     );
 
     return res.data.data as AvailabilityEntry;
-  } catch (err: any) {
-    const message =
-      err?.response?.data?.error ||
-      err?.response?.data?.detail ||
-      'Failed to update availability';
+  } catch (err: unknown) {
+    let message = 'Failed to update availability';
+    if (axios.isAxiosError(err)) {
+      message =
+        err.response?.data?.error || err.response?.data?.detail || message;
+    } else if (err instanceof Error) {
+      message = err.message;
+    }
     throw new Error(message);
   }
 };
