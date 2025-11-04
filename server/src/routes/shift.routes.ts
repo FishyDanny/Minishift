@@ -84,15 +84,15 @@ router.post(
   '/createShiftNoRoster',
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
-  createShiftNoRoster
-)
+  createShiftNoRoster,
+);
 
 router.patch(
   '/patchRosterToShifts',
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
-  patchRosterToShifts
-)
+  patchRosterToShifts,
+);
 
 router.patch(
   '/assignShift',

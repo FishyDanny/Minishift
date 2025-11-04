@@ -96,7 +96,7 @@ export class ShiftService {
     );
   }
 
-   static async createShiftNoRoster(
+  static async createShiftNoRoster(
     shiftStart: Date,
     shiftEnd: Date,
     role: Enumerator,
@@ -124,7 +124,6 @@ export class ShiftService {
   static async patchRosterToShifts(shiftId: string, rosterId: string) {
     return await patchRosterToShifts(shiftId as string, rosterId as string);
   }
-  
 
   static async assignShift(newShift: Shift, employeeId: string) {
     const overlapping: boolean = await this.checkShiftOverlap(

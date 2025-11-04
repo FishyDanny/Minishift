@@ -48,10 +48,7 @@ import {
   TemporaryTemplate,
 } from '../../utils/assignShift';
 
-import {
-  Employee,
-}
- from '../../../../shared/types/user.types';
+import { Employee } from '../../../../shared/types/user.types';
 import { DraftShift, enumStatus } from 'src/utils/createTemplate';
 
 export default function RosterScheduler() {
@@ -64,11 +61,11 @@ export default function RosterScheduler() {
 
   const [isRosterOpen, setIsRosterOpen] = useState(false);
   const [isShiftOpen, setIsShiftOpen] = useState(false);
-  const [ isTemplateOpen, setIsTemplateOpen ] = useState(false);
+  const [isTemplateOpen, setIsTemplateOpen] = useState(false);
   const [isAssignShift, setIsAssignShift] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
-  const [ templates, setTemplates ] = useState<TemporaryTemplate[]>([]);
-  const [ chosenTemplate, setChosenTemplate ] = useState<string>('');
+  const [templates, setTemplates] = useState<TemporaryTemplate[]>([]);
+  const [chosenTemplate, setChosenTemplate] = useState<string>('');
 
   const [assignShift, setAssignShift] = useState('');
   const [shiftStart, setShiftStart] = useState('');
@@ -268,19 +265,29 @@ export default function RosterScheduler() {
   }, [currentDisplayDate, viewMode, reload]);
 
   useEffect(() => {
-    const fetchAllTemplates = async() => {
-      const published_template = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Published, created_by: user?.id }, headers: {'x-employee-id': user?.id},});
+    const fetchAllTemplates = async () => {
+      const published_template = await axios.get(
+        `${BACKEND_URL}/templates/get-from-status`,
+        {
+          params: {
+            companyId: user?.company_id,
+            status: enumStatus.Published,
+            created_by: user?.id,
+          },
+          headers: { 'x-employee-id': user?.id },
+        },
+      );
       const temp_array: TemporaryTemplate[] = [];
 
       for (const template of published_template.data.data) {
-        temp_array.push({value: template.id, label: template.template_name});
+        temp_array.push({ value: template.id, label: template.template_name });
       }
 
       setTemplates(temp_array);
-    }
+    };
 
     fetchAllTemplates();
-  })
+  });
 
   const handleRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -415,99 +422,129 @@ export default function RosterScheduler() {
   const handleTemplateSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const template = await axios.get(`${BACKEND_URL}/templates/get-template`, {params: {id: chosenTemplate}, headers: {'x-employee-id': user?.id}});
+    const template = await axios.get(`${BACKEND_URL}/templates/get-template`, {
+      params: { id: chosenTemplate },
+      headers: { 'x-employee-id': user?.id },
+    });
     const templateData = template.data.data[0];
 
     // GET THE ROSTERS YOU ARE CLONING
-    const roster = await Promise.all(templateData.rosters.map(async (rosterId: string) => {
-
+    const roster = await Promise.all(
+      templateData.rosters.map(async (rosterId: string) => {
         // Now I have a map of every single rosterId - and from this I want to return the rosters. But I would need to return the shifts first.
-        const rosterRes = await axios.get(`${BACKEND_URL}/templates/get-roster`, {params: {id: rosterId}, headers: {'x-employee-id': user?.id}});
+        const rosterRes = await axios.get(
+          `${BACKEND_URL}/templates/get-roster`,
+          { params: { id: rosterId }, headers: { 'x-employee-id': user?.id } },
+        );
         const rosterArray = rosterRes.data.data;
-        
+
         return Promise.all(
           // MAP IS OF EVERY SINGLE ROSTER.
           rosterArray.map(async (roster: any) => {
-
             const parsedShifts = JSON.parse(roster.shifts || '[]');
-            const shifts = await Promise.all(parsedShifts.map(async (id: number) => {
-                const shiftRes = await axios.get(`${BACKEND_URL}/templates/get-shift`, {params: {id}, headers: {'x-employee-id': user?.id}});
+            const shifts = await Promise.all(
+              parsedShifts.map(async (id: number) => {
+                const shiftRes = await axios.get(
+                  `${BACKEND_URL}/templates/get-shift`,
+                  { params: { id }, headers: { 'x-employee-id': user?.id } },
+                );
                 const shift = shiftRes.data.data[0];
 
                 return {
-                    id: shift.id,
-                    time_start: shift.time_start,
-                    time_end: shift.time_stop,
-                    role: shift.role
-                }
-            }))
+                  id: shift.id,
+                  time_start: shift.time_start,
+                  time_end: shift.time_stop,
+                  role: shift.role,
+                };
+              }),
+            );
 
             return {
               id: roster.id,
               name: roster.roster_name,
               shifts,
-            }
-          })
-        )
-      }));
+            };
+          }),
+        );
+      }),
+    );
 
     const flattenedRosters = roster.flat();
 
     // Create rosters first and get the rosters.
-    await Promise.all(flattenedRosters.map(async (rosters) => {
-      // For every roster - create shifts and collect the ids, create the roster, then patch the roster id through to all its shifts.
-      // Promise.all that takes all the ids created for this roster.
-      const shift = await Promise.all(rosters.shifts.map(async (tempShifts: DraftShift) => {
-        const localMidnight = new Date(`${selectedDate} 00:00:00`);
-        const dateString =
-          localMidnight.getFullYear() +
-          '-' +
-          String(localMidnight.getMonth() + 1).padStart(2, '0') +
-          '-' +
-          String(localMidnight.getDate()).padStart(2, '0');
+    await Promise.all(
+      flattenedRosters.map(async (rosters) => {
+        // For every roster - create shifts and collect the ids, create the roster, then patch the roster id through to all its shifts.
+        // Promise.all that takes all the ids created for this roster.
+        const shift = await Promise.all(
+          rosters.shifts.map(async (tempShifts: DraftShift) => {
+            const localMidnight = new Date(`${selectedDate} 00:00:00`);
+            const dateString =
+              localMidnight.getFullYear() +
+              '-' +
+              String(localMidnight.getMonth() + 1).padStart(2, '0') +
+              '-' +
+              String(localMidnight.getDate()).padStart(2, '0');
 
-        const startTimestamp = new Date(`${dateString}T${tempShifts.time_start}:00`);
-        const endTimestamp = new Date(`${dateString}T${tempShifts.time_end}:00`);
+            const startTimestamp = new Date(
+              `${dateString}T${tempShifts.time_start}:00`,
+            );
+            const endTimestamp = new Date(
+              `${dateString}T${tempShifts.time_end}:00`,
+            );
 
-        const newShift = {
-          start_time: startTimestamp,
-          end_time: endTimestamp,
-          role: tempShifts.role,
-          creatorId: user?.id,
-          companyId: user?.company_id ?? '',
+            const newShift = {
+              start_time: startTimestamp,
+              end_time: endTimestamp,
+              role: tempShifts.role,
+              creatorId: user?.id,
+              companyId: user?.company_id ?? '',
+            };
+
+            try {
+              const shiftTemp = await axios.post(
+                `${BACKEND_URL}/shifts/createShiftNoRoster`,
+                newShift,
+                { headers: { 'x-employee-id': user?.id } },
+              );
+              return shiftTemp.data.data.id;
+            } catch (error) {
+              setMsg({ type: 'error', text: 'Shift can not be created' });
+              return;
+            }
+          }),
+        );
+        // Create roster and put shift ids in it.
+        const newRoster = {
+          date: selectedDate,
+          rosterName: rosters.name,
+          shifts: shift,
+          assigned: null,
+          companyId: user?.company_id,
+          createdBy: user?.id,
         };
-        
 
-        try {
-          const shiftTemp = await axios.post(`${BACKEND_URL}/shifts/createShiftNoRoster`, newShift, {headers: {'x-employee-id': user?.id}});
-          return shiftTemp.data.data.id;
-        } catch (error) {
-          setMsg({ type: 'error', text: 'Shift can not be created' });
-          return;
-        }
-      }))
-      // Create roster and put shift ids in it. 
-      const newRoster = {
-        date: selectedDate,
-        rosterName: rosters.name,
-        shifts: shift,
-        assigned: null,
-        companyId: user?.company_id,
-        createdBy: user?.id,
-      };
+        const rosterRes = await axios.post(
+          `${BACKEND_URL}/rosters/my-roster`,
+          newRoster,
+          {
+            headers: { 'x-employee-id': user?.id },
+          },
+        );
 
-      const rosterRes = await axios.post(`${BACKEND_URL}/rosters/my-roster`, newRoster, {
-        headers: { 'x-employee-id': user?.id },
-      });
-
-      shift.map((tempShifts) => {
-        axios.patch(`${BACKEND_URL}/shifts/patchRosterToShifts`, {shiftId: tempShifts, rosterId: rosterRes.data.data.id}, {headers: {'x-employee-id': user?.id}});
-      })
-    }))
+        shift.map((tempShifts) => {
+          axios.patch(
+            `${BACKEND_URL}/shifts/patchRosterToShifts`,
+            { shiftId: tempShifts, rosterId: rosterRes.data.data.id },
+            { headers: { 'x-employee-id': user?.id } },
+          );
+        });
+      }),
+    );
 
     setReload(!reload);
     setIsTemplateOpen(false);
-  }
+  };
 
   const getValidUsers = async (roleType: string) => {
     if (!user) return;
@@ -806,14 +843,24 @@ export default function RosterScheduler() {
                     {isExpanded && (
                       <Box>
                         <Tooltip title="Add Roster">
-                          <IconButton onClick={() => {setSelectedDate(dateStr); setIsRosterOpen(true)}}>
-                              <PlaylistAdd fontSize="small" />
+                          <IconButton
+                            onClick={() => {
+                              setSelectedDate(dateStr);
+                              setIsRosterOpen(true);
+                            }}
+                          >
+                            <PlaylistAdd fontSize="small" />
                           </IconButton>
                         </Tooltip>
-                        
+
                         <Tooltip title="Use Template">
-                            <IconButton onClick={() => {setSelectedDate(dateStr); setIsTemplateOpen(true)}}>
-                              <BuildCircle fontSize="small"/>
+                          <IconButton
+                            onClick={() => {
+                              setSelectedDate(dateStr);
+                              setIsTemplateOpen(true);
+                            }}
+                          >
+                            <BuildCircle fontSize="small" />
                           </IconButton>
                         </Tooltip>
                       </Box>
@@ -863,13 +910,15 @@ export default function RosterScheduler() {
                           >
                             {roster.roster_name}
                           </Typography>
-                          <Tooltip title="Create Shift" >
-                            <IconButton onClick={() => {
-                              setShiftRoster(roster.id);
-                              setSelectedDate(dateStr);
-                              setIsShiftOpen(true);
-                            }}>
-                              <EventAvailable /> 
+                          <Tooltip title="Create Shift">
+                            <IconButton
+                              onClick={() => {
+                                setShiftRoster(roster.id);
+                                setSelectedDate(dateStr);
+                                setIsShiftOpen(true);
+                              }}
+                            >
+                              <EventAvailable />
                             </IconButton>
                           </Tooltip>
                         </Box>
@@ -1159,7 +1208,7 @@ export default function RosterScheduler() {
         </DialogContent>
       </Dialog>
 
-        {/* Dialogs */}
+      {/* Dialogs */}
       <Dialog open={isTemplateOpen} onClose={() => setIsTemplateOpen(false)}>
         <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}>
           Set Template
@@ -1209,7 +1258,7 @@ export default function RosterScheduler() {
             </Button>
           </Box>
         </DialogContent>
-      </Dialog>       
+      </Dialog>
     </Container>
   );
 }
