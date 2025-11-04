@@ -1,10 +1,9 @@
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
 import { Shift } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
-
 /**
  * Get shifts for the authenticated employee.
  * Use employee ID from the request user object set by authentication middleware.
@@ -43,13 +42,13 @@ export async function getShiftsByEmployee(req: AuthRequest, res: Response) {
   }
 }
 
-export async function getShiftById(req: AuthRequest, res: Response) {
+export async function getShiftById(req: Request, res: Response) {
   const shift_id = Number(req.params.shift_id);
+
   try {
     const shifts = await ShiftService.getShiftById(shift_id);
     res.status(200).json({ success: true, data: shifts });
   } catch (error) {
-    console.log(shift_id);
     res.status(500).json({ success: false, error: (error as Error).message });
   }
 }
@@ -62,6 +61,7 @@ export async function createShift(req: AuthRequest, res: Response) {
     const start = new Date(start_time);
     const end = new Date(end_time);
 
+    // 🧠 Validation: start must be before end
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       return res.status(400).json({ error: 'Invalid date format' });
     }
@@ -87,6 +87,51 @@ export async function createShift(req: AuthRequest, res: Response) {
   }
 }
 
+export async function createShiftNoRoster(req: Request, res: Response) {
+  const { start_time, end_time, role, creatorId, companyId } = req.body;
+
+  try {
+    const start = new Date(start_time);
+    const end = new Date(end_time);
+
+    // 🧠 Validation: start must be before end
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+      return res.status(400).json({ error: 'Invalid date format' });
+    }
+    // If the start is greater than the end AND it's not an overnight shift sack.
+    if (end <= start && !(start.getHours() >= 12 && end.getHours() < 12)) {
+      return res.status(400).json({
+        error:
+          'End time must be after start time unless its an overnight shift',
+      });
+    }
+
+    const shifts = await ShiftService.createShiftNoRoster(
+      start_time as Date,
+      end_time as Date,
+      role as Enumerator,
+      creatorId as string,
+      companyId as string,
+    );
+    res.status(200).json({ success: true, data: shifts });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+}
+
+export async function patchRosterToShifts(req: Request, res: Response) {
+  try {
+    const { shiftId, rosterId } = req.body;
+    const shift = await ShiftService.patchRosterToShifts(
+      shiftId as string,
+      rosterId as string,
+    );
+    res.status(200).json({ success: true, data: shift });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+}
+
 export async function assignShift(req: AuthRequest, res: Response) {
   try {
     const { shiftId, employeeId } = req.body;
@@ -101,6 +146,7 @@ export async function assignShift(req: AuthRequest, res: Response) {
       existingShifts,
       newShift,
     );
+
     if (!compliance.compliant) {
       return res.status(400).json({
         success: false,
