@@ -3,13 +3,81 @@ import { TemplateService } from '../services/template.service';
 
 export async function getTemplateFromStatus(req: Request, res: Response) {
     try {
-        const {companyId, status } = req.query;
-        const template = await TemplateService.getTemplateFromStatus(companyId as string, status as string);
+        const {companyId, status, created_by } = req.query;
+        const template = await TemplateService.getTemplateFromStatus(companyId as string, status as string, created_by as string);
 
         res.status(200).json({success: true, data: template})
     } catch (error: unknown) {
         const message = error instanceof Error ? error.message : 'An unexpected error occurred';
         res.status(400).json({success: false, error: message})
+    }
+}
+
+export async function getRoster(req: Request, res: Response) {
+    try {
+        const { id } = req.query;
+        const roster = await TemplateService.getRoster(id as string);
+
+        res.status(200).json({success: true, data: roster});
+    } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : 'An unexpected error occurred';
+        res.status(400).json({success: false, error: message});
+    }
+}
+
+export async function getShift(req: Request, res: Response) {
+    try {
+        const { id } = req.query;
+        const shift = await TemplateService.getShift(id as string);
+        res.status(200).json({success: true, data: shift});
+    } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : 'An unexpected error occurred';
+        res.status(400).json({success: false, error: message});
+    }
+}
+
+export async function getTemplate(req: Request, res: Response) {
+    try {
+        const { id } = req.query;
+        const template = await TemplateService.getTemplate(id as string); 
+        res.status(200).json({success: true, data: template});
+    } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : 'An unexpected error occurred';
+        res.status(400).json({success: false, error: message});
+    }
+}
+
+
+export async function patchRoster(req: Request, res: Response) {
+    try {
+        const { id, templateId } = req.body;
+        const roster = await TemplateService.patchRoster(id as string, templateId as string) ;
+        res.status(200).json({success: true, data: roster});
+    } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : 'An unexpected error occurred';
+        res.status(400).json({success: false, error: message});
+    }
+}
+
+export async function patchShift(req: Request, res: Response) {
+    try {
+        const { id, rosterId } = req.body;
+        const shift = await TemplateService.patchShift(id as string, rosterId as string);
+        res.status(200).json({success: true, data: shift}); 
+    } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : 'An unexpected error occurred';
+        res.status(400).json({success: false, error: message});
+    }
+}
+
+export async function publishDraft(req: Request, res: Response) {
+    try {
+        const { id, role } = req.body;
+        const draft = await TemplateService.publishDraft(id as string, role as string);
+        res.status(200).json({success: true, data: draft});
+    } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : 'An unexpected error occurred';
+        res.status(400).json({success: false, error: message});
     }
 }
 
@@ -27,6 +95,7 @@ export async function postShiftTemplate(req: Request, res: Response) {
 export async function postRosterTemplate(req: Request, res: Response) {
     try {
         const { name, shifts } = req.body;
+
         const rosterTemplate = await TemplateService.postRosterTemplate(name as string, shifts as number[]);
         res.status(200).json({success: true, data: rosterTemplate});
     } catch (error: unknown) {
