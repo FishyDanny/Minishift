@@ -36,6 +36,8 @@ import {
   swapShiftEmployees,
   rejectTradeRequest,
   getOutgoingTradesByEmployee,
+  createShiftNoRoster,
+  patchRosterToShifts,
 } from '../data-access/shift.repository';
 import { ShiftAssignment } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
@@ -92,6 +94,35 @@ export class ShiftService {
       companyId as string,
       isOvernight as boolean,
     );
+  }
+
+  static async createShiftNoRoster(
+    shiftStart: Date,
+    shiftEnd: Date,
+    role: Enumerator,
+    userId: string,
+    companyId: string,
+  ) {
+    const start = new Date(shiftStart);
+    const end = new Date(shiftEnd);
+    let isOvernight = false;
+    // If it's an overnight shift change the date.
+    if (start.getHours() >= 12 && end.getHours() < 12) {
+      isOvernight = true;
+    }
+
+    return await createShiftNoRoster(
+      shiftStart as Date,
+      shiftEnd as Date,
+      role as Enumerator,
+      userId as string,
+      companyId as string,
+      isOvernight as boolean,
+    );
+  }
+
+  static async patchRosterToShifts(shiftId: string, rosterId: string) {
+    return await patchRosterToShifts(shiftId as string, rosterId as string);
   }
 
   static async assignShift(newShift: Shift, employeeId: string) {
