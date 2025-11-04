@@ -7,10 +7,12 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import AssignShift from './pages/Sidebar/AssignShift';
 import ManageUsers from './pages/UserManagement';
+import ShiftTrading from './pages/ShiftTrading/ShiftTrading';
 import ShiftTemplate from './pages/ShiftTemplate';
 // import Shift from './pages/Sidebar/Shift';
 import Availability from './pages/Sidebar/Availability';
 import { getUser } from './utils/sessionUtils';
+import Bids from './pages/Bids';
 
 // not logged in users get redirected to home
 // - for routes we only want logged in users to be able to reach
@@ -87,6 +89,22 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Availability />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/shift-trading',
+        element: (
+          <ProtectedRoute>
+            <ShiftTrading />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/bidding',
+        element: (
+          <ProtectedRoute>
+            <Bids />
           </ProtectedRoute>
         ),
       },
