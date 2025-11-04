@@ -178,7 +178,7 @@ export const filterCurrentMonthForList = (
 
   // Start and end of month, as local dates
   const monthStart = new Date(year, month, 1);
-  const monthEnd = new Date(year, month + 1, 0);
+  const monthEnd = new Date(year, month + 1, 0, 23, 59, 59);
 
   return availabilities.filter((a) => {
     const start = new Date(getDate(a.start));
