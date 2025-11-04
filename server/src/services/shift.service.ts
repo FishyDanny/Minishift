@@ -107,13 +107,11 @@ export class ShiftService {
     month: number,
     year: number,
   ) {
-    // Calculate start and end dates for the month in ISO format
     const startDate = new Date(Date.UTC(year, month - 1, 1));
     const endDate = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
 
-    // Convert to ISO strings for Supabase query
-    const startISO = startDate.toISOString();
-    const endISO = endDate.toISOString();
+    const startISO = startDate.toDateString();
+    const endISO = endDate.toDateString();
 
     const data = await getUnassignedShiftsByCompanyAndDateRange(
       company_id,
@@ -121,11 +119,12 @@ export class ShiftService {
       endISO,
     );
 
-    // Return shifts without converting dates (keep as ISO strings)
+    // Return shifts with role_tag
     return data.map((shift) => ({
       id: shift.id,
       start: shift.time_start,
       end: shift.time_end,
+      role_tag: shift.role_tag,
     }));
   }
 

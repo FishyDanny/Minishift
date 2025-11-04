@@ -1,7 +1,7 @@
 import request from 'supertest';
 import express, { Request, Response, NextFunction } from 'express';
 import { authHeaders } from '../helpers/testUtils';
-import { resetMockData, mockData } from '../helpers/mockDatabase';
+import { resetMockData } from '../helpers/mockDatabase';
 import { createTestUser, createTestShift } from '../helpers/factories';
 import { Role, Employee } from '../../../shared/types/user.types';
 import { Shift } from '../../../shared/types/shift.types';
