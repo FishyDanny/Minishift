@@ -21,10 +21,10 @@ export interface TemplateShift {
 }
 
 export interface DraftTemplate {
-    company_id: string,
-    name: string,
-    status: string,
-    roster: DraftRoster[],
+  company_id: string;
+  name: string;
+  status: string;
+  roster: DraftRoster[];
 }
 
 export interface DraftRoster {
@@ -40,10 +40,9 @@ export interface DraftShift {
     role: string,
 }
 
-
 export const enumStatus = {
-    Draft: "Draft",
-    Published: "Published",
-    Archived: "Archived",
-    Create: "Create",
-}
+  Draft: 'Draft',
+  Published: 'Published',
+  Archived: 'Archived',
+  Create: 'Create',
+};

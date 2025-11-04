@@ -1,4 +1,4 @@
-import { Shift } from '../models/shift.model';
+import { Shift } from '../../../shared/types/shift.types';
 import { ComplianceResult } from '../types/compliance.types';
 import { LABOUR_LAW_CONFIG } from '../constants/compliance.constants';
 import {
@@ -21,6 +21,7 @@ export class ComplianceService {
   ): ComplianceResult {
     const warnings: string[] = [];
     const newStart: Date = new Date(newShift.time_start);
+
     const newEnd: Date = new Date(newShift.time_end);
 
     // get the length of the new shift

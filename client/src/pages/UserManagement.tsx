@@ -19,10 +19,8 @@ import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 import { Employee, Role } from '@shared/types/user.types';
 
-// can u change the below code to use the Role enum imported
-// something like --> const roleArray: Role[] = Object.values(Role);
-// but you might have to change the backend depending on what you named different things
-const ROLES = ['employee', 'team_leader', 'manager', 'admin'];
+// Use Role enum values instead of hardcoded array
+const ROLES = Object.values(Role);
 
 export default function ManageUsers() {
   const navigate = useNavigate();
@@ -32,12 +30,12 @@ export default function ManageUsers() {
     code: string;
     expiresAt: string;
   } | null>(null);
-  const [inviteRole, setInviteRole] = useState<string>('employee');
-  const [confirmedRole, setConfirmedRole] = useState<string>('');
+  const [inviteRole, setInviteRole] = useState<Role>(Role.TeamMember);
+  const [confirmedRole, setConfirmedRole] = useState<Role | ''>('');
   const [loadingInvite, setLoadingInvite] = useState(false);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmployee, setSelectedEmployee] = useState<string>('');
-  const [newRole, setNewRole] = useState<string>('');
+  const [newRole, setNewRole] = useState<Role | ''>('');
   const [loadingRole, setLoadingRole] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -136,7 +134,7 @@ export default function ManageUsers() {
             select
             label="Role for New User"
             value={inviteRole}
-            onChange={(e) => setInviteRole(e.target.value)}
+            onChange={(e) => setInviteRole(e.target.value as Role)}
             fullWidth
           >
             {ROLES.map((role) => (
@@ -203,7 +201,7 @@ export default function ManageUsers() {
             select
             label="New Role"
             value={newRole}
-            onChange={(e) => setNewRole(e.target.value)}
+            onChange={(e) => setNewRole(e.target.value as Role)}
             fullWidth
             disabled={!selectedEmployee}
           >

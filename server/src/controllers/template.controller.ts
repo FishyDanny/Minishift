@@ -6,11 +6,12 @@ export async function getTemplateFromStatus(req: Request, res: Response) {
         const {companyId, status, created_by } = req.query;
         const template = await TemplateService.getTemplateFromStatus(companyId as string, status as string, created_by as string);
 
-        res.status(200).json({success: true, data: template})
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'An unexpected error occurred';
-        res.status(400).json({success: false, error: message})
-    }
+    res.status(200).json({ success: true, data: template });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An unexpected error occurred';
+    res.status(400).json({ success: false, error: message });
+  }
 }
 
 export async function getRoster(req: Request, res: Response) {

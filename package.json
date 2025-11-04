@@ -8,7 +8,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.38.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^24.7.0",
+    "@types/supertest": "^6.0.3",
     "@typescript-eslint/eslint-plugin": "^8.46.1",
     "babel-plugin-module-resolver": "^5.0.2",
     "eslint": "^9.38.0",
@@ -16,13 +18,19 @@
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-react": "^7.37.5",
     "globals": "^16.4.0",
+    "jest": "^30.2.0",
     "prettier": "^3.6.2",
+    "supertest": "^7.1.4",
+    "ts-jest": "^29.4.5",
     "typescript-eslint": "^8.46.1"
   },
   "scripts": {
     "lint": "eslint \"./client/**/*.{js,jsx,ts,tsx}\" \"./server/**/*.{js,ts}\"",
     "lint:fix": "eslint --fix \"./client/**/*.{js,jsx,ts,tsx}\" \"./server/**/*.{js,ts}\"",
     "format": "prettier --write \"./**/*.{js,jsx,ts,tsx,json,css,md}\"",
-    "check-format": "prettier --check \"./**/*.{js,jsx,ts,tsx,json,css,md}\""
+    "check-format": "prettier --check \"./**/*.{js,jsx,ts,tsx,json,css,md}\"",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
   }
 }

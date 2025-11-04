@@ -8,6 +8,7 @@ import userRoutes from './routes/user.routes';
 import schedulerRoutes from './routes/scheduler.routes';
 import availabilityRoutes from './routes/availability.routes';
 import templatesRoutes from './routes/templates.routes';
+import bidsRoutes from './routes/bids.routes';
 
 const app = express();
 const port = process.env.PORT || 3080;
@@ -30,6 +31,7 @@ app.use('/user', userRoutes);
 app.use('/scheduler', schedulerRoutes);
 app.use('/availabilities', availabilityRoutes);
 app.use('/templates', templatesRoutes);
+app.use('/bids', bidsRoutes);
 
 app.listen(port, () =>
   console.log(`Server running on http://localhost:${port}`),

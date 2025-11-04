@@ -43,15 +43,17 @@ export default function ShiftTemplate() {
         setExpanded(newExpanded);
     }
 
-    const handleTemplateCreate = async(e: React.MouseEvent<HTMLButtonElement>) => {
-        e.preventDefault();
+  const handleTemplateCreate = async (
+    e: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    e.preventDefault();
 
-        const draftTemplate: DraftTemplate = {
-            company_id: user?.company_id ?? '',
-            name: templateName,
-            status: enumStatus.Draft,
-            roster: [],
-        }
+    const draftTemplate: DraftTemplate = {
+      company_id: user?.company_id ?? '',
+      name: templateName,
+      status: enumStatus.Draft,
+      roster: [],
+    };
 
         setCurrentTemplate(draftTemplate);
         openCreate(false);
