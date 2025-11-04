@@ -47,7 +47,7 @@ export async function getShiftById(req: Request, res: Response) {
 
   try {
     const shifts = await ShiftService.getShiftById(shift_id);
-    res.status(200).json({ success: true, data: shifts});
+    res.status(200).json({ success: true, data: shifts });
   } catch (error) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }
@@ -122,10 +122,13 @@ export async function createShiftNoRoster(req: Request, res: Response) {
 export async function patchRosterToShifts(req: Request, res: Response) {
   try {
     const { shiftId, rosterId } = req.body;
-    const shift = await ShiftService.patchRosterToShifts(shiftId as string, rosterId as string);
-    res.status(200).json({success: true, data: shift});
+    const shift = await ShiftService.patchRosterToShifts(
+      shiftId as string,
+      rosterId as string,
+    );
+    res.status(200).json({ success: true, data: shift });
   } catch (error) {
-    res.status(500).json({success: false, error: (error as Error).message})
+    res.status(500).json({ success: false, error: (error as Error).message });
   }
 }
 
@@ -232,7 +235,7 @@ export async function getShiftsByEmployeeName(req: AuthRequest, res: Response) {
  */
 export async function getUnassignedShiftsForMonth(
   req: AuthRequest,
-   res: Response
+  res: Response,
 ) {
   try {
     const employee_id = req.user?.id;

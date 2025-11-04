@@ -104,18 +104,23 @@ export const createShiftNoRoster = async (
       is_overnight: isOvernight,
     })
     .select();
-  
+
   if (error) throw new Error(error.message);
   return data[0];
 };
 
-export const patchRosterToShifts = async (shiftId: string, rosterId: string) => {
-  const { data, error } = await supabase.from('shifts').update({roster_id: rosterId}).eq('id', shiftId);
+export const patchRosterToShifts = async (
+  shiftId: string,
+  rosterId: string,
+) => {
+  const { data, error } = await supabase
+    .from('shifts')
+    .update({ roster_id: rosterId })
+    .eq('id', shiftId);
 
   if (error) throw new Error(error.message);
   return data;
-}
-
+};
 
 export const assignShift = async (newShift: Shift, employeeId: string) => {
   const { data, error } = await supabase
