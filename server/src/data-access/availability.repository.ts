@@ -5,12 +5,7 @@ import {
   AvailabilityEntry,
   RepeatOptions,
 } from '../../../shared/types/availability.types';
-interface Availability {
-  id: string;
-  employee_id: string;
-  start: string;
-  end: string;
-}
+
 /**
  * Get all employees for a company with their roles
  */
