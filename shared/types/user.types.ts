@@ -34,3 +34,10 @@ export interface Employee {
   last_name: string;
   role: string;
 }
+
+export interface EmployeeSubset {
+  id: string;
+  role: string;
+  first_name: string;
+  last_name: string;
+}

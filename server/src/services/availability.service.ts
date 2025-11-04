@@ -47,4 +47,25 @@ export class AvailabilityService {
 
     return result;
   }
+
+  /**
+   * Get employee roles for all employees in a company
+   * Returns a mapping of employee_id to role string
+   */
+  static async getEmployeeRoles(
+    company_id: string,
+  ): Promise<Record<string, string>> {
+    const employees = await getEmployeesByCompany(company_id);
+
+    if (!employees || employees.length === 0) {
+      return {};
+    }
+
+    const roles: Record<string, string> = {};
+    for (const emp of employees) {
+      roles[emp.id] = emp.role;
+    }
+
+    return roles;
+  }
 }
