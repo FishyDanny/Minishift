@@ -196,6 +196,7 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
       parent_id: availability?.parent_id,
     };
 
+    console.log('in modal', payload);
     try {
       let saved: AvailabilityEntry | AvailabilityEntry[];
 
@@ -307,10 +308,9 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
               label="Start Date"
               type="date"
               value={startDateStr}
-              onChange={(e) => setStartDateStr(e.target.value)}
-              onBlur={() => {
-                const parsed = parseDateFromInput(startDateStr);
-                setStartDate(parsed);
+              onChange={(e) => {
+                setStartDateStr(e.target.value);
+                setStartDate(parseDateFromInput(e.target.value));
               }}
               fullWidth
               InputLabelProps={{ shrink: true }}
@@ -319,10 +319,9 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
               label="End Date"
               type="date"
               value={endDateStr}
-              onChange={(e) => setEndDateStr(e.target.value)}
-              onBlur={() => {
-                const parsed = parseDateFromInput(startDateStr);
-                setStartDate(parsed);
+              onChange={(e) => {
+                setEndDateStr(e.target.value);
+                setEndDate(parseDateFromInput(e.target.value));
               }}
               fullWidth
               sx={styles.input}
