@@ -3,7 +3,7 @@ export interface Template {
     company_id: string,
     name: string,
     status: string,
-    roster: number[],
+    roster: any[],
     created_by: string,
 }
 

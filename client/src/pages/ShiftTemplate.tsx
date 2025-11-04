@@ -1,22 +1,21 @@
-import { Box, Container, Typography, Tabs, Tab, Button, Dialog, DialogContent, DialogTitle, TextField, DialogActions, FormControl, InputLabel, Select, MenuItem, Chip, Snackbar, Alert } from '@mui/material';
+import { Box, Container, Typography, Tabs, Tab, Button, Dialog, DialogContent, DialogTitle, TextField, DialogActions, FormControl, InputLabel, Select, MenuItem, Chip, Snackbar, Alert, Card, CardContent, IconButton, Collapse, Tooltip } from '@mui/material';
 import axios from 'axios';
 import React, { use, useEffect, useState } from 'react';
 import { colors } from '../theme/colors';
 import { getUser } from 'src/utils/sessionUtils';
 import { DraftTemplate, enumStatus, Template, TemplateRoster, DraftRoster, DraftShift, TemplateShift } from '../utils/createTemplate';
 import { BACKEND_URL } from 'src/config';
-import { grey } from '@mui/material/colors';
-import { createTemplateExpression } from 'typescript';
-import e from 'express';
+import { ExpandMore, ExpandLess, ContentCopy, PlaylistAdd, RocketLaunch } from '@mui/icons-material';
 import { Role, Shift } from '@shared/types';
-import { Drafts, TransgenderTwoTone } from '@mui/icons-material';
+import { promiseHooks } from 'v8';
 
 export default function ShiftTemplate() {
     const [ status, setStatus ] = useState(enumStatus.Published);
-    const [ publishedTemplates  ] = useState<Template[]>([]);
-    const [ draftTemplates ] = useState<Template[]>([]);
-    const [ archivedTemplates ] = useState<Template[]>([]);
+    const [ publishedTemplates, setPublishedTemplates ] = useState<Template[]>([]);
+    const [ draftTemplates, setDraftTemplates ] = useState<Template[]>([]);
+    const [ archivedTemplates, setArchivedTemplates ] = useState<Template[]>([]);
     const [ currentTemplate, setCurrentTemplate ] = useState<DraftTemplate>();
+    const [ currentTemplateId, setCurrentTemplateId ] = useState("");
     const [ creatingTemplate, create ] = useState(false);
     const [ createPopup, openCreate ] = useState(false);
     const [ createRoster, openRoster ] = useState(false);
@@ -29,12 +28,21 @@ export default function ShiftTemplate() {
     const [shiftEnd, setShiftEnd] = useState('');
     const [ shiftArray, setShiftArray ] = useState<number[]>([]);
     const [ rosterArray , setRosterArray ] = useState<number[]>([]);
+    const [ reload, setReload ] = useState(false);
     const [msg, setMsg] = useState<{
         type: 'success' | 'error';
         text: string;
       } | null>(null);
 
+    const [expandable, setExpanded ] = useState<Set<string>>(new Set());
     const [ user ] = useState(getUser());
+
+    const toggleExpand = (templateId: string) => {
+        const newExpanded = (new Set(expandable));
+        if (newExpanded.has(templateId)) newExpanded.delete(templateId);
+        else newExpanded.add(templateId);
+        setExpanded(newExpanded);
+    }
 
     const handleTemplateCreate = async(e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -63,6 +71,93 @@ export default function ShiftTemplate() {
         openRoster(false);
     }
 
+    const handleDraftRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        let tempRoster = {
+            id: 0,
+            name: rosterName,
+            shifts: [],
+        }
+
+        const roster = await axios.post(`${BACKEND_URL}/templates/make-roster`, tempRoster, {headers: {'x-employee-id': user?.id}});
+        await axios.patch(`${BACKEND_URL}/templates/patch-roster`, {id: roster.data.data[0].id, templateId: currentTemplateId}, {headers: {'x-employee-id': user?.id}});
+        openRoster(false);
+        setReload(!reload);
+    }
+
+    const handleDraftShiftSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault(); 
+
+        let tempShifts = {
+            time_start: shiftStart,
+            time_end: shiftEnd,
+            role: role,
+        }
+
+        const shift = await axios.post(`${BACKEND_URL}/templates/make-shift`, tempShifts, {headers: {'x-employee-id': user?.id}});
+        await axios.patch(`${BACKEND_URL}/templates/patch-shift`, {id: shift.data.data[0].id, rosterId: shiftsRoster}, {headers: {'x-employee-id': user?.id}});
+        openShift(false);
+        setReload(!reload);
+    }
+
+    const handlePublishDraft = async (id: string) => {
+        await axios.patch(`${BACKEND_URL}/templates/publish-draft`, {id: id, role: enumStatus.Published}, {headers: {'x-employee-id': user?.id}});
+        setReload(!reload);
+    }
+
+    const handleCopyPublish = async (id: string) => {
+        // GET THE TEMPLATE YOU ARE CLONING.
+        const template = await axios.get(`${BACKEND_URL}/templates/get-template`, {params: {id}, headers: {'x-employee-id': user?.id}});
+        const templateData = template.data.data[0];
+
+        // GET THE ROSTERS YOU ARE CLONING
+        const roster = await Promise.all(templateData.rosters.map(async (rosterId: string) => {
+            // Now I have a map of every single rosterId - and from this I want to return the rosters. But I would need to return the shifts first.
+            const rosterRes = await axios.get(`${BACKEND_URL}/templates/get-roster`, {params: {id: rosterId}, headers: {'x-employee-id': user?.id}});
+            const rosterArray = rosterRes.data.data;
+            
+            return Promise.all(
+                // MAP IS OF EVERY SINGLE ROSTER.
+                rosterArray.map(async (roster: any) => {
+                    const parsedShifts = JSON.parse(roster.shifts || '[]');
+                    const shifts = await Promise.all(parsedShifts.map(async (id: number) => {
+                        const shiftRes = await axios.get(`${BACKEND_URL}/templates/get-shift`, {params: {id}, headers: {'x-employee-id': user?.id}});
+                        const shift = shiftRes.data.data[0];
+
+                        return {
+                            id: shift.id,
+                            time_start: shift.time_start,
+                            time_end: shift.time_stop,
+                            role: shift.role
+                        }
+                    }))
+
+                    return {
+                        id: roster.id,
+                        name: roster.roster_name,
+                        shifts,
+                    }
+                })
+            )
+        }));
+
+        const flattenedRosters = roster.flat();
+
+        const rosterIds = await Promise.all(flattenedRosters.map(async (rosters) => {
+            const shiftIds = await Promise.all(rosters.shifts.map(async (tempShifts: DraftShift) => {
+                const shiftTemp = await axios.post(`${BACKEND_URL}/templates/make-shift`, {time_start: tempShifts.time_start, time_end: tempShifts.time_end, role: tempShifts.role}, {headers: {'x-employee-id': user?.id}});
+                return shiftTemp.data.data[0].id;
+            }));
+            
+            const rosterTemp = await axios.post(`${BACKEND_URL}/templates/make-roster`, {name: rosters.name, shifts: shiftIds}, {headers: {'x-employee-id': user?.id}});
+            return rosterTemp.data.data[0].id;
+        })); 
+
+        await axios.post(`${BACKEND_URL}/templates/make-template`, {company_id: templateData.company_id, name: templateData.template_name, status: enumStatus.Draft, roster: rosterIds, created_by: templateData.created_by}, {headers: {'x-employee-id': user?.id}});
+        setReload(!reload);
+    }
+
     const handleCreateShift = async(e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         let tempShift = {
@@ -80,12 +175,12 @@ export default function ShiftTemplate() {
 
         try {
             for (const rosters of currentTemplate?.roster ?? []) {
-            for (const shifts of rosters.shifts ?? []) {
-                let tempShift: DraftShift = {
-                    time_start: shiftStart,
-                    time_end: shiftEnd,
-                    role: shifts.role,
-                }                
+                for (const shifts of rosters.shifts ?? []) {
+                    let tempShift: DraftShift = {
+                        time_start: shiftStart,
+                        time_end: shiftEnd,
+                        role: shifts.role,
+                    }                
 
                 const shift = await axios.post(`${BACKEND_URL}/templates/make-shift`, tempShift, {headers: {'x-employee-id': user?.id}});
 
@@ -114,6 +209,7 @@ export default function ShiftTemplate() {
             await axios.post(`${BACKEND_URL}/templates/make-template`, tempTemplate, {headers: {'x-employee-id': user?.id}});
             setMsg({ type: 'success', text: isDraft ? 'Template draft has been made' : 'Template has been published' });
             create(false);
+            setReload(!reload);
         } catch (err: any) {
             console.error('❌ Publish error:', err.response?.data || err.message);
             setMsg({ type: 'error', text: 'Failed to publish template.' });
@@ -122,31 +218,145 @@ export default function ShiftTemplate() {
 
     useEffect(() => {
         const fetchAllTemplates = async () => {
-            const published_template = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Published}, headers: {'x-employee-id': user?.id},});
-            const draft_templates = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Draft}, headers: {'x-employee-id': user?.id}});
-            const archive_templates = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Archived}, headers: {'x-employee-id': user?.id}});
-
+            const published_array = [];
+            const draft_array = [];
+            const archive_array = [];
+            
+            const published_template = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Published, created_by: user?.id }, headers: {'x-employee-id': user?.id},});
+            const draft_templates = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Draft, created_by: user?.id}, headers: {'x-employee-id': user?.id}});
+            const archive_templates = await axios.get(`${BACKEND_URL}/templates/get-from-status`, {params: {companyId: user?.company_id, status: enumStatus.Archived, created_by: user?.id}, headers: {'x-employee-id': user?.id}});
+            
             for (const temp of published_template.data.data) {
+                const rosters = await Promise.all(temp.rosters.map(async (id: number) => {
+                    const rosterRes = await axios.get(`${BACKEND_URL}/templates/get-roster`, {params: {id}});
+                    const rosterArray = rosterRes.data.data;
+
+                    return Promise.all(
+                        rosterArray.map(async (roster: any) => {
+                            const parsedShifts = JSON.parse(roster.shifts || '[]');
+                            const shifts: DraftShift[] = await Promise.all(parsedShifts.map(async (id: number) => { 
+                                const shiftRes = await axios.get(`${BACKEND_URL}/templates/get-shift`, {params: {id}, headers: {'x-employee-id': user?.id}});
+                                const shift = shiftRes.data.data[0];
+
+                                return {
+                                    id: shift.id,
+                                    time_start: shift.time_start,
+                                    time_end: shift.time_stop,
+                                    role: shift.role,
+                                }
+                            }));  
+                            
+                            return {
+                                id: roster.id,
+                                name: roster.roster_name,
+                                shifts,
+                            }
+                        })
+                    )
+                }))
+                
                 const published_temp: Template = {
                     id: temp.id,
                     company_id: temp.company_id,
                     name: temp.template_name,
                     status: temp.template_status,
-                    roster: temp.rosters,
+                    roster: rosters,
                     created_by: temp.created_by,
                 }
 
-                draftTemplates.push(published_temp);
+                published_array.push(published_temp);
             }
-            
-            
-            console.log('Published Templates: ', published_template.data.data);
-            console.log('Draft Templates: ', draft_templates.data.data);
-            console.log('Archived Templates: ', archive_templates.data.data);
+
+            for (const temp of draft_templates.data.data) {
+                const rosters = await Promise.all(temp.rosters.map(async (id: number) => {
+                    const rosterRes = await axios.get(`${BACKEND_URL}/templates/get-roster`, {params: {id}});
+                    const rosterArray = rosterRes.data.data;
+
+                    return Promise.all(
+                        rosterArray.map(async (roster: any) => {
+                            const parsedShifts = JSON.parse(roster.shifts || '[]');
+                            const shifts: DraftShift[] = await Promise.all(parsedShifts.map(async (id: number) => { 
+                                const shiftRes = await axios.get(`${BACKEND_URL}/templates/get-shift`, {params: {id}, headers: {'x-employee-id': user?.id}});
+                                const shift = shiftRes.data.data[0];
+
+                                return {
+                                    id: shift.id,
+                                    time_start: shift.time_start,
+                                    time_end: shift.time_stop,
+                                    role: shift.role,
+                                }
+                            }));  
+                            
+                            return {
+                                id: roster.id,
+                                name: roster.roster_name,
+                                shifts,
+                            }
+                        })
+                    )
+                }))
+
+                const draft_temp: Template = {
+                    id: temp.id,
+                    company_id: temp.company_id,
+                    name: temp.template_name,
+                    status: temp.template_status,
+                    roster: rosters,
+                    created_by: temp.created_by,
+                }
+
+                draft_array.push(draft_temp);
+            }
+
+            for (const temp of archive_templates.data.data) {
+                const rosters = await Promise.all(temp.rosters.map(async (id: number) => {
+                    const rosterRes = await axios.get(`${BACKEND_URL}/templates/get-roster`, {params: {id}});
+                    const rosterArray = rosterRes.data.data;
+
+                    return Promise.all(
+                        rosterArray.map(async (roster: any) => {
+                            const parsedShifts = JSON.parse(roster.shifts || '[]');
+                            const shifts: DraftShift[] = await Promise.all(parsedShifts.map(async (id: number) => { 
+                                const shiftRes = await axios.get(`${BACKEND_URL}/templates/get-shift`, {params: {id}, headers: {'x-employee-id': user?.id}});
+                                const shift = shiftRes.data.data[0];
+
+                                return {
+                                    id: shift.id,
+                                    time_start: shift.time_start,
+                                    time_end: shift.time_stop,
+                                    role: shift.role,
+                                }
+                            }));  
+                            
+                            return {
+                                id: roster.id,
+                                name: roster.roster_name,
+                                shifts,
+                            }
+                        })
+                    )
+                }))
+
+                const archive_temp: Template = {
+                    id: temp.id,
+                    company_id: temp.company_id,
+                    name: temp.template_name,
+                    status: temp.template_status,
+                    roster: rosters,
+                    created_by: temp.created_by,
+                }
+
+                archive_array.push(archive_temp);
+            }
+
+            setPublishedTemplates(published_array);
+            setDraftTemplates(draft_array);
+            setArchivedTemplates(archive_array);
         }
 
         fetchAllTemplates();
-    }, [user])
+
+    }, [user, reload]);
  
     return (
         <Container maxWidth="xl" sx={{ py: 3, backgroundColor: 'grey', width: '100%', minHeight: '93vh'}}>
@@ -176,23 +386,272 @@ export default function ShiftTemplate() {
                 </Tabs>
 
                 <Box sx={{mt: 4, textAlign: 'center'}}>
-                    {status === enumStatus.Published && 
-                    <Box sx={{display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: colors.light.divider}}>
-                        <Typography variant="h6" sx={{fontWeight: '600'}}> Published Templates </Typography>
-                        <Box sx ={{minHeight: '70vh' }}> 
-                            {publishedTemplates.length === 0 ? <Typography variant="h6" fontStyle={"italic"}> No Published Templates </Typography> : publishedTemplates.map((template, _) => (
-                                <Box key={template.id}>{template.name}</Box>))
-                            }
-                        </Box>
-                    </Box>}
-                    
+                    {status === enumStatus.Published &&
+                        <Box sx={{display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: colors.light.divider}}>
+                            <Typography variant="h6" sx={{fontWeight: '600'}}> Published Templates </Typography>
+                            <Box sx={{minHeight: '70vh', display: 'flex', flexDirection: 'column', gap: '2vh'}}> 
+                                {publishedTemplates.length === 0 ? <Typography variant="h6" fontStyle={"italic"}> No Published Templates </Typography> : publishedTemplates.map((template, _) => {
+                                    const isExpanded = expandable.has(template.id);
+                                    const newTemp = publishedTemplates.find((temp) => temp.id === template.id);
 
+                                    return <Card 
+                                        key={template.id} sx={{border: isExpanded ? '2px solid' : '1px solid', borderColor: colors.light.primary, bgcolor: colors.light.divider}}>
+
+                                        <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
+                                            <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer'}}>
+                                                <Box sx={{display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'space-between', width: '100%'}}> 
+                                                    {isExpanded && 
+                                                        <Box sx={{display: 'flex'}}>
+                                                            <Tooltip title="Copy as Draft">
+                                                                <IconButton size="small" onClick={(e) => {e.preventDefault(); handleCopyPublish(template.id)}}>
+                                                                    <ContentCopy fontSize="small" />
+                                                                </IconButton>
+                                                            </Tooltip>
+                                                        </Box>
+                                                    }
+
+                                                    <Typography variant="h6" sx={{fontWeight: 600}}> 
+                                                        {template.name};
+                                                    </Typography>
+                                                    
+                                                    <IconButton size="small" onClick={() => toggleExpand(template.id)}>
+                                                        {isExpanded ? <ExpandLess/> : <ExpandMore/>}
+                                                    </IconButton>
+                                                </Box>
+                                            </Box>
+
+                                            <Collapse in={isExpanded}>
+                                                <Box sx={{p: 2, color: colors.light.heading, backgroundColor: '#e5e7eb', minHeight: '65vh', display: 'flex', flexDirection: 'column', gap: '2vh'}}>
+                                                    {newTemp?.roster.map((roster, _) => 
+                                                        <Box sx={{display: 'flex', flexDirection: 'column', backgroundColor: colors.light.surface, borderRadius: 2, border: '1px solid', borderColor: 'white', minHeight: '20vh', gap: '1vh'}}>
+                                                            <Box sx={{display: 'flex', justifyContent: 'space-between'}}> 
+                                                                <Typography variant="h5" sx={{fontWeight: 600, color: colors.light.heading, paddingLeft: '2vw', paddingTop: '1vh'}}> {roster[0].name} </Typography> 
+                                                            </Box>
+
+                                                            {roster[0].shifts.map((shift: DraftShift) => 
+                                                                <Box sx={{
+                                                                    backgroundColor: colors.shift.assigned.bg,
+                                                                    border: '1px solid', 
+                                                                    borderColor: colors.shift.assigned.border, 
+                                                                    borderRadius: 1,
+                                                                    cursor: 'pointer',
+                                                                    display: 'flex',
+                                                                    justifyContent: 'space-between',
+                                                                    alignItems: 'center',
+                                                                    minHeight: '3vh',
+                                                                }}> 
+                                                                    <Box sx={{
+                                                                        display: 'flex',
+                                                                        gap: 3,
+                                                                        alignItems: 'center',
+                                                                    }}>
+                                                                        <Chip
+                                                                            label={
+                                                                            shift.role === Role.TeamLeader
+                                                                                ? 'TL'
+                                                                                : 'TM'
+                                                                            }
+                                                                            size="small"
+                                                                            sx={{color: colors.light.heading, fontWeight: 600}}
+                                                                        />
+                                                                        <Typography
+                                                                            sx={{
+                                                                            fontWeight: 600, 
+                                                                                color: colors.light.heading,
+                                                                            }}
+                                                                        >
+                                                                            {shift.time_start} - {shift.time_end}
+                                                                        </Typography>
+                                                                    </Box>
+                                                                </Box>
+                                                            )}
+                                                        </Box>
+                                                    )}
+                                                </Box>
+                                            </Collapse>
+                                        </CardContent>
+                                    </Card>})
+                                }
+                            </Box>
+                        </Box>
+                    }
+                    
                     {status === enumStatus.Draft &&
                         <Box sx={{display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: colors.light.divider}}>
                             <Typography variant="h6" sx={{fontWeight: '600'}}> Draft Templates </Typography>
-                            <Box sx={{minHeight: '70vh'}}> 
-                                {draftTemplates.length === 0 ? <Typography variant="h6" fontStyle={"italic"}> No Draft Templates </Typography> : draftTemplates.map((template, _) => (
-                                    <Box key={template.id}>{template.name}</Box>))
+                            <Box sx={{minHeight: '70vh', display: 'flex', flexDirection: 'column', gap: '2vh'}}> 
+                                {draftTemplates.length === 0 ? <Typography variant="h6" fontStyle={"italic"}> No Draft Templates </Typography> : draftTemplates.map((template, _) => {
+                                    const isExpanded = expandable.has(template.id);
+                                    const newTemp = draftTemplates.find((temp) => temp.id === template.id);
+
+                                    return <Card 
+                                        key={template.id} sx={{border: isExpanded ? '2px solid' : '1px solid', borderColor: colors.light.primary, bgcolor: colors.light.divider}}>
+
+                                        <CardContent sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
+                                            <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer'}}>
+                                                <Box sx={{display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'space-between', width: '100%'}}> 
+                                                    {isExpanded && 
+                                                    <Box sx={{display: 'flex', gap: '0.5vw'}}>
+                                                        <Tooltip title="Add Roster">
+                                                            <IconButton onClick={(e) => {e.preventDefault(); setCurrentTemplateId(template.id); openRoster(true)}}>
+                                                                <PlaylistAdd fontSize="small" />
+                                                            </IconButton>
+                                                        </Tooltip>
+
+                                                        <Tooltip title="Publish Draft">
+                                                            <IconButton onClick={(e) => {e.preventDefault(); handlePublishDraft(template.id)}}> 
+                                                                <RocketLaunch fontSize="small"> </RocketLaunch>
+                                                            </IconButton> 
+                                                        </Tooltip>
+                                                    </Box>
+                                                    }
+
+                                                    <Typography variant="h6" sx={{fontWeight: 600}}> 
+                                                        {template.name};
+                                                    </Typography>
+                                                    
+                                                    <IconButton size="small" onClick={() => toggleExpand(template.id)}>
+                                                        {isExpanded ? <ExpandLess/> : <ExpandMore/>}
+                                                    </IconButton>
+                                                </Box>
+                                            </Box>
+
+                                            <Collapse in={isExpanded}>
+                                                <Box sx={{p: 2, color: colors.light.heading, backgroundColor: '#e5e7eb', minHeight: '65vh', display: 'flex', flexDirection: 'column', gap: '2vh'}}> 
+                                                    {newTemp?.roster.map((roster, _) => 
+                                                        <Box sx={{display: 'flex', flexDirection: 'column', backgroundColor: colors.light.surface, borderRadius: 2, border: '1px solid', borderColor: 'white', minHeight: '20vh', gap: '1vh'}}>
+                                                            <Box sx={{display: 'flex', justifyContent: 'space-between'}}> 
+                                                                <Typography variant="h5" sx={{fontWeight: 600, color: colors.light.heading, paddingLeft: '2vw', paddingTop: '1vh'}}> {roster[0].name} </Typography> 
+                                                                <Button onClick={() => {setShiftRoster(Number(roster[0].id)); openShift(true)}} sx={{color: 'white', textTransform: 'none', bgcolor: colors.light.primaryHover, marginRight: '3vw', marginTop: '1vh'}}> 
+                                                                    Create Shift 
+                                                                </Button>
+                                                            </Box>
+
+                                                            {roster[0].shifts.map((shift: DraftShift) => 
+                                                                <Box sx={{
+                                                                    backgroundColor: colors.shift.assigned.bg,
+                                                                    border: '1px solid', 
+                                                                    borderColor: colors.shift.assigned.border, 
+                                                                    borderRadius: 1,
+                                                                    cursor: 'pointer',
+                                                                    display: 'flex',
+                                                                    justifyContent: 'space-between',
+                                                                    alignItems: 'center',
+                                                                    minHeight: '3vh',
+                                                                }}> 
+                                                                    <Box sx={{
+                                                                        display: 'flex',
+                                                                        gap: 3,
+                                                                        alignItems: 'center',
+                                                                    }}>
+                                                                        <Chip
+                                                                            label={
+                                                                            shift.role === Role.TeamLeader
+                                                                                ? 'TL'
+                                                                                : 'TM'
+                                                                            }
+                                                                            size="small"
+                                                                            sx={{color: colors.light.heading, fontWeight: 600}}
+                                                                        />
+                                                                        <Typography
+                                                                            sx={{
+                                                                            fontWeight: 600, 
+                                                                                color: colors.light.heading,
+                                                                            }}
+                                                                        >
+                                                                            {shift.time_start} - {shift.time_end}
+                                                                        </Typography>
+                                                                    </Box>
+                                                                </Box>
+                                                            )}
+                                                        </Box>
+                                                    )}
+                                                </Box>
+
+                                                <Dialog open={createRoster} onClose={() => openRoster(false)}>
+                                                    <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}> Create Roster </DialogTitle>
+                                                    <DialogContent>
+                                                        <Box
+                                                            component="form"
+                                                            onSubmit={handleDraftRosterSubmit}
+                                                            sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}
+                                                            >
+                                                            <TextField
+                                                                id="rostertype"
+                                                                name="rostertype"
+                                                                label="Roster Name"
+                                                                fullWidth
+                                                                required 
+                                                                onChange={(e) => updateRosterName(e.target.value)}
+                                                            />
+                                                            <Button
+                                                                type="submit"
+                                                                variant="contained"
+                                                                sx={{
+                                                                bgcolor: colors.light.primary,
+                                                                '&:hover': { bgcolor: colors.light.primaryHover },
+                                                                }}
+                                                            >
+                                                                Submit
+                                                            </Button>
+                                                        </Box>
+                                                    </DialogContent>
+                                                </Dialog>
+
+                                                <Dialog open={createShift} onClose={() => openShift(false)} sx={{ color: colors.light.heading, fontWeight: 600 }}> 
+                                                <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}> Create Shift </DialogTitle>
+                                                <DialogContent> 
+                                                    <Box
+                                                        component="form"
+                                                        onSubmit={(e) => handleDraftShiftSubmit(e)}
+                                                        sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}
+                                                        >
+                                                        <Box sx={{ display: 'flex', gap: 2 }}>
+                                                            <TextField
+                                                            fullWidth
+                                                            label="Start Time"
+                                                            type="time"
+                                                            value={shiftStart}
+                                                            onChange={(e) => setShiftStart(e.target.value)}
+                                                            required
+                                                            />
+                                                            <TextField
+                                                            fullWidth
+                                                            label="End Time"
+                                                            type="time"
+                                                            value={shiftEnd}
+                                                            onChange={(e) => setShiftEnd(e.target.value)}
+                                                            required
+                                                            />
+                                                        </Box>
+                                                        <FormControl fullWidth>
+                                                            <InputLabel>Role</InputLabel>
+                                                            <Select
+                                                            value={role}
+                                                            label="Role"
+                                                            onChange={(e) => setRole(e.target.value as Role)}
+                                                            >
+                                                            <MenuItem value={Role.TeamLeader}>Team Leader</MenuItem>
+                                                            <MenuItem value={Role.TeamMember}>Team Member</MenuItem>
+                                                            </Select>
+                                                        </FormControl>
+                                                        <Button
+                                                            type="submit"
+                                                            variant="contained"
+                                                            sx={{
+                                                            bgcolor: colors.light.primary,
+                                                            '&:hover': { bgcolor: colors.light.primaryHover },
+                                                            }}
+                                                        >
+                                                            Submit
+                                                        </Button>
+                                                    </Box>
+                                                </DialogContent>
+                                            </Dialog>
+
+                                            </Collapse>
+                                        </CardContent>
+                                    </Card>})
                                 }
                             </Box>
                         </Box>
@@ -202,8 +661,8 @@ export default function ShiftTemplate() {
                         <Box sx={{display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: colors.light.divider}}>
                             <Typography variant="h6" sx={{fontWeight: '600'}}> Archived Templates </Typography>
                             <Box sx={{minHeight: '70vh'}}> 
-                                {draftTemplates.length === 0 ? <Typography variant="h6" fontStyle={"italic"}> No Archived Templates </Typography> : archivedTemplates.map((template, _) => (
-                                    <Box key={template.id}>{template.name}</Box>))
+                                {archivedTemplates.length === 0 ? <Typography variant="h6" fontStyle={"italic"}> No Archived Templates </Typography> : archivedTemplates.map((template, _) => (
+                                    <Box> HELLO </Box>))
                                 }
                             </Box>
                         </Box>
@@ -223,9 +682,8 @@ export default function ShiftTemplate() {
                                         <Button sx={{color: 'white', textTransform: 'none', bgcolor: colors.light.primary, margin: '1vh 1vh 1vh 0vh', '&:hover': {bgcolor: colors.light.primaryHover}}} onClick={(e) => handlePublish(e, false)}> Publish </Button>
                                     </Box>
                                 }
-
                             </Box> 
-                            {/* Code below is what actually shows up */}
+
                             <Box sx={{minHeight: '70vh'}}>
                                 {!creatingTemplate && <Typography variant="h6"> Click the button to create a template! </Typography>} 
                                 {creatingTemplate && 
@@ -336,50 +794,50 @@ export default function ShiftTemplate() {
                                 <DialogTitle> </DialogTitle>
                                 <DialogContent> 
                                     <Box
-                                                component="form"
-                                                onSubmit={(e) => handleCreateShift(e)}
-                                                sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}
-                                              >
-                                                <Box sx={{ display: 'flex', gap: 2 }}>
-                                                  <TextField
-                                                    fullWidth
-                                                    label="Start Time"
-                                                    type="time"
-                                                    value={shiftStart}
-                                                    onChange={(e) => setShiftStart(e.target.value)}
-                                                    required
-                                                  />
-                                                  <TextField
-                                                    fullWidth
-                                                    label="End Time"
-                                                    type="time"
-                                                    value={shiftEnd}
-                                                    onChange={(e) => setShiftEnd(e.target.value)}
-                                                    required
-                                                  />
-                                                </Box>
-                                                <FormControl fullWidth>
-                                                  <InputLabel>Role</InputLabel>
-                                                  <Select
-                                                    value={role}
-                                                    label="Role"
-                                                    onChange={(e) => setRole(e.target.value as Role)}
-                                                  >
-                                                    <MenuItem value={Role.TeamLeader}>Team Leader</MenuItem>
-                                                    <MenuItem value={Role.TeamMember}>Team Member</MenuItem>
-                                                  </Select>
-                                                </FormControl>
-                                                <Button
-                                                  type="submit"
-                                                  variant="contained"
-                                                  sx={{
-                                                    bgcolor: colors.light.primary,
-                                                    '&:hover': { bgcolor: colors.light.primaryHover },
-                                                  }}
-                                                >
-                                                  Submit
-                                                </Button>
-                                              </Box>
+                                        component="form"
+                                        onSubmit={(e) => handleCreateShift(e)}
+                                        sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}
+                                        >
+                                        <Box sx={{ display: 'flex', gap: 2 }}>
+                                            <TextField
+                                            fullWidth
+                                            label="Start Time"
+                                            type="time"
+                                            value={shiftStart}
+                                            onChange={(e) => setShiftStart(e.target.value)}
+                                            required
+                                            />
+                                            <TextField
+                                            fullWidth
+                                            label="End Time"
+                                            type="time"
+                                            value={shiftEnd}
+                                            onChange={(e) => setShiftEnd(e.target.value)}
+                                            required
+                                            />
+                                        </Box>
+                                        <FormControl fullWidth>
+                                            <InputLabel>Role</InputLabel>
+                                            <Select
+                                            value={role}
+                                            label="Role"
+                                            onChange={(e) => setRole(e.target.value as Role)}
+                                            >
+                                            <MenuItem value={Role.TeamLeader}>Team Leader</MenuItem>
+                                            <MenuItem value={Role.TeamMember}>Team Member</MenuItem>
+                                            </Select>
+                                        </FormControl>
+                                        <Button
+                                            type="submit"
+                                            variant="contained"
+                                            sx={{
+                                            bgcolor: colors.light.primary,
+                                            '&:hover': { bgcolor: colors.light.primaryHover },
+                                            }}
+                                        >
+                                            Submit
+                                        </Button>
+                                        </Box>
                                 </DialogContent>
                             </Dialog>
 
@@ -390,3 +848,13 @@ export default function ShiftTemplate() {
         </Container> 
     )
 }
+
+// const compliance = res?.data?.compliance_checks;
+//       if (compliance && compliance.all_passed === false) {
+//         alert(
+//           `Trade blocked due to compliance violations:\n${(
+//             compliance.violations || []
+//           ).join('\n')}`,
+//         );
+//         return;
+//       }
