@@ -59,7 +59,7 @@ interface AvailabilityModalProps {
   date: Date | null;
   availability?: AvailabilityEntry | null;
   availabilities?: AvailabilityEntry[];
-  onSave: (availability: AvailabilityEntry | AvailabilityEntry[]) => void;
+  onSave: (_availability: AvailabilityEntry | AvailabilityEntry[]) => void;
   onDelete?: (_id: string) => void;
   onEdit?: (_availability: AvailabilityEntry) => void;
 }
@@ -202,8 +202,12 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
       }
 
       onClose();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('An unknown error occurred');
+      }
       setShowError(true);
     }
   };

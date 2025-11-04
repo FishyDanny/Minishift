@@ -1,4 +1,4 @@
-import { Response, Request } from 'express';
+import { Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { AvailabilityService } from '../services/availability.service';
 import { AvailabilityEntry, RepeatOptions } from '../../../shared/types';

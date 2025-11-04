@@ -45,7 +45,6 @@ export enum ViewMode {
   ThreeDay = '3d',
   Week = '7d',
   Month = '1m',
-
 }
 
 export interface ShiftAssignment {

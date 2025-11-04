@@ -14,7 +14,6 @@ import {
   AvailabilityEntry,
   RepeatOptions,
 } from '../../../shared/types/availability.types';
-import { Role } from '../../../shared/types';
 
 /**
  * Validation helper for creating availabilities
@@ -238,7 +237,7 @@ export class AvailabilityService {
 
     const parent = await createAvailability(parentPayload);
 
-    let allSaved: AvailabilityEntry[] = [parent];
+    const allSaved: AvailabilityEntry[] = [parent];
 
     if (availability.repeat && availability.repeat !== RepeatOptions.None) {
       const occurrences = generateRepeats(

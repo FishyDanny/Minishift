@@ -149,8 +149,8 @@ export const getInitialAvailabilityState = (
 
 export const handleFullDayToggle = (
   checked: boolean,
-  setStartTime: (val: string) => void,
-  setEndTime: (val: string) => void,
+  setStartTime: (_val: string) => void,
+  setEndTime: (_val: string) => void,
 ) => {
   if (checked) {
     setStartTime(DefaultWorkTimes.dayStart);
@@ -164,7 +164,7 @@ export const handleFullDayToggle = (
 export const handleMultiDayToggle = (
   checked: boolean,
   startDate: Date | null,
-  setEndDate: (val: Date | null) => void,
+  setEndDate: (_val: Date | null) => void,
 ) => {
   if (!checked && startDate) setEndDate(startDate);
 };
