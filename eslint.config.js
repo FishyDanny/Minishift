@@ -20,6 +20,7 @@ export default [
       '**/*.config.cjs',
       '**/*.config.mjs',
       'docker-compose.yml',
+      '**/*.d.ts',
       'Dockerfile',
     ],
   },
@@ -63,6 +64,7 @@ export default [
 
   {
     files: ['server/**/*.{js,ts}'],
+    ignores: ['server/src/types/**/*.d.ts'],
     languageOptions: {
       globals: globals.node,
       parserOptions: {
@@ -75,6 +77,39 @@ export default [
         'warn',
         { argsIgnorePattern: '^_' },
       ],
+    },
+  },
+
+  {
+    files: ['server/tests/**/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        project: null,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  {
+    files: ['server/jest.config.ts'],
+    languageOptions: {
+      parserOptions: {
+        project: null,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+
+  {
+    files: ['**/*.d.ts'],
+    rules: {
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
     },
   },
 

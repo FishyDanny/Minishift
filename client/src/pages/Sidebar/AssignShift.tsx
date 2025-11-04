@@ -211,9 +211,8 @@ export default function RosterScheduler() {
 
               let assignedUser = 'Unassigned';
               if (shiftData.employee_id) {
-                const nameRes = await axios.post(
-                  `${BACKEND_URL}/auth/profile`,
-                  { userId: shiftData.employee_id },
+                const nameRes = await axios.get(
+                  `${BACKEND_URL}/auth/profile/${shiftData.employee_id}`,
                   { headers: { 'x-employee-id': user.id } },
                 );
                 assignedUser = `${nameRes.data.first_name} ${nameRes.data.last_name}`;

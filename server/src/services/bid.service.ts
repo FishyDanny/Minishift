@@ -1,0 +1,180 @@
+import {
+  deleteBid as repoDeleteBid,
+  fetchAvailableShifts,
+  fetchBidCountsForShiftIds,
+  fetchMyBidShiftIds,
+  fetchShiftsByIds,
+  insertBidIfNotExists,
+  ShiftWithCount,
+} from '../data-access/bid.repository';
+import {
+  getShiftById,
+  getShiftsByEmployee,
+} from '../data-access/shift.repository';
+import { ComplianceService } from './compliance.service';
+import { canBidOnShift } from '../utils/roles';
+import { BulkBidResult } from '../../../shared/types/bid.types';
+import { Shift } from '../../../shared/types/shift.types';
+
+export class BidService {
+  /**
+   * Get all available shifts for bidding
+   * @param companyId - The company ID
+   * @param role - The employee's role (for role hierarchy checking)
+   * @param bidderId - The employee ID to check if they've already bid
+   * @returns Array of available shifts with bid counts and hasBid flag
+   */
+  static async getAvailableBids(
+    companyId: string,
+    role: string,
+    bidderId: string,
+  ) {
+    const shifts = await fetchAvailableShifts(companyId, role, true);
+    const ids = shifts.map((s) => s.id);
+    const counts = await fetchBidCountsForShiftIds(ids);
+    const myBidIds = await fetchMyBidShiftIds(companyId, bidderId);
+    const myBidsSet = new Set(myBidIds);
+
+    const withCounts: (ShiftWithCount & { hasBid: boolean })[] = shifts.map(
+      (s) => ({
+        ...s,
+        bid_count: counts[s.id] ?? 0,
+        hasBid: myBidsSet.has(s.id),
+      }),
+    );
+
+    return withCounts;
+  }
+
+  /**
+   * Get all bids placed by the current employee
+   * @param companyId - The company ID
+   * @param bidderId - The employee ID
+   * @returns Array of shifts the employee has bid on with their status
+   */
+  static async getMyBids(companyId: string, bidderId: string) {
+    const myIds = await fetchMyBidShiftIds(companyId, bidderId);
+    const shifts = await fetchShiftsByIds(companyId, myIds);
+    const counts = await fetchBidCountsForShiftIds(shifts.map((s) => s.id));
+
+    const items = shifts.map((s) => {
+      const derivedStatus = !s.employee_id
+        ? 'pending'
+        : s.employee_id === bidderId
+          ? 'accepted'
+          : 'lost';
+
+      return {
+        ...s,
+        bid_count: counts[s.id] ?? 0,
+        derivedStatus,
+      };
+    });
+
+    return items;
+  }
+
+  /**
+   * Place a single bid on a shift
+   * @param companyId - The company ID
+   * @param shiftId - The shift ID to bid on
+   * @param bidderId - The employee ID placing the bid
+   * @param role - The employee's role
+   * @returns 'created' if new bid, 'exists' if already bid
+   * @throws Error if validation fails
+   */
+  static async placeBid(
+    companyId: string,
+    shiftId: number,
+    bidderId: string,
+    role: string,
+  ) {
+    // validate shift exists and same company
+    const shift = await getShiftById(shiftId);
+    if (!shift || shift.company_id !== companyId) {
+      const err = new Error('Shift not found');
+      throw err;
+    }
+
+    // check if shift open
+    if (shift.employee_id) {
+      const err = new Error('Shift is no longer open');
+      throw err;
+    }
+
+    // role compatibility - check hierarchy
+    if (!canBidOnShift(role, String(shift.role_tag))) {
+      const err = new Error(
+        'Role hierarchy mismatch - cannot bid on this shift',
+      );
+      throw err;
+    }
+
+    // compliance check
+    const existing = await getShiftsByEmployee(bidderId);
+    const compliance = ComplianceService.checkShiftCompliance(
+      existing as Shift[],
+      shift as Shift,
+    );
+    if (!compliance.compliant) {
+      const err = new Error(
+        compliance.warnings.join(' | ') || 'Compliance check failed',
+      );
+      throw err;
+    }
+
+    const { created } = await insertBidIfNotExists(
+      companyId,
+      shiftId,
+      bidderId,
+    );
+    return created ? 'created' : 'exists';
+  }
+
+  /**
+   * Place multiple bids at once (bulk bidding)
+   * @param companyId - The company ID
+   * @param shiftIds - Array of shift IDs to bid on
+   * @param bidderId - The employee ID placing the bids
+   * @param role - The employee's role
+   * @returns Array of results for each bid (success/failure with details)
+   */
+  static async placeBulkBids(
+    companyId: string,
+    shiftIds: number[],
+    bidderId: string,
+    role: string,
+  ): Promise<BulkBidResult[]> {
+    const results: BulkBidResult[] = [];
+
+    // Process each bid independently
+    // This ensures one failure doesn't prevent other bids from being placed
+    for (const shiftId of shiftIds) {
+      try {
+        await BidService.placeBid(companyId, shiftId, bidderId, role);
+        results.push({
+          shiftId,
+          success: true,
+        });
+      } catch (err: unknown) {
+        // Individual bid failed - capture the error but continue processing
+        results.push({
+          shiftId,
+          success: false,
+          error: (err as Error).message || 'Unknown error',
+        });
+      }
+    }
+
+    return results;
+  }
+
+  /**
+   * Withdraw a bid from a shift
+   * @param shiftId - The shift ID to withdraw bid from
+   * @param bidderId - The employee ID withdrawing the bid
+   */
+  static async withdrawBid(shiftId: number, bidderId: string) {
+    await repoDeleteBid(shiftId, bidderId);
+  }
+}
