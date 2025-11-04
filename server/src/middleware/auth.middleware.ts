@@ -1,4 +1,3 @@
-// server/src/middleware/auth.middleware.ts
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { supabase } from '../utils/database';
