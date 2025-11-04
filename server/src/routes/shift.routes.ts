@@ -7,6 +7,15 @@ import {
   getDepartmentShifts,
   getShiftsByEmployeeName,
   assignShift,
+  postShift,
+  getPostedShifts,
+  getAvailableShifts,
+  createTradeOffer,
+  getTradeRequestsByCompany,
+  cancelPostShift,
+  ownerRespondToOffer,
+  managerRespondToTrade,
+  getMyOutgoingTrades,
   getUnassignedShiftsForMonth,
   bulkAssignShifts,
 } from '../controllers/shift.controller';
@@ -36,6 +45,25 @@ router.get(
   getShiftsByEmployee,
 );
 router.get('/shift-id/:shift_id', requireAuth, getShiftById);
+router.post('/post-shift', requireAuth, postShift);
+router.get('/my-posted-shifts', requireAuth, getPostedShifts);
+router.get('/available-shifts', requireAuth, getAvailableShifts);
+router.post('/offer-trade', requireAuth, createTradeOffer);
+router.get(
+  '/trade-requests',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  getTradeRequestsByCompany,
+);
+router.delete('/cancel-post', requireAuth, cancelPostShift);
+router.post('/owner-respond-offer', requireAuth, ownerRespondToOffer);
+router.post(
+  '/manager-action',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  managerRespondToTrade,
+);
+router.get('/my-outgoing-trades', requireAuth, getMyOutgoingTrades);
 router.get('/unassigned', requireAuth, getUnassignedShiftsForMonth);
 router.patch(
   '/bulk-assign',

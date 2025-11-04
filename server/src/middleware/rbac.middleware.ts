@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { Role } from '../../../shared/types/user.types';
 import { AuthRequest } from '../types/auth-request';
 

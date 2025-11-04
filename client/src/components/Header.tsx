@@ -20,12 +20,12 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const [open, toggleSidebar] = useState(false);
-  const sidebarOptions = ['Shifts', 'Availability', 'Bidding', 'Trade'];
+  const sidebarOptions = ['Shifts', 'Availability', 'Bidding', 'Shift Trading'];
   const sidebarManagerOptions = [
     'Shifts',
     'Availability',
     'Bidding',
-    'Trade',
+    'Shift Trading',
     'Assign Shifts',
     'Data',
     'ShiftTemplates',
@@ -35,7 +35,7 @@ export default function Header() {
     'Shifts',
     'Availability',
     'Bidding',
-    'Trade',
+    'Shift Trading',
     'Assign Shifts',
     'Data',
     'Shift Templates',

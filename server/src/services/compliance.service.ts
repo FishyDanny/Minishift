@@ -21,6 +21,7 @@ export class ComplianceService {
   ): ComplianceResult {
     const warnings: string[] = [];
     const newStart: Date = new Date(newShift.time_start);
+
     const newEnd: Date = new Date(newShift.time_end);
 
     // get the length of the new shift
