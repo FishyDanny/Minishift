@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 
+import { colors } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import { getUser } from '../utils/sessionUtils';
 
@@ -85,7 +86,10 @@ export default function Header() {
                     color="inherit"
                     onClick={() => toggleSidebar(false)}
                   ></MenuIcon>
-                  <Typography sx={{ marginX: 2 }} variant="h6">
+                  <Typography
+                    sx={{ marginX: 2, color: colors.light.background }}
+                    variant="h6"
+                  >
                     Shiftopia
                   </Typography>
                 </Stack>
@@ -97,6 +101,7 @@ export default function Header() {
                       onClick={() =>
                         navigate(`/${item.toLowerCase().replace(' ', '-')}`)
                       }
+                      sx={{ p: 2 }}
                     >
                       {item}
                     </Button>

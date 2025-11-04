@@ -100,3 +100,12 @@ export interface ShiftAssignment {
   start: Date;
   end: Date;
 }
+
+export const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+export enum ViewMode {
+  Day = '1d',
+  ThreeDay = '3d',
+  Week = '7d',
+  Month = '1m',
+}
