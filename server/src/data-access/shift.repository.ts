@@ -116,6 +116,31 @@ export const getShiftsByEmployee = async (employeeId: string) => {
   return data || [];
 };
 
+export const getScheduledShiftsByEmployee = async (employeeId: string) => {
+  const { data, error } = await supabase
+    .from('shifts')
+    .select(
+      `
+      *,
+      employee:profiles!shifts_employee_id_fkey (
+        first_name,
+        last_name
+      )
+    `,
+    )
+    .eq('employee_id', employeeId)
+    .eq('status', 'scheduled')
+    .order('time_start', { ascending: true });
+
+  if (error) {
+    throw new Error(
+      `Error fetching shifts for employee ${employeeId}: ${error.message}`,
+    );
+  }
+
+  return data || [];
+};
+
 export const getUserCompanyId = async (employeeId: string) => {
   const { data, error } = await supabase
     .from('profiles')
@@ -237,6 +262,378 @@ export const getAssignedShiftsByCompany = async (companyId: string) => {
   if (error) {
     console.error('Supabase error fetching shifts:', error);
     return [];
+  }
+
+  return data || [];
+};
+
+export const updateShiftTradingStatus = async (
+  shiftId: string,
+  isTrading: boolean,
+) => {
+  const { error } = await supabase
+    .from('shifts')
+    .update({ is_trading: isTrading })
+    .eq('id', shiftId);
+
+  if (error) {
+    throw new Error(`Error: Shift trading status could not be updated`);
+  }
+};
+
+export const getShiftWithTradingStatus = async (shiftId: string) => {
+  const { data, error } = await supabase
+    .from('shifts')
+    .select('id, is_trading, company_id')
+    .eq('id', shiftId)
+    .single();
+
+  if (error) {
+    throw new Error('Shift not found');
+  }
+
+  return data;
+};
+
+export const cancelShiftPost = async (shiftId: string, userId: string) => {
+  const { data, error } = await supabase
+    .from('shifts')
+    .update({ is_trading: false })
+    .eq('id', shiftId)
+    .eq('employee_id', userId)
+    .select()
+    .single();
+
+  if (error) {
+    if (error.code === 'PGRST116') {
+      throw new Error(
+        'Shift not found or you do not have permission to cancel this post',
+      );
+    }
+    throw new Error(`Error: Shift could not be cancelled - ${error.message}`);
+  }
+
+  if (!data) {
+    throw new Error('Shift not found or already cancelled');
+  }
+
+  return data;
+};
+
+export const cancelRelatedTrades = async (shiftId: string) => {
+  const { error } = await supabase
+    .from('trades')
+    .update({
+      owner_review_status: 'rejected',
+      manager_review_status: 'cancelled',
+    })
+    .eq('posted_shift_id', shiftId);
+
+  if (error) {
+    console.error('Error updating related trades:', error);
+  }
+};
+
+export const getPostedShiftsByEmployee = async (employeeId: string) => {
+  const { data, error } = await supabase
+    .from('shifts')
+    .select('*')
+    .eq('employee_id', employeeId)
+    .eq('status', 'scheduled')
+    .eq('is_trading', true)
+    .order('time_start', { ascending: true });
+
+  if (error) throw new Error(`Error fetching posted shifts: ${error.message}`);
+  
+  return data || [];
+};
+
+export const getAcceptedTradesByShift = async (shiftId: number) => {
+  const { data } = await supabase
+    .from('trades')
+    .select('owner_review_status, manager_review_status')
+    .eq('posted_shift_id', shiftId)
+    .eq('owner_review_status', 'accepted');
+
+  return data || [];
+};
+
+export const getAvailableShiftsForEmployee = async (
+  employeeId: string,
+  companyId: string,
+) => {
+  const { data, error } = await supabase
+    .from('shifts')
+    .select('id')
+    .neq('employee_id', employeeId)
+    .eq('company_id', companyId)
+    .eq('status', 'scheduled')
+    .eq('is_trading', true)
+    .order('time_start', { ascending: true });
+
+  if (error) {
+    throw new Error(`Error fetching available shifts: ${error.message}`);
+  }
+
+  return data || [];
+};
+
+export const checkExistingTradeOffer = async (
+  postedShiftId: number,
+  offeredShiftId: number,
+  offeringEmployeeId: string,
+) => {
+  const { data, error } = await supabase
+    .from('trades')
+    .select('id')
+    .eq('posted_shift_id', postedShiftId)
+    .eq('offered_shift_id', offeredShiftId)
+    .eq('offering_employee_id', offeringEmployeeId)
+    .eq('owner_review_status', 'pending')
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Error checking existing trades: ${error.message}`);
+  }
+
+  return data;
+};
+
+export const insertTradeOffer = async (
+  postedShiftId: number,
+  offeredShiftId: number,
+  companyId: string,
+  shiftOwnerId: string,
+  offeringEmployeeId: string,
+  notes: string,
+  shiftStartDate: Date,
+) => {
+  const { data, error } = await supabase
+    .from('trades')
+    .insert({
+      posted_shift_id: postedShiftId,
+      offered_shift_id: offeredShiftId,
+      company_id: companyId,
+      shift_owner_id: shiftOwnerId,
+      offering_employee_id: offeringEmployeeId,
+      notes,
+      reviewed_by: null,
+      owner_review_status: 'pending',
+      shift_start_date: shiftStartDate,
+    })
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Error creating trade offer: ${error.message}`);
+  }
+
+  return data;
+};
+
+export const getTradeRequestsByCompany = async (companyId: string) => {
+  const { data, error } = await supabase
+    .from('trades')
+    .select('*')
+    .eq('company_id', companyId)
+    .eq('owner_review_status', 'accepted')
+    .eq('manager_review_status', 'pending')
+    .order('shift_start_date', { ascending: true });
+
+  if (error) {
+    throw new Error(
+      `Error fetching trade requests for company ${companyId}: ${error.message}`,
+    );
+  }
+
+  return data || [];
+};
+
+export const getEmployeeProfile = async (employeeId: string) => {
+  const { data } = await supabase
+    .from('profiles')
+    .select('first_name, last_name')
+    .eq('id', employeeId)
+    .single();
+
+  return data;
+};
+
+export const getPendingTradeOffersByShift = async (shiftId: string) => {
+  const { data, error } = await supabase
+    .from('trades')
+    .select('*')
+    .eq('posted_shift_id', shiftId)
+    .eq('owner_review_status', 'pending')
+    .order('shift_start_date', { ascending: true });
+
+  if (error) {
+    throw new Error(
+      `Error fetching trade offers for shift ${shiftId}: ${error.message}`,
+    );
+  }
+
+  return data || [];
+};
+
+export const getTradeOfferWithShiftOwner = async (tradeOfferId: string) => {
+  const { data, error } = await supabase
+    .from('trades')
+    .select('*, posted_shift:shifts!posted_shift_id(employee_id)')
+    .eq('id', tradeOfferId)
+    .single();
+
+  if (error || !data) {
+    throw new Error('Trade offer not found');
+  }
+
+  return data;
+};
+
+export const cancelPreviousAcceptedTrades = async (
+  postedShiftId: number,
+  currentTradeId: string,
+) => {
+  const { error } = await supabase
+    .from('trades')
+    .update({
+      owner_review_status: 'rejected',
+      manager_review_status: 'cancelled',
+    })
+    .eq('posted_shift_id', postedShiftId)
+    .eq('owner_review_status', 'accepted')
+    .neq('id', currentTradeId);
+
+  if (error) {
+    console.error('Error cancelling previous accepted trades:', error);
+  }
+};
+
+export const updateTradeOwnerResponse = async (
+  tradeOfferId: string,
+  action: 'accepted' | 'rejected',
+) => {
+  const { data, error } = await supabase
+    .from('trades')
+    .update({
+      owner_review_status: action,
+      manager_review_status: 'pending',
+    })
+    .eq('id', tradeOfferId)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to respond to offer: ${error.message}`);
+  }
+
+  return data;
+};
+
+export const getTradeRequestById = async (requestId: string) => {
+  const { data, error } = await supabase
+    .from('trades')
+    .select('*')
+    .eq('id', requestId)
+    .single();
+
+  if (error || !data) {
+    throw new Error('Trade request not found');
+  }
+
+  return data;
+};
+
+export const approveTradeRequest = async (
+  requestId: string,
+  managerId: string,
+) => {
+  const { error } = await supabase
+    .from('trades')
+    .update({
+      manager_review_status: 'approved',
+      reviewed_by: managerId,
+    })
+    .eq('id', requestId);
+
+  if (error) {
+    throw new Error(`Failed to approve trade: ${error.message}`);
+  }
+};
+
+export const swapShiftEmployees = async (
+  postedShiftId: number,
+  offeredShiftId: number,
+  offeringEmployeeId: string,
+  shiftOwnerId: string,
+) => {
+  const { error: postedShiftError } = await supabase
+    .from('shifts')
+    .update({
+      employee_id: offeringEmployeeId,
+    })
+    .eq('id', postedShiftId);
+
+  if (postedShiftError) {
+    throw new Error(
+      `Failed to update posted shift: ${postedShiftError.message}`,
+    );
+  }
+
+  const { error: offeredShiftError } = await supabase
+    .from('shifts')
+    .update({
+      employee_id: shiftOwnerId,
+    })
+    .eq('id', offeredShiftId);
+
+  if (offeredShiftError) {
+    throw new Error(
+      `Failed to update offered shift: ${offeredShiftError.message}`,
+    );
+  }
+};
+
+export const rejectTradeRequest = async (
+  requestId: string,
+  managerId: string,
+  reason?: string,
+) => {
+  const { data, error } = await supabase
+    .from('trades')
+    .update({
+      manager_review_status: 'rejected',
+      reviewed_by: managerId,
+      rejection_reason: reason,
+    })
+    .eq('id', requestId)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to reject trade: ${error.message}`);
+  }
+
+  return data;
+};
+
+export const getOutgoingTradesByEmployee = async (employeeId: string) => {
+  const { data, error } = await supabase
+    .from('trades')
+    .select(
+      `
+    *,
+    posted_shift:shifts!posted_shift_id(*),
+    offered_shift:shifts!offered_shift_id(*),
+    shift_owner:profiles!shift_owner_id(first_name, last_name)
+  `,
+    )
+    .eq('offering_employee_id', employeeId)
+    .or('manager_review_status.eq.pending,owner_review_status.eq.pending')
+    .order('shift_start_date', { ascending: true });
+
+  if (error) {
+    throw new Error(`Error fetching outgoing trades: ${error.message}`);
   }
 
   return data || [];

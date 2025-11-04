@@ -5,6 +5,10 @@ import { Role } from './user.types';
  */
 export type ShiftStatus = 'scheduled' | 'active' | 'completed' | 'cancelled';
 
+export type ManagerReviewStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | null;
+
+export type OwnerReviewStatus = 'pending' | 'accepted' | 'rejected';
+
 /**
  * Interface representing a work shift.
  * Includes details such as employee ID, start and end times, location, department, and role.
@@ -27,7 +31,7 @@ export interface Shift {
   time_end: Date;
   location: string;
   role_tag: string;
-  status: 'scheduled' | 'active' | 'completed' | 'cancelled';
+  status: ShiftStatus;
   created_at: Date;
   employee: {
     first_name: string;
@@ -53,12 +57,7 @@ export interface MyPostedShift {
   offers: TradeOffer[];
   posted_at: Date;
   accepted_offer: boolean;
-  manager_reviewed_offer:
-    | 'pending'
-    | 'approved'
-    | 'rejected'
-    | 'cancelled'
-    | null;
+  manager_reviewed_offer: ManagerReviewStatus
 }
 
 export interface TradeRequest {
@@ -77,8 +76,8 @@ export interface TradeRequest {
   };
   posted_shift: Shift;
   offered_shift: Shift;
-  owner_review_status: 'pending' | 'accepted' | 'rejected';
-  manager_review_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  owner_review_status: OwnerReviewStatus;
+  manager_review_status: ManagerReviewStatus;
   notes?: string;
   created_at: string;
   rejection_reason: string;
