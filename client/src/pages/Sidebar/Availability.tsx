@@ -112,7 +112,16 @@ const Availability = () => {
   };
 
   const handleEdit = (availability: AvailabilityEntry) => {
-    setSelectedAvailability(availability);
+    // If this is a child entry, find its parent in the list
+    const parent = availability.parent_id
+      ? availabilities.find((a) => a.id === availability.parent_id)
+      : null;
+
+    // Use the parent if it exists, otherwise the clicked availability
+    const toEdit = parent || availability;
+
+    setSelectedAvailability(toEdit);
+    setSelectedDate(new Date(getDate(toEdit.start)));
     setModalOpen(true);
   };
 
