@@ -1,29 +1,75 @@
 import { Request, Response } from 'express';
 import axios from 'axios';
 import { ShiftService } from '../services/shift.service';
+import { AvailabilityService } from '../services/availability.service';
 
 const SCHEDULER_URL = process.env.SCHEDULER_URL || 'http://localhost:3081';
 
 export async function autogenerateSchedule(req: Request, res: Response) {
   try {
-    const { company_id, month, year, shifts, availabilities } = req.body;
+    const { company_id, month, year } = req.body;
 
-    if (!company_id || !month || !year || !shifts || !availabilities) {
+    if (!company_id || !month || !year) {
       return res.status(400).json({
-        error:
-          'Missing required fields: company_id, month, year, shifts, availabilities',
+        error: 'Missing required fields: company_id, month, year',
       });
     }
 
-    // Fetch existing assigned shifts from the end of previous month and start of next month
-    // to check rest period constraints across month boundaries
+    // Fetch unassigned shifts for the month
+    const shifts = await ShiftService.getUnassignedShiftsForMonth(
+      company_id,
+      month,
+      year,
+    );
+
+    if (!shifts || shifts.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: 'No unassigned shifts found for the specified month',
+        data: {
+          status: 'no_shifts',
+          scheduled_shifts: [],
+          unassigned_shifts: [],
+          statistics: {
+            total_shifts_requested: 0,
+            total_shifts_scheduled: 0,
+            unassigned_shifts: 0,
+          },
+        },
+      });
+    }
+
+    // Fetch availabilities for all employees
+    const availabilities = await AvailabilityService.getAvailabilitiesForMonth(
+      company_id,
+      month,
+      year,
+    );
+
+    if (!availabilities || Object.keys(availabilities).length === 0) {
+      return res.status(400).json({
+        error: 'No employee availabilities found for the company',
+      });
+    }
+
+    // Fetch employee roles
+    const employeeRoles =
+      await AvailabilityService.getEmployeeRoles(company_id);
+
+    if (!employeeRoles || Object.keys(employeeRoles).length === 0) {
+      return res.status(400).json({
+        error: 'No employees found for the company',
+      });
+    }
+
+    // Fetch existing assigned shifts for rest period validation
     const existingShifts = await ShiftService.getExistingShiftsForScheduling(
       company_id,
       month,
       year,
     );
 
-    // Call the Python scheduler with existing shifts
+    // Call the Python scheduler with all required data
     const response = await axios.post(
       `${SCHEDULER_URL}/api/scheduler/generate-schedule`,
       {
@@ -32,6 +78,7 @@ export async function autogenerateSchedule(req: Request, res: Response) {
         year,
         shifts,
         availabilities,
+        employee_roles: employeeRoles,
         existing_shifts: existingShifts,
       },
     );
@@ -71,6 +118,14 @@ export async function autogenerateSchedule(req: Request, res: Response) {
     }
   } catch (error: unknown) {
     console.error('Error auto-generating schedule:', (error as Error).message);
+
+    if (axios.isAxiosError(error) && error.response) {
+      return res.status(error.response.status || 500).json({
+        error: 'Scheduler service error',
+        details: error.response.data,
+      });
+    }
+
     return res.status(500).json({
       error: (error as Error).message,
     });

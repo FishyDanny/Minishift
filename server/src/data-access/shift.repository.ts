@@ -216,15 +216,15 @@ export const getShiftsByEmployeeIds = async (employeeIds: string[]) => {
   return data || [];
 };
 
-export const getUnassignedShiftsByCompanyAndDateRange = async (
-  companyId: string,
+export async function getUnassignedShiftsByCompanyAndDateRange(
+  company_id: string,
   startISO: string,
   endISO: string,
-) => {
+) {
   const { data, error } = await supabase
     .from('shifts')
-    .select('id, time_start, time_end, location, role_tag, status')
-    .eq('company_id', companyId)
+    .select('id, time_start, time_end, role_tag')
+    .eq('company_id', company_id)
     .is('employee_id', null)
     .gte('time_start', startISO)
     .lte('time_start', endISO)
@@ -235,7 +235,7 @@ export const getUnassignedShiftsByCompanyAndDateRange = async (
   }
 
   return data || [];
-};
+}
 
 export const updateShiftEmployee = async (
   shiftId: number,
