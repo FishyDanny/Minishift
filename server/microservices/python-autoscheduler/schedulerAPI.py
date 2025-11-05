@@ -14,7 +14,7 @@ class ScheduleRequest(BaseModel):
     availabilities: Dict[str, List[Dict[str, str]]]
     employee_roles: Dict[str, str]  # Map of employee_id -> role
     existing_shifts: List[Dict[str, Any]] = []
-    timezone_offset_hours: int = 1  # Offset to correct Supabase timestamps (Currently hardcoded - change later)
+    timezone_offset_hours: int = 11  # Offset to correct Supabase timestamps
 
 def apply_timezone_offset(dt: datetime, offset_hours: int) -> datetime:
     """
@@ -27,7 +27,7 @@ def apply_timezone_offset(dt: datetime, offset_hours: int) -> datetime:
     Returns:
         Adjusted datetime
     """
-    return dt + timedelta(hours=offset_hours)
+    return dt + timedelta(hours=0)
 
 def correct_shift_times(shifts: List[Dict[str, Any]], offset_hours: int) -> List[Dict[str, Any]]:
     """
