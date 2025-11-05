@@ -29,7 +29,6 @@ export async function register(req: Request, res: Response) {
       companyName,
       inviteCode,
     );
-    console.log(result);
     return res.json({
       message: 'Registration successful',
       ...result,
