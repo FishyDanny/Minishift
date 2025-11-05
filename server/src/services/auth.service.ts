@@ -18,21 +18,11 @@ export class AuthService {
       );
     }
 
-    // Create user in Supabase Auth
-    const { data: signUpData, error: signUpError } =
-      await supabase.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-      });
-    if (signUpError || !signUpData.user) throw signUpError;
-
-    const userId = signUpData.user.id;
     let companyId: string | null = null;
     let role: string = '';
 
-    // Company creation or joining
     if (companyName) {
+      // creating new company
       const { data: company, error: companyErr } = await supabase
         .from('companies')
         .insert({ name: companyName })
@@ -47,22 +37,26 @@ export class AuthService {
         .select('company_id, is_valid, expires_at, role')
         .eq('code', inviteCode)
         .single();
-
       if (codeErr || !codeRow || !codeRow.is_valid) {
         throw new Error('Invalid or expired code');
       }
+      if (!codeRow.role) throw new Error('Invite code missing role');
 
-      role = codeRow.role;
       companyId = codeRow.company_id;
-
-      // Invalidate code
-      await supabase
-        .from('codes')
-        .update({ is_valid: false, used_by: userId, used_at: new Date() })
-        .eq('code', inviteCode);
+      role = codeRow.role;
     } else {
       throw new Error('Must provide companyName or inviteCode');
     }
+
+    const { data: signUpData, error: signUpError } =
+      await supabase.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+      });
+    if (signUpError || !signUpData.user) throw signUpError;
+
+    const userId = signUpData.user.id;
 
     // Update profile info
     const { error: profileErr } = await supabase
@@ -75,6 +69,14 @@ export class AuthService {
       })
       .eq('id', userId);
     if (profileErr) throw profileErr;
+
+    // Invalidate invite code
+    if (inviteCode) {
+      await supabase
+        .from('codes')
+        .update({ is_valid: false, used_by: userId, used_at: new Date() })
+        .eq('code', inviteCode);
+    }
 
     return { userId, companyId, role };
   }
