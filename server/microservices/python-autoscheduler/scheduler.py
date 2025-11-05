@@ -362,6 +362,9 @@ class ShiftAutoScheduler:
             employee_roles
         )
         
+        print('Shifts', processed_shifts)
+        print('Availabilities', availabilities)
+        
         solver = cp_model.CpSolver()
         solver.parameters.max_time_in_seconds = max_solve_time_seconds
         status = solver.Solve(self.model)
