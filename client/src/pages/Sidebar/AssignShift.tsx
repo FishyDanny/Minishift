@@ -73,6 +73,7 @@ export default function RosterScheduler() {
   const [shiftRoster, setShiftRoster] = useState(-1);
   const [role, setRole] = useState(Role.TeamMember);
   const [options, setOptions] = useState<Option[]>([]);
+  const [bidders, setBidders] = useState<Set<string>>(new Set());
   const [assignWorker, setWorker] = useState('');
   const [msg, setMsg] = useState<{
     type: 'success' | 'error';
@@ -546,7 +547,7 @@ export default function RosterScheduler() {
     setIsTemplateOpen(false);
   };
 
-  const getValidUsers = async (roleType: string) => {
+  const getValidUsers = async (roleType: string, shiftId?: number) => {
     if (!user) return;
     try {
       const users = await axios.get(`${BACKEND_URL}/auth/getAssignableUsers`, {
@@ -560,6 +561,23 @@ export default function RosterScheduler() {
       }));
 
       setOptions(assignArray);
+
+      // Optionally fetch bidders for this shift to annotate dropdown
+      if (shiftId) {
+        try {
+          const resp = await axios.get(
+            `${BACKEND_URL}/bids/shift/${shiftId}/bidders`,
+            { headers: { 'x-employee-id': user.id } },
+          );
+          const ids: string[] = resp.data?.data || [];
+          setBidders(new Set(ids.map(String)));
+        } catch (e) {
+          // non-fatal: if bidders fail to load, just don't show badges
+          setBidders(new Set());
+        }
+      } else {
+        setBidders(new Set());
+      }
     } catch (error) {
       console.error('Error fetching users:', error);
     }
@@ -946,8 +964,11 @@ export default function RosterScheduler() {
                               <Box
                                 key={shift.shiftId}
                                 onClick={() => {
-                                  getValidUsers(shift.role);
                                   setAssignShift(String(shift.shiftId));
+                                  getValidUsers(
+                                    shift.role,
+                                    shift.shiftId ?? undefined,
+                                  );
                                   setSelectedDate(dateStr);
                                   setIsAssignShift(true);
                                 }}
@@ -1157,7 +1178,13 @@ export default function RosterScheduler() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isAssignShift} onClose={() => setIsAssignShift(false)}>
+      <Dialog
+        open={isAssignShift}
+        onClose={() => {
+          setIsAssignShift(false);
+          setBidders(new Set());
+        }}
+      >
         <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}>
           Assign Shift
         </DialogTitle>
@@ -1189,7 +1216,12 @@ export default function RosterScheduler() {
               >
                 {options.map((worker) => (
                   <MenuItem key={worker.value} value={worker.value}>
-                    {worker.label}
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <span>{worker.label}</span>
+                      {bidders.has(String(worker.value)) && (
+                        <Chip label="bid placed" size="small" color="primary" />
+                      )}
+                    </Box>
                   </MenuItem>
                 ))}
               </Select>
