@@ -10,7 +10,7 @@ Assigns workers to shifts for the month based on constraints:
 - (6) Workers must have appropriate role level for the shift
 """
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 from ortools.sat.python import cp_model
 import itertools
@@ -37,7 +37,7 @@ class ShiftAutoScheduler:
         "admin": 4,  # Admin excluded from scheduling
     }
     
-    def __init__(self, company_id: str, month: int, year: int, existing_shifts: List[Dict] = None):
+    def __init__(self, company_id: str, month: int, year: int, existing_shifts: List[Dict] = None, timezone_offset_hours: int = 0):
         """
         Initialize the scheduler for a specific company and month
         
@@ -46,18 +46,34 @@ class ShiftAutoScheduler:
             month: Month number (1-12)
             year: Year
             existing_shifts: Optional list of already-assigned shifts from adjacent months for rest period checks
+            timezone_offset_hours: Hours to add to correct Supabase timestamp storage (e.g., 11 for Sydney)
         """
         self.company_id = company_id
         self.month = month
         self.year = year
         self.model = None
         self.assign = None
+        self.timezone_offset_hours = timezone_offset_hours
         self.existing_shifts = existing_shifts or []
         
         # Calculate the date range for this month
         self.month_start = datetime(year, month, 1)
         last_day = calendar.monthrange(year, month)[1]
         self.month_end = datetime(year, month, last_day, 23, 59, 59)
+    
+    def _apply_timezone_offset(self, dt: datetime) -> datetime:
+        """
+        Apply timezone offset to correct Supabase timestamp storage issues.
+        
+        Args:
+            dt: DateTime object to adjust
+        
+        Returns:
+            Adjusted datetime
+        """
+        if self.timezone_offset_hours != 0:
+            return dt + timedelta(hours=self.timezone_offset_hours)
+        return dt
     
     def _make_naive(self, dt: datetime) -> datetime:
         """Convert timezone-aware datetime to naive UTC datetime."""
@@ -99,7 +115,7 @@ class ShiftAutoScheduler:
     
     def _preprocess_shifts(self, shifts: List[Dict]) -> List[Dict]:
         """
-        Preprocess shifts: filter by month and calculate durations
+        Preprocess shifts: parse timestamps, apply timezone correction, filter by month, and calculate durations
         
         Args:
             shifts: List of shift dictionaries with 'id', 'start', 'end', 'role_tag'
@@ -107,17 +123,26 @@ class ShiftAutoScheduler:
         Returns:
             Filtered and processed list of shifts
         """
-        # Ensures all shifts have datetime objects and make them naive
+        
+        # Parse datetime strings and apply timezone offset
         for s in shifts:
+            original_start = s["start"]
+            original_end = s["end"]
+            
             if isinstance(s["start"], str):
                 s["start"] = datetime.fromisoformat(s["start"].replace('Z', '+00:00'))
             if isinstance(s["end"], str):
                 s["end"] = datetime.fromisoformat(s["end"].replace('Z', '+00:00'))
-            
+                        
+            # Apply timezone offset correction
+            s["start"] = self._apply_timezone_offset(s["start"])
+            s["end"] = self._apply_timezone_offset(s["end"])
+                        
+            # Make naive for internal processing
             s["start"] = self._make_naive(s["start"])
             s["end"] = self._make_naive(s["end"])
-        
-        # Filter shifts by month (now they're all naive)
+                    
+        # Filter shifts by month (now they're all naive and corrected)
         filtered_shifts = self._filter_shifts_by_month(shifts)
         
         # Calculate duration in minutes
@@ -149,6 +174,7 @@ class ShiftAutoScheduler:
         num_workers = len(employee_ids)
         num_shifts = len(shifts)
 
+        # Make availabilities naive (no timezone correction needed - stored correctly)
         availabilities_naive = {}
         for emp_id, avail_list in availabilities.items():
             availabilities_naive[emp_id] = [
@@ -252,8 +278,9 @@ class ShiftAutoScheduler:
             if isinstance(existing_end, str):
                 existing_end = datetime.fromisoformat(existing_end.replace('Z', '+00:00'))
             
-            existing_start = self._make_naive(existing_start)
-            existing_end = self._make_naive(existing_end)
+            # Apply timezone correction and make naive
+            existing_start = self._make_naive(self._apply_timezone_offset(existing_start))
+            existing_end = self._make_naive(self._apply_timezone_offset(existing_end))
             
             # Check against all new shifts
             for s_idx in range(num_shifts):
@@ -309,7 +336,7 @@ class ShiftAutoScheduler:
         Returns:
             Dict with 'status', 'scheduled_shifts', and 'statistics'
         """
-        # Preprocess shifts (filter by month and calculate durations)
+        # Preprocess shifts (parse, correct timezone, filter by month, calculate durations)
         processed_shifts = self._preprocess_shifts(shifts)
         
         if not processed_shifts:
