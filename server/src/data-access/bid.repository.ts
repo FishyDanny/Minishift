@@ -1,7 +1,5 @@
 import { supabase } from '../utils/database';
 import { Shift as SharedShift } from '../../../shared/types/shift.types';
-import { getBiddableRoles } from '../utils/roles';
-import { BidCountRow, ShiftBidRow } from '../../../shared/types/bid.types';
 
 type SharedBase = Pick<
   SharedShift,
@@ -35,30 +33,17 @@ export const fetchBidCountsForShiftIds = async (
   if (error) throw new Error(`Failed to fetch bid counts: ${error.message}`);
 
   const map: Record<number, number> = {};
-  (data as BidCountRow[] | null)?.forEach((row) => {
+  (data || []).forEach((row: { shift_id: number; bid_count: number }) => {
     map[row.shift_id] = row.bid_count;
   });
-
   return map;
 };
 
-/**
- * Fetch available shifts for bidding based on role hierarchy
- * Employees can bid on shifts at or below their role level
- * Admins cannot bid on any shifts
- */
 export const fetchAvailableShifts = async (
   companyId: string,
   role: string,
   excludePast = true,
 ): Promise<ShiftListItem[]> => {
-  const biddableRoles = getBiddableRoles(role);
-
-  // If no biddable roles (e.g., admin), return empty array
-  if (biddableRoles.length === 0) {
-    return [];
-  }
-
   let query = supabase
     .from('shifts')
     .select(
@@ -67,22 +52,21 @@ export const fetchAvailableShifts = async (
     .eq('company_id', companyId)
     .is('employee_id', null)
     .in('status', ['scheduled', 'cancelled'])
-    .in('role_tag', biddableRoles);
+    .eq('role_tag', role);
 
   if (excludePast) {
     const nowIso = new Date().toISOString();
     query = query.gte('time_end', nowIso);
   }
 
-  const { data, error } = await query.order('time_start', {
-    ascending: true,
-    nullsFirst: true,
-  });
+  const { data, error } = await query
+    .order('date', { ascending: true, nullsFirst: false })
+    .order('time_start', { ascending: true, nullsFirst: true })
+    .order('id', { ascending: true });
 
   if (error)
     throw new Error(`Failed to fetch available shifts: ${error.message}`);
-
-  return (data as ShiftListItem[] | null) ?? [];
+  return (data as ShiftListItem[]) || [];
 };
 
 export const fetchMyBidShiftIds = async (
@@ -96,7 +80,7 @@ export const fetchMyBidShiftIds = async (
     .eq('bidder_id', bidderId);
 
   if (error) throw new Error(`Failed to fetch my bids: ${error.message}`);
-  return (data as ShiftBidRow[] | null)?.map((r) => r.shift_id) ?? [];
+  return (data || []).map((r: { shift_id: number }) => r.shift_id);
 };
 
 export const fetchShiftsByIds = async (
@@ -112,7 +96,9 @@ export const fetchShiftsByIds = async (
     )
     .eq('company_id', companyId)
     .in('id', shiftIds)
-    .order('time_start', { ascending: true });
+    .order('date', { ascending: true })
+    .order('time_start', { ascending: true })
+    .order('id', { ascending: true });
 
   if (error) throw new Error(`Failed to fetch shifts: ${error.message}`);
   return (data as ShiftListItem[]) || [];
@@ -143,4 +129,21 @@ export const deleteBid = async (shiftId: number, bidderId: string) => {
     .eq('bidder_id', bidderId);
 
   if (error) throw new Error(`Failed to withdraw bid: ${error.message}`);
+};
+
+/**
+ * Fetch all bidder IDs for a given shift
+ */
+export const fetchBidderIdsForShift = async (
+  companyId: string,
+  shiftId: number,
+): Promise<string[]> => {
+  const { data, error } = await supabase
+    .from('shift_bids')
+    .select('bidder_id')
+    .eq('company_id', companyId)
+    .eq('shift_id', shiftId);
+
+  if (error) throw new Error(`Failed to fetch bidders: ${error.message}`);
+  return (data || []).map((r: { bidder_id: string }) => String(r.bidder_id));
 };
