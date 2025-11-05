@@ -6,6 +6,20 @@ export async function register(req: Request, res: Response) {
   try {
     const { email, password, firstName, lastName, companyName, inviteCode } =
       req.body;
+    // validate that the user has entered all necessary inputs
+    if (!email || !password || !firstName || !lastName) {
+      return res.status(400).json({
+        success: false,
+        error: 'Email, password, first name, and last name are required.',
+      });
+    }
+
+    if (!companyName && !inviteCode) {
+      return res.status(400).json({
+        success: false,
+        error: 'You must provide either a company name or an invite code.',
+      });
+    }
 
     const result = await AuthService.register(
       email,
@@ -15,7 +29,7 @@ export async function register(req: Request, res: Response) {
       companyName,
       inviteCode,
     );
-
+    console.log(result);
     return res.json({
       message: 'Registration successful',
       ...result,
