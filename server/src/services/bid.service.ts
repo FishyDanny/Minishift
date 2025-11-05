@@ -6,13 +6,13 @@ import {
   fetchShiftsByIds,
   insertBidIfNotExists,
   ShiftWithCount,
+  fetchBidderIdsForShift,
 } from '../data-access/bid.repository';
 import {
   getShiftById,
   getShiftsByEmployee,
 } from '../data-access/shift.repository';
 import { ComplianceService } from './compliance.service';
-import { canBidOnShift } from '../utils/roles';
 import { BulkBidResult } from '../../../shared/types/bid.types';
 import { Shift } from '../../../shared/types/shift.types';
 
@@ -102,12 +102,9 @@ export class BidService {
       throw err;
     }
 
-    // role compatibility - check hierarchy
-    if (!canBidOnShift(role, String(shift.role_tag))) {
-      const err = new Error(
-        'Role hierarchy mismatch - cannot bid on this shift',
-      );
-      throw err;
+    // role compatibility - simple exact match
+    if (String(shift.role_tag) !== String(role)) {
+      throw new Error('Role mismatch - cannot bid on this shift');
     }
 
     // compliance check
@@ -176,5 +173,12 @@ export class BidService {
    */
   static async withdrawBid(shiftId: number, bidderId: string) {
     await repoDeleteBid(shiftId, bidderId);
+  }
+
+  /**
+   * Get list of bidder IDs for a shift
+   */
+  static async getBiddersForShift(companyId: string, shiftId: number) {
+    return fetchBidderIdsForShift(companyId, shiftId);
   }
 }
