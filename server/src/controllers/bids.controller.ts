@@ -101,3 +101,24 @@ export const deleteBid = async (req: AuthRequest, res: Response) => {
     res.status(500).json({ success: false, error: (e as Error).message });
   }
 };
+
+export const getBiddersForShift = async (req: AuthRequest, res: Response) => {
+  try {
+    const user = req.user!;
+    const shiftId = Number(req.params.shiftId);
+    if (!shiftId)
+      return res
+        .status(400)
+        .json({ success: false, error: 'shiftId is required' });
+
+    const bidders = await BidService.getBiddersForShift(
+      user.company_id,
+      shiftId,
+    );
+    return res
+      .status(200)
+      .json({ success: true, data: bidders, count: bidders.length });
+  } catch (e) {
+    res.status(500).json({ success: false, error: (e as Error).message });
+  }
+};
