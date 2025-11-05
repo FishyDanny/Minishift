@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import List, Dict, Any
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from scheduler import ShiftAutoScheduler
 
 router = APIRouter()
@@ -14,6 +14,54 @@ class ScheduleRequest(BaseModel):
     availabilities: Dict[str, List[Dict[str, str]]]
     employee_roles: Dict[str, str]  # Map of employee_id -> role
     existing_shifts: List[Dict[str, Any]] = []
+    timezone_offset_hours: int = 1  # Offset to correct Supabase timestamps (Currently hardcoded - change later)
+
+def apply_timezone_offset(dt: datetime, offset_hours: int) -> datetime:
+    """
+    Apply timezone offset to correct Supabase timestamp storage issues.
+    
+    Args:
+        dt: DateTime object to adjust
+        offset_hours: Hours to add (e.g., 11 for Sydney/AEDT)
+    
+    Returns:
+        Adjusted datetime
+    """
+    return dt + timedelta(hours=offset_hours)
+
+def correct_shift_times(shifts: List[Dict[str, Any]], offset_hours: int) -> List[Dict[str, Any]]:
+    """
+    Correct shift times by applying timezone offset.
+    
+    Args:
+        shifts: List of shift dictionaries
+        offset_hours: Hours to add to correct timestamps
+    
+    Returns:
+        List of shifts with corrected times
+    """
+    corrected_shifts = []
+    
+    for shift in shifts:
+        corrected_shift = shift.copy()
+        
+        # Parse and correct start time
+        if isinstance(shift["start"], str):
+            start_dt = datetime.fromisoformat(shift["start"].replace('Z', '+00:00'))
+        else:
+            start_dt = shift["start"]
+        corrected_shift["start"] = apply_timezone_offset(start_dt, offset_hours)
+        
+        # Parse and correct end time
+        if isinstance(shift["end"], str):
+            end_dt = datetime.fromisoformat(shift["end"].replace('Z', '+00:00'))
+        else:
+            end_dt = shift["end"]
+        corrected_shift["end"] = apply_timezone_offset(end_dt, offset_hours)
+        
+        corrected_shifts.append(corrected_shift)
+    
+    return corrected_shifts
 
 @router.post("/generate-schedule")
 async def generate_schedule(request: ScheduleRequest):
@@ -28,6 +76,7 @@ async def generate_schedule(request: ScheduleRequest):
     - availabilities: Map of employee_id to list of availability windows
     - employee_roles: Map of employee_id to role ('team_member', 'team_leader', 'manager', 'admin')
     - existing_shifts: Optional list of existing shifts for rest period validation
+    - timezone_offset_hours: Hours to add to correct Supabase timestamps (default: 0)
     """
     try:
         request_data = request.model_dump()
@@ -39,6 +88,7 @@ async def generate_schedule(request: ScheduleRequest):
         availabilities_raw = request_data["availabilities"]
         employee_roles = request_data["employee_roles"]
         existing_shifts = request_data.get("existing_shifts", [])
+        timezone_offset_hours = request_data.get("timezone_offset_hours", 0)
         
         # Validate that all shifts have role_tag
         for shift in shifts:
@@ -67,12 +117,20 @@ async def generate_schedule(request: ScheduleRequest):
                 for a in avail_list
             ]
         
+        # Apply timezone offset correction to shifts only (availabilities are stored correctly)
+        # Note: We do this in the API AND in the scheduler for redundancy
+        if timezone_offset_hours != 0:
+            shifts = correct_shift_times(shifts, timezone_offset_hours)
+            if existing_shifts:
+                existing_shifts = correct_shift_times(existing_shifts, timezone_offset_hours)
+        
         # Create scheduler and generate schedule
         scheduler = ShiftAutoScheduler(
             company_id=company_id,
             month=month,
             year=year,
-            existing_shifts=existing_shifts
+            existing_shifts=existing_shifts,
+            timezone_offset_hours=timezone_offset_hours  # Pass the offset to scheduler
         )
 
         result = scheduler.generate_schedule(
