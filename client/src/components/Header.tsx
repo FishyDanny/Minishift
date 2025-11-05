@@ -21,24 +21,27 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const [open, toggleSidebar] = useState(false);
-  const sidebarOptions = ['Shifts', 'Availability', 'Bidding', 'Shift Trading'];
+  const sidebarOptions = [
+    'Dashboard',
+    'Availability',
+    'Bidding',
+    'Shift Trading',
+  ];
   const sidebarManagerOptions = [
-    'Shifts',
     'Availability',
     'Bidding',
     'Shift Trading',
     'Assign Shifts',
-    'Data',
+    // 'Data',
     'ShiftTemplates',
   ];
   const sideBarAdminOptions = [
     'Dashboard',
-    'Shifts',
     'Availability',
     'Bidding',
     'Shift Trading',
     'Assign Shifts',
-    'Data',
+    // 'Data',
     'Shift Templates',
     'Manage Users',
   ];
@@ -146,12 +149,12 @@ export default function Header() {
 
         {!user ? (
           <Box sx={{ display: 'flex', gap: 1 }}>
-            {location.pathname !== '/register' && (
+            {location.pathname !== '/register' && location.pathname !== '/' && (
               <Button color="inherit" component={RouterLink} to="/register">
                 Register
               </Button>
             )}
-            {location.pathname !== '/login' && (
+            {location.pathname !== '/login' && location.pathname !== '/' && (
               <Button color="inherit" component={RouterLink} to="/login">
                 Login
               </Button>
