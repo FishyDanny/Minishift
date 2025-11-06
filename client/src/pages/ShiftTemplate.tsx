@@ -33,6 +33,7 @@ import {
   Template,
   TemplateRoster,
   DraftShift,
+  DraftRoster,
 } from '../utils/createTemplate';
 import { BACKEND_URL } from 'src/config';
 import {
@@ -186,31 +187,38 @@ export default function ShiftTemplate() {
 
         return Promise.all(
           // MAP IS OF EVERY SINGLE ROSTER.
-          rosterArray.map(async (roster: any) => {
-            const parsedShifts = JSON.parse(roster.shifts || '[]');
-            const shifts = await Promise.all(
-              parsedShifts.map(async (id: number) => {
-                const shiftRes = await axios.get(
-                  `${BACKEND_URL}/templates/get-shift`,
-                  { params: { id }, headers: { 'x-employee-id': user?.id } },
-                );
-                const shift = shiftRes.data.data[0];
+          rosterArray.map(
+            async (roster: {
+              id: number;
+              shifts?: string;
+              date: string;
+              roster_name: string;
+            }) => {
+              const parsedShifts = JSON.parse(roster.shifts || '[]');
+              const shifts = await Promise.all(
+                parsedShifts.map(async (id: number) => {
+                  const shiftRes = await axios.get(
+                    `${BACKEND_URL}/templates/get-shift`,
+                    { params: { id }, headers: { 'x-employee-id': user?.id } },
+                  );
+                  const shift = shiftRes.data.data[0];
 
-                return {
-                  id: shift.id,
-                  time_start: shift.time_start,
-                  time_end: shift.time_stop,
-                  role: shift.role,
-                };
-              }),
-            );
+                  return {
+                    id: shift.id,
+                    time_start: shift.time_start,
+                    time_end: shift.time_stop,
+                    role: shift.role,
+                  };
+                }),
+              );
 
-            return {
-              id: roster.id,
-              name: roster.roster_name,
-              shifts,
-            };
-          }),
+              return {
+                id: roster.id,
+                name: roster.roster_name,
+                shifts,
+              };
+            },
+          ),
         );
       }),
     );
@@ -335,8 +343,9 @@ export default function ShiftTemplate() {
       });
       create(false);
       setReload(!reload);
-    } catch (err: any) {
-      console.error('❌ Publish error:', err.response?.data || err.message);
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: unknown }; message?: string };
+      console.error('❌ Publish error:', error.response?.data || error.message);
       setMsg({ type: 'error', text: 'Failed to publish template.' });
     }
   };
@@ -391,34 +400,41 @@ export default function ShiftTemplate() {
             const rosterArray = rosterRes.data.data;
 
             return Promise.all(
-              rosterArray.map(async (roster: any) => {
-                const parsedShifts = JSON.parse(roster.shifts || '[]');
-                const shifts: DraftShift[] = await Promise.all(
-                  parsedShifts.map(async (id: number) => {
-                    const shiftRes = await axios.get(
-                      `${BACKEND_URL}/templates/get-shift`,
-                      {
-                        params: { id },
-                        headers: { 'x-employee-id': user?.id },
-                      },
-                    );
-                    const shift = shiftRes.data.data[0];
+              rosterArray.map(
+                async (roster: {
+                  id: number;
+                  shifts?: string;
+                  date: string;
+                  roster_name: string;
+                }) => {
+                  const parsedShifts = JSON.parse(roster.shifts || '[]');
+                  const shifts: DraftShift[] = await Promise.all(
+                    parsedShifts.map(async (id: number) => {
+                      const shiftRes = await axios.get(
+                        `${BACKEND_URL}/templates/get-shift`,
+                        {
+                          params: { id },
+                          headers: { 'x-employee-id': user?.id },
+                        },
+                      );
+                      const shift = shiftRes.data.data[0];
 
-                    return {
-                      id: shift.id,
-                      time_start: shift.time_start,
-                      time_end: shift.time_stop,
-                      role: shift.role,
-                    };
-                  }),
-                );
+                      return {
+                        id: shift.id,
+                        time_start: shift.time_start,
+                        time_end: shift.time_stop,
+                        role: shift.role,
+                      };
+                    }),
+                  );
 
-                return {
-                  id: roster.id,
-                  name: roster.roster_name,
-                  shifts,
-                };
-              }),
+                  return {
+                    id: roster.id,
+                    name: roster.roster_name,
+                    shifts,
+                  };
+                },
+              ),
             );
           }),
         );
@@ -445,34 +461,41 @@ export default function ShiftTemplate() {
             const rosterArray = rosterRes.data.data;
 
             return Promise.all(
-              rosterArray.map(async (roster: any) => {
-                const parsedShifts = JSON.parse(roster.shifts || '[]');
-                const shifts: DraftShift[] = await Promise.all(
-                  parsedShifts.map(async (id: number) => {
-                    const shiftRes = await axios.get(
-                      `${BACKEND_URL}/templates/get-shift`,
-                      {
-                        params: { id },
-                        headers: { 'x-employee-id': user?.id },
-                      },
-                    );
-                    const shift = shiftRes.data.data[0];
+              rosterArray.map(
+                async (roster: {
+                  id: number;
+                  shifts?: string;
+                  date: string;
+                  roster_name: string;
+                }) => {
+                  const parsedShifts = JSON.parse(roster.shifts || '[]');
+                  const shifts: DraftShift[] = await Promise.all(
+                    parsedShifts.map(async (id: number) => {
+                      const shiftRes = await axios.get(
+                        `${BACKEND_URL}/templates/get-shift`,
+                        {
+                          params: { id },
+                          headers: { 'x-employee-id': user?.id },
+                        },
+                      );
+                      const shift = shiftRes.data.data[0];
 
-                    return {
-                      id: shift.id,
-                      time_start: shift.time_start,
-                      time_end: shift.time_stop,
-                      role: shift.role,
-                    };
-                  }),
-                );
+                      return {
+                        id: shift.id,
+                        time_start: shift.time_start,
+                        time_end: shift.time_stop,
+                        role: shift.role,
+                      };
+                    }),
+                  );
 
-                return {
-                  id: roster.id,
-                  name: roster.roster_name,
-                  shifts,
-                };
-              }),
+                  return {
+                    id: roster.id,
+                    name: roster.roster_name,
+                    shifts,
+                  };
+                },
+              ),
             );
           }),
         );
@@ -499,34 +522,41 @@ export default function ShiftTemplate() {
             const rosterArray = rosterRes.data.data;
 
             return Promise.all(
-              rosterArray.map(async (roster: any) => {
-                const parsedShifts = JSON.parse(roster.shifts || '[]');
-                const shifts: DraftShift[] = await Promise.all(
-                  parsedShifts.map(async (id: number) => {
-                    const shiftRes = await axios.get(
-                      `${BACKEND_URL}/templates/get-shift`,
-                      {
-                        params: { id },
-                        headers: { 'x-employee-id': user?.id },
-                      },
-                    );
-                    const shift = shiftRes.data.data[0];
+              rosterArray.map(
+                async (roster: {
+                  id: number;
+                  shifts?: string;
+                  date: string;
+                  roster_name: string;
+                }) => {
+                  const parsedShifts = JSON.parse(roster.shifts || '[]');
+                  const shifts: DraftShift[] = await Promise.all(
+                    parsedShifts.map(async (id: number) => {
+                      const shiftRes = await axios.get(
+                        `${BACKEND_URL}/templates/get-shift`,
+                        {
+                          params: { id },
+                          headers: { 'x-employee-id': user?.id },
+                        },
+                      );
+                      const shift = shiftRes.data.data[0];
 
-                    return {
-                      id: shift.id,
-                      time_start: shift.time_start,
-                      time_end: shift.time_stop,
-                      role: shift.role,
-                    };
-                  }),
-                );
+                      return {
+                        id: shift.id,
+                        time_start: shift.time_start,
+                        time_end: shift.time_stop,
+                        role: shift.role,
+                      };
+                    }),
+                  );
 
-                return {
-                  id: roster.id,
-                  name: roster.roster_name,
-                  shifts,
-                };
-              }),
+                  return {
+                    id: roster.id,
+                    name: roster.roster_name,
+                    shifts,
+                  };
+                },
+              ),
             );
           }),
         );
@@ -695,87 +725,93 @@ export default function ShiftTemplate() {
                                 gap: '2vh',
                               }}
                             >
-                              {newTemp?.roster.map((roster, _) => (
-                                <Box
-                                  sx={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    backgroundColor: colors.light.surface,
-                                    borderRadius: 2,
-                                    border: '1px solid',
-                                    borderColor: 'white',
-                                    minHeight: '20vh',
-                                    gap: '1vh',
-                                  }}
-                                >
+                              {(newTemp?.roster as DraftRoster[][])?.map(
+                                (roster, idx) => (
                                   <Box
+                                    key={roster[0]?.id || idx}
                                     sx={{
                                       display: 'flex',
-                                      justifyContent: 'space-between',
+                                      flexDirection: 'column',
+                                      backgroundColor: colors.light.surface,
+                                      borderRadius: 2,
+                                      border: '1px solid',
+                                      borderColor: 'white',
+                                      minHeight: '20vh',
+                                      gap: '1vh',
                                     }}
                                   >
-                                    <Typography
-                                      variant="h5"
-                                      sx={{
-                                        fontWeight: 600,
-                                        color: colors.light.heading,
-                                        paddingLeft: '2vw',
-                                        paddingTop: '1vh',
-                                      }}
-                                    >
-                                      {' '}
-                                      {roster[0].name}{' '}
-                                    </Typography>
-                                  </Box>
-
-                                  {roster[0].shifts.map((shift: DraftShift) => (
                                     <Box
                                       sx={{
-                                        backgroundColor:
-                                          colors.shift.assigned.bg,
-                                        border: '1px solid',
-                                        borderColor:
-                                          colors.shift.assigned.border,
-                                        borderRadius: 1,
-                                        cursor: 'pointer',
                                         display: 'flex',
                                         justifyContent: 'space-between',
-                                        alignItems: 'center',
-                                        minHeight: '3vh',
                                       }}
                                     >
-                                      <Box
+                                      <Typography
+                                        variant="h5"
                                         sx={{
-                                          display: 'flex',
-                                          gap: 3,
-                                          alignItems: 'center',
+                                          fontWeight: 600,
+                                          color: colors.light.heading,
+                                          paddingLeft: '2vw',
+                                          paddingTop: '1vh',
                                         }}
                                       >
-                                        <Chip
-                                          label={
-                                            shift.role === Role.TeamLeader
-                                              ? 'TL'
-                                              : 'TM'
-                                          }
-                                          size="small"
+                                        {' '}
+                                        {roster[0].name}{' '}
+                                      </Typography>
+                                    </Box>
+
+                                    {roster[0].shifts.map(
+                                      (shift: DraftShift) => (
+                                        <Box
                                           sx={{
-                                            color: colors.light.heading,
-                                            fontWeight: 600,
-                                          }}
-                                        />
-                                        <Typography
-                                          sx={{
-                                            fontWeight: 600,
-                                            color: colors.light.heading,
+                                            backgroundColor:
+                                              colors.shift.assigned.bg,
+                                            border: '1px solid',
+                                            borderColor:
+                                              colors.shift.assigned.border,
+                                            borderRadius: 1,
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center',
+                                            minHeight: '3vh',
                                           }}
                                         >
-                                          {shift.time_start} - {shift.time_end}
-                                        </Typography>
-                                      </Box>
-                                    </Box>
-                                  ))}
-                                </Box>
-                              ))}
+                                          <Box
+                                            sx={{
+                                              display: 'flex',
+                                              gap: 3,
+                                              alignItems: 'center',
+                                            }}
+                                          >
+                                            <Chip
+                                              label={
+                                                shift.role === Role.TeamLeader
+                                                  ? 'TL'
+                                                  : 'TM'
+                                              }
+                                              size="small"
+                                              sx={{
+                                                color: colors.light.heading,
+                                                fontWeight: 600,
+                                              }}
+                                            />
+                                            <Typography
+                                              sx={{
+                                                fontWeight: 600,
+                                                color: colors.light.heading,
+                                              }}
+                                            >
+                                              {shift.time_start} -{' '}
+                                              {shift.time_end}
+                                            </Typography>
+                                          </Box>
+                                        </Box>
+                                      ),
+                                    )}
+                                  </Box>
+                                ),
+                              )}
                             </Box>
                           </Collapse>
                         </CardContent>
@@ -908,98 +944,106 @@ export default function ShiftTemplate() {
                                 gap: '2vh',
                               }}
                             >
-                              {newTemp?.roster.map((roster, _) => (
-                                <Box
-                                  sx={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    backgroundColor: colors.light.surface,
-                                    borderRadius: 2,
-                                    border: '1px solid',
-                                    borderColor: 'white',
-                                    minHeight: '20vh',
-                                    gap: '1vh',
-                                  }}
-                                >
+                              {(newTemp?.roster as DraftRoster[][])?.map(
+                                (roster, idx) => (
                                   <Box
+                                    key={roster[0]?.id || idx}
                                     sx={{
                                       display: 'flex',
-                                      justifyContent: 'space-between',
+                                      flexDirection: 'column',
+                                      backgroundColor: colors.light.surface,
+                                      borderRadius: 2,
+                                      border: '1px solid',
+                                      borderColor: 'white',
+                                      minHeight: '20vh',
+                                      gap: '1vh',
                                     }}
                                   >
-                                    <Typography
-                                      variant="h5"
-                                      sx={{
-                                        fontWeight: 600,
-                                        color: colors.light.heading,
-                                        paddingLeft: '2vw',
-                                        paddingTop: '1vh',
-                                      }}
-                                    >
-                                      {' '}
-                                      {roster[0].name}{' '}
-                                    </Typography>
-
-                                    <Tooltip title="Create Shift">
-                                      <IconButton
-                                        onClick={() => {
-                                          setShiftRoster(Number(roster[0].id));
-                                          openShift(true);
-                                        }}
-                                      >
-                                        <EventAvailable />
-                                      </IconButton>
-                                    </Tooltip>
-                                  </Box>
-
-                                  {roster[0].shifts.map((shift: DraftShift) => (
                                     <Box
                                       sx={{
-                                        backgroundColor:
-                                          colors.shift.assigned.bg,
-                                        border: '1px solid',
-                                        borderColor:
-                                          colors.shift.assigned.border,
-                                        borderRadius: 1,
-                                        cursor: 'pointer',
                                         display: 'flex',
                                         justifyContent: 'space-between',
-                                        alignItems: 'center',
-                                        minHeight: '3vh',
                                       }}
                                     >
-                                      <Box
+                                      <Typography
+                                        variant="h5"
                                         sx={{
-                                          display: 'flex',
-                                          gap: 3,
-                                          alignItems: 'center',
+                                          fontWeight: 600,
+                                          color: colors.light.heading,
+                                          paddingLeft: '2vw',
+                                          paddingTop: '1vh',
                                         }}
                                       >
-                                        <Chip
-                                          label={
-                                            shift.role === Role.TeamLeader
-                                              ? 'TL'
-                                              : 'TM'
-                                          }
-                                          size="small"
-                                          sx={{
-                                            color: colors.light.heading,
-                                            fontWeight: 600,
-                                          }}
-                                        />
-                                        <Typography
-                                          sx={{
-                                            fontWeight: 600,
-                                            color: colors.light.heading,
+                                        {' '}
+                                        {roster[0].name}{' '}
+                                      </Typography>
+
+                                      <Tooltip title="Create Shift">
+                                        <IconButton
+                                          onClick={() => {
+                                            setShiftRoster(
+                                              Number(roster[0].id),
+                                            );
+                                            openShift(true);
                                           }}
                                         >
-                                          {shift.time_start} - {shift.time_end}
-                                        </Typography>
-                                      </Box>
+                                          <EventAvailable />
+                                        </IconButton>
+                                      </Tooltip>
                                     </Box>
-                                  ))}
-                                </Box>
-                              ))}
+
+                                    {roster[0].shifts.map(
+                                      (shift: DraftShift) => (
+                                        <Box
+                                          sx={{
+                                            backgroundColor:
+                                              colors.shift.assigned.bg,
+                                            border: '1px solid',
+                                            borderColor:
+                                              colors.shift.assigned.border,
+                                            borderRadius: 1,
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center',
+                                            minHeight: '3vh',
+                                          }}
+                                        >
+                                          <Box
+                                            sx={{
+                                              display: 'flex',
+                                              gap: 3,
+                                              alignItems: 'center',
+                                            }}
+                                          >
+                                            <Chip
+                                              label={
+                                                shift.role === Role.TeamLeader
+                                                  ? 'TL'
+                                                  : 'TM'
+                                              }
+                                              size="small"
+                                              sx={{
+                                                color: colors.light.heading,
+                                                fontWeight: 600,
+                                              }}
+                                            />
+                                            <Typography
+                                              sx={{
+                                                fontWeight: 600,
+                                                color: colors.light.heading,
+                                              }}
+                                            >
+                                              {shift.time_start} -{' '}
+                                              {shift.time_end}
+                                            </Typography>
+                                          </Box>
+                                        </Box>
+                                      ),
+                                    )}
+                                  </Box>
+                                ),
+                              )}
                             </Box>
 
                             <Dialog
@@ -1165,7 +1209,9 @@ export default function ShiftTemplate() {
                     No Archived Templates{' '}
                   </Typography>
                 ) : (
-                  archivedTemplates.map((template, _) => <Box> HELLO </Box>)
+                  archivedTemplates.map((template) => (
+                    <Box key={template.id}> HELLO </Box>
+                  ))
                 )}
               </Box>
             </Box>
