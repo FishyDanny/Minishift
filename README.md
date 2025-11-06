@@ -449,116 +449,118 @@ Shiftopia/
 
 ### Authentication Routes (`/auth`)
 
-| Method | Endpoint | Auth Required | Role Required | Description |
-|--------|----------|---------------|---------------|-------------|
-| POST | `/auth/register` | No | - | Register new user with invite code |
-| POST | `/auth/login` | No | - | Login with email and password |
-| POST | `/auth/generate-code` | Yes | Admin | Generate invite code for new users |
-| GET | `/auth/profile/:userId?` | Yes | - | Get user profile by ID or current user |
-| POST | `/auth/profile` | Yes | - | Get user profile (POST variant) |
-| GET | `/auth/getAssignableUsers` | Yes | - | Get list of users that can be assigned shifts |
+| Method | Endpoint                   | Auth Required | Role Required | Description                                   |
+| ------ | -------------------------- | ------------- | ------------- | --------------------------------------------- |
+| POST   | `/auth/register`           | No            | -             | Register new user with invite code            |
+| POST   | `/auth/login`              | No            | -             | Login with email and password                 |
+| POST   | `/auth/generate-code`      | Yes           | Admin         | Generate invite code for new users            |
+| GET    | `/auth/profile/:userId?`   | Yes           | -             | Get user profile by ID or current user        |
+| POST   | `/auth/profile`            | Yes           | -             | Get user profile (POST variant)               |
+| GET    | `/auth/getAssignableUsers` | Yes           | -             | Get list of users that can be assigned shifts |
 
 ### Shift Routes (`/shifts`)
 
-| Method | Endpoint | Auth Required | Role Required | Description |
-|--------|----------|---------------|---------------|-------------|
-| GET | `/shifts/my-shifts` | Yes | - | Get current user's shifts |
-| GET | `/shifts/department` | Yes | Manager, Admin | Get all shifts in department |
-| GET | `/shifts/search` | Yes | Manager, Admin | Search shifts by employee name |
-| GET | `/shifts/employee/:employee_id` | Yes | Manager, Admin | Get shifts for specific employee |
-| GET | `/shifts/shift-id/:shift_id` | Yes | - | Get shift by ID |
-| GET | `/shifts/unassigned` | Yes | - | Get unassigned shifts for month |
-| POST | `/shifts/create` | Yes | Manager, Admin | Create new shift |
-| POST | `/shifts/createShiftNoRoster` | Yes | Manager, Admin | Create shift without roster |
-| PATCH | `/shifts/assignShift` | Yes | Manager, Admin | Assign shift to employee |
-| PATCH | `/shifts/bulk-assign` | Yes | Manager, Admin | Bulk assign multiple shifts |
-| PATCH | `/shifts/patchRosterToShifts` | Yes | Manager, Admin | Update roster for shifts |
+| Method | Endpoint                        | Auth Required | Role Required  | Description                      |
+| ------ | ------------------------------- | ------------- | -------------- | -------------------------------- |
+| GET    | `/shifts/my-shifts`             | Yes           | -              | Get current user's shifts        |
+| GET    | `/shifts/department`            | Yes           | Manager, Admin | Get all shifts in department     |
+| GET    | `/shifts/search`                | Yes           | Manager, Admin | Search shifts by employee name   |
+| GET    | `/shifts/employee/:employee_id` | Yes           | Manager, Admin | Get shifts for specific employee |
+| GET    | `/shifts/shift-id/:shift_id`    | Yes           | -              | Get shift by ID                  |
+| GET    | `/shifts/unassigned`            | Yes           | -              | Get unassigned shifts for month  |
+| POST   | `/shifts/create`                | Yes           | Manager, Admin | Create new shift                 |
+| POST   | `/shifts/createShiftNoRoster`   | Yes           | Manager, Admin | Create shift without roster      |
+| PATCH  | `/shifts/assignShift`           | Yes           | Manager, Admin | Assign shift to employee         |
+| PATCH  | `/shifts/bulk-assign`           | Yes           | Manager, Admin | Bulk assign multiple shifts      |
+| PATCH  | `/shifts/patchRosterToShifts`   | Yes           | Manager, Admin | Update roster for shifts         |
 
 ### Shift Trading Routes (`/shifts`)
 
-| Method | Endpoint | Auth Required | Role Required | Description |
-|--------|----------|---------------|---------------|-------------|
-| POST | `/shifts/post-shift` | Yes | - | Post shift for trade |
-| GET | `/shifts/my-posted-shifts` | Yes | - | Get user's posted shifts |
-| GET | `/shifts/available-shifts` | Yes | - | Get available shifts for trading |
-| POST | `/shifts/offer-trade` | Yes | - | Create trade offer for posted shift |
-| GET | `/shifts/my-outgoing-trades` | Yes | - | Get user's outgoing trade offers |
-| DELETE | `/shifts/cancel-post` | Yes | - | Cancel posted shift |
-| POST | `/shifts/owner-respond-offer` | Yes | - | Shift owner accepts/rejects trade offer |
-| POST | `/shifts/manager-action` | Yes | Manager, Admin | Manager approves/rejects trade |
-| GET | `/shifts/trade-requests` | Yes | Manager, Admin | Get all trade requests for company |
+| Method | Endpoint                      | Auth Required | Role Required  | Description                             |
+| ------ | ----------------------------- | ------------- | -------------- | --------------------------------------- |
+| POST   | `/shifts/post-shift`          | Yes           | -              | Post shift for trade                    |
+| GET    | `/shifts/my-posted-shifts`    | Yes           | -              | Get user's posted shifts                |
+| GET    | `/shifts/available-shifts`    | Yes           | -              | Get available shifts for trading        |
+| POST   | `/shifts/offer-trade`         | Yes           | -              | Create trade offer for posted shift     |
+| GET    | `/shifts/my-outgoing-trades`  | Yes           | -              | Get user's outgoing trade offers        |
+| DELETE | `/shifts/cancel-post`         | Yes           | -              | Cancel posted shift                     |
+| POST   | `/shifts/owner-respond-offer` | Yes           | -              | Shift owner accepts/rejects trade offer |
+| POST   | `/shifts/manager-action`      | Yes           | Manager, Admin | Manager approves/rejects trade          |
+| GET    | `/shifts/trade-requests`      | Yes           | Manager, Admin | Get all trade requests for company      |
 
 ### Bid Routes (`/bids`)
 
-| Method | Endpoint | Auth Required | Role Required | Description |
-|--------|----------|---------------|---------------|-------------|
-| GET | `/bids/available` | Yes | - | Get available shifts for bidding |
-| GET | `/bids/mine` | Yes | - | Get user's active bids |
-| GET | `/bids/shift/:shiftId/bidders` | Yes | - | Get all bidders for a shift |
-| POST | `/bids/` | Yes | - | Place bid on shift |
-| POST | `/bids/bulk` | Yes | - | Place bids on multiple shifts |
-| DELETE | `/bids/:shiftId` | Yes | - | Delete bid for shift |
+| Method | Endpoint                       | Auth Required | Role Required | Description                      |
+| ------ | ------------------------------ | ------------- | ------------- | -------------------------------- |
+| GET    | `/bids/available`              | Yes           | -             | Get available shifts for bidding |
+| GET    | `/bids/mine`                   | Yes           | -             | Get user's active bids           |
+| GET    | `/bids/shift/:shiftId/bidders` | Yes           | -             | Get all bidders for a shift      |
+| POST   | `/bids/`                       | Yes           | -             | Place bid on shift               |
+| POST   | `/bids/bulk`                   | Yes           | -             | Place bids on multiple shifts    |
+| DELETE | `/bids/:shiftId`               | Yes           | -             | Delete bid for shift             |
 
 ### Roster Routes (`/rosters`)
 
-| Method | Endpoint | Auth Required | Role Required | Description |
-|--------|----------|---------------|---------------|-------------|
-| GET | `/rosters/my-roster` | Yes | Manager, Admin | Get user's roster |
-| POST | `/rosters/my-roster` | Yes | Manager, Admin | Create new roster |
-| PATCH | `/rosters/my-roster` | Yes | Manager, Admin | Update roster |
+| Method | Endpoint             | Auth Required | Role Required  | Description       |
+| ------ | -------------------- | ------------- | -------------- | ----------------- |
+| GET    | `/rosters/my-roster` | Yes           | Manager, Admin | Get user's roster |
+| POST   | `/rosters/my-roster` | Yes           | Manager, Admin | Create new roster |
+| PATCH  | `/rosters/my-roster` | Yes           | Manager, Admin | Update roster     |
 
 ### Availability Routes (`/availabilities`)
 
-| Method | Endpoint | Auth Required | Role Required | Description |
-|--------|----------|---------------|---------------|-------------|
-| GET | `/availabilities/month` | Yes | - | Get availabilities for specific month |
-| GET | `/availabilities/` | Yes | - | Get all user availabilities |
-| POST | `/availabilities/` | Yes | - | Create new availability |
-| PATCH | `/availabilities/:id` | Yes | - | Update availability |
-| DELETE | `/availabilities/` | Yes | - | Delete availability |
+| Method | Endpoint                | Auth Required | Role Required | Description                           |
+| ------ | ----------------------- | ------------- | ------------- | ------------------------------------- |
+| GET    | `/availabilities/month` | Yes           | -             | Get availabilities for specific month |
+| GET    | `/availabilities/`      | Yes           | -             | Get all user availabilities           |
+| POST   | `/availabilities/`      | Yes           | -             | Create new availability               |
+| PATCH  | `/availabilities/:id`   | Yes           | -             | Update availability                   |
+| DELETE | `/availabilities/`      | Yes           | -             | Delete availability                   |
 
 ### User Management Routes (`/users`)
 
-| Method | Endpoint | Auth Required | Role Required | Description |
-|--------|----------|---------------|---------------|-------------|
-| GET | `/users/get-employees` | Yes | Admin, Manager | Get all employees in company |
-| PATCH | `/users/:id/change-role` | Yes | Admin | Change user's role |
+| Method | Endpoint                 | Auth Required | Role Required  | Description                  |
+| ------ | ------------------------ | ------------- | -------------- | ---------------------------- |
+| GET    | `/users/get-employees`   | Yes           | Admin, Manager | Get all employees in company |
+| PATCH  | `/users/:id/change-role` | Yes           | Admin          | Change user's role           |
 
 ### Template Routes (`/templates`)
 
-| Method | Endpoint | Auth Required | Role Required | Description |
-|--------|----------|---------------|---------------|-------------|
-| GET | `/templates/get-from-status` | Yes | Manager, Admin | Get templates by status |
-| GET | `/templates/get-roster` | Yes | Manager, Admin | Get roster template |
-| GET | `/templates/get-shift` | Yes | Manager, Admin | Get shift template |
-| GET | `/templates/get-template` | Yes | Manager, Admin | Get template details |
-| POST | `/templates/make-shift` | Yes | Manager, Admin | Create shift template |
-| POST | `/templates/make-roster` | Yes | Manager, Admin | Create roster template |
-| POST | `/templates/make-template` | Yes | Manager, Admin | Create new template |
-| PATCH | `/templates/patch-roster` | Yes | Manager, Admin | Update roster template |
-| PATCH | `/templates/patch-shift` | Yes | Manager, Admin | Update shift template |
-| PATCH | `/templates/publish-draft` | Yes | Manager, Admin | Publish draft template |
+| Method | Endpoint                     | Auth Required | Role Required  | Description             |
+| ------ | ---------------------------- | ------------- | -------------- | ----------------------- |
+| GET    | `/templates/get-from-status` | Yes           | Manager, Admin | Get templates by status |
+| GET    | `/templates/get-roster`      | Yes           | Manager, Admin | Get roster template     |
+| GET    | `/templates/get-shift`       | Yes           | Manager, Admin | Get shift template      |
+| GET    | `/templates/get-template`    | Yes           | Manager, Admin | Get template details    |
+| POST   | `/templates/make-shift`      | Yes           | Manager, Admin | Create shift template   |
+| POST   | `/templates/make-roster`     | Yes           | Manager, Admin | Create roster template  |
+| POST   | `/templates/make-template`   | Yes           | Manager, Admin | Create new template     |
+| PATCH  | `/templates/patch-roster`    | Yes           | Manager, Admin | Update roster template  |
+| PATCH  | `/templates/patch-shift`     | Yes           | Manager, Admin | Update shift template   |
+| PATCH  | `/templates/publish-draft`   | Yes           | Manager, Admin | Publish draft template  |
 
 ### Scheduler Routes (`/scheduler`)
 
-| Method | Endpoint | Auth Required | Role Required | Description |
-|--------|----------|---------------|---------------|-------------|
-| POST | `/scheduler/generate-schedule` | Yes | Manager, Admin | Generate schedule using auto-scheduler |
+| Method | Endpoint                       | Auth Required | Role Required  | Description                            |
+| ------ | ------------------------------ | ------------- | -------------- | -------------------------------------- |
+| POST   | `/scheduler/generate-schedule` | Yes           | Manager, Admin | Generate schedule using auto-scheduler |
 
 ### Python Scheduler API (Port 3081)
 
-| Method | Endpoint | Auth Required | Description |
-|--------|----------|---------------|-------------|
-| POST | `/generate-schedule` | No | Generate optimal shift schedule with OR-Tools |
+| Method | Endpoint             | Auth Required | Description                                   |
+| ------ | -------------------- | ------------- | --------------------------------------------- |
+| POST   | `/generate-schedule` | No            | Generate optimal shift schedule with OR-Tools |
 
 ### Common Request/Response Formats
 
 #### Authentication Header
+
 ```
 Authorization: Bearer <JWT_TOKEN>
 ```
 
 #### Common Response Format
+
 ```json
 {
   "success": true,
@@ -568,6 +570,7 @@ Authorization: Bearer <JWT_TOKEN>
 ```
 
 #### Error Response Format
+
 ```json
 {
   "success": false,
