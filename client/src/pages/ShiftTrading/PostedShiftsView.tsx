@@ -25,7 +25,7 @@ interface PostedShiftsViewProps {
   myPostedShifts: MyPostedShift[];
   loadingInitial: boolean;
   onShiftsUpdate: () => void;
-  onSuccessMessage: (message: string) => void;
+  onSuccessMessage: (_message: string) => void;
 }
 
 export default function PostedShiftsView({
