@@ -31,7 +31,7 @@ class ShiftAutoScheduler:
     
     # Role hierarchy mapping (lower number = lower privilege)
     ROLE_HIERARCHY = {
-        "team_member": 1,
+        "employee": 1,
         "team_leader": 2,
         "manager": 3,
         "admin": 4,  # Admin excluded from scheduling
@@ -97,7 +97,7 @@ class ShiftAutoScheduler:
         Admin role is excluded from being assigned to shifts.
         
         Args:
-            employee_role: Role of the employee (e.g., 'team_member', 'team_leader', 'manager', 'admin')
+            employee_role: Role of the employee (e.g., 'employee', 'team_leader', 'manager', 'admin')
             shift_role: Required role for the shift
         
         Returns:
@@ -126,9 +126,6 @@ class ShiftAutoScheduler:
         
         # Parse datetime strings and apply timezone offset
         for s in shifts:
-            original_start = s["start"]
-            original_end = s["end"]
-            
             if isinstance(s["start"], str):
                 s["start"] = datetime.fromisoformat(s["start"].replace('Z', '+00:00'))
             if isinstance(s["end"], str):
@@ -186,12 +183,12 @@ class ShiftAutoScheduler:
         assign = {}
         for w in range(num_workers):
             employee_id = employee_ids[w]
-            employee_role = employee_roles.get(employee_id, "team_member")
+            employee_role = employee_roles.get(employee_id, "employee")
             
             for s in range(num_shifts):
                 shift_start = shifts[s]["start"]
                 shift_end = shifts[s]["end"]
-                shift_role = shifts[s].get("role_tag", "team_member")
+                shift_role = shifts[s].get("role_tag", "employee")
                 
                 # Check if worker is available for this shift
                 available = any(
@@ -361,7 +358,7 @@ class ShiftAutoScheduler:
             employee_ids,
             employee_roles
         )
-                
+                        
         solver = cp_model.CpSolver()
         solver.parameters.max_time_in_seconds = max_solve_time_seconds
         status = solver.Solve(self.model)
@@ -436,7 +433,7 @@ class ShiftAutoScheduler:
                     "shift_id": shift["id"],
                     "start": shift["start"].isoformat(),
                     "end": shift["end"].isoformat(),
-                    "role_tag": shift.get("role_tag", "team_member"),
+                    "role_tag": shift.get("role_tag", "employee"),
                 })
         
         # Calculate worker statistics (use employee IDs)
