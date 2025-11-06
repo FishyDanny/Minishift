@@ -62,8 +62,6 @@ export default function ShiftTemplate() {
   const [templateName, setTemplateName] = useState('');
   const [shiftStart, setShiftStart] = useState('');
   const [shiftEnd, setShiftEnd] = useState('');
-  const [shiftArray] = useState<number[]>([]);
-  const [rosterArray] = useState<number[]>([]);
   const [reload, setReload] = useState(false);
   const [msg, setMsg] = useState<{
     type: 'success' | 'error';
@@ -280,11 +278,17 @@ export default function ShiftTemplate() {
     e.preventDefault();
 
     try {
+      // Create fresh arrays for each template (fix concatenation bug)
+      const rosterArray: number[] = [];
+
       for (const rosters of currentTemplate?.roster ?? []) {
+        // Create a fresh array for each roster's shifts (fix roster concatenation bug)
+        const shiftArray: number[] = [];
+
         for (const shifts of rosters.shifts ?? []) {
           const tempShift: DraftShift = {
-            time_start: shiftStart,
-            time_end: shiftEnd,
+            time_start: shifts.time_start,
+            time_end: shifts.time_end,
             role: shifts.role,
           };
 
@@ -667,7 +671,7 @@ export default function ShiftTemplate() {
                               )}
 
                               <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                                {template.name};
+                                {template.name}
                               </Typography>
 
                               <IconButton
@@ -880,7 +884,7 @@ export default function ShiftTemplate() {
                               )}
 
                               <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                                {template.name};
+                                {template.name}
                               </Typography>
 
                               <IconButton
