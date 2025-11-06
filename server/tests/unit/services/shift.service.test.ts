@@ -15,7 +15,7 @@ describe('ShiftService', () => {
     id: '1',
     time_start: '2023-12-01T09:00:00Z',
     time_end: '2023-12-01T17:00:00Z',
-    role_tag: Role.TeamMember,
+    role_tag: Role.Employee,
     employee_id: 'test-employee',
     company_id: 'test-company',
     created_by: 'test-user',
@@ -28,7 +28,7 @@ describe('ShiftService', () => {
     it('should create a regular day shift', async () => {
       const startDate = new Date('2023-12-01T09:00:00');
       const endDate = new Date('2023-12-01T17:00:00');
-      const role = Role.TeamMember;
+      const role = Role.Employee;
       const rosterId = 1;
       const userId = 'user123';
       const companyId = 'company123';
@@ -58,7 +58,7 @@ describe('ShiftService', () => {
     it('should correctly identify and create overnight shift', async () => {
       const startDate = new Date('2023-12-01T22:00:00');
       const endDate = new Date('2023-12-02T06:00:00');
-      const role = Role.TeamMember;
+      const role = Role.Employee;
       const rosterId = 1;
       const userId = 'user123';
       const companyId = 'company123';
@@ -96,7 +96,7 @@ describe('ShiftService', () => {
         ShiftService.createShift(
           startDate,
           endDate,
-          Role.TeamMember,
+          Role.Employee,
           1,
           'user123',
           'company123',

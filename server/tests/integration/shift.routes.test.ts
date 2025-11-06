@@ -65,7 +65,7 @@ describe('Shift Routes Integration Tests', () => {
     resetMockData();
     testUser = createTestUser({
       id: 'test-user-123',
-      role: Role.TeamMember,
+      role: Role.Employee,
       company_id: 'test-company-123',
     });
     managerUser = createTestUser({
@@ -164,7 +164,7 @@ describe('Shift Routes Integration Tests', () => {
       const newShift = {
         start_time: '2025-11-01T09:00:00Z',
         end_time: '2025-11-01T17:00:00Z',
-        role: Role.TeamMember,
+        role: Role.Employee,
         rosterId: 1,
         creatorId: testUser.id,
         companyId: testUser.company_id,
@@ -182,7 +182,7 @@ describe('Shift Routes Integration Tests', () => {
       const invalidShift = {
         start_time: '2025-11-01T17:00:00Z',
         end_time: '2025-11-01T09:00:00Z',
-        role: Role.TeamMember,
+        role: Role.Employee,
         rosterId: 1,
         creatorId: managerUser.id,
         companyId: managerUser.company_id,

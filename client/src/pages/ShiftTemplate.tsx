@@ -58,7 +58,7 @@ export default function ShiftTemplate() {
   const [createShift, openShift] = useState(false);
   const [rosterName, updateRosterName] = useState('');
   const [shiftsRoster, setShiftRoster] = useState(0);
-  const [role, setRole] = useState(Role.TeamMember);
+  const [role, setRole] = useState(Role.Employee);
   const [templateName, setTemplateName] = useState('');
   const [shiftStart, setShiftStart] = useState('');
   const [shiftEnd, setShiftEnd] = useState('');
@@ -1110,7 +1110,7 @@ export default function ShiftTemplate() {
                                       <MenuItem value={Role.TeamLeader}>
                                         Team Leader
                                       </MenuItem>
-                                      <MenuItem value={Role.TeamMember}>
+                                      <MenuItem value={Role.Employee}>
                                         Team Member
                                       </MenuItem>
                                     </Select>
@@ -1504,7 +1504,7 @@ export default function ShiftTemplate() {
                         onChange={(e) => setRole(e.target.value as Role)}
                       >
                         <MenuItem value={Role.TeamLeader}>Team Leader</MenuItem>
-                        <MenuItem value={Role.TeamMember}>Team Member</MenuItem>
+                        <MenuItem value={Role.Employee}>Team Member</MenuItem>
                       </Select>
                     </FormControl>
                     <Button
