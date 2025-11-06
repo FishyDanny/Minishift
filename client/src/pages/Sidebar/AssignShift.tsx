@@ -71,7 +71,7 @@ export default function RosterScheduler() {
   const [shiftStart, setShiftStart] = useState('');
   const [shiftEnd, setShiftEnd] = useState('');
   const [shiftRoster, setShiftRoster] = useState(-1);
-  const [role, setRole] = useState(Role.TeamMember);
+  const [role, setRole] = useState(Role.Employee);
   const [options, setOptions] = useState<Option[]>([]);
   const [bidders, setBidders] = useState<Set<string>>(new Set());
   const [assignWorker, setWorker] = useState('');
@@ -1161,7 +1161,7 @@ export default function RosterScheduler() {
                 onChange={(e) => setRole(e.target.value as Role)}
               >
                 <MenuItem value={Role.TeamLeader}>Team Leader</MenuItem>
-                <MenuItem value={Role.TeamMember}>Team Member</MenuItem>
+                <MenuItem value={Role.Employee}>Team Member</MenuItem>
               </Select>
             </FormControl>
             <Button

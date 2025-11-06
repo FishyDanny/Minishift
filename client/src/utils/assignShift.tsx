@@ -42,6 +42,6 @@ export interface TemporaryTemplate {
 /* eslint-disable no-unused-vars */
 export enum Role {
   TeamLeader = 'team_leader',
-  TeamMember = 'employee',
+  Employee = 'employee',
 }
 /* eslint-enable no-unused-vars */

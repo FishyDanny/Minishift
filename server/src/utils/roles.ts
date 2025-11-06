@@ -7,7 +7,7 @@ import { Role } from '../../../shared/types/user.types';
  * employee -> team_leader -> manager -> admin
  */
 const ROLE_HIERARCHY = [
-  Role.TeamMember,
+  Role.Employee,
   Role.TeamLeader,
   Role.Manager,
   Role.Admin,
