@@ -12,7 +12,7 @@ export const createTestUser = (overrides: Partial<Employee> = {}): Employee => {
     first_name: 'Test',
     last_name: 'User',
     email: `test-${timestamp}@example.com`,
-    role: Role.TeamMember,
+    role: Role.Employee,
     employment_type: 'full-time',
     company_id: 'test-company-123',
     created_at: new Date().toISOString(),
@@ -28,7 +28,7 @@ export const createTestShift = (overrides: Partial<Shift> = {}): Shift => {
     id: numericId.toString(), // Store as string but starts as number
     time_start: new Date('2025-11-01T09:00:00Z').toISOString(),
     time_end: new Date('2025-11-01T17:00:00Z').toISOString(),
-    role_tag: Role.TeamMember,
+    role_tag: Role.Employee,
     employee_id: 'test-user-123',
     company_id: 'test-company-123',
     status: 'scheduled',

@@ -28,7 +28,7 @@ export function seedMockData(): void {
     first_name: 'Test',
     last_name: 'User',
     email: 'test@example.com',
-    role: Role.TeamMember,
+    role: Role.Employee,
     employment_type: 'full-time',
     company_id: 'test-company-123',
     created_at: new Date().toISOString(),

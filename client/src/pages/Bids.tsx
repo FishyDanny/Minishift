@@ -34,7 +34,6 @@ import LocationOn from '@mui/icons-material/LocationOn';
 import Work from '@mui/icons-material/Work';
 import Cancel from '@mui/icons-material/Cancel';
 import { BACKEND_URL } from '../config';
-import { getUser } from '../utils/sessionUtils';
 
 function formatDate(ts?: string | null) {
   if (!ts) return '-';
@@ -135,7 +134,7 @@ function ShiftPill({
   statusChip?: React.ReactNode;
   showCheckbox?: boolean;
   isSelected?: boolean;
-  onSelect?: (id: number, checked: boolean) => void;
+  onSelect?: (_id: number, _checked: boolean) => void;
   onDetailsClick?: () => void;
 }) {
   return (
@@ -483,7 +482,6 @@ export default function Bids() {
     AvailableItem | MyBidItem | null
   >(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-  const user = getUser();
 
   const load = async (which: 'available' | 'mine') => {
     try {
@@ -496,8 +494,12 @@ export default function Bids() {
         const res = await axios.get(`${BACKEND_URL}/bids/mine`);
         setMine(res.data?.data || []);
       }
-    } catch (e: any) {
-      setError(e?.response?.data?.error || e?.message || 'Failed to load');
+    } catch (e: unknown) {
+      const err = e as {
+        response?: { data?: { error?: string } };
+        message?: string;
+      };
+      setError(err?.response?.data?.error || err?.message || 'Failed to load');
     } finally {
       setLoading(false);
     }
@@ -516,8 +518,12 @@ export default function Bids() {
       setLoading(true);
       await axios.post(`${BACKEND_URL}/bids`, { shiftId });
       await Promise.all([load('available'), load('mine')]);
-    } catch (e: any) {
-      setError(e?.response?.data?.error || e?.message || 'Failed to bid');
+    } catch (e: unknown) {
+      const err = e as {
+        response?: { data?: { error?: string } };
+        message?: string;
+      };
+      setError(err?.response?.data?.error || err?.message || 'Failed to bid');
     } finally {
       setLoading(false);
     }
@@ -540,9 +546,15 @@ export default function Bids() {
       await Promise.all([load('available'), load('mine')]);
       setSelectedShifts(new Set());
       setBulkMode(false);
-    } catch (e: any) {
+    } catch (e: unknown) {
+      const err = e as {
+        response?: { data?: { error?: string } };
+        message?: string;
+      };
       setError(
-        e?.response?.data?.error || e?.message || 'Failed to place bulk bids',
+        err?.response?.data?.error ||
+          err?.message ||
+          'Failed to place bulk bids',
       );
     } finally {
       setLoading(false);
@@ -554,8 +566,14 @@ export default function Bids() {
       setLoading(true);
       await axios.delete(`${BACKEND_URL}/bids/${shiftId}`);
       await Promise.all([load('available'), load('mine')]);
-    } catch (e: any) {
-      setError(e?.response?.data?.error || e?.message || 'Failed to withdraw');
+    } catch (e: unknown) {
+      const err = e as {
+        response?: { data?: { error?: string } };
+        message?: string;
+      };
+      setError(
+        err?.response?.data?.error || err?.message || 'Failed to withdraw',
+      );
     } finally {
       setLoading(false);
     }
@@ -599,9 +617,13 @@ export default function Bids() {
       await Promise.all([load('available'), load('mine')]);
       setSelectedMyBids(new Set());
       setBulkWithdrawMode(false);
-    } catch (e: any) {
+    } catch (e: unknown) {
+      const err = e as {
+        response?: { data?: { error?: string } };
+        message?: string;
+      };
       setError(
-        e?.response?.data?.error || e?.message || 'Failed to withdraw bids',
+        err?.response?.data?.error || err?.message || 'Failed to withdraw bids',
       );
     } finally {
       setLoading(false);

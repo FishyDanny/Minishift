@@ -71,7 +71,7 @@ export default function RosterScheduler() {
   const [shiftStart, setShiftStart] = useState('');
   const [shiftEnd, setShiftEnd] = useState('');
   const [shiftRoster, setShiftRoster] = useState(-1);
-  const [role, setRole] = useState(Role.TeamMember);
+  const [role, setRole] = useState(Role.Employee);
   const [options, setOptions] = useState<Option[]>([]);
   const [bidders, setBidders] = useState<Set<string>>(new Set());
   const [assignWorker, setWorker] = useState('');
@@ -180,7 +180,9 @@ export default function RosterScheduler() {
     setExpandedDates(newExpanded);
   };
 
-  const fetchRostersForDate = async (date: string) => {
+  const fetchRostersForDate = async (
+    date: string,
+  ): Promise<Roster[] | undefined> => {
     if (!user) return;
 
     try {
@@ -441,31 +443,38 @@ export default function RosterScheduler() {
 
         return Promise.all(
           // MAP IS OF EVERY SINGLE ROSTER.
-          rosterArray.map(async (roster: any) => {
-            const parsedShifts = JSON.parse(roster.shifts || '[]');
-            const shifts = await Promise.all(
-              parsedShifts.map(async (id: number) => {
-                const shiftRes = await axios.get(
-                  `${BACKEND_URL}/templates/get-shift`,
-                  { params: { id }, headers: { 'x-employee-id': user?.id } },
-                );
-                const shift = shiftRes.data.data[0];
+          rosterArray.map(
+            async (roster: {
+              id: number;
+              shifts?: string;
+              date: string;
+              roster_name: string;
+            }) => {
+              const parsedShifts = JSON.parse(roster.shifts || '[]');
+              const shifts = await Promise.all(
+                parsedShifts.map(async (id: number) => {
+                  const shiftRes = await axios.get(
+                    `${BACKEND_URL}/templates/get-shift`,
+                    { params: { id }, headers: { 'x-employee-id': user?.id } },
+                  );
+                  const shift = shiftRes.data.data[0];
 
-                return {
-                  id: shift.id,
-                  time_start: shift.time_start,
-                  time_end: shift.time_stop,
-                  role: shift.role,
-                };
-              }),
-            );
+                  return {
+                    id: shift.id,
+                    time_start: shift.time_start,
+                    time_end: shift.time_stop,
+                    role: shift.role,
+                  };
+                }),
+              );
 
-            return {
-              id: roster.id,
-              name: roster.roster_name,
-              shifts,
-            };
-          }),
+              return {
+                id: roster.id,
+                name: roster.roster_name,
+                shifts,
+              };
+            },
+          ),
         );
       }),
     );
@@ -509,7 +518,7 @@ export default function RosterScheduler() {
                 { headers: { 'x-employee-id': user?.id } },
               );
               return shiftTemp.data.data.id;
-            } catch (error) {
+            } catch {
               setMsg({ type: 'error', text: 'Shift can not be created' });
               return;
             }
@@ -571,7 +580,7 @@ export default function RosterScheduler() {
           );
           const ids: string[] = resp.data?.data || [];
           setBidders(new Set(ids.map(String)));
-        } catch (e) {
+        } catch {
           // non-fatal: if bidders fail to load, just don't show badges
           setBidders(new Set());
         }
@@ -1161,7 +1170,7 @@ export default function RosterScheduler() {
                 onChange={(e) => setRole(e.target.value as Role)}
               >
                 <MenuItem value={Role.TeamLeader}>Team Leader</MenuItem>
-                <MenuItem value={Role.TeamMember}>Team Member</MenuItem>
+                <MenuItem value={Role.Employee}>Team Member</MenuItem>
               </Select>
             </FormControl>
             <Button

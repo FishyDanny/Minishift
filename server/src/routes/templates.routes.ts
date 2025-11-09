@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.middleware';
+import { requireRole } from '../middleware/rbac.middleware';
+import { Role } from '../../../shared/types/user.types';
 import {
   getTemplateFromStatus,
   postShiftTemplate,
@@ -15,15 +17,65 @@ import {
 
 const router = Router();
 
-router.get('/get-from-status', requireAuth, getTemplateFromStatus);
-router.post('/make-shift', requireAuth, postShiftTemplate);
-router.post('/make-roster', requireAuth, postRosterTemplate);
-router.post('/make-template', requireAuth, postTemplate);
-router.get('/get-roster', requireAuth, getRoster);
-router.get('/get-shift', requireAuth, getShift);
-router.get('/get-template', requireAuth, getTemplate);
-router.patch('/patch-roster', requireAuth, patchRoster);
-router.patch('/patch-shift', requireAuth, patchShift);
-router.patch('/publish-draft', requireAuth, publishDraft);
+router.get(
+  '/get-from-status',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  getTemplateFromStatus,
+);
+router.post(
+  '/make-shift',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  postShiftTemplate,
+);
+router.post(
+  '/make-roster',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  postRosterTemplate,
+);
+router.post(
+  '/make-template',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  postTemplate,
+);
+router.get(
+  '/get-roster',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  getRoster,
+);
+router.get(
+  '/get-shift',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  getShift,
+);
+router.get(
+  '/get-template',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  getTemplate,
+);
+router.patch(
+  '/patch-roster',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  patchRoster,
+);
+router.patch(
+  '/patch-shift',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  patchShift,
+);
+router.patch(
+  '/publish-draft',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  publishDraft,
+);
 
 export default router;

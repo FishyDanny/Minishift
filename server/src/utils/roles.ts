@@ -7,7 +7,7 @@ import { Role } from '../../../shared/types/user.types';
  * employee -> team_leader -> manager -> admin
  */
 const ROLE_HIERARCHY = [
-  Role.TeamMember,
+  Role.Employee,
   Role.TeamLeader,
   Role.Manager,
   Role.Admin,
@@ -68,6 +68,6 @@ export const getBiddableRoles = (employeeRole: string): string[] => {
     return [];
   }
 
-  // Return all roles from team_member up to and including employee's role
+  // Return all roles from employee up to and including employee's role
   return ROLE_HIERARCHY.slice(0, employeeLevel + 1);
 };
