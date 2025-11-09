@@ -707,7 +707,14 @@ cd client
 npm test
 ```
 
-#### Integration Testing Checklist
+#### Python Autoscheduler Tests
+
+```bash
+cd server/microservices/python-autoscheduler
+python3 test_scheduler.py
+```
+
+#### Testing Checklist
 
 **Authentication & Onboarding:**
 
@@ -732,10 +739,10 @@ npm test
 
 **Auto-Scheduler:**
 
-- [ ] Generates compliant rosters from availabilities
-- [ ] Respects 12h daily, 152h monthly caps
-- [ ] Enforces 10h rest between consecutive day shifts
-- [ ] Prevents overlapping shift assignments
+- [x] Generates compliant rosters from availabilities
+- [x] Respects 12h daily, 152h monthly caps
+- [x] Enforces 10h rest between consecutive day shifts
+- [x] Prevents overlapping shift assignments
 
 **Shift Trading:**
 
