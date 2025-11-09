@@ -223,29 +223,46 @@ Shiftopia/
 │   ├── public/                      # Static assets
 │   ├── src/
 │   │   ├── components/              # Reusable UI components
-│   │   │   ├── CalendarView.tsx
+│   │   │   ├── availabilities/
+│   │   │   │   ├── AvailabilityCard.tsx
+│   │   │   │   └── AvailabilityModal.tsx
+│   │   │   ├── calendar/
+│   │   │   │   ├── CalendarHeader.tsx
+│   │   │   │   └── CalendarView.tsx
 │   │   │   ├── Header.tsx
-│   │   │   └── ShiftCalendar.tsx    # Main calendar component
+│   │   │   └── ShiftCalendar.tsx
 │   │   ├── pages/                   # Page components
+│   │   │   ├── ShiftTrading/        # Shift trading pages
+│   │   │   │   ├── AvailableShiftsView.tsx
+│   │   │   │   ├── ManagerView.tsx
+│   │   │   │   ├── OutgoingTradesView.tsx
+│   │   │   │   ├── PostedShiftsView.tsx
+│   │   │   │   └── ShiftTrading.tsx
+│   │   │   ├── Sidebar/
+│   │   │   │   ├── AssignShift.tsx  # Roster management
+│   │   │   │   └── Availability.tsx # Availability management
+│   │   │   ├── Bids.tsx             # Bidding page
 │   │   │   ├── Dashboard.tsx
 │   │   │   ├── Home.tsx
 │   │   │   ├── Login.tsx
 │   │   │   ├── Register.tsx
+│   │   │   ├── ShiftTemplate.tsx    # Template management
 │   │   │   ├── Staff.tsx
-│   │   │   └── Sidebar/
-│   │   │       ├── AssignShift.tsx  # Roster management
-│   │   │       └── Availability.tsx # Availability management
+│   │   │   └── UserManagement.tsx
 │   │   ├── context/                 # React Context providers
 │   │   │   └── AuthContext.tsx
 │   │   ├── theme/                   # Theme configuration
 │   │   │   ├── colors.ts            # Color palette
 │   │   │   └── theme.ts             # MUI theme
 │   │   ├── utils/                   # Utility functions
+│   │   │   ├── assignShift.tsx
+│   │   │   ├── createTemplate.tsx
 │   │   │   ├── dateUtils.tsx
 │   │   │   └── sessionUtils.tsx
+│   │   ├── App.tsx                  # Main app component
 │   │   ├── config.ts                # App configuration
-│   │   ├── router.tsx               # Route definitions
-│   │   └── App.tsx                  # Frontend
+│   │   ├── index.tsx                # App entry point
+│   │   └── router.tsx               # Route definitions
 │   ├── Dockerfile
 │   ├── package.json
 │   └── tsconfig.json
@@ -260,6 +277,7 @@ Shiftopia/
 │   │   │   ├── roster.controller.ts
 │   │   │   ├── schedule.controller.ts
 │   │   │   ├── shift.controller.ts
+│   │   │   ├── template.controller.ts
 │   │   │   ├── timecard.controller.ts
 │   │   │   ├── trade.controller.ts
 │   │   │   └── users.controller.ts
@@ -272,12 +290,16 @@ Shiftopia/
 │   │   │   ├── reporting.service.ts
 │   │   │   ├── roster.service.ts
 │   │   │   ├── shift.service.ts
+│   │   │   ├── template.service.ts
 │   │   │   ├── timecard.service.ts
 │   │   │   └── user.service.ts
 │   │   ├── data-access/             # Data Access Layer
 │   │   │   ├── auth.repository.ts
-│   │   │   ├── shift.service.ts
-│   │   │   └── roster.service.ts
+│   │   │   ├── availability.repository.ts
+│   │   │   ├── bid.repository.ts
+│   │   │   ├── roster.repository.ts
+│   │   │   ├── shift.repository.ts
+│   │   │   └── template.repository.ts
 │   │   ├── routes/                  # API route definitions
 │   │   │   ├── auth.routes.ts
 │   │   │   ├── availability.routes.ts
@@ -285,22 +307,34 @@ Shiftopia/
 │   │   │   ├── roster.routes.ts
 │   │   │   ├── scheduler.routes.ts
 │   │   │   ├── shift.routes.ts
-│   │   │   └── user.routes.ts
+│   │   │   ├── templates.routes.ts
+│   │   │   ├── user.routes.ts
+│   │   │   └── users.routes.ts
 │   │   ├── middleware/              # Express middleware
 │   │   │   ├── auth.middleware.ts
+│   │   │   ├── error.middleware.ts
 │   │   │   ├── rbac.middleware.ts
 │   │   │   └── validation.middleware.ts
 │   │   ├── utils/                   # Utility functions
+│   │   │   ├── compliance.utils.ts
 │   │   │   ├── database.ts          # Supabase client
-│   │   │   ├── validators.ts
 │   │   │   ├── find.ts
-│   │   │   └── compliance.utils.ts
+│   │   │   ├── logger.ts
+│   │   │   ├── roles.ts
+│   │   │   └── validators.ts
+│   │   ├── types/                   # TypeScript type definitions
+│   │   │   ├── auth-request.ts
+│   │   │   ├── compliance.types.ts
+│   │   │   ├── express.d.ts
+│   │   │   └── express-user-augment.d.ts
+│   │   ├── constants/               # Application constants
+│   │   │   └── compliance.constants.ts
 │   │   └── app.ts                   # Express app entry point
 │   ├── microservices/
 │   │   └── python-autoscheduler/    # Python scheduler microservice
+│   │       ├── main.py              # FastAPI app entry point
 │   │       ├── scheduler.py         # OR-Tools solver logic
 │   │       ├── schedulerAPI.py      # FastAPI routes
-│   │       ├── main.py              # FastAPI app entry point
 │   │       ├── requirements.txt
 │   │       └── Dockerfile
 │   ├── Dockerfile
@@ -309,9 +343,9 @@ Shiftopia/
 │
 ├── shared/                          # Shared TypeScript types
 │   └── types/
+│       ├── index.ts
 │       ├── shift.types.ts
-│       ├── user.types.ts
-│       └── index.ts
+│       └── user.types.ts
 │
 ├── docker-compose.yml               # Docker orchestration
 ├── .env.example                     # Environment template
@@ -405,6 +439,145 @@ Shiftopia/
 - `trades.offered_shift_id` → `shifts.id`
 - `trades.shift_owner_id` → `users.id`
 - `trades.offering_employee_id` → `users.id`
+
+## API Reference
+
+### Base URLs
+
+- **Backend API**: `http://localhost:3080`
+- **Python Scheduler**: `http://localhost:3081`
+
+### Authentication Routes (`/auth`)
+
+| Method | Endpoint                   | Auth Required | Role Required | Description                                   |
+| ------ | -------------------------- | ------------- | ------------- | --------------------------------------------- |
+| POST   | `/auth/register`           | No            | -             | Register new user with invite code            |
+| POST   | `/auth/login`              | No            | -             | Login with email and password                 |
+| POST   | `/auth/generate-code`      | Yes           | Admin         | Generate invite code for new users            |
+| GET    | `/auth/profile/:userId?`   | Yes           | -             | Get user profile by ID or current user        |
+| POST   | `/auth/profile`            | Yes           | -             | Get user profile (POST variant)               |
+| GET    | `/auth/getAssignableUsers` | Yes           | -             | Get list of users that can be assigned shifts |
+
+### Shift Routes (`/shifts`)
+
+| Method | Endpoint                        | Auth Required | Role Required  | Description                      |
+| ------ | ------------------------------- | ------------- | -------------- | -------------------------------- |
+| GET    | `/shifts/my-shifts`             | Yes           | -              | Get current user's shifts        |
+| GET    | `/shifts/department`            | Yes           | Manager, Admin | Get all shifts in department     |
+| GET    | `/shifts/search`                | Yes           | Manager, Admin | Search shifts by employee name   |
+| GET    | `/shifts/employee/:employee_id` | Yes           | Manager, Admin | Get shifts for specific employee |
+| GET    | `/shifts/shift-id/:shift_id`    | Yes           | -              | Get shift by ID                  |
+| GET    | `/shifts/unassigned`            | Yes           | -              | Get unassigned shifts for month  |
+| POST   | `/shifts/create`                | Yes           | Manager, Admin | Create new shift                 |
+| POST   | `/shifts/createShiftNoRoster`   | Yes           | Manager, Admin | Create shift without roster      |
+| PATCH  | `/shifts/assignShift`           | Yes           | Manager, Admin | Assign shift to employee         |
+| PATCH  | `/shifts/bulk-assign`           | Yes           | Manager, Admin | Bulk assign multiple shifts      |
+| PATCH  | `/shifts/patchRosterToShifts`   | Yes           | Manager, Admin | Update roster for shifts         |
+
+### Shift Trading Routes (`/shifts`)
+
+| Method | Endpoint                      | Auth Required | Role Required  | Description                             |
+| ------ | ----------------------------- | ------------- | -------------- | --------------------------------------- |
+| POST   | `/shifts/post-shift`          | Yes           | -              | Post shift for trade                    |
+| GET    | `/shifts/my-posted-shifts`    | Yes           | -              | Get user's posted shifts                |
+| GET    | `/shifts/available-shifts`    | Yes           | -              | Get available shifts for trading        |
+| POST   | `/shifts/offer-trade`         | Yes           | -              | Create trade offer for posted shift     |
+| GET    | `/shifts/my-outgoing-trades`  | Yes           | -              | Get user's outgoing trade offers        |
+| DELETE | `/shifts/cancel-post`         | Yes           | -              | Cancel posted shift                     |
+| POST   | `/shifts/owner-respond-offer` | Yes           | -              | Shift owner accepts/rejects trade offer |
+| POST   | `/shifts/manager-action`      | Yes           | Manager, Admin | Manager approves/rejects trade          |
+| GET    | `/shifts/trade-requests`      | Yes           | Manager, Admin | Get all trade requests for company      |
+
+### Bid Routes (`/bids`)
+
+| Method | Endpoint                       | Auth Required | Role Required | Description                      |
+| ------ | ------------------------------ | ------------- | ------------- | -------------------------------- |
+| GET    | `/bids/available`              | Yes           | -             | Get available shifts for bidding |
+| GET    | `/bids/mine`                   | Yes           | -             | Get user's active bids           |
+| GET    | `/bids/shift/:shiftId/bidders` | Yes           | -             | Get all bidders for a shift      |
+| POST   | `/bids/`                       | Yes           | -             | Place bid on shift               |
+| POST   | `/bids/bulk`                   | Yes           | -             | Place bids on multiple shifts    |
+| DELETE | `/bids/:shiftId`               | Yes           | -             | Delete bid for shift             |
+
+### Roster Routes (`/rosters`)
+
+| Method | Endpoint             | Auth Required | Role Required  | Description       |
+| ------ | -------------------- | ------------- | -------------- | ----------------- |
+| GET    | `/rosters/my-roster` | Yes           | Manager, Admin | Get user's roster |
+| POST   | `/rosters/my-roster` | Yes           | Manager, Admin | Create new roster |
+| PATCH  | `/rosters/my-roster` | Yes           | Manager, Admin | Update roster     |
+
+### Availability Routes (`/availabilities`)
+
+| Method | Endpoint                | Auth Required | Role Required | Description                           |
+| ------ | ----------------------- | ------------- | ------------- | ------------------------------------- |
+| GET    | `/availabilities/month` | Yes           | -             | Get availabilities for specific month |
+| GET    | `/availabilities/`      | Yes           | -             | Get all user availabilities           |
+| POST   | `/availabilities/`      | Yes           | -             | Create new availability               |
+| PATCH  | `/availabilities/:id`   | Yes           | -             | Update availability                   |
+| DELETE | `/availabilities/`      | Yes           | -             | Delete availability                   |
+
+### User Management Routes (`/users`)
+
+| Method | Endpoint                 | Auth Required | Role Required  | Description                  |
+| ------ | ------------------------ | ------------- | -------------- | ---------------------------- |
+| GET    | `/users/get-employees`   | Yes           | Admin, Manager | Get all employees in company |
+| PATCH  | `/users/:id/change-role` | Yes           | Admin          | Change user's role           |
+
+### Template Routes (`/templates`)
+
+| Method | Endpoint                     | Auth Required | Role Required  | Description             |
+| ------ | ---------------------------- | ------------- | -------------- | ----------------------- |
+| GET    | `/templates/get-from-status` | Yes           | Manager, Admin | Get templates by status |
+| GET    | `/templates/get-roster`      | Yes           | Manager, Admin | Get roster template     |
+| GET    | `/templates/get-shift`       | Yes           | Manager, Admin | Get shift template      |
+| GET    | `/templates/get-template`    | Yes           | Manager, Admin | Get template details    |
+| POST   | `/templates/make-shift`      | Yes           | Manager, Admin | Create shift template   |
+| POST   | `/templates/make-roster`     | Yes           | Manager, Admin | Create roster template  |
+| POST   | `/templates/make-template`   | Yes           | Manager, Admin | Create new template     |
+| PATCH  | `/templates/patch-roster`    | Yes           | Manager, Admin | Update roster template  |
+| PATCH  | `/templates/patch-shift`     | Yes           | Manager, Admin | Update shift template   |
+| PATCH  | `/templates/publish-draft`   | Yes           | Manager, Admin | Publish draft template  |
+
+### Scheduler Routes (`/scheduler`)
+
+| Method | Endpoint                       | Auth Required | Role Required  | Description                            |
+| ------ | ------------------------------ | ------------- | -------------- | -------------------------------------- |
+| POST   | `/scheduler/generate-schedule` | Yes           | Manager, Admin | Generate schedule using auto-scheduler |
+
+### Python Scheduler API (Port 3081)
+
+| Method | Endpoint             | Auth Required | Description                                   |
+| ------ | -------------------- | ------------- | --------------------------------------------- |
+| POST   | `/generate-schedule` | No            | Generate optimal shift schedule with OR-Tools |
+
+### Common Request/Response Formats
+
+#### Authentication Header
+
+```
+Authorization: Bearer <JWT_TOKEN>
+```
+
+#### Common Response Format
+
+```json
+{
+  "success": true,
+  "data": { ... },
+  "message": "Optional message"
+}
+```
+
+#### Error Response Format
+
+```json
+{
+  "success": false,
+  "error": "Error message",
+  "details": "Optional detailed error information"
+}
+```
 
 ## Design System
 
@@ -615,18 +788,18 @@ npm test
 - ✅**W18ADATE-17**: As an Admin, I want to generate a one time invitation code for a new employee so that they can register or link their existing account to my organisation’s RMS
 - ✅**W18ADATE-18**: As an Employee, I want to use an invitation code to join an organisation’s RMS so that I can view my shifts and access features permitted by my role
 
-### Sprint 2 🔁
+### Sprint 2 ✅
 
 - ✅**W18ADATE-20**: As a Manager, I want to use the auto-scheduler to assign shifts based on employee availability and compliance rules so that I can quickly generate rosters.
-- ⚠️**W18ADATE-21**: As an Employee, I want to offer my assigned shift for trade so that other eligible employees can request to swap with me.
-- ⚠️**W18ADATE-22**: As a Manager, I want to review and approve shift swap requests so that trades remain compliant and fair
-- ⚠️**W18ADATE-23**: As an Employee, I want to bid on open shifts so that I can take extra work when available
-- ⚠️**W18ADATE-24**: As a Manager, I want to select from employee bids so that I can assign shifts to the most suitable candidate
-- ⚠️**W18ADATE-25**: As an Employee, I want to place bids on multiple open shifts at once so that I can save time when bidding on several opportunities
-- ⚠️**W18ADATE-26**: As a Manager, I want to create and apply reusable roster templates so that I can quickly generate common shift patterns
-- ⚠️**W18ADATE-27**: As an Employee, I want to declare my availability in a calendar view so that managers can schedule me accurately.
-- ⚠️**W18ADATE-34**: As an Admin, I want the actions I input and the employees/shift data to persist so that the information is saved and retrievable even after the application restarts or refreshes.
-- ⚠️**W18ADATE-54**: As an Employee, I want to be able to set my availabilities in bulk with the ability to repeat daily/weekly/fortnightly/monthly so that I can save time when setting repetitive availabilities.
+- ✅**W18ADATE-21**: As an Employee, I want to offer my assigned shift for trade so that other eligible employees can request to swap with me.
+- ✅**W18ADATE-22**: As a Manager, I want to review and approve shift swap requests so that trades remain compliant and fair
+- ✅**W18ADATE-23**: As an Employee, I want to bid on open shifts so that I can take extra work when available
+- ✅**W18ADATE-24**: As a Manager, I want to select from employee bids so that I can assign shifts to the most suitable candidate
+- ✅**W18ADATE-25**: As an Employee, I want to place bids on multiple open shifts at once so that I can save time when bidding on several opportunities
+- ✅**W18ADATE-26**: As a Manager, I want to create and apply reusable roster templates so that I can quickly generate common shift patterns
+- ✅**W18ADATE-27**: As an Employee, I want to declare my availability in a calendar view so that managers can schedule me accurately.
+- ✅**W18ADATE-34**: As an Admin, I want the actions I input and the employees/shift data to persist so that the information is saved and retrievable even after the application restarts or refreshes.
+- ✅**W18ADATE-54**: As an Employee, I want to be able to set my availabilities in bulk with the ability to repeat daily/weekly/fortnightly/monthly so that I can save time when setting repetitive availabilities.
 
 ### Sprint 3
 

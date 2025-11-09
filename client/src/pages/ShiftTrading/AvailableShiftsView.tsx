@@ -20,7 +20,7 @@ interface AvailableShiftsViewProps {
   availableShifts: Shift[];
   shiftsForTrade: Shift[];
   onShiftsUpdate: () => void;
-  onSuccessMessage: (message: string) => void;
+  onSuccessMessage: (_message: string) => void;
 }
 
 export default function AvailableShiftsView({

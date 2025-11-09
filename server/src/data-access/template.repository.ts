@@ -1,6 +1,4 @@
-import { error } from 'console';
 import { supabase } from '../utils/database';
-import { getUserCompanyId } from './shift.repository';
 
 export const getTemplateFromStatus = async (
   companyId: string,

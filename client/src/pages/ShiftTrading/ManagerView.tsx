@@ -25,7 +25,7 @@ interface ManagerViewProps {
   userId: string;
   tradeRequests: TradeRequest[];
   onRequestsUpdate: () => void;
-  onSuccessMessage: (message: string) => void;
+  onSuccessMessage: (_message: string) => void;
 }
 
 export default function ManagerView({

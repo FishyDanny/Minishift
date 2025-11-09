@@ -7,7 +7,7 @@ exports.Role = void 0;
 var Role;
 (function (Role) {
   Role['TeamLeader'] = 'team_leader';
-  Role['TeamMember'] = 'team_member';
+  Role['Employee'] = 'employee';
   Role['Manager'] = 'manager';
   Role['Admin'] = 'admin';
 })(Role || (exports.Role = Role = {}));
