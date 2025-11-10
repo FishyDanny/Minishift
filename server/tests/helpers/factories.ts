@@ -3,6 +3,7 @@ import { Employee, Role } from '../../../shared/types/user.types';
 import { Shift } from '../../../shared/types/shift.types';
 import { Roster } from '../../../shared/types/roster.types';
 import { Availability } from '../../../shared/types/availability.types';
+import { ShiftBid, ShiftBidCount } from '../../../shared/types/bid.types';
 
 export const createTestUser = (overrides: Partial<Employee> = {}): Employee => {
   const timestamp = Date.now();
@@ -11,7 +12,6 @@ export const createTestUser = (overrides: Partial<Employee> = {}): Employee => {
     id: `user-${timestamp}-${random}`,
     first_name: 'Test',
     last_name: 'User',
-    email: `test-${timestamp}@example.com`,
     role: Role.Employee,
     employment_type: 'full-time',
     company_id: 'test-company-123',
@@ -26,15 +26,19 @@ export const createTestShift = (overrides: Partial<Shift> = {}): Shift => {
   const numericId = Math.floor(Math.random() * 100000);
   const shift: Shift = {
     id: numericId.toString(), // Store as string but starts as number
-    time_start: new Date('2025-11-01T09:00:00Z').toISOString(),
-    time_end: new Date('2025-11-01T17:00:00Z').toISOString(),
+    time_start: new Date('2025-11-01T09:00:00Z'),
+    time_end: new Date('2025-11-01T17:00:00Z'),
     role_tag: Role.Employee,
     employee_id: 'test-user-123',
     company_id: 'test-company-123',
     status: 'scheduled',
     location: 'Office',
-    created_at: new Date().toISOString(),
-    created_by: 'test-user-123',
+    created_at: new Date(),
+    employee: {
+      first_name: 'Test',
+      last_name: 'User',
+    },
+    is_trading: false,
     ...overrides,
   };
   mockData.shifts.set(shift.id, shift);
@@ -72,4 +76,31 @@ export const createTestAvailability = (
   };
   mockData.availability.set(availability.id, availability);
   return availability;
+};
+
+export const createTestBid = (overrides: Partial<ShiftBid> = {}): ShiftBid => {
+  const timestamp = Date.now();
+  const random = Math.random().toString(36).substring(7);
+  const bid: ShiftBid = {
+    id: `bid-${timestamp}-${random}`,
+    shift_id: 1,
+    bidder_id: 'test-user-123',
+    company_id: 'test-company-123',
+    created_at: new Date().toISOString(),
+    ...overrides,
+  };
+  mockData.shift_bids.set(bid.id, bid);
+  return bid;
+};
+
+export const createTestBidCount = (
+  overrides: Partial<ShiftBidCount> = {},
+): ShiftBidCount => {
+  const bidCount: ShiftBidCount = {
+    shift_id: 1,
+    bid_count: 0,
+    ...overrides,
+  };
+  mockData.shift_bid_counts.set(String(bidCount.shift_id), bidCount);
+  return bidCount;
 };

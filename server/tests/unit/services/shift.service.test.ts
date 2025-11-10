@@ -13,15 +13,19 @@ describe('ShiftService', () => {
 
   const mockShift: Shift = {
     id: '1',
-    time_start: '2023-12-01T09:00:00Z',
-    time_end: '2023-12-01T17:00:00Z',
+    time_start: new Date('2023-12-01T09:00:00Z'),
+    time_end: new Date('2023-12-01T17:00:00Z'),
     role_tag: Role.Employee,
     employee_id: 'test-employee',
     company_id: 'test-company',
-    created_by: 'test-user',
     location: 'Office',
     status: 'scheduled',
-    created_at: '2023-12-01T00:00:00Z',
+    created_at: new Date('2023-12-01T00:00:00Z'),
+    employee: {
+      first_name: 'Test',
+      last_name: 'Employee',
+    },
+    is_trading: false,
   };
 
   describe('createShift', () => {
@@ -108,16 +112,21 @@ describe('ShiftService', () => {
   describe('getShiftsByEmployee', () => {
     it('should return shifts for a specific employee', async () => {
       const employeeId = 'employee123';
-      const mockShifts = [mockShift, { ...mockShift, id: '2' }];
+      const mockRepoShifts = [
+        { ...mockShift, id: 1 },
+        { ...mockShift, id: 2 },
+      ];
 
-      (shiftRepository.getShiftsByEmployee as jest.Mock).mockResolvedValue(
-        mockShifts,
-      );
+      (
+        shiftRepository.getScheduledShiftsByEmployee as jest.Mock
+      ).mockResolvedValue(mockRepoShifts);
 
       const result = await ShiftService.getShiftsByEmployee(employeeId);
 
-      expect(result).toEqual(mockShifts);
-      expect(shiftRepository.getShiftsByEmployee).toHaveBeenCalledWith(
+      expect(result).toHaveLength(2);
+      expect(result[0].id).toBe('1');
+      expect(result[1].id).toBe('2');
+      expect(shiftRepository.getScheduledShiftsByEmployee).toHaveBeenCalledWith(
         employeeId,
       );
     });
@@ -125,7 +134,9 @@ describe('ShiftService', () => {
     it('should return empty array when no shifts found', async () => {
       const employeeId = 'employee123';
 
-      (shiftRepository.getShiftsByEmployee as jest.Mock).mockResolvedValue([]);
+      (
+        shiftRepository.getScheduledShiftsByEmployee as jest.Mock
+      ).mockResolvedValue(null);
 
       const result = await ShiftService.getShiftsByEmployee(employeeId);
 
@@ -151,7 +162,9 @@ describe('ShiftService', () => {
       const employeeId = 'employee123';
       const newShift = mockShift;
 
-      (shiftRepository.getShiftsByEmployee as jest.Mock).mockResolvedValue([]);
+      (
+        shiftRepository.getScheduledShiftsByEmployee as jest.Mock
+      ).mockResolvedValue([]);
       (shiftRepository.assignShift as jest.Mock).mockResolvedValue(newShift);
 
       const result = await ShiftService.assignShift(newShift, employeeId);
@@ -167,19 +180,20 @@ describe('ShiftService', () => {
       const employeeId = 'employee123';
       const newShift: Shift = {
         ...mockShift,
-        time_start: '2023-12-01T10:00:00Z',
-        time_end: '2023-12-01T18:00:00Z',
+        time_start: new Date('2023-12-01T10:00:00Z'),
+        time_end: new Date('2023-12-01T18:00:00Z'),
       };
 
-      const existingShift: Shift = {
+      const existingRepoShift = {
         ...mockShift,
-        time_start: '2023-12-01T09:00:00Z',
-        time_end: '2023-12-01T17:00:00Z',
+        id: 1,
+        time_start: new Date('2023-12-01T09:00:00Z'),
+        time_end: new Date('2023-12-01T17:00:00Z'),
       };
 
-      (shiftRepository.getShiftsByEmployee as jest.Mock).mockResolvedValue([
-        existingShift,
-      ]);
+      (
+        shiftRepository.getScheduledShiftsByEmployee as jest.Mock
+      ).mockResolvedValue([existingRepoShift]);
 
       await expect(
         ShiftService.assignShift(newShift, employeeId),
@@ -196,19 +210,20 @@ describe('ShiftService', () => {
       const employeeId = 'employee123';
       const newShift: Shift = {
         ...mockShift,
-        time_start: '2023-12-01T10:00:00Z',
-        time_end: '2023-12-01T18:00:00Z',
+        time_start: new Date('2023-12-01T10:00:00Z'),
+        time_end: new Date('2023-12-01T18:00:00Z'),
       };
 
-      const existingShift: Shift = {
+      const existingRepoShift = {
         ...mockShift,
-        time_start: '2023-12-01T09:00:00Z',
-        time_end: '2023-12-01T17:00:00Z',
+        id: 1,
+        time_start: new Date('2023-12-01T09:00:00Z'),
+        time_end: new Date('2023-12-01T17:00:00Z'),
       };
 
-      (shiftRepository.getShiftsByEmployee as jest.Mock).mockResolvedValue([
-        existingShift,
-      ]);
+      (
+        shiftRepository.getScheduledShiftsByEmployee as jest.Mock
+      ).mockResolvedValue([existingRepoShift]);
 
       const result = await ShiftService.checkShiftOverlap(newShift, employeeId);
 
@@ -219,19 +234,20 @@ describe('ShiftService', () => {
       const employeeId = 'employee123';
       const newShift: Shift = {
         ...mockShift,
-        time_start: '2023-12-01T18:00:00Z',
-        time_end: '2023-12-01T22:00:00Z',
+        time_start: new Date('2023-12-01T18:00:00Z'),
+        time_end: new Date('2023-12-01T22:00:00Z'),
       };
 
-      const existingShift: Shift = {
+      const existingRepoShift = {
         ...mockShift,
-        time_start: '2023-12-01T09:00:00Z',
-        time_end: '2023-12-01T17:00:00Z',
+        id: 1,
+        time_start: new Date('2023-12-01T09:00:00Z'),
+        time_end: new Date('2023-12-01T17:00:00Z'),
       };
 
-      (shiftRepository.getShiftsByEmployee as jest.Mock).mockResolvedValue([
-        existingShift,
-      ]);
+      (
+        shiftRepository.getScheduledShiftsByEmployee as jest.Mock
+      ).mockResolvedValue([existingRepoShift]);
 
       const result = await ShiftService.checkShiftOverlap(newShift, employeeId);
 
@@ -242,7 +258,9 @@ describe('ShiftService', () => {
       const employeeId = 'employee123';
       const newShift = mockShift;
 
-      (shiftRepository.getShiftsByEmployee as jest.Mock).mockResolvedValue([]);
+      (
+        shiftRepository.getScheduledShiftsByEmployee as jest.Mock
+      ).mockResolvedValue([]);
 
       const result = await ShiftService.checkShiftOverlap(newShift, employeeId);
 
@@ -338,13 +356,13 @@ describe('ShiftService', () => {
       const mockShifts = [
         {
           id: '1',
-          time_start: '2025-11-01T09:00:00Z',
-          time_end: '2025-11-01T17:00:00Z',
+          time_start: new Date('2025-11-01T09:00:00Z'),
+          time_end: new Date('2025-11-01T17:00:00Z'),
         },
         {
           id: '2',
-          time_start: '2025-11-15T09:00:00Z',
-          time_end: '2025-11-15T17:00:00Z',
+          time_start: new Date('2025-11-15T09:00:00Z'),
+          time_end: new Date('2025-11-15T17:00:00Z'),
         },
       ];
 
@@ -361,13 +379,15 @@ describe('ShiftService', () => {
       expect(result).toEqual([
         {
           id: '1',
-          start: '2025-11-01T09:00:00Z',
-          end: '2025-11-01T17:00:00Z',
+          start: new Date('2025-11-01T09:00:00Z'),
+          end: new Date('2025-11-01T17:00:00Z'),
+          role_tag: undefined,
         },
         {
           id: '2',
-          start: '2025-11-15T09:00:00Z',
-          end: '2025-11-15T17:00:00Z',
+          start: new Date('2025-11-15T09:00:00Z'),
+          end: new Date('2025-11-15T17:00:00Z'),
+          role_tag: undefined,
         },
       ]);
       expect(
@@ -431,14 +451,14 @@ describe('ShiftService', () => {
         {
           id: 1,
           employee_id: 'emp1',
-          time_start: '2025-11-01T09:00:00Z',
-          time_end: '2025-11-01T17:00:00Z',
+          time_start: new Date('2025-11-01T09:00:00Z'),
+          time_end: new Date('2025-11-01T17:00:00Z'),
         },
         {
           id: 2,
           employee_id: 'emp2',
-          time_start: '2025-11-15T09:00:00Z',
-          time_end: '2025-11-15T17:00:00Z',
+          time_start: new Date('2025-11-15T09:00:00Z'),
+          time_end: new Date('2025-11-15T17:00:00Z'),
         },
       ];
 
