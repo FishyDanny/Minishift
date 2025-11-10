@@ -13,3 +13,17 @@ export interface BulkBidResult {
   error?: string;
   details?: string[];
 }
+
+// Database table interfaces
+export interface ShiftBid {
+  id: string;
+  shift_id: number;
+  bidder_id: string;
+  company_id: string;
+  created_at: string;
+}
+
+export interface ShiftBidCount {
+  shift_id: number;
+  bid_count: number;
+}
