@@ -2,6 +2,7 @@ import { Employee, Role } from '../../../shared/types/user.types';
 import { Shift } from '../../../shared/types/shift.types';
 import { Roster } from '../../../shared/types/roster.types';
 import { Availability } from '../../../shared/types/availability.types';
+import { ShiftBid, ShiftBidCount } from '../../../shared/types/bid.types';
 
 // ✅ Define a mapping for all mock tables
 interface MockTables {
@@ -9,6 +10,8 @@ interface MockTables {
   shifts: Shift;
   rosters: Roster;
   availability: Availability;
+  shift_bids: ShiftBid;
+  shift_bid_counts: ShiftBidCount;
 }
 
 // ✅ Strongly typed mock data storage
@@ -19,6 +22,8 @@ export const mockData: {
   shifts: new Map<string, Shift>(),
   rosters: new Map<string, Roster>(),
   availability: new Map<string, Availability>(),
+  shift_bids: new Map<string, ShiftBid>(),
+  shift_bid_counts: new Map<string, ShiftBidCount>(),
 };
 
 // ✅ Seed initial test data
@@ -27,7 +32,6 @@ export function seedMockData(): void {
     id: 'test-user-123',
     first_name: 'Test',
     last_name: 'User',
-    email: 'test@example.com',
     role: Role.Employee,
     employment_type: 'full-time',
     company_id: 'test-company-123',
@@ -36,7 +40,6 @@ export function seedMockData(): void {
 
   mockData.profiles.set('manager-user-456', {
     id: 'manager-user-456',
-    email: 'manager@example.com',
     role: Role.Manager,
     company_id: 'test-company-123',
     first_name: 'Manager',
@@ -255,14 +258,14 @@ class MockInsertBuilder<K extends keyof MockTables> {
     }
 
     const id =
-      this.insertData.id ||
+      (this.insertData as any).id ||
       `${String(this.table)}-${Date.now()}-${Math.random()}`;
     const newItem = {
       ...this.insertData,
-      id,
+      ...((this.insertData as any).id ? {} : { id }),
       created_at: new Date().toISOString(),
     } as MockTables[K];
-    tableData.set(id, newItem);
+    tableData.set(String(id), newItem);
     return { data: newItem, error: null };
   }
 
@@ -274,6 +277,85 @@ class MockInsertBuilder<K extends keyof MockTables> {
   ): Promise<TResult> {
     const result = await this.single();
     return resolve(result);
+  }
+}
+
+// ===================
+// 🧱 Upsert Builder
+// ===================
+class MockUpsertBuilder<K extends keyof MockTables> {
+  private table: K;
+  private upsertData: MockTables[K];
+  private conflictColumns: string[] = [];
+  private ignoreDupes: boolean = false;
+  private shouldSelect: boolean = false;
+
+  constructor(table: K, data: MockTables[K]) {
+    this.table = table;
+    this.upsertData = data;
+  }
+
+  select(_fields: string = '*'): this {
+    this.shouldSelect = true;
+    return this;
+  }
+
+  async then<TResult>(
+    resolve: (_value: {
+      data: MockTables[K][];
+      error: { message: string } | null;
+      status: number;
+    }) => TResult,
+  ): Promise<TResult> {
+    const tableData = mockData[this.table];
+
+    // Check if item already exists based on conflict columns or composite key
+    let existingId: string | null = null;
+
+    if (this.conflictColumns.length > 0) {
+      // Find existing item based on conflict columns
+      for (const [id, item] of tableData.entries()) {
+        const matches = this.conflictColumns.every(
+          (col) => (item as any)[col] === (this.upsertData as any)[col],
+        );
+        if (matches) {
+          existingId = id;
+          break;
+        }
+      }
+    }
+
+    if (existingId && this.ignoreDupes) {
+      // Duplicate exists and we're ignoring it - return empty array
+      return resolve({ data: [], error: null, status: 200 });
+    }
+
+    if (existingId) {
+      // Update existing item
+      const updated = { ...tableData.get(existingId), ...this.upsertData };
+      tableData.set(existingId, updated as MockTables[K]);
+      return resolve({
+        data: this.shouldSelect ? [updated as MockTables[K]] : [],
+        error: null,
+        status: 200,
+      });
+    }
+
+    // Insert new item
+    const id =
+      (this.upsertData as any).id ||
+      `${String(this.table)}-${Date.now()}-${Math.random()}`;
+    const newItem = {
+      ...this.upsertData,
+      ...((this.upsertData as any).id ? {} : { id }),
+      created_at: new Date().toISOString(),
+    } as MockTables[K];
+    tableData.set(String(id), newItem);
+    return resolve({
+      data: this.shouldSelect ? [newItem] : [],
+      error: null,
+      status: 201,
+    });
   }
 }
 
@@ -310,7 +392,7 @@ class MockUpdateBuilder<K extends keyof MockTables> {
 
     matching.forEach((item) => {
       const updated = { ...item, ...this.updateData };
-      tableData.set(item.id, updated);
+      tableData.set((item as any).id, updated);
     });
 
     return resolve({ data: matching, error: null });
@@ -361,6 +443,21 @@ export const mockSupabase = {
       update: (data: Partial<MockTables[K]>) =>
         new MockUpdateBuilder(table, data),
       delete: () => new MockDeleteBuilder(table),
+      upsert: (
+        data: MockTables[K],
+        options?: { onConflict?: string; ignoreDuplicates?: boolean },
+      ) => {
+        const builder = new MockUpsertBuilder(table, data);
+        if (options?.onConflict) {
+          (builder as any).conflictColumns = options.onConflict
+            .split(',')
+            .map((s) => s.trim());
+        }
+        if (options?.ignoreDuplicates) {
+          (builder as any).ignoreDupes = true;
+        }
+        return builder;
+      },
     };
   },
 };
