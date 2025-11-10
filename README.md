@@ -714,49 +714,73 @@ cd server/microservices/python-autoscheduler
 python3 test_scheduler.py
 ```
 
-#### Testing Checklist
+The autoscheduler test suite includes 23 comprehensive tests covering:
 
-**Authentication & Onboarding:**
+- **Timezone Offset Handling**: Verifies correct application of 11-hour offset for Sydney timezone
+- **Availability Constraints**: Tests shift assignment based on employee availability
+- **Hour Limit Constraints**: Enforces 12-hour daily and 152-hour monthly limits
+- **Rest Period Constraints**: Validates 10-hour minimum rest between shifts on consecutive days
+- **Role-Based Assignment**: Tests role hierarchy (employee, team_leader, manager, admin)
+- **Overlapping Shifts**: Prevents double-booking of employees
+- **Existing Shifts Constraints**: Validates constraints with shifts from adjacent months
+- **Edge Cases**: Month boundaries, zero offset, empty datasets
+- **Complex Scenarios**: Real-world weekly schedules with multiple constraints
 
-- [ ] User registers with valid invite code
-- [ ] User login with correct credentials
-- [ ] User logout invalidates session
-- [ ] Admin generates new invite codes
+#### Shift Service Tests
 
-**Shift Management:**
+```bash
+cd server
+npm test -- tests/unit/services/shift.service.test.ts
+```
 
-- [ ] Manager creates shifts with role tags
-- [ ] Manager assigns shifts to eligible employees only
-- [ ] System prevents assigning conflicting shifts
-- [ ] Compliance warnings appear for violations
+The shift service test suite includes 20 comprehensive tests covering:
 
-**Calendar Views:**
+- **Create Shift**: Creates shifts and correctly identifies overnight shifts
+- **Get Shifts by Employee**: Retrieves all shifts assigned to a specific employee
+- **Get Shift by ID**: Fetches individual shift details
+- **Assign Shift**: Assigns shifts to employees with overlap detection
+- **Check Shift Overlap**: Validates that employees don't have overlapping shifts
+- **Get Shifts by Department**: Retrieves all company shifts for managers
+- **Search by Employee Name**: Finds shifts by employee first name
+- **Get Unassigned Shifts**: Fetches shifts available for assignment or bidding
+- **Bulk Assign Shifts**: Assigns multiple shifts at once for auto-scheduler
+- **Get Existing Shifts for Scheduling**: Retrieves shifts for scheduler constraint checking
+- **Error Handling**: Validates database errors, overlap conflicts, and empty results
 
-- [ ] Employee sees only their shifts
-- [ ] Manager sees all department shifts
-- [ ] All view modes work (1d, 3d, 7d, 1m)
-- [ ] Today indicator highlights correctly
+#### Shift Integration Tests
 
-**Auto-Scheduler:**
+```bash
+cd server
+npm test -- tests/integration/shift.routes.test.ts
+```
 
-- [x] Generates compliant rosters from availabilities
-- [x] Respects 12h daily, 152h monthly caps
-- [x] Enforces 10h rest between consecutive day shifts
-- [x] Prevents overlapping shift assignments
+The shift integration test suite includes 15 tests covering:
 
-**Shift Trading:**
+- **POST /shifts/create**: Authorization checks and time range validation
+- **PATCH /shifts/assignShift**: Manager-only access and successful assignment
+- **GET /shifts/unassigned**: Returns unassigned shifts for authenticated users
+- **PATCH /shifts/bulk-assign**: Bulk assignment with authorization
+- **GET /shifts/search**: Employee name search with manager authorization
 
-- [ ] Employee posts shift to tradeboard
-- [ ] Other employees can offer trades
-- [ ] Manager approves/rejects with compliance check
-- [ ] Audit trail logs all actions
+#### Bid Service Tests
 
-**Shift Bidding:**
+```bash
+cd server
+npm test -- tests/unit/services/bid.service.test.ts
+```
 
-- [ ] Cancelled shifts appear on bidboard
-- [ ] Employees can bid on eligible shifts
-- [ ] Bulk bidding works for multiple shifts
-- [ ] Manager selects winning bid
+The bid service test suite includes 25 comprehensive tests covering:
+
+- **Get Available Bids**: Retrieves shifts available for bidding with bid counts and user's bid status
+- **Get My Bids**: Fetches user's active bids with derived status (pending, accepted, lost)
+- **Place Single Bid**: Validates and places bid with compliance checking and role verification
+- **Bulk Bidding**: Places multiple bids at once with independent error handling
+- **Withdraw Bid**: Removes bid from shift
+- **Get Bidders**: Retrieves list of employees who bid on a shift
+- **Compliance Validation**: Ensures bids respect labour laws (daily/monthly limits, rest periods)
+- **Role-Based Access**: Enforces role requirements for shift eligibility
+- **Error Handling**: Validates shift existence, company ownership, shift availability, and role matching
+- **Edge Cases**: Duplicate bids, partial bulk failures, empty datasets
 
 ## 🐛 Known Issues & Limitations
 
