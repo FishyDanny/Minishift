@@ -767,6 +767,73 @@ describe('BidService', () => {
     });
   });
 
+  describe('bulk withdraw (frontend)', () => {
+    it('should successfully withdraw multiple bids individually', async () => {
+      const shiftIds = [1, 2, 3];
+      const bidderId = 'bidder-123';
+
+      (bidRepository.deleteBid as jest.Mock).mockResolvedValue(undefined);
+
+      // Simulate frontend bulk withdraw by calling withdrawBid for each shift
+      const results = await Promise.allSettled(
+        shiftIds.map((shiftId) => BidService.withdrawBid(shiftId, bidderId)),
+      );
+
+      expect(results).toHaveLength(3);
+      expect(results.every((r) => r.status === 'fulfilled')).toBe(true);
+      expect(bidRepository.deleteBid).toHaveBeenCalledTimes(3);
+      expect(bidRepository.deleteBid).toHaveBeenCalledWith(1, bidderId);
+      expect(bidRepository.deleteBid).toHaveBeenCalledWith(2, bidderId);
+      expect(bidRepository.deleteBid).toHaveBeenCalledWith(3, bidderId);
+    });
+
+    it('should handle partial failures when withdrawing multiple bids', async () => {
+      const shiftIds = [1, 2, 3];
+      const bidderId = 'bidder-123';
+
+      // Shift 1: success
+      (bidRepository.deleteBid as jest.Mock).mockResolvedValueOnce(undefined);
+      // Shift 2: failure
+      (bidRepository.deleteBid as jest.Mock).mockRejectedValueOnce(
+        new Error('Bid not found'),
+      );
+      // Shift 3: success
+      (bidRepository.deleteBid as jest.Mock).mockResolvedValueOnce(undefined);
+
+      const results = await Promise.allSettled(
+        shiftIds.map((shiftId) => BidService.withdrawBid(shiftId, bidderId)),
+      );
+
+      expect(results).toHaveLength(3);
+      expect(results[0].status).toBe('fulfilled');
+      expect(results[1].status).toBe('rejected');
+      expect(results[2].status).toBe('fulfilled');
+
+      if (results[1].status === 'rejected') {
+        expect(results[1].reason).toEqual(new Error('Bid not found'));
+      }
+    });
+
+    it('should continue processing remaining withdrawals after encountering an error', async () => {
+      const shiftIds = [1, 2];
+      const bidderId = 'bidder-123';
+
+      // First withdrawal fails, second succeeds
+      (bidRepository.deleteBid as jest.Mock)
+        .mockRejectedValueOnce(new Error('Database error'))
+        .mockResolvedValueOnce(undefined);
+
+      const results = await Promise.allSettled(
+        shiftIds.map((shiftId) => BidService.withdrawBid(shiftId, bidderId)),
+      );
+
+      expect(results).toHaveLength(2);
+      expect(results[0].status).toBe('rejected');
+      expect(results[1].status).toBe('fulfilled');
+      expect(bidRepository.deleteBid).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe('getBiddersForShift', () => {
     it('should return list of bidder IDs for a shift', async () => {
       const companyId = 'test-company-123';
