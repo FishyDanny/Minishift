@@ -185,8 +185,8 @@ export class ShiftService {
     const startDate = new Date(Date.UTC(year, month - 1, 1));
     const endDate = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
 
-    const startISO = startDate.toDateString();
-    const endISO = endDate.toDateString();
+    const startISO = startDate.toISOString();
+    const endISO = endDate.toISOString();
 
     const data = await getUnassignedShiftsByCompanyAndDateRange(
       company_id,

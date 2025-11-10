@@ -92,8 +92,8 @@ describe('Shift Routes Integration Tests', () => {
       createTestShift({
         employee_id: testUser.id,
         company_id: testUser.company_id,
-        time_start: '2025-11-02T09:00:00Z',
-        time_end: '2025-11-02T17:00:00Z',
+        time_start: new Date('2025-11-02T09:00:00Z'),
+        time_end: new Date('2025-11-02T17:00:00Z'),
         status: 'scheduled',
       });
 
@@ -199,7 +199,7 @@ describe('Shift Routes Integration Tests', () => {
 
   describe('PATCH /shifts/assignShift', () => {
     it('should return 403 for non-manager users', async () => {
-      const shift: Shift = createTestShift({ employee_id: null });
+      const shift: Shift = createTestShift({ employee_id: null as any });
       const shiftId = parseInt(shift.id);
 
       const response = await request(app)
@@ -211,7 +211,7 @@ describe('Shift Routes Integration Tests', () => {
     });
 
     it('should assign shift to employee for managers', async () => {
-      const shift: Shift = createTestShift({ employee_id: null });
+      const shift: Shift = createTestShift({ employee_id: null as any });
       const shiftId = parseInt(shift.id);
 
       const response = await request(app)
@@ -227,14 +227,14 @@ describe('Shift Routes Integration Tests', () => {
   describe('GET /shifts/unassigned', () => {
     it('should return unassigned shifts for authenticated users', async () => {
       createTestShift({
-        employee_id: null,
+        employee_id: null as any,
         company_id: testUser.company_id,
-        time_start: '2025-11-01T09:00:00Z',
+        time_start: new Date('2025-11-01T09:00:00Z'),
       });
       createTestShift({
-        employee_id: null,
+        employee_id: null as any,
         company_id: testUser.company_id,
-        time_start: '2025-11-15T09:00:00Z',
+        time_start: new Date('2025-11-15T09:00:00Z'),
       });
 
       const response = await request(app)
@@ -262,8 +262,8 @@ describe('Shift Routes Integration Tests', () => {
     });
 
     it('should bulk assign shifts for managers', async () => {
-      const shift1: Shift = createTestShift({ employee_id: null });
-      const shift2: Shift = createTestShift({ employee_id: null });
+      const shift1: Shift = createTestShift({ employee_id: null as any });
+      const shift2: Shift = createTestShift({ employee_id: null as any });
 
       const response = await request(app)
         .patch('/shifts/bulk-assign')
