@@ -7,10 +7,10 @@ export const colors = {
 
   // Light mode
   light: {
-    background: '#F9FAFB',
-    surface: '#FFFFFF',
-    primary: '#57a6fa',
-    primaryHover: '#4993e3',
+    background: '#eef5f1',
+    surface: '#eef5f1',
+    primary: '#589870',
+    primaryHover: '#76ab8a',
     secondaryText: '#6B7280',
     heading: '#1E293B',
     divider: '#E5E7EB',
@@ -36,16 +36,16 @@ export const colors = {
   // Shift status colors
   shift: {
     unassigned: {
-      bg: '#FEF3C7',
-      bgHover: '#FDE68A',
-      border: '#F59E0B',
-      text: '#EF4444',
+      bg: '#ffe2bd',
+      bgHover: '#fff1de',
+      border: '#ccb597',
+      text: '#b39e84',
     },
     assigned: {
-      bg: '#D1FAE5',
-      bgHover: '#A7F3D0',
-      border: '#10B981',
-      text: '#10B981',
+      bg: '#d7eafe',
+      bgHover: '#e5f1ff',
+      border: '#bddcfe',
+      text: '#849ab2',
     },
   },
 };
