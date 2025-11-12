@@ -1,7 +1,20 @@
+"""
+Python Auto Scheduler Microservice
+===================================
+FastAPI microservice for shift auto-scheduling using Google OR-Tools CP-SAT.
+
+This service provides endpoints for generating optimal shift schedules based on:
+- Employee availabilities
+- Labour law constraints (daily/monthly hour limits, rest periods)
+- Role hierarchy requirements
+- Shift overlap prevention
+
+The service runs on port 3081 and communicates with the main Node.js server.
+"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
-from schedulerAPI import router as scheduler_router
+from scheduler_api import router as scheduler_router
 import uvicorn
 
 load_dotenv()
