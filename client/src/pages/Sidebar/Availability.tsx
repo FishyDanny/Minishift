@@ -96,14 +96,37 @@ const Availability = () => {
     setModalOpen(true);
   };
 
-  const handleDeleteAvailability = async (id: string) => {
+  const handleDeleteAvailability = async (id: string, deleteAll: boolean) => {
     try {
-      await deleteAvailability(id);
+      await deleteAvailability(id, deleteAll);
 
-      setAvailabilities((prev) =>
-        prev.filter((a) => a.id !== id && a.parent_id !== id),
-      );
+      setAvailabilities((prev) => {
+        if (deleteAll) {
+          // Remove parent + all children
+          return prev.filter((a) => a.id !== id && a.parent_id !== id);
+        } else {
+          // Remove parent AND all children temporarily
+          const remaining = prev.filter(
+            (a) => a.id !== id && a.parent_id !== id,
+          );
 
+          // Find children of the deleted parent
+          const children = prev.filter((a) => a.parent_id === id);
+
+          if (children.length > 0) {
+            const newParent = { ...children[0], parent_id: null };
+            const reassignedChildren = children
+              .slice(1)
+              .map((c) => ({ ...c, parent_id: newParent.id }));
+
+            return [...remaining, newParent, ...reassignedChildren];
+          }
+
+          return remaining;
+        }
+      });
+
+      // Reset modal if deleted availability was selected
       if (selectedAvailability?.id === id) {
         setSelectedAvailability(null);
         setSelectedDate(null);

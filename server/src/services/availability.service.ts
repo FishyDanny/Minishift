@@ -5,7 +5,7 @@ import {
   getAvailabilitiesByEmployeesAndDateRange,
   createAvailability,
   getAvailabilities,
-  deleteAvailability,
+  deleteAvailabilities,
   updateAvailability,
   getAvailabilitiesByEmployee,
   getAvailabilitySeries,
@@ -284,11 +284,58 @@ export class AvailabilityService {
     return allSaved;
   }
 
-  static async deleteAvailability(id: string) {
+  static async deleteAvailability(id: string, deleteAll: boolean) {
+    // Check id exists just in case.
     if (!id) throw new Error('Availability ID is required');
 
-    const deleted = await deleteAvailability(id);
-    return deleted;
+    const series = await getAvailabilitySeries(id);
+
+    // Deleting a single/child entry
+    if (series.length === 1) {
+      return await deleteAvailabilities([id]);
+    }
+
+    // Deleting all repeats in the series
+    if (deleteAll) {
+      const idsToDelete = series.map((a) => a.id);
+      return await deleteAvailabilities(idsToDelete);
+    } else {
+      // Find the 1st child, remove its parent id
+      const sortedSeries = series.sort(
+        (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
+      );
+
+      const parent = sortedSeries.find((a) => !a.parent_id);
+
+      if (!parent?.id) {
+        throw new Error('Parent availability not found');
+      }
+
+      const children = sortedSeries.filter((a) => a.parent_id === id);
+
+      const newParent = await updateAvailability({
+        ...children[0],
+        parent_id: null,
+      });
+
+      // Change all subsequent children's parent id to the new parent
+      const remainingChildren = children.slice(1);
+
+      for (const child of remainingChildren) {
+        await updateAvailability({
+          ...child,
+          parent_id: newParent.id,
+        });
+      }
+      // Delete the original parent
+      const deletedParent = await deleteAvailabilities([parent.id]);
+
+      return {
+        deletedParent: deletedParent.map((d: { id: any }) => d.id),
+        newParent: newParent.id,
+        reassignedChildren: remainingChildren.map((c) => c.id),
+      };
+    }
   }
 
   static async updateAvailability(availability: AvailabilityEntry) {
@@ -339,7 +386,7 @@ export class AvailabilityService {
 
     if (repeatChanged) {
       const children = series.filter((a) => a.id !== parent_id);
-      await Promise.all(children.map((c) => deleteAvailability(c.id)));
+      await Promise.all(children.map((c) => deleteAvailabilities([c.id])));
 
       const updatedParent = await updateAvailability({
         ...parent,

@@ -40,7 +40,6 @@ export async function getAvailabilitiesForMonth(
   }
 }
 
-// choles func
 export async function getAvailabilities(req: AuthRequest, res: Response) {
   try {
     const employee_id = req.user?.id;
@@ -137,14 +136,16 @@ export async function deleteAvailability(req: AuthRequest, res: Response) {
         .json({ error: 'Unauthorized: No employee ID found' });
     }
 
-    const { id } = req.body;
+    const { id } = req.params;
+    const { deleteAll } = req.query;
 
     if (!id) {
       return res.status(400).json({ error: 'Missing availability id' });
     }
-
-    const deletedAvailability =
-      await AvailabilityService.deleteAvailability(id);
+    const deletedAvailability = await AvailabilityService.deleteAvailability(
+      id,
+      deleteAll === 'true',
+    );
 
     res.status(200).json({
       success: true,
