@@ -61,7 +61,8 @@ export const isActiveAvailability = (
   availability: AvailabilityEntry,
   referenceDate: Date = new Date(),
 ): boolean => {
-  const refStart = startOfDay(referenceDate);
+  const refStart = new Date(referenceDate);
+  refStart.setDate(referenceDate.getDate() + 1);
   return startOfDay(new Date(availability.end)) > refStart;
 };
 
