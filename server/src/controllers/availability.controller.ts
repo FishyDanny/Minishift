@@ -127,7 +127,6 @@ export async function createAvailability(req: AuthRequest, res: Response) {
 
 export async function deleteAvailability(req: AuthRequest, res: Response) {
   try {
-    console.log('in controller');
     const employee_id = req.user?.id;
     const company_id = req.user?.company_id;
 
@@ -143,6 +142,7 @@ export async function deleteAvailability(req: AuthRequest, res: Response) {
     if (!id) {
       return res.status(400).json({ error: 'Missing availability id' });
     }
+
     const deletedAvailability = await AvailabilityService.deleteAvailability(
       id,
       deleteAll === 'true',

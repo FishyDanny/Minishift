@@ -36,8 +36,8 @@ const validateAvailability = ({
 
   if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()))
     return 'Invalid date format';
-  if (startDate < now || endDate < now)
-    return 'Cannot create availability in the past';
+  // if (startDate < now || endDate < now)
+  //   return 'Cannot create availability in the past';
   if (startDate > endDate) return 'Start date must be before end date';
   if (repeatEndDate && repeatEndDate < endDate)
     return 'Repeat end date must be after or equal to end date';
@@ -110,6 +110,17 @@ const generateRepeats = (
   } while (repeatEndDate && currentStart <= repeatEndDate);
 
   return occurrences;
+};
+
+const isPast = (date: string | Date) => {
+  const dateToCheck = new Date(date);
+  const today = new Date();
+  const todayUpdated = new Date(today);
+  todayUpdated.setDate(today.getDate() + 1);
+  dateToCheck.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+
+  return dateToCheck <= todayUpdated;
 };
 
 export class AvailabilityService {
@@ -289,6 +300,12 @@ export class AvailabilityService {
     if (!id) throw new Error('Availability ID is required');
 
     const series = await getAvailabilitySeries(id);
+    const isAnyPast = series.some((a) => isPast(a.start));
+    if (isAnyPast) {
+      throw new Error(
+        'Cannot delete availability that has already started or is in the past',
+      );
+    }
     // Deleting a single/child entry
     if (series.length === 1) {
       return await deleteAvailabilities([id]);
@@ -411,19 +428,21 @@ export class AvailabilityService {
       new Date(availability.start).getTime() - parentStart.getTime();
     const endDelta = new Date(availability.end).getTime() - parentEnd.getTime();
 
-    const updates = series.map((a) => {
-      const currentStart = new Date(a.start);
-      const currentEnd = new Date(a.end);
+    const updates = series
+      .filter((a) => !isPast(a.start))
+      .map((a) => {
+        const currentStart = new Date(a.start);
+        const currentEnd = new Date(a.end);
 
-      return updateAvailability({
-        ...a,
-        start: new Date(currentStart.getTime() + startDelta).toISOString(),
-        end: new Date(currentEnd.getTime() + endDelta).toISOString(),
-        full_day: availability.full_day ?? a.full_day,
-        repeat: availability.repeat ?? a.repeat,
-        repeat_end: availability.repeat_end ?? a.repeat_end,
+        return updateAvailability({
+          ...a,
+          start: new Date(currentStart.getTime() + startDelta).toISOString(),
+          end: new Date(currentEnd.getTime() + endDelta).toISOString(),
+          full_day: availability.full_day ?? a.full_day,
+          repeat: availability.repeat ?? a.repeat,
+          repeat_end: availability.repeat_end ?? a.repeat_end,
+        });
       });
-    });
 
     return Promise.all(updates);
   }
@@ -435,6 +454,7 @@ export class AvailabilityService {
     series: AvailabilityEntry[],
   ) {
     const parent_id = parent.id;
+    const now = new Date();
 
     // Bulk delete children only
     const childrenIds = series
@@ -443,10 +463,10 @@ export class AvailabilityService {
     if (childrenIds.length) await deleteAvailabilities(childrenIds);
 
     // Update parent with new pattern
-    const updatedParent = await updateAvailability({
-      ...parent,
-      ...newData,
-    });
+    const updatedParent =
+      new Date(parent.start) > now
+        ? await updateAvailability({ ...parent, ...newData })
+        : parent;
 
     // Generate new children
     const occurrences = generateRepeats(
@@ -458,21 +478,27 @@ export class AvailabilityService {
     );
 
     const newChildren = await Promise.all(
-      occurrences.map((occ) =>
-        createAvailability({
-          employee_id: updatedParent.employee_id,
-          start: occ.start,
-          end: occ.end,
-          repeat: updatedParent.repeat,
-          repeat_end: updatedParent.repeat_end,
-          parent_id: updatedParent.id,
-          company_id: updatedParent.company_id,
-          full_day: updatedParent.full_day,
-        }),
-      ),
+      occurrences
+        .filter((occ) => new Date(occ.start) > now)
+        .map((occ) =>
+          createAvailability({
+            employee_id: updatedParent.employee_id,
+            start: occ.start,
+            end: occ.end,
+            repeat: updatedParent.repeat,
+            repeat_end: updatedParent.repeat_end,
+            parent_id: updatedParent.id,
+            company_id: updatedParent.company_id,
+            full_day: updatedParent.full_day,
+          }),
+        ),
     );
 
-    return [updatedParent, ...newChildren];
+    return [
+      updatedParent,
+      ...series.filter((a) => new Date(a.start) <= now),
+      ...newChildren,
+    ];
   }
 
   // Adjusts repeat series when repeat_end changes
@@ -481,7 +507,6 @@ export class AvailabilityService {
     newData: AvailabilityEntry,
     series: AvailabilityEntry[],
   ) {
-    console.log('repeat', parent, newData);
     const oldEnd = parent.repeat_end ? new Date(parent.repeat_end) : null;
     const newEnd = newData.repeat_end ? new Date(newData.repeat_end) : null;
 
@@ -526,14 +551,21 @@ export class AvailabilityService {
       return [...series, ...newChildren];
     }
 
-    // If new end is earlier → delete children beyond new end
+    // If new end is earlier, delete children beyond new end
     if (oldEnd && newEnd && newEnd < oldEnd) {
+      // Only delete future entries beyond newEnd
       const toDelete = series.filter(
-        (a) => new Date(a.start) > newEnd && a.id !== updatedParent.id,
+        (a) =>
+          new Date(a.start) > newEnd &&
+          a.id !== updatedParent.id &&
+          !isPast(a.start),
       );
       if (toDelete.length)
         await deleteAvailabilities(toDelete.map((a) => a.id));
-      return series.filter((a) => new Date(a.start) <= newEnd);
+
+      return series.filter(
+        (a) => new Date(a.start) <= newEnd || isPast(a.start),
+      );
     }
 
     return series;

@@ -7,6 +7,8 @@ import {
   Stack,
   ToggleButton,
   ToggleButtonGroup,
+  Snackbar,
+  Alert,
 } from '@mui/material';
 
 import CalendarView from 'src/components/calendar/CalendarView';
@@ -45,6 +47,7 @@ const Availability = () => {
     useState<AvailabilityEntry | null>(null);
   const [availabilities, setAvailabilities] = useState<AvailabilityEntry[]>([]);
   useState<AvailabilityEntry | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const user = getUser();
   if (!user) throw new Error('User not found');
@@ -58,6 +61,8 @@ const Availability = () => {
         setAvailabilities(data[user.id] || []);
       } catch (err) {
         console.error('Failed to fetch availabilities:', err);
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        setErrorMessage(message);
       }
     };
 
@@ -131,6 +136,8 @@ const Availability = () => {
       }
     } catch (err) {
       console.error('Failed to delete availability:', err);
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      setErrorMessage(message);
     }
   };
 
@@ -281,6 +288,16 @@ const Availability = () => {
           onEdit={handleEdit}
         />
       </Paper>
+      <Snackbar
+        open={!!errorMessage}
+        autoHideDuration={5000}
+        onClose={() => setErrorMessage(null)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert severity="error" onClose={() => setErrorMessage(null)}>
+          {errorMessage}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };
