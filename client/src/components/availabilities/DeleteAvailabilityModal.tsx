@@ -15,7 +15,7 @@ import { colors } from '../../theme/colors';
 interface DeleteAvailabilityModalProps {
   open: boolean;
   onClose: () => void;
-  onDelete: (deleteAll: boolean) => void;
+  onDelete: (_deleteAll: boolean) => void;
   initialDeleteAll?: boolean;
 }
 

@@ -18,7 +18,7 @@ export const sortAvailabilities = (
   const filtered = filterCurrentMonthForList(availabilities, currentDate);
 
   const active = filtered
-    .filter((a) => isActiveAvailability(a)) // today is default
+    .filter((a) => isActiveAvailability(a))
     .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
   const inactive = filtered
@@ -55,14 +55,14 @@ export const filterCurrentMonth = (
 /**
  * Returns true if an availability is considered active (i.e. ends after today)
  * @param availability
- * @param today optional, defaults to current date
+ * @param referenceDate optional, defaults to current date
  */
 export const isActiveAvailability = (
   availability: AvailabilityEntry,
   referenceDate: Date = new Date(),
 ): boolean => {
   const refStart = startOfDay(referenceDate);
-  return startOfDay(new Date(availability.end)) >= refStart;
+  return startOfDay(new Date(availability.end)) > refStart;
 };
 
 export function validateAvailability(

@@ -27,10 +27,7 @@ import {
   getTime,
 } from 'src/utils/dateUtils';
 import { colors } from '../../theme/colors';
-import {
-  filterCurrentMonthForList,
-  sortAvailabilities,
-} from 'src/utils/availabilityUtils';
+import { sortAvailabilities } from 'src/utils/availabilityUtils';
 import { getUser } from 'src/utils/sessionUtils';
 
 import {
@@ -146,7 +143,7 @@ const Availability = () => {
     // Use the parent if it exists, otherwise the clicked availability
     const toEdit = parent || availability;
 
-    setSelectedAvailability(toEdit);
+    setSelectedAvailability({ ...toEdit });
     setSelectedDate(new Date(getDate(toEdit.start)));
     setModalOpen(true);
   };
@@ -209,7 +206,7 @@ const Availability = () => {
           !parentIds.includes(a.id) && !parentIds.includes(a.parent_id || ''),
       );
 
-      return [...filtered, ...newAvailabilities];
+      return [...filtered, ...newAvailabilities.map((a) => ({ ...a }))];
     });
   };
 
@@ -247,10 +244,7 @@ const Availability = () => {
 
         {listView ? (
           <Stack>
-            {sortAvailabilities(
-              filterCurrentMonthForList(availabilities, currentDate),
-              currentDate,
-            ).map((a) => (
+            {sortAvailabilities(availabilities, currentDate).map((a) => (
               <AvailabilityCard
                 key={a.id}
                 availability={a}

@@ -127,6 +127,7 @@ export async function createAvailability(req: AuthRequest, res: Response) {
 
 export async function deleteAvailability(req: AuthRequest, res: Response) {
   try {
+    console.log('in controller');
     const employee_id = req.user?.id;
     const company_id = req.user?.company_id;
 
