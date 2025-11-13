@@ -6,7 +6,7 @@ import DeleteAvailabilityModal from './DeleteAvailabilityModal';
 interface DeleteAvailabilityButtonProps {
   availabilityId: string;
   isParent: boolean;
-  onDelete: (id: string, deleteAll: boolean) => Promise<void>;
+  onDelete: (_id: string, _deleteAll: boolean) => Promise<void>;
 }
 
 const DeleteAvailabilityButton: React.FC<DeleteAvailabilityButtonProps> = ({

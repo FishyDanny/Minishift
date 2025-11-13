@@ -15,7 +15,7 @@ interface AvailabilityCardProps {
   availability: AvailabilityEntry;
   availabilities: AvailabilityEntry[];
   onEdit?: (_availability: AvailabilityEntry) => void;
-  onDelete?: (_id: string, deleteAll: boolean) => Promise<void>;
+  onDelete?: (_id: string, _deleteAll: boolean) => Promise<void>;
 }
 
 const AvailabilityCard: React.FC<AvailabilityCardProps> = ({

@@ -61,7 +61,7 @@ interface AvailabilityModalProps {
   availability?: AvailabilityEntry | null;
   availabilities?: AvailabilityEntry[];
   onSave: (_availability: AvailabilityEntry | AvailabilityEntry[]) => void;
-  onDelete?: (_id: string, deleteAll: boolean) => Promise<void>;
+  onDelete?: (_id: string, _deleteAll: boolean) => Promise<void>;
   onEdit?: (_availability: AvailabilityEntry) => void;
 }
 
@@ -105,7 +105,6 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   useEffect(() => {
     if (!open) return;
     const state = getInitialAvailabilityState(date, availability);
-
     setStartDate(state.startDate);
     setEndDate(state.endDate);
     setStartTime(state.startTime);
@@ -287,10 +286,7 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
                                 <Button
                                   size="small"
                                   variant="outlined"
-                                  onClick={() => {
-                                    if (!onEdit) return;
-                                    onEdit(a);
-                                  }}
+                                  onClick={() => onEdit?.({ ...a })}
                                 >
                                   Edit
                                 </Button>
