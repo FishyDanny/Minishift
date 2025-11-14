@@ -428,17 +428,16 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
     }
 
     const now = new Date();
-    const postedShiftDiff = Math.abs(
-      now.getTime() - new Date(postedShift.time_end).getTime(),
-    );
+    const postedShiftEnd = new Date(postedShift.time_end);
+    const offeredShiftEnd = new Date(offeredShift.time_end);
+
+    const postedShiftDiff = Math.abs(now.getTime() - postedShiftEnd.getTime());
     const offeredShiftDiff = Math.abs(
-      now.getTime() - new Date(offeredShift.time_end).getTime(),
+      now.getTime() - offeredShiftEnd.getTime(),
     );
 
     const closerShift =
-      postedShiftDiff < offeredShiftDiff
-        ? postedShift.time_end
-        : offeredShift.time_end;
+      postedShiftDiff < offeredShiftDiff ? postedShiftEnd : offeredShiftEnd;
 
     const tradeRequest = await ShiftService.createTradeOffer(
       postedShiftId,
