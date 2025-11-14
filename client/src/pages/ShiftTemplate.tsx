@@ -1765,12 +1765,3 @@ export default function ShiftTemplate() {
   );
 }
 
-// const compliance = res?.data?.compliance_checks;
-//       if (compliance && compliance.all_passed === false) {
-//         alert(
-//           `Trade blocked due to compliance violations:\n${(
-//             compliance.violations || []
-//           ).join('\n')}`,
-//         );
-//         return;
-//       }
