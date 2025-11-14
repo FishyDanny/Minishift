@@ -647,3 +647,105 @@ export async function getMyOutgoingTrades(req: AuthRequest, res: Response) {
     });
   }
 }
+
+export async function updateShift(req: AuthRequest, res: Response) {
+  try {
+    const {
+      shiftId,
+      time_start,
+      time_end,
+      location,
+      role_tag,
+      status,
+      employee_id,
+    } = req.body;
+
+    if (!shiftId) {
+      return res.status(400).json({
+        success: false,
+        error: 'Shift ID is required',
+      });
+    }
+
+    // Validate dates if provided
+    if (time_start && time_end) {
+      const start = new Date(time_start);
+      const end = new Date(time_end);
+
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        return res.status(400).json({ error: 'Invalid date format' });
+      }
+
+      // Check if it's not an overnight shift
+      if (end <= start && !(start.getHours() >= 12 && end.getHours() < 12)) {
+        return res.status(400).json({
+          error:
+            'End time must be after start time unless its an overnight shift',
+        });
+      }
+    }
+
+    const updates: {
+      time_start?: Date;
+      time_end?: Date;
+      location?: string;
+      role_tag?: string;
+      status?: 'scheduled' | 'active' | 'completed' | 'cancelled';
+      employee_id?: string | null;
+    } = {};
+
+    if (time_start) updates.time_start = new Date(time_start);
+    if (time_end) updates.time_end = new Date(time_end);
+    if (location) updates.location = location;
+    if (role_tag) updates.role_tag = role_tag;
+    if (status) updates.status = status;
+
+    // Handle employee assignment - can be null, undefined, or a string
+    if (employee_id !== undefined) {
+      updates.employee_id = employee_id || null;
+    }
+
+    const updatedShift = await ShiftService.updateShift(
+      parseInt(shiftId),
+      updates,
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'Shift updated successfully',
+      data: updatedShift,
+    });
+  } catch (error) {
+    console.error('Error updating shift:', error);
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message || 'Failed to update shift',
+    });
+  }
+}
+
+export async function cancelShift(req: AuthRequest, res: Response) {
+  try {
+    const { shiftId } = req.body;
+
+    if (!shiftId) {
+      return res.status(400).json({
+        success: false,
+        error: 'Shift ID is required',
+      });
+    }
+
+    await ShiftService.cancelShift(parseInt(shiftId));
+
+    res.status(200).json({
+      success: true,
+      message: 'Shift cancelled successfully',
+    });
+  } catch (error) {
+    console.error('Error cancelling shift:', error);
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message || 'Failed to cancel shift',
+    });
+  }
+}

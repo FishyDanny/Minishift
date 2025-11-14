@@ -28,6 +28,10 @@ import {
   TextField,
   InputAdornment,
   SelectChangeEvent,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from '@mui/material';
 import {
   AccessTime,
@@ -43,6 +47,7 @@ import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 import CalendarHeader from './calendar/CalendarHeader';
 import { ViewMode } from '@shared/types/shift.types';
+import EditShiftModal from './EditShiftModal';
 
 import { isCurrentMonth, isToday, formatTime } from '../utils/dateUtils';
 
@@ -93,6 +98,8 @@ export default function ShiftCalendar() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedShift, setSelectedShift] = useState<Shift | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const user = getUser();
@@ -261,13 +268,85 @@ export default function ShiftCalendar() {
   };
 
   const handleEditShift = () => {
-    // !TODO: Implement edit shift functionality
-    console.log('Edit shift:', selectedShift);
+    setModalOpen(false);
+    setEditModalOpen(true);
+  };
+
+  const handleSaveEditedShift = async (
+    shiftId: string,
+    updatedData: {
+      time_start: string;
+      time_end: string;
+      location: string;
+      role_tag: string;
+      status: string;
+      employee_id: string | null;
+    },
+  ) => {
+    try {
+      await axios.patch(
+        `${BACKEND_URL}/shifts/update`,
+        {
+          shiftId: parseInt(shiftId),
+          time_start: updatedData.time_start,
+          time_end: updatedData.time_end,
+          location: updatedData.location,
+          role_tag: updatedData.role_tag,
+          status: updatedData.status,
+          employee_id: updatedData.employee_id,
+        },
+        {
+          headers: {
+            'x-employee-id': user?.id,
+          },
+        },
+      );
+
+      setEditModalOpen(false);
+      setSelectedShift(null);
+      fetchShifts();
+    } catch (err: unknown) {
+      let errorMessage = 'Failed to update shift';
+
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+
+      setError(errorMessage);
+    }
   };
 
   const handleCancelShift = () => {
-    // !TODO: Implement cancel shift functionality
-    console.log('Cancel shift:', selectedShift);
+    setModalOpen(false);
+    setCancelConfirmOpen(true);
+  };
+
+  const confirmCancelShift = async () => {
+    if (!selectedShift) return;
+
+    try {
+      await axios.delete(`${BACKEND_URL}/shifts/cancel`, {
+        data: {
+          shiftId: parseInt(selectedShift.id),
+        },
+        headers: {
+          'x-employee-id': user?.id,
+        },
+      });
+
+      setCancelConfirmOpen(false);
+      setSelectedShift(null);
+      fetchShifts();
+    } catch (err: unknown) {
+      let errorMessage = 'Failed to cancel shift';
+
+      if (axios.isAxiosError(err) && err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      }
+
+      setError(errorMessage);
+      setCancelConfirmOpen(false);
+    }
   };
 
   if (loading) {
@@ -858,6 +937,50 @@ export default function ShiftCalendar() {
             )}
           </Box>
         </Modal>
+
+        {/* Edit Shift Modal */}
+        <EditShiftModal
+          open={editModalOpen}
+          shift={selectedShift}
+          onClose={() => {
+            setEditModalOpen(false);
+            setSelectedShift(null);
+          }}
+          onSave={handleSaveEditedShift}
+        />
+
+        {/* Cancel Shift Confirmation Dialog */}
+        <Dialog
+          open={cancelConfirmOpen}
+          onClose={() => setCancelConfirmOpen(false)}
+        >
+          <DialogTitle>Confirm Shift Cancellation</DialogTitle>
+          <DialogContent>
+            <Typography>
+              Are you sure you want to cancel this shift? This action cannot be
+              undone and the shift will be permanently deleted.
+            </Typography>
+            {selectedShift?.employee &&
+              selectedShift.employee.first_name !== 'Unassigned' && (
+                <Typography sx={{ mt: 2, fontWeight: 'medium' }}>
+                  The employee ({selectedShift.employee.first_name}{' '}
+                  {selectedShift.employee.last_name}) will be unassigned.
+                </Typography>
+              )}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setCancelConfirmOpen(false)} color="inherit">
+              Decline Cancel
+            </Button>
+            <Button
+              onClick={confirmCancelShift}
+              variant="contained"
+              color="error"
+            >
+              Confirm Cancel
+            </Button>
+          </DialogActions>
+        </Dialog>
       </Box>
     </div>
   );
