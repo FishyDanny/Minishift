@@ -46,31 +46,20 @@ import {
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 import CalendarHeader from './calendar/CalendarHeader';
-import { ViewMode } from '@shared/types/shift.types';
+import {
+  ViewMode,
+  Shift,
+  ShiftUpdateData,
+  ShiftStatus,
+} from '@shared/types/shift.types';
 import EditShiftModal from './EditShiftModal';
 
 import { isCurrentMonth, isToday, formatTime } from '../utils/dateUtils';
 
-type Shift = {
-  id: string;
-  employee_id: string;
-  company_id: string;
-  time_start: string;
-  time_end: string;
-  location: string;
-  role_tag: string;
-  status: 'scheduled' | 'active' | 'completed' | 'cancelled';
-  created_at: string;
-  employee?: {
-    first_name: string;
-    last_name: string;
-  };
-};
-
 type CalendarMode = 'my-shifts' | 'department-shifts' | 'search-shifts';
 
 const statusColors: Record<
-  Shift['status'],
+  ShiftStatus,
   'default' | 'primary' | 'success' | 'error'
 > = {
   scheduled: 'primary',
@@ -274,14 +263,7 @@ export default function ShiftCalendar() {
 
   const handleSaveEditedShift = async (
     shiftId: string,
-    updatedData: {
-      time_start: string;
-      time_end: string;
-      location: string;
-      role_tag: string;
-      status: string;
-      employee_id: string | null;
-    },
+    updatedData: ShiftUpdateData,
   ) => {
     try {
       await axios.patch(

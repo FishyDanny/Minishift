@@ -17,44 +17,14 @@ import {
   DialogActions,
 } from '@mui/material';
 import { Close } from '@mui/icons-material';
-
-type Shift = {
-  id: string;
-  employee_id: string;
-  company_id: string;
-  time_start: string;
-  time_end: string;
-  location: string;
-  role_tag: string;
-  status: 'scheduled' | 'active' | 'completed' | 'cancelled';
-  created_at: string;
-  employee?: {
-    first_name: string;
-    last_name: string;
-  };
-};
-
-type Employee = {
-  id: string;
-  first_name: string;
-  last_name: string;
-};
+import { Shift, ShiftUpdateData } from '@shared/types/shift.types';
+import { Employee } from '@shared/types/user.types';
 
 interface EditShiftModalProps {
   open: boolean;
   shift: Shift | null;
   onClose: () => void;
-  onSave: (
-    shiftId: string,
-    updatedData: {
-      time_start: string;
-      time_end: string;
-      location: string;
-      role_tag: string;
-      status: string;
-      employee_id: string | null;
-    },
-  ) => void;
+  onSave: (shiftId: string, updatedData: ShiftUpdateData) => void;
   employees?: Employee[];
   showEmployeeDropdown?: boolean;
 }
