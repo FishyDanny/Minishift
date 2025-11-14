@@ -16,7 +16,7 @@ export interface AvailabilityEntry {
   repeat: RepeatOptions;
   repeat_end?: string;
   employee_id: string;
-  parent_id?: string;
+  parent_id?: string | null;
   company_id: string;
 }
 
