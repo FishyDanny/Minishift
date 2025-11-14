@@ -13,7 +13,7 @@ const router = Router();
 router.get('/month', requireAuth, getAvailabilitiesForMonth);
 router.post('/', requireAuth, createAvailability);
 router.get('/', requireAuth, getAvailabilities);
-router.delete('/', requireAuth, deleteAvailability);
+router.delete('/:id', requireAuth, deleteAvailability);
 router.patch('/:id', requireAuth, updateAvailability);
 
 export default router;

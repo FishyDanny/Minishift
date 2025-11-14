@@ -4,7 +4,7 @@ import { Roster } from '../../../shared/types/roster.types';
 import { Availability } from '../../../shared/types/availability.types';
 import { ShiftBid, ShiftBidCount } from '../../../shared/types/bid.types';
 
-// ✅ Define a mapping for all mock tables
+// Define a mapping for all mock tables
 interface MockTables {
   profiles: Employee;
   shifts: Shift;
@@ -14,7 +14,7 @@ interface MockTables {
   shift_bid_counts: ShiftBidCount;
 }
 
-// ✅ Strongly typed mock data storage
+// Strongly typed mock data storage
 export const mockData: {
   [K in keyof MockTables]: Map<string, MockTables[K]>;
 } = {
@@ -26,7 +26,7 @@ export const mockData: {
   shift_bid_counts: new Map<string, ShiftBidCount>(),
 };
 
-// ✅ Seed initial test data
+// Seed initial test data
 export function seedMockData(): void {
   mockData.profiles.set('test-user-123', {
     id: 'test-user-123',
@@ -49,7 +49,7 @@ export function seedMockData(): void {
   });
 }
 
-// ✅ Reset data between tests
+// Reset data between tests
 export function resetMockData(): void {
   (Object.keys(mockData) as (keyof MockTables)[]).forEach((key) => {
     mockData[key].clear();
@@ -58,7 +58,7 @@ export function resetMockData(): void {
 }
 
 // ======================
-// 🧱 Generic QueryBuilder
+// Generic QueryBuilder
 // ======================
 class MockQueryBuilder<K extends keyof MockTables> {
   private table: K;
@@ -230,7 +230,7 @@ class MockQueryBuilder<K extends keyof MockTables> {
 }
 
 // ===================
-// 🧱 Insert Builder
+// Insert Builder
 // ===================
 // Mock insert builder
 class MockInsertBuilder<K extends keyof MockTables> {
@@ -281,7 +281,7 @@ class MockInsertBuilder<K extends keyof MockTables> {
 }
 
 // ===================
-// 🧱 Upsert Builder
+// Upsert Builder
 // ===================
 class MockUpsertBuilder<K extends keyof MockTables> {
   private table: K;
@@ -360,7 +360,7 @@ class MockUpsertBuilder<K extends keyof MockTables> {
 }
 
 // ===================
-// 🧱 Update Builder
+// Update Builder
 // ===================
 class MockUpdateBuilder<K extends keyof MockTables> {
   private table: K;
@@ -400,7 +400,7 @@ class MockUpdateBuilder<K extends keyof MockTables> {
 }
 
 // ===================
-// 🧱 Delete Builder
+// Delete Builder
 // ===================
 class MockDeleteBuilder<K extends keyof MockTables> {
   private table: K;
@@ -433,7 +433,7 @@ class MockDeleteBuilder<K extends keyof MockTables> {
 }
 
 // ===================
-// 🧱 Main Mock Supabase
+// Main Mock Supabase
 // ===================
 export const mockSupabase = {
   from<K extends keyof MockTables>(table: K) {
@@ -462,10 +462,10 @@ export const mockSupabase = {
   },
 };
 
-// ✅ Initialize mock data
+// Initialize mock data
 seedMockData();
 
-// ✅ Mock the actual database module
+// Mock the actual database module
 jest.mock('../../src/utils/database', () => ({
   supabase: mockSupabase,
 }));

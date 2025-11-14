@@ -25,7 +25,7 @@ export const createTestUser = (overrides: Partial<Employee> = {}): Employee => {
 export const createTestShift = (overrides: Partial<Shift> = {}): Shift => {
   const numericId = Math.floor(Math.random() * 100000);
   const shift: Shift = {
-    id: numericId.toString(), // Store as string but starts as number
+    id: numericId.toString(),
     time_start: new Date('2025-11-01T09:00:00Z'),
     time_end: new Date('2025-11-01T17:00:00Z'),
     role_tag: Role.Employee,

@@ -2,7 +2,11 @@ import React from 'react';
 
 import { Card, CardContent, Typography, Stack, Button } from '@mui/material';
 
-import { AvailabilityEntry } from '@shared/types/availability.types';
+import DeleteAvailabilityButton from './DeleteAvailabilityButton';
+import {
+  AvailabilityEntry,
+  RepeatOptions,
+} from '@shared/types/availability.types';
 import { colors } from '../../theme/colors';
 
 import { formatDate, checkPast, getDate, getTime } from 'src/utils/dateUtils';
@@ -11,7 +15,7 @@ interface AvailabilityCardProps {
   availability: AvailabilityEntry;
   availabilities: AvailabilityEntry[];
   onEdit?: (_availability: AvailabilityEntry) => void;
-  onDelete: (_id: string) => void;
+  onDelete?: (_id: string, _deleteAll: boolean) => Promise<void>;
 }
 
 const AvailabilityCard: React.FC<AvailabilityCardProps> = ({
@@ -63,15 +67,15 @@ const AvailabilityCard: React.FC<AvailabilityCardProps> = ({
               </Button>
             )}
 
-            {!isPast && (
-              <Button
-                variant="outlined"
-                size="small"
-                sx={styles.deleteButton}
-                onClick={() => onDelete(availability.id)}
-              >
-                Delete
-              </Button>
+            {!isPast && onDelete && (
+              <DeleteAvailabilityButton
+                availabilityId={availability.id}
+                isParent={
+                  availability.repeat !== RepeatOptions.None &&
+                  !availability.parent_id
+                }
+                onDelete={onDelete}
+              />
             )}
           </Stack>
         </Stack>
