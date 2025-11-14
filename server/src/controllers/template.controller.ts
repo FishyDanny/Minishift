@@ -150,3 +150,15 @@ export async function postTemplate(req: Request, res: Response) {
     res.status(400).json({ success: false, error: message });
   }
 }
+
+export async function archiveTemplate(req: Request, res: Response) {
+  try {
+    const { id, role } = req.body;
+    const template = await TemplateService.archiveTemplate(id as string, role as string);
+    res.status(200).json({success: true, data: template});
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message: 'An expected error occured';
+    res.status(400).json({ success: false, error: message });
+  }
+}

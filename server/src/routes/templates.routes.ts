@@ -13,6 +13,7 @@ import {
   patchShift,
   publishDraft,
   getTemplate,
+  archiveTemplate,
 } from '../controllers/template.controller';
 
 const router = Router();
@@ -77,5 +78,11 @@ router.patch(
   requireRole(Role.Manager, Role.Admin),
   publishDraft,
 );
+router.patch(
+  '/archive',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  archiveTemplate,
+)
 
 export default router;
