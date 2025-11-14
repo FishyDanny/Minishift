@@ -104,6 +104,25 @@ export async function publishDraft(req: Request, res: Response) {
 export async function postShiftTemplate(req: Request, res: Response) {
   try {
     const { time_start, time_end, role } = req.body;
+
+    const [h, m] = time_start.split(":").map(Number);
+    const start = h * 60 + m;
+    const [h2, m2] = time_end.split(":").map(Number);
+    const end = h2 * 60 + m2;
+
+    let diff = end - start;
+
+    if (diff < 0) diff += 1440;
+
+    const hours = diff/60
+
+    if (hours > 12) {
+      return res.status(400).json({
+        error:
+          'Shifts can not exceed 12 hours',
+      });
+    }
+
     const shiftTemplate = await TemplateService.postShiftTemplate(
       time_start as string,
       time_end as string,
