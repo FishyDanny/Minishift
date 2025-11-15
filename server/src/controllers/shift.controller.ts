@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import e, { Request, Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
@@ -73,6 +73,14 @@ export async function createShift(req: AuthRequest, res: Response) {
       });
     }
 
+    const diffMs = end.getTime() - start.getTime();
+    const diffHours = diffMs / (1000 * 60 * 60);
+
+    if (diffHours > 10) {
+      return res.status(400).json({
+        error: "Shifts cannot exceed 10 hours"
+    })};
+    
     const shifts = await ShiftService.createShift(
       start_time as Date,
       end_time as Date,
@@ -105,6 +113,15 @@ export async function createShiftNoRoster(req: Request, res: Response) {
           'End time must be after start time unless its an overnight shift',
       });
     }
+
+    const diffMs = end.getTime() - start.getTime();
+    const diffHours = diffMs / (1000 * 60 * 60);
+
+    if (diffHours > 10) {
+      return res.status(400).json({
+        error: "Shifts cannot exceed 10 hours"
+    });
+}
 
     const shifts = await ShiftService.createShiftNoRoster(
       start_time as Date,
