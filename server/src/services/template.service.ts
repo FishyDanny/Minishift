@@ -11,6 +11,9 @@ import {
   publishDraft,
   getTemplate,
   archiveTemplate,
+  deleteShift,
+  deleteRoster,
+  deleteTemplate,
 } from '../data-access/template.repository';
 
 export class TemplateService {
@@ -88,5 +91,17 @@ export class TemplateService {
 
   static async archiveTemplate(id: string, role: string) {
     return await archiveTemplate(id as string, role as string);
+  }
+
+  static async deleteShift(id: string, rosterId: string) {
+    return await deleteShift(id as string, rosterId as string);
+  }
+
+  static async deleteRoster(id: string, templateId: string) {
+    return await deleteRoster(id as string, templateId as string);
+  }
+
+  static async deleteTemplate(id: string) {
+    return await deleteTemplate(id as string);
   }
 }
