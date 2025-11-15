@@ -675,3 +675,36 @@ export const getOutgoingTradesByEmployee = async (employeeId: string) => {
 
   return data || [];
 };
+
+export const updateShift = async (
+  shiftId: number,
+  updates: {
+    time_start?: Date;
+    time_end?: Date;
+    location?: string;
+    role_tag?: string;
+    status?: 'scheduled' | 'active' | 'completed' | 'cancelled';
+    employee_id?: string | null;
+  },
+) => {
+  const { data, error } = await supabase
+    .from('shifts')
+    .update(updates)
+    .eq('id', shiftId)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to update shift: ${error.message}`);
+  }
+
+  return data;
+};
+
+export const deleteShift = async (shiftId: number) => {
+  const { error } = await supabase.from('shifts').delete().eq('id', shiftId);
+
+  if (error) {
+    throw new Error(`Failed to delete shift: ${error.message}`);
+  }
+};
