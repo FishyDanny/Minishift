@@ -92,20 +92,18 @@ router.delete(
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
   deleteShift,
-)
+);
 router.delete(
   '/delete-roster',
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
   deleteRoster,
-)
+);
 router.delete(
   '/delete-template',
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
   deleteTemplate,
-)
-
-
+);
 
 export default router;
