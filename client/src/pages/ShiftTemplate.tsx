@@ -44,6 +44,7 @@ import {
   RocketLaunch,
   EventAvailable,
   ArchiveOutlined,
+  DeleteOutline,
 } from '@mui/icons-material';
 import { Role } from '@shared/types';
 
@@ -155,8 +156,9 @@ export default function ShiftTemplate() {
       { id: shift.data.data[0].id, rosterId: shiftsRoster },
       { headers: { 'x-employee-id': user?.id } },
     );
-    openShift(false);
+
     setReload(!reload);
+    openShift(false);
   };
 
   const handlePublishDraft = async (id: string) => {
@@ -168,8 +170,42 @@ export default function ShiftTemplate() {
     setReload(!reload);
   };
 
+  const handleDeleteTemplate = async (id: string) => {
+    const template = await axios.get(`${BACKEND_URL}/templates/get-template`, {params: {id: id}, headers: { 'x-employee-id': user?.id }});
+
+    await Promise.all(template.data.data[0].rosters.map(async (rosterId: string) => {
+      const tempRoster = await axios.get(`${BACKEND_URL}/templates/get-roster`, {params: {id: rosterId, templateId: id}, headers: {'x-employee-id': user?.id}});
+
+      await Promise.all(JSON.parse(tempRoster.data.data[0].shifts).map(async (shiftId: string) => {
+        await axios.delete(`${BACKEND_URL}/templates/delete-shifts`, {params: {id: shiftId, rosterId}, headers: {'x-employee-id': user?.id}});
+      })); 
+
+      await axios.delete(`${BACKEND_URL}/templates/delete-roster`, {params: {id: rosterId, templateId: id}, headers: {'x-employee-id': user?.id}})
+      return;
+    }));
+
+    await axios.delete(`${BACKEND_URL}/templates/delete-template`, {params: {id}, headers: {'x-employee-id': user?.id}});
+    
+    setReload(!reload);
+  }
+
+  const handleRosterDelete = async (id: string, templateId: string) => {
+    const roster = await axios.get(`${BACKEND_URL}/templates/get-roster`, {params: {id}, headers: {'x-employee-id': user?.id}});
+    const shifts = JSON.parse(roster.data.data[0].shifts);
+
+    shifts.map(async (shiftId: string) => {
+      await axios.delete(`${BACKEND_URL}/templates/delete-shifts`, {params: {id: shiftId, rosterId: id}, headers: {'x-employee-id': user?.id}});
+    });
+
+    await axios.delete(`${BACKEND_URL}/templates/delete-roster`, {params: {id, templateId}, headers: {'x-employee-id': user?.id}});
+    setReload(!reload);
+  }
+  const handleShiftDelete = async(id: string, rosterId: string) => {
+    await axios.delete(`${BACKEND_URL}/templates/delete-shifts`, {params: {id, rosterId}, headers: {'x-employee-id': user?.id}});
+    setReload(!reload);
+  };
+
   const handleCopyPublish = async (id: string) => {
-    // GET THE TEMPLATE YOU ARE CLONING.
     const template = await axios.get(`${BACKEND_URL}/templates/get-template`, {
       params: { id },
       headers: { 'x-employee-id': user?.id },
@@ -269,6 +305,7 @@ export default function ShiftTemplate() {
   const handleCreateShift = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const tempShift = {
+      id: '0',
       time_start: shiftStart,
       time_end: shiftEnd,
       role: role,
@@ -280,16 +317,20 @@ export default function ShiftTemplate() {
     openShift(false);
   };
 
-  const handleArchivePublish = async (templateId: String) => {
+  const handleArchivePublish = async (templateId: string) => {
     try {
-      axios.patch(`${BACKEND_URL}/templates/archive`, {id: templateId, role: enumStatus.Archived}, {headers: {'x-employee-id': user?.id}});
+      axios.patch(
+        `${BACKEND_URL}/templates/archive`,
+        { id: templateId, role: enumStatus.Archived },
+        { headers: { 'x-employee-id': user?.id } },
+      );
       setReload(!reload);
     } catch (err: unknown) {
       const error = err as { response?: { data?: unknown }; message?: string };
       console.error('❌ Publish error:', error.response?.data || error.message);
       setMsg({ type: 'error', text: 'Failed to archive template' });
     }
-  }
+  };
 
   const handlePublish = async (
     e: React.MouseEvent<HTMLButtonElement>,
@@ -307,6 +348,7 @@ export default function ShiftTemplate() {
 
         for (const shifts of rosters.shifts ?? []) {
           const tempShift: DraftShift = {
+            id: '0',
             time_start: shifts.time_start,
             time_end: shifts.time_end,
             role: shifts.role,
@@ -353,8 +395,8 @@ export default function ShiftTemplate() {
           ? 'Template draft has been made'
           : 'Template has been published',
       });
-      create(false);
       setReload(!reload);
+      create(false);
     } catch (err: unknown) {
       const error = err as { response?: { data?: unknown }; message?: string };
       console.error('❌ Publish error:', error.response?.data || error.message);
@@ -711,17 +753,31 @@ export default function ShiftTemplate() {
                                   </Tooltip>
 
                                   {template.created_by === user?.id && (
-                                    <Tooltip title="Archive">
-                                      <IconButton 
+                                    <Box>
+                                      <Tooltip title="Archive">
+                                        <IconButton
+                                          size="small"
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            handleArchivePublish(template.id);
+                                          }}
+                                        >
+                                          <ArchiveOutlined />
+                                        </IconButton>
+                                      </Tooltip>
+
+                                      <Tooltip title="Delete">
+                                        <IconButton 
                                         size="small"
                                         onClick={(e) => {
                                           e.preventDefault();
-                                          handleArchivePublish(template.id);
+                                          handleDeleteTemplate(template.id);
                                         }}
                                         >
-                                        <ArchiveOutlined/> 
-                                      </IconButton>
-                                    </Tooltip>    
+                                          <DeleteOutline /> 
+                                        </IconButton>
+                                      </Tooltip>
+                                    </Box>
                                   )}
                                 </Box>
                               )}
@@ -917,7 +973,7 @@ export default function ShiftTemplate() {
                               }}
                             >
                               {isExpanded && (
-                                <Box sx={{ display: 'flex', gap: '0.5vw' }}>
+                                <Box sx={{ display: 'flex' }}>
                                   <Tooltip title="Add Roster">
                                     <IconButton
                                       onClick={(e) => {
@@ -942,6 +998,19 @@ export default function ShiftTemplate() {
                                       </RocketLaunch>
                                     </IconButton>
                                   </Tooltip>
+
+                                  <Tooltip title="Delete">
+                                    <IconButton 
+                                    size="small"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      handleDeleteTemplate(template.id);
+                                    }}
+                                    >
+                                      <DeleteOutline /> 
+                                    </IconButton>
+                                  </Tooltip>
+
                                 </Box>
                               )}
 
@@ -1003,19 +1072,32 @@ export default function ShiftTemplate() {
                                         {' '}
                                         {roster[0].name}{' '}
                                       </Typography>
+                                        <Box>
+                                          <Tooltip title="Delete">
+                                            <IconButton 
+                                            size="small"
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              handleRosterDelete(roster[0].id.toString(), template.id);
+                                            }}
+                                            >
+                                              <DeleteOutline /> 
+                                            </IconButton>
+                                          </Tooltip>
 
-                                      <Tooltip title="Create Shift">
-                                        <IconButton
-                                          onClick={() => {
-                                            setShiftRoster(
-                                              Number(roster[0].id),
-                                            );
-                                            openShift(true);
-                                          }}
-                                        >
-                                          <EventAvailable />
-                                        </IconButton>
-                                      </Tooltip>
+                                          <Tooltip title="Create Shift">
+                                            <IconButton
+                                              onClick={() => {
+                                                setShiftRoster(
+                                                  Number(roster[0].id),
+                                                );
+                                                openShift(true);
+                                              }}
+                                          >
+                                            <EventAvailable />
+                                          </IconButton>
+                                        </Tooltip>
+                                      </Box>
                                     </Box>
 
                                     {roster[0].shifts.map(
@@ -1064,6 +1146,20 @@ export default function ShiftTemplate() {
                                               {shift.time_end}
                                             </Typography>
                                           </Box>
+                                          <Box>
+                                              <Tooltip title="Delete">
+                                                <IconButton 
+                                                size="small"
+                                                onClick={(e) => {
+                                                  e.preventDefault();
+                                                  handleShiftDelete(shift.id, roster[0].id.toString());
+                                                }}
+                                                >
+                                                  <DeleteOutline /> 
+                                                </IconButton>
+                                            </Tooltip>
+                                          </Box>
+
                                         </Box>
                                       ),
                                     )}
@@ -1281,6 +1377,20 @@ export default function ShiftTemplate() {
                                 width: '100%',
                               }}
                             >
+                              {isExpanded && 
+                                <Tooltip title="Delete">
+                                  <IconButton 
+                                  size="small"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleDeleteTemplate(template.id);
+                                  }}
+                                  >
+                                    <DeleteOutline /> 
+                                  </IconButton>
+                                </Tooltip>
+                              }
+
                               <Typography variant="h6" sx={{ fontWeight: 600 }}>
                                 {template.name}
                               </Typography>
@@ -1764,4 +1874,3 @@ export default function ShiftTemplate() {
     </Container>
   );
 }
-

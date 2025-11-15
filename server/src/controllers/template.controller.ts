@@ -105,21 +105,20 @@ export async function postShiftTemplate(req: Request, res: Response) {
   try {
     const { time_start, time_end, role } = req.body;
 
-    const [h, m] = time_start.split(":").map(Number);
+    const [h, m] = time_start.split(':').map(Number);
     const start = h * 60 + m;
-    const [h2, m2] = time_end.split(":").map(Number);
+    const [h2, m2] = time_end.split(':').map(Number);
     const end = h2 * 60 + m2;
 
     let diff = end - start;
 
     if (diff < 0) diff += 1440;
 
-    const hours = diff/60
+    const hours = diff / 60;
 
     if (hours > 12) {
       return res.status(400).json({
-        error:
-          'Shifts can not exceed 12 hours',
+        error: 'Shifts can not exceed 12 hours',
       });
     }
 
@@ -173,11 +172,61 @@ export async function postTemplate(req: Request, res: Response) {
 export async function archiveTemplate(req: Request, res: Response) {
   try {
     const { id, role } = req.body;
-    const template = await TemplateService.archiveTemplate(id as string, role as string);
-    res.status(200).json({success: true, data: template});
+    const template = await TemplateService.archiveTemplate(
+      id as string,
+      role as string,
+    );
+    res.status(200).json({ success: true, data: template });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An expected error occured';
+    res.status(400).json({ success: false, error: message });
+  }
+}
+
+export async function deleteShift(req: Request, res: Response) {
+  try {
+    const { id, rosterId } = req.query;
+
+    await TemplateService.deleteShift(
+      id as string,
+      rosterId as string,
+    );
+    res.status(200).json({success: true });
   } catch (error: unknown) {
     const message =
       error instanceof Error ? error.message: 'An expected error occured';
-    res.status(400).json({ success: false, error: message });
+      res.status(400).json({success: false, error: message});
+  }
+}
+
+export async function deleteRoster(req: Request, res: Response) {
+  try {
+    const { id, templateId } = req.query;
+
+    await TemplateService.deleteRoster(
+      id as string,
+      templateId as string,
+    );
+    res.status(200).json({success: true });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message: 'An expected error occured';
+      res.status(400).json({success: false, error: message});
+  }
+}
+
+export async function deleteTemplate(req: Request, res: Response) {
+  try {
+    const { id } = req.query;
+
+    await TemplateService.deleteTemplate(
+      id as string
+    );
+    res.status(200).json({success: true });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message: 'An expected error occured';
+      res.status(400).json({success: false, error: message});
   }
 }
