@@ -45,6 +45,8 @@ import {
   EventAvailable,
   ArchiveOutlined,
   DeleteOutline,
+  Edit,
+  BrushOutlined,
 } from '@mui/icons-material';
 import { Role } from '@shared/types';
 
@@ -742,6 +744,7 @@ export default function ShiftTemplate() {
                                 <Box sx={{ display: 'flex' }}>
                                   <Tooltip title="Copy as Draft">
                                     <IconButton
+                                      sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                       size="small"
                                       onClick={(e) => {
                                         e.preventDefault();
@@ -756,6 +759,7 @@ export default function ShiftTemplate() {
                                     <Box>
                                       <Tooltip title="Archive">
                                         <IconButton
+                                          sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                           size="small"
                                           onClick={(e) => {
                                             e.preventDefault();
@@ -768,6 +772,7 @@ export default function ShiftTemplate() {
 
                                       <Tooltip title="Delete">
                                         <IconButton 
+                                        sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                         size="small"
                                         onClick={(e) => {
                                           e.preventDefault();
@@ -787,6 +792,7 @@ export default function ShiftTemplate() {
                               </Typography>
 
                               <IconButton
+                              sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                 size="small"
                                 onClick={() => toggleExpand(template.id)}
                               >
@@ -976,6 +982,7 @@ export default function ShiftTemplate() {
                                 <Box sx={{ display: 'flex' }}>
                                   <Tooltip title="Add Roster">
                                     <IconButton
+                                    sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                       onClick={(e) => {
                                         e.preventDefault();
                                         setCurrentTemplateId(template.id);
@@ -988,6 +995,7 @@ export default function ShiftTemplate() {
 
                                   <Tooltip title="Publish Draft">
                                     <IconButton
+                                    sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                       onClick={(e) => {
                                         e.preventDefault();
                                         handlePublishDraft(template.id);
@@ -1001,6 +1009,7 @@ export default function ShiftTemplate() {
 
                                   <Tooltip title="Delete">
                                     <IconButton 
+                                    sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                     size="small"
                                     onClick={(e) => {
                                       e.preventDefault();
@@ -1019,6 +1028,7 @@ export default function ShiftTemplate() {
                               </Typography>
 
                               <IconButton
+                                sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                 size="small"
                                 onClick={() => toggleExpand(template.id)}
                               >
@@ -1074,7 +1084,8 @@ export default function ShiftTemplate() {
                                       </Typography>
                                         <Box>
                                           <Tooltip title="Delete">
-                                            <IconButton 
+                                            <IconButton
+                                            sx={{'&:hover': { bgcolor: colors.light.primaryHover }}} 
                                             size="small"
                                             onClick={(e) => {
                                               e.preventDefault();
@@ -1087,6 +1098,7 @@ export default function ShiftTemplate() {
 
                                           <Tooltip title="Create Shift">
                                             <IconButton
+                                            sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                               onClick={() => {
                                                 setShiftRoster(
                                                   Number(roster[0].id),
@@ -1149,6 +1161,8 @@ export default function ShiftTemplate() {
                                           <Box>
                                               <Tooltip title="Delete">
                                                 <IconButton 
+                                                sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
+
                                                 size="small"
                                                 onClick={(e) => {
                                                   e.preventDefault();
@@ -1380,6 +1394,7 @@ export default function ShiftTemplate() {
                               {isExpanded && 
                                 <Tooltip title="Delete">
                                   <IconButton 
+                                  sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                   size="small"
                                   onClick={(e) => {
                                     e.preventDefault();
@@ -1396,6 +1411,8 @@ export default function ShiftTemplate() {
                               </Typography>
 
                               <IconButton
+                                sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
+
                                 size="small"
                                 onClick={() => toggleExpand(template.id)}
                               >
@@ -1541,65 +1558,17 @@ export default function ShiftTemplate() {
                   </Typography>
                 )}
                 {!creatingTemplate && (
-                  <Button
-                    sx={{
-                      color: colors.light.primary,
-                      textTransform: 'none',
-                      marginRight: '3vw',
-                      '&:hover': { bgcolor: colors.light.primaryHover },
-                    }}
-                    onClick={() => {
-                      openCreate(true);
-                    }}
-                  >
-                    {' '}
-                    Create{' '}
-                  </Button>
-                )}
-                {creatingTemplate && (
-                  <Box sx={{ display: 'flex', gap: '1vw' }}>
-                    <Button
-                      sx={{
-                        color: 'white',
-                        textTransform: 'none',
-                        bgcolor: colors.light.primary,
-                        margin: '1vh 1vh 1vh 0vh',
-                        '&:hover': { bgcolor: colors.light.primaryHover },
+                  <Tooltip title="Create">
+                      <IconButton 
+                      sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
+                      size="small"
+                      onClick={(e) => {
+                        openCreate(true);
                       }}
-                      onClick={() => {
-                        create(false);
-                      }}
-                    >
-                      {' '}
-                      Discard{' '}
-                    </Button>
-                    <Button
-                      sx={{
-                        color: 'white',
-                        textTransform: 'none',
-                        bgcolor: colors.light.primary,
-                        margin: '1vh 1vh 1vh 0vh',
-                        '&:hover': { bgcolor: colors.light.primaryHover },
-                      }}
-                      onClick={(e) => handlePublish(e, true)}
-                    >
-                      {' '}
-                      Save as Draft{' '}
-                    </Button>
-                    <Button
-                      sx={{
-                        color: 'white',
-                        textTransform: 'none',
-                        bgcolor: colors.light.primary,
-                        margin: '1vh 1vh 1vh 0vh',
-                        '&:hover': { bgcolor: colors.light.primaryHover },
-                      }}
-                      onClick={(e) => handlePublish(e, false)}
-                    >
-                      {' '}
-                      Publish{' '}
-                    </Button>
-                  </Box>
+                      >
+                        <BrushOutlined /> 
+                      </IconButton>
+                    </Tooltip>
                 )}
               </Box>
 
@@ -1638,15 +1607,56 @@ export default function ShiftTemplate() {
                         {' '}
                         {currentTemplate?.name}{' '}
                       </Typography>
-                      <Tooltip title="Add Roster">
+                      
+                      <Box sx={{ display: 'flex' }}>
+                        <Tooltip title="Add Roster">
                         <IconButton
+                          sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                           onClick={() => {
                             openRoster(true);
                           }}
-                        >
-                          <PlaylistAdd fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
+                          >
+                            <PlaylistAdd fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        
+                        <Tooltip title="Discard">
+                          <IconButton 
+                          sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
+                          size="small"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            create(false)
+                          }}
+                          >
+                            <DeleteOutline /> 
+                          </IconButton>
+                        </Tooltip>
+
+                        <Tooltip title="Save as Draft">
+                          <IconButton 
+                          sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
+                          size="small"
+                          onClick={(e) => {
+                            handlePublish(e, true);
+                          }}
+                          >
+                            <Edit /> 
+                          </IconButton>
+                        </Tooltip>
+
+                        <Tooltip title="Publish">
+                          <IconButton 
+                          sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
+                          size="small"
+                          onClick={(e) => {
+                            handlePublish(e, false);
+                          }}
+                          >
+                            <RocketLaunch /> 
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
                     </Box>
 
                     {currentTemplate?.roster.map((roster, _) => (
@@ -1684,6 +1694,7 @@ export default function ShiftTemplate() {
 
                             <Tooltip title="Create Shift">
                               <IconButton
+                              sx={{'&:hover': { bgcolor: colors.light.primaryHover }}}
                                 onClick={() => {
                                   setShiftRoster(roster.id);
                                   openShift(true);
