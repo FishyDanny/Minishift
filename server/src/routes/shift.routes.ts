@@ -20,6 +20,8 @@ import {
   bulkAssignShifts,
   createShiftNoRoster,
   patchRosterToShifts,
+  updateShift,
+  cancelShift,
 } from '../controllers/shift.controller';
 import { requireAuth } from '../middleware/auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
@@ -99,6 +101,20 @@ router.patch(
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
   assignShift,
+);
+
+router.patch(
+  '/update',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  updateShift,
+);
+
+router.delete(
+  '/cancel',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  cancelShift,
 );
 
 export default router;
