@@ -166,8 +166,11 @@ export const patchShift = async (id: string, rosterId: string) => {
 };
 
 export const archiveTemplate = async (id: string, role: string) => {
-  const { data, error } = await supabase.from('templates').update({template_status: role }).eq('id', id);
+  const { data, error } = await supabase
+    .from('templates')
+    .update({ template_status: role })
+    .eq('id', id);
 
   if (error) throw new Error(error.message);
   return data;
-}
+};
