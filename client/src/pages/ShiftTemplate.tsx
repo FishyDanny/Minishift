@@ -280,16 +280,20 @@ export default function ShiftTemplate() {
     openShift(false);
   };
 
-  const handleArchivePublish = async (templateId: String) => {
+  const handleArchivePublish = async (templateId: string) => {
     try {
-      axios.patch(`${BACKEND_URL}/templates/archive`, {id: templateId, role: enumStatus.Archived}, {headers: {'x-employee-id': user?.id}});
+      axios.patch(
+        `${BACKEND_URL}/templates/archive`,
+        { id: templateId, role: enumStatus.Archived },
+        { headers: { 'x-employee-id': user?.id } },
+      );
       setReload(!reload);
     } catch (err: unknown) {
       const error = err as { response?: { data?: unknown }; message?: string };
       console.error('❌ Publish error:', error.response?.data || error.message);
       setMsg({ type: 'error', text: 'Failed to archive template' });
     }
-  }
+  };
 
   const handlePublish = async (
     e: React.MouseEvent<HTMLButtonElement>,
@@ -712,16 +716,16 @@ export default function ShiftTemplate() {
 
                                   {template.created_by === user?.id && (
                                     <Tooltip title="Archive">
-                                      <IconButton 
+                                      <IconButton
                                         size="small"
                                         onClick={(e) => {
                                           e.preventDefault();
                                           handleArchivePublish(template.id);
                                         }}
-                                        >
-                                        <ArchiveOutlined/> 
+                                      >
+                                        <ArchiveOutlined />
                                       </IconButton>
-                                    </Tooltip>    
+                                    </Tooltip>
                                   )}
                                 </Box>
                               )}
@@ -1764,4 +1768,3 @@ export default function ShiftTemplate() {
     </Container>
   );
 }
-

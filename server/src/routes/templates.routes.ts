@@ -83,6 +83,6 @@ router.patch(
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
   archiveTemplate,
-)
+);
 
 export default router;
