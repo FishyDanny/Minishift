@@ -21,24 +21,24 @@ export type OwnerReviewStatus = 'pending' | 'accepted' | 'rejected';
  * @param {string} employee_id - Identifier for the employee assigned to the shift.
  * @param {string} company_id - Identifier for the company.
  * @param {string} created_by - Identifier for the user who created the shift.
- * @param {string} time_start - Start time of the shift.
- * @param {string} time_end - End time of the shift.
+ * @param {Date | string} time_start - Start time of the shift.
+ * @param {Date | string} time_end - End time of the shift.
  * @param {string} location - Location where the shift takes place.
  * @param {string} role_tag - Role of the employee during the shift.
  * @param {ShiftStatus} status - Current status of the shift.
- * @param {string} created_at - Timestamp when the shift was created.
+ * @param {Date | string} created_at - Timestamp when the shift was created.
  */
 export interface Shift {
   id: string;
   employee_id: string;
   company_id: string;
-  time_start: Date;
-  time_end: Date;
+  time_start: Date | string;
+  time_end: Date | string;
   location: string;
   role_tag: string;
   status: ShiftStatus;
-  created_at: Date;
-  employee: {
+  created_at: Date | string;
+  employee?: {
     first_name: string;
     last_name: string;
   };
@@ -108,4 +108,35 @@ export enum ViewMode {
   ThreeDay = '3d',
   Week = '7d',
   Month = '1m',
+}
+
+/**
+ * Interface for shift update data
+ * Used when editing shift details
+ */
+export interface ShiftUpdateData {
+  time_start: string;
+  time_end: string;
+  location: string;
+  role_tag: string;
+  status: string;
+  employee_id: string | null;
+}
+
+/**
+ * Interface for AssignShift shift object
+ * Used in roster scheduling and shift assignment
+ */
+export interface RosterShift {
+  shiftId: number;
+  start_time: string;
+  end_time: string;
+  location?: string;
+  role: string;
+  assigned: string;
+  rosterId: number;
+  creatorId: string;
+  companyId: string;
+  isOvernight: boolean;
+  status?: ShiftStatus;
 }

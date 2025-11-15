@@ -7,6 +7,8 @@ import {
   Stack,
   ToggleButton,
   ToggleButtonGroup,
+  Snackbar,
+  Alert,
 } from '@mui/material';
 
 import CalendarView from 'src/components/calendar/CalendarView';
@@ -27,10 +29,7 @@ import {
   getTime,
 } from 'src/utils/dateUtils';
 import { colors } from '../../theme/colors';
-import {
-  filterCurrentMonthForList,
-  sortAvailabilities,
-} from 'src/utils/availabilityUtils';
+import { sortAvailabilities } from 'src/utils/availabilityUtils';
 import { getUser } from 'src/utils/sessionUtils';
 
 import {
@@ -48,6 +47,7 @@ const Availability = () => {
     useState<AvailabilityEntry | null>(null);
   const [availabilities, setAvailabilities] = useState<AvailabilityEntry[]>([]);
   useState<AvailabilityEntry | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const user = getUser();
   if (!user) throw new Error('User not found');
@@ -61,6 +61,8 @@ const Availability = () => {
         setAvailabilities(data[user.id] || []);
       } catch (err) {
         console.error('Failed to fetch availabilities:', err);
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        setErrorMessage(message);
       }
     };
 
@@ -96,14 +98,37 @@ const Availability = () => {
     setModalOpen(true);
   };
 
-  const handleDeleteAvailability = async (id: string) => {
+  const handleDeleteAvailability = async (id: string, deleteAll: boolean) => {
     try {
-      await deleteAvailability(id);
+      await deleteAvailability(id, deleteAll);
 
-      setAvailabilities((prev) =>
-        prev.filter((a) => a.id !== id && a.parent_id !== id),
-      );
+      setAvailabilities((prev) => {
+        if (deleteAll) {
+          // Remove parent + all children
+          return prev.filter((a) => a.id !== id && a.parent_id !== id);
+        } else {
+          // Remove parent AND all children temporarily
+          const remaining = prev.filter(
+            (a) => a.id !== id && a.parent_id !== id,
+          );
 
+          // Find children of the deleted parent
+          const children = prev.filter((a) => a.parent_id === id);
+
+          if (children.length > 0) {
+            const newParent = { ...children[0], parent_id: null };
+            const reassignedChildren = children
+              .slice(1)
+              .map((c) => ({ ...c, parent_id: newParent.id }));
+
+            return [...remaining, newParent, ...reassignedChildren];
+          }
+
+          return remaining;
+        }
+      });
+
+      // Reset modal if deleted availability was selected
       if (selectedAvailability?.id === id) {
         setSelectedAvailability(null);
         setSelectedDate(null);
@@ -111,6 +136,8 @@ const Availability = () => {
       }
     } catch (err) {
       console.error('Failed to delete availability:', err);
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      setErrorMessage(message);
     }
   };
 
@@ -123,7 +150,7 @@ const Availability = () => {
     // Use the parent if it exists, otherwise the clicked availability
     const toEdit = parent || availability;
 
-    setSelectedAvailability(toEdit);
+    setSelectedAvailability({ ...toEdit });
     setSelectedDate(new Date(getDate(toEdit.start)));
     setModalOpen(true);
   };
@@ -186,7 +213,7 @@ const Availability = () => {
           !parentIds.includes(a.id) && !parentIds.includes(a.parent_id || ''),
       );
 
-      return [...filtered, ...newAvailabilities];
+      return [...filtered, ...newAvailabilities.map((a) => ({ ...a }))];
     });
   };
 
@@ -224,10 +251,7 @@ const Availability = () => {
 
         {listView ? (
           <Stack>
-            {sortAvailabilities(
-              filterCurrentMonthForList(availabilities, currentDate),
-              currentDate,
-            ).map((a) => (
+            {sortAvailabilities(availabilities, currentDate).map((a) => (
               <AvailabilityCard
                 key={a.id}
                 availability={a}
@@ -264,6 +288,16 @@ const Availability = () => {
           onEdit={handleEdit}
         />
       </Paper>
+      <Snackbar
+        open={!!errorMessage}
+        autoHideDuration={5000}
+        onClose={() => setErrorMessage(null)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert severity="error" onClose={() => setErrorMessage(null)}>
+          {errorMessage}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };
