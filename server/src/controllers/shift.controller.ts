@@ -383,7 +383,6 @@ export async function getAvailableShifts(req: AuthRequest, res: Response) {
 export async function createTradeOffer(req: AuthRequest, res: Response) {
   try {
     const { postedShiftId, offeredShiftId, notes } = req.body;
-
     const postedShift: Shift = await ShiftService.getShiftById(postedShiftId);
     if (!postedShift) {
       return res
@@ -396,12 +395,16 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
         .status(404)
         .json({ success: false, message: 'Offered shift not found.' });
     }
-
+    // Check compliance for the owner of the posted shift
+    // They would lose postedShift and gain offeredShift
     const ownerShifts = await ShiftService.getShiftsByEmployee(
       postedShift.employee_id,
     );
+    const ownerShiftsAfterTrade = ownerShifts.filter(
+      shift => shift.id !== postedShiftId
+    );
     const complianceOwner = ComplianceService.checkShiftCompliance(
-      ownerShifts,
+      ownerShiftsAfterTrade,
       offeredShift,
     );
     if (!complianceOwner.compliant) {
@@ -411,34 +414,39 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
         warnings: complianceOwner.warnings,
       });
     }
-
-    const OffererShifts = await ShiftService.getShiftsByEmployee(
+    // Check compliance for the offerer (current user)
+    // They would lose offeredShift and gain postedShift
+    const offererShifts = await ShiftService.getShiftsByEmployee(
       offeredShift.employee_id,
     );
+    const offererShiftsAfterTrade = offererShifts.filter(
+      shift => shift.id !== offeredShiftId
+    );
     const complianceOfferer = ComplianceService.checkShiftCompliance(
-      OffererShifts,
+      offererShiftsAfterTrade,
       postedShift,
     );
-    if (!complianceOwner.compliant) {
+    if (!complianceOfferer.compliant) {
       return res.status(400).json({
         success: false,
         message: 'Trade offer is non-compliant with your shifts',
         warnings: complianceOfferer.warnings,
       });
     }
-
     const now = new Date();
     const postedShiftEnd = new Date(postedShift.time_end);
     const offeredShiftEnd = new Date(offeredShift.time_end);
-
-    const postedShiftDiff = Math.abs(now.getTime() - postedShiftEnd.getTime());
+    
+    const postedShiftDiff = Math.abs(
+      now.getTime() - postedShiftEnd.getTime(),
+    );
     const offeredShiftDiff = Math.abs(
       now.getTime() - offeredShiftEnd.getTime(),
     );
-
     const closerShift =
-      postedShiftDiff < offeredShiftDiff ? postedShiftEnd : offeredShiftEnd;
-
+      postedShiftDiff < offeredShiftDiff
+        ? postedShiftEnd
+        : offeredShiftEnd;
     const tradeRequest = await ShiftService.createTradeOffer(
       postedShiftId,
       offeredShiftId,
@@ -448,7 +456,6 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
       notes,
       closerShift,
     );
-
     return res.status(200).json({
       success: true,
       message: `Trade offer submitted successfully for posted shift ${postedShiftId}.`,
