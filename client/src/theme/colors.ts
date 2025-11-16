@@ -51,7 +51,7 @@ export const colors = {
   template: {
     bg: '#ECECEC',
     border: '#1B5E20',
-  }
+  },
 };
 
 export type ColorScheme = typeof colors;
