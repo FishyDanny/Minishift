@@ -749,7 +749,7 @@ export default function ShiftTemplate() {
                         sx={{
                           border: isExpanded ? '2px solid' : '1px solid',
                           borderColor: colors.light.primary,
-                          bgcolor: colors.light.divider,
+                          bgcolor: colors.template.bg,
                           marginLeft: '1vw',
                           marginRight: '1vw',
                         }}
@@ -862,7 +862,7 @@ export default function ShiftTemplate() {
                               sx={{
                                 p: 2,
                                 color: colors.light.heading,
-                                backgroundColor: '#e5e7eb',
+                                backgroundColor: colors.template.bg,
                                 minHeight: '65vh',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -1009,7 +1009,7 @@ export default function ShiftTemplate() {
                         sx={{
                           border: isExpanded ? '2px solid' : '1px solid',
                           borderColor: colors.light.primary,
-                          bgcolor: colors.light.divider,
+                          bgcolor: colors.template.bg,
                           marginLeft: '1vw',
                           marginRight: '1vw',
                         }}
@@ -1117,7 +1117,7 @@ export default function ShiftTemplate() {
                               sx={{
                                 p: 2,
                                 color: colors.light.heading,
-                                backgroundColor: '#e5e7eb',
+                                backgroundColor: colors.template.bg,
                                 minHeight: '65vh',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -1460,7 +1460,7 @@ export default function ShiftTemplate() {
                         sx={{
                           border: isExpanded ? '2px solid' : '1px solid',
                           borderColor: colors.light.primary,
-                          bgcolor: colors.light.divider,
+                          bgcolor: colors.template.bg,
                           marginLeft: '1vw',
                           marginRight: '1vw',
                         }}
@@ -1531,7 +1531,7 @@ export default function ShiftTemplate() {
                               sx={{
                                 p: 2,
                                 color: colors.light.heading,
-                                backgroundColor: '#e5e7eb',
+                                backgroundColor: colors.template.bg,
                                 minHeight: '65vh',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -1693,7 +1693,7 @@ export default function ShiftTemplate() {
                       border: '2px solid',
                       borderColor: colors.light.primary,
                       color: colors.light.heading,
-                      backgroundColor: '#e5e7eb',
+                      backgroundColor: colors.template.bg,
                       minHeight: '65vh',
                       display: 'flex',
                       flexDirection: 'column',
