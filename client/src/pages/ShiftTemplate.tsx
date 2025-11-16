@@ -88,8 +88,9 @@ export default function ShiftTemplate() {
   ) => {
     e.preventDefault();
 
-    if (templateName == '') {
-      setMsg({ type: 'error', text: 'Must have a name' });
+    if (templateName === '') {
+      setMsg({ type: 'error', text: 'Must have a template name' });
+      return;
     } else {
       const draftTemplate: DraftTemplate = {
         company_id: user?.company_id ?? '',
@@ -754,7 +755,9 @@ export default function ShiftTemplate() {
                         sx={{
                           border: isExpanded ? '2px solid' : '1px solid',
                           borderColor: colors.light.primary,
-                          bgcolor: colors.light.divider,
+                          bgcolor: colors.template.bg,
+                          marginLeft: '1vw',
+                          marginRight: '1vw',
                         }}
                       >
                         <CardContent
@@ -865,7 +868,7 @@ export default function ShiftTemplate() {
                               sx={{
                                 p: 2,
                                 color: colors.light.heading,
-                                backgroundColor: '#e5e7eb',
+                                backgroundColor: colors.template.bg,
                                 minHeight: '65vh',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -882,7 +885,7 @@ export default function ShiftTemplate() {
                                       backgroundColor: colors.light.surface,
                                       borderRadius: 2,
                                       border: '1px solid',
-                                      borderColor: 'white',
+                                      borderColor: colors.template.border,
                                       minHeight: '20vh',
                                       gap: '1vh',
                                     }}
@@ -922,6 +925,8 @@ export default function ShiftTemplate() {
                                             justifyContent: 'space-between',
                                             alignItems: 'center',
                                             minHeight: '3vh',
+                                            marginLeft: '1vw',
+                                            marginRight: '1vw',
                                           }}
                                         >
                                           <Box
@@ -1010,7 +1015,9 @@ export default function ShiftTemplate() {
                         sx={{
                           border: isExpanded ? '2px solid' : '1px solid',
                           borderColor: colors.light.primary,
-                          bgcolor: colors.light.divider,
+                          bgcolor: colors.template.bg,
+                          marginLeft: '1vw',
+                          marginRight: '1vw',
                         }}
                       >
                         <CardContent
@@ -1116,7 +1123,7 @@ export default function ShiftTemplate() {
                               sx={{
                                 p: 2,
                                 color: colors.light.heading,
-                                backgroundColor: '#e5e7eb',
+                                backgroundColor: colors.template.bg,
                                 minHeight: '65vh',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -1133,7 +1140,7 @@ export default function ShiftTemplate() {
                                       backgroundColor: colors.light.surface,
                                       borderRadius: 2,
                                       border: '1px solid',
-                                      borderColor: 'white',
+                                      borderColor: colors.template.border,
                                       minHeight: '20vh',
                                       gap: '1vh',
                                     }}
@@ -1214,6 +1221,8 @@ export default function ShiftTemplate() {
                                             justifyContent: 'space-between',
                                             alignItems: 'center',
                                             minHeight: '3vh',
+                                            marginLeft: '1vw',
+                                            marginRight: '1vw',
                                           }}
                                         >
                                           <Box
@@ -1457,7 +1466,9 @@ export default function ShiftTemplate() {
                         sx={{
                           border: isExpanded ? '2px solid' : '1px solid',
                           borderColor: colors.light.primary,
-                          bgcolor: colors.light.divider,
+                          bgcolor: colors.template.bg,
+                          marginLeft: '1vw',
+                          marginRight: '1vw',
                         }}
                       >
                         <CardContent
@@ -1526,7 +1537,7 @@ export default function ShiftTemplate() {
                               sx={{
                                 p: 2,
                                 color: colors.light.heading,
-                                backgroundColor: '#e5e7eb',
+                                backgroundColor: colors.template.bg,
                                 minHeight: '65vh',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -1543,7 +1554,7 @@ export default function ShiftTemplate() {
                                       backgroundColor: colors.light.surface,
                                       borderRadius: 2,
                                       border: '1px solid',
-                                      borderColor: 'white',
+                                      borderColor: colors.template.border,
                                       minHeight: '20vh',
                                       gap: '1vh',
                                     }}
@@ -1583,6 +1594,8 @@ export default function ShiftTemplate() {
                                             justifyContent: 'space-between',
                                             alignItems: 'center',
                                             minHeight: '3vh',
+                                            marginLeft: '1vw',
+                                            marginRight: '1vw',
                                           }}
                                         >
                                           <Box
@@ -1686,11 +1699,13 @@ export default function ShiftTemplate() {
                       border: '2px solid',
                       borderColor: colors.light.primary,
                       color: colors.light.heading,
-                      backgroundColor: '#e5e7eb',
+                      backgroundColor: colors.template.bg,
                       minHeight: '65vh',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '2vh',
+                      marginLeft: '1vw',
+                      marginRight: '1vw',
                     }}
                   >
                     <Box
@@ -1776,7 +1791,7 @@ export default function ShiftTemplate() {
                             backgroundColor: colors.light.surface,
                             borderRadius: 2,
                             border: '1px solid',
-                            borderColor: 'white',
+                            borderColor: colors.template.border,
                             minHeight: '20vh',
                             gap: '1vh',
                           }}
@@ -1829,6 +1844,8 @@ export default function ShiftTemplate() {
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
                                 minHeight: '3vh',
+                                marginLeft: '1vh',
+                                marginRight: '1vh',
                               }}
                             >
                               <Box
