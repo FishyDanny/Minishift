@@ -63,7 +63,7 @@ export async function deleteRoster(req: Request, res: Response) {
 
   try {
     await RosterService.deleteRoster(id as string);
-    res.status(200).json({success: true});
+    res.status(200).json({ success: true });
   } catch (error) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }

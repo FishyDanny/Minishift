@@ -61,7 +61,12 @@ router.get(
   getTradeRequestsByCompany,
 );
 router.delete('/cancel-post', requireAuth, cancelPostShift);
-router.delete('/delete-shift', requireAuth, requireRole(Role.Manager, Role.Admin), deleteShift)
+router.delete(
+  '/delete-shift',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  deleteShift,
+);
 router.post('/owner-respond-offer', requireAuth, ownerRespondToOffer);
 router.post(
   '/manager-action',

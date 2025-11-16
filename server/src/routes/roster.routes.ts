@@ -23,7 +23,7 @@ router.get(
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
   getMyRosterFromId,
-)
+);
 router.post(
   '/my-roster',
   requireAuth,
@@ -41,6 +41,6 @@ router.delete(
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
   deleteRoster,
-)
+);
 
 export default router;
