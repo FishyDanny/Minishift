@@ -279,7 +279,7 @@ export class ShiftService {
   }
 
   static async deleteShift(id: string, rosterId: string) {
-    const shift = await shiftDelete(id as string, rosterId as string)
+    const shift = await shiftDelete(id as string, rosterId as string);
   }
 
   static async cancelPostShift(shiftId: string, userId: string) {

@@ -423,7 +423,7 @@ export default function RosterScheduler() {
     }
   };
 
-  const handleRosterDelete = async(id: number) => {
+  const handleRosterDelete = async (id: number) => {
     const roster = await axios.get(`${BACKEND_URL}/rosters/my-roster-from-id`, {
       params: { id },
       headers: { 'x-employee-id': user?.id },
@@ -431,14 +431,16 @@ export default function RosterScheduler() {
 
     const rosterData = roster.data.data[0];
 
-    await Promise.all(rosterData.shifts.map(async (shiftId: string) => {
-      await axios.delete(`${BACKEND_URL}/shifts/delete-shift`, {
-        params: { shiftId, rosterId: id },
-        headers: { 'x-employee-id': user?.id },
-      });
+    await Promise.all(
+      rosterData.shifts.map(async (shiftId: string) => {
+        await axios.delete(`${BACKEND_URL}/shifts/delete-shift`, {
+          params: { shiftId, rosterId: id },
+          headers: { 'x-employee-id': user?.id },
+        });
 
-      return;
-    }))
+        return;
+      }),
+    );
 
     await axios.delete(`${BACKEND_URL}/rosters/my-roster`, {
       params: { id },
@@ -446,16 +448,19 @@ export default function RosterScheduler() {
     });
 
     setReload(!reload);
-  }
+  };
 
-  const handleShiftDelete = async(id: number | null, rosterId: number | null) => {
+  const handleShiftDelete = async (
+    id: number | null,
+    rosterId: number | null,
+  ) => {
     await axios.delete(`${BACKEND_URL}/shifts/delete-shift`, {
       params: { shiftId: id, rosterId },
-      headers: {'x-employee-id': user?.id }
+      headers: { 'x-employee-id': user?.id },
     });
 
     setReload(!reload);
-  }
+  };
 
   const handleTemplateSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -1079,13 +1084,16 @@ export default function RosterScheduler() {
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         setSelectedDate(dateStr);
-                                        handleShiftDelete(shift.shiftId, roster.id);
+                                        handleShiftDelete(
+                                          shift.shiftId,
+                                          roster.id,
+                                        );
                                         setIsAssignShift(false);
                                       }}
                                     >
                                       <DeleteOutline />
                                     </IconButton>
-                                </Tooltip>
+                                  </Tooltip>
                                   <Chip
                                     label={
                                       shift.role === Role.TeamLeader

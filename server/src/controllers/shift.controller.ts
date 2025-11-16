@@ -78,9 +78,10 @@ export async function createShift(req: AuthRequest, res: Response) {
 
     if (diffHours > 10) {
       return res.status(400).json({
-        error: "Shifts cannot exceed 10 hours"
-    })};
-    
+        error: 'Shifts cannot exceed 10 hours',
+      });
+    }
+
     const shifts = await ShiftService.createShift(
       start_time as Date,
       end_time as Date,
@@ -119,9 +120,9 @@ export async function createShiftNoRoster(req: Request, res: Response) {
 
     if (diffHours > 10) {
       return res.status(400).json({
-        error: "Shifts cannot exceed 10 hours"
-    });
-}
+        error: 'Shifts cannot exceed 10 hours',
+      });
+    }
 
     const shifts = await ShiftService.createShiftNoRoster(
       start_time as Date,
@@ -744,10 +745,13 @@ export async function deleteShift(req: AuthRequest, res: Response) {
   try {
     const { shiftId, rosterId } = req.query;
     await ShiftService.deleteShift(shiftId as string, rosterId as string);
-    res.status(200).json({success: true});
+    res.status(200).json({ success: true });
   } catch (error) {
     console.error('Error cancelling shift:', error);
-    res.status(500).json({success: false, error: (error as Error).message || 'Failed to delete shift'})
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message || 'Failed to delete shift',
+    });
   }
 }
 

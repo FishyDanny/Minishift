@@ -709,7 +709,7 @@ export const deleteShift = async (shiftId: number) => {
   }
 };
 
-export const shiftDelete = async(id: string, rosterId: string) => {
+export const shiftDelete = async (id: string, rosterId: string) => {
   // Clear from roster.
   const { data: rosterData, error: rosterError } = await supabase
     .from('rosters')
@@ -734,4 +734,4 @@ export const shiftDelete = async(id: string, rosterId: string) => {
   if (error) {
     throw new Error(`Failed to delete shift: ${error.message}`);
   }
-}
+};
