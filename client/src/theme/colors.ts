@@ -48,6 +48,9 @@ export const colors = {
       text: '#849ab2',
     },
   },
+  template: {
+    bg: '#ECECEC'
+  }
 };
 
 export type ColorScheme = typeof colors;
