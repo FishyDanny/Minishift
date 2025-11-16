@@ -448,6 +448,15 @@ export default function RosterScheduler() {
     setReload(!reload);
   }
 
+  const handleShiftDelete = async(id: number | null, rosterId: number | null) => {
+    await axios.delete(`${BACKEND_URL}/shifts/delete-shift`, {
+      params: { shiftId: id, rosterId },
+      headers: {'x-employee-id': user?.id }
+    });
+
+    setReload(!reload);
+  }
+
   const handleTemplateSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -897,7 +906,8 @@ export default function RosterScheduler() {
                       <Box>
                         <Tooltip title="Add Roster">
                           <IconButton
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setSelectedDate(dateStr);
                               setIsRosterOpen(true);
                             }}
@@ -908,7 +918,8 @@ export default function RosterScheduler() {
 
                         <Tooltip title="Use Template">
                           <IconButton
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setSelectedDate(dateStr);
                               setIsTemplateOpen(true);
                             }}
@@ -1063,6 +1074,18 @@ export default function RosterScheduler() {
                                     alignItems: 'center',
                                   }}
                                 >
+                                  <Tooltip title="Delete Roster">
+                                    <IconButton
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedDate(dateStr);
+                                        handleShiftDelete(shift.shiftId, roster.id);
+                                        setIsAssignShift(false);
+                                      }}
+                                    >
+                                      <DeleteOutline />
+                                    </IconButton>
+                                </Tooltip>
                                   <Chip
                                     label={
                                       shift.role === Role.TeamLeader
