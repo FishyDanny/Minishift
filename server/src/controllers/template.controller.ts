@@ -183,3 +183,42 @@ export async function archiveTemplate(req: Request, res: Response) {
     res.status(400).json({ success: false, error: message });
   }
 }
+
+export async function deleteShift(req: Request, res: Response) {
+  try {
+    const { id, rosterId } = req.query;
+
+    await TemplateService.deleteShift(id as string, rosterId as string);
+    res.status(200).json({ success: true });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An expected error occured';
+    res.status(400).json({ success: false, error: message });
+  }
+}
+
+export async function deleteRoster(req: Request, res: Response) {
+  try {
+    const { id, templateId } = req.query;
+
+    await TemplateService.deleteRoster(id as string, templateId as string);
+    res.status(200).json({ success: true });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An expected error occured';
+    res.status(400).json({ success: false, error: message });
+  }
+}
+
+export async function deleteTemplate(req: Request, res: Response) {
+  try {
+    const { id } = req.query;
+
+    await TemplateService.deleteTemplate(id as string);
+    res.status(200).json({ success: true });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'An expected error occured';
+    res.status(400).json({ success: false, error: message });
+  }
+}

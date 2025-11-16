@@ -55,8 +55,6 @@ export const getTemplate = async (id: string) => {
     .from('templates')
     .select('*')
     .eq('id', id);
-  console.log('GET TEMPLATE');
-  console.log(error?.message);
 
   if (error) throw new Error(error.message);
   return data;
@@ -169,6 +167,72 @@ export const archiveTemplate = async (id: string, role: string) => {
   const { data, error } = await supabase
     .from('templates')
     .update({ template_status: role })
+    .eq('id', id);
+
+  if (error) throw new Error(error.message);
+  return data;
+};
+
+export const deleteShift = async (id: string, rosterId: string) => {
+  const { data: rosterData, error: rosterError } = await supabase
+    .from('template_roster')
+    .select('*')
+    .eq('id', rosterId);
+
+  if (rosterError) throw new Error(rosterError.message);
+
+  const newTemplateShifts = JSON.parse(rosterData[0].shifts).filter(
+    (tempId: number) => tempId !== Number(id),
+  );
+
+  const { data: tempData, error: tempError } = await supabase
+    .from('template_roster')
+    .update({ shifts: newTemplateShifts })
+    .eq('id', rosterId);
+
+  if (tempError) throw new Error(tempError.message);
+
+  const { data, error } = await supabase
+    .from('template_shifts')
+    .delete()
+    .eq('id', id);
+
+  if (error) throw new Error(error.message);
+  return data;
+};
+
+export const deleteRoster = async (id: string, templateId: string) => {
+  const { data, error } = await supabase
+    .from('templates')
+    .select('*')
+    .eq('id', templateId);
+
+  if (error) throw new Error(error.message);
+
+  const newTemplateRosters = data[0].rosters.filter(
+    (tempId: number) => tempId !== Number(id),
+  );
+
+  const { data: tempData, error: tempError } = await supabase
+    .from('templates')
+    .update({ rosters: newTemplateRosters })
+    .eq('id', templateId);
+
+  if (tempError) throw new Error(tempError.message);
+
+  const { data: newData, error: newError } = await supabase
+    .from('template_roster')
+    .delete()
+    .eq('id', id);
+
+  if (newError) throw new Error(newError.message);
+  return newData;
+};
+
+export const deleteTemplate = async (id: string) => {
+  const { data, error } = await supabase
+    .from('templates')
+    .delete()
     .eq('id', id);
 
   if (error) throw new Error(error.message);
