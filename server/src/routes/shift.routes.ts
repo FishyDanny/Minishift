@@ -22,6 +22,7 @@ import {
   patchRosterToShifts,
   updateShift,
   cancelShift,
+  deleteShift,
 } from '../controllers/shift.controller';
 import { requireAuth } from '../middleware/auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
@@ -60,6 +61,7 @@ router.get(
   getTradeRequestsByCompany,
 );
 router.delete('/cancel-post', requireAuth, cancelPostShift);
+router.delete('/delete-shift', requireAuth, requireRole(Role.Manager, Role.Admin), deleteShift)
 router.post('/owner-respond-offer', requireAuth, ownerRespondToOffer);
 router.post(
   '/manager-action',

@@ -37,6 +37,17 @@ export const getRoster = async (date: string, companyId: string) => {
   return data;
 };
 
+export const getRosterFromId = async (id: string) => {
+  const { data, error } = await supabase
+  .from('rosters')
+  .select('*')
+  .eq('id', id)
+  .order('created_at', { ascending: true});
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 export const updateRoster = async (shiftId: number, rosterId: number) => {
   const { data: roster, error } = await supabase
     .from('rosters')
@@ -56,3 +67,12 @@ export const updateRoster = async (shiftId: number, rosterId: number) => {
   if (updateError) throw new Error(updateError.message);
   return data[0];
 };
+
+export const deleteRoster = async (id: string) => {  
+  const { error } = await supabase
+  .from('rosters')
+  .delete()
+  .eq('id', id);
+
+  if (error) throw new Error(error.message);
+}

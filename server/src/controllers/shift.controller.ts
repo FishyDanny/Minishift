@@ -740,6 +740,17 @@ export async function updateShift(req: AuthRequest, res: Response) {
   }
 }
 
+export async function deleteShift(req: AuthRequest, res: Response) {
+  try {
+    const { shiftId, rosterId } = req.query;
+    await ShiftService.deleteShift(shiftId as string, rosterId as string);
+    res.status(200).json({success: true});
+  } catch (error) {
+    console.error('Error cancelling shift:', error);
+    res.status(500).json({success: false, error: (error as Error).message || 'Failed to delete shift'})
+  }
+}
+
 export async function cancelShift(req: AuthRequest, res: Response) {
   try {
     const { shiftId } = req.body;
