@@ -43,6 +43,7 @@ import {
   PlaylistAdd,
   RocketLaunch,
   EventAvailable,
+  ArchiveOutlined,
 } from '@mui/icons-material';
 import { Role } from '@shared/types';
 
@@ -277,6 +278,21 @@ export default function ShiftTemplate() {
       .find((r) => r.id === shiftsRoster)
       ?.shifts.push(tempShift);
     openShift(false);
+  };
+
+  const handleArchivePublish = async (templateId: string) => {
+    try {
+      axios.patch(
+        `${BACKEND_URL}/templates/archive`,
+        { id: templateId, role: enumStatus.Archived },
+        { headers: { 'x-employee-id': user?.id } },
+      );
+      setReload(!reload);
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: unknown }; message?: string };
+      console.error('❌ Publish error:', error.response?.data || error.message);
+      setMsg({ type: 'error', text: 'Failed to archive template' });
+    }
   };
 
   const handlePublish = async (
@@ -697,6 +713,20 @@ export default function ShiftTemplate() {
                                       <ContentCopy fontSize="small" />
                                     </IconButton>
                                   </Tooltip>
+
+                                  {template.created_by === user?.id && (
+                                    <Tooltip title="Archive">
+                                      <IconButton
+                                        size="small"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          handleArchivePublish(template.id);
+                                        }}
+                                      >
+                                        <ArchiveOutlined />
+                                      </IconButton>
+                                    </Tooltip>
+                                  )}
                                 </Box>
                               )}
 
@@ -1202,16 +1232,177 @@ export default function ShiftTemplate() {
                 {' '}
                 Archived Templates{' '}
               </Typography>
-              <Box sx={{ minHeight: '70vh' }}>
+              <Box
+                sx={{
+                  minHeight: '70vh',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '2vh',
+                }}
+              >
                 {archivedTemplates.length === 0 ? (
                   <Typography variant="h6" fontStyle={'italic'}>
                     {' '}
-                    No Archived Templates{' '}
+                    No Published Templates{' '}
                   </Typography>
                 ) : (
-                  archivedTemplates.map((template) => (
-                    <Box key={template.id}> HELLO </Box>
-                  ))
+                  archivedTemplates.map((template, _) => {
+                    const isExpanded = expandable.has(template.id);
+                    const newTemp = archivedTemplates.find(
+                      (temp) => temp.id === template.id,
+                    );
+
+                    return (
+                      <Card
+                        key={template.id}
+                        sx={{
+                          border: isExpanded ? '2px solid' : '1px solid',
+                          borderColor: colors.light.primary,
+                          bgcolor: colors.light.divider,
+                        }}
+                      >
+                        <CardContent
+                          sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 2,
+                          }}
+                        >
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 2,
+                                justifyContent: 'space-between',
+                                width: '100%',
+                              }}
+                            >
+                              <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                                {template.name}
+                              </Typography>
+
+                              <IconButton
+                                size="small"
+                                onClick={() => toggleExpand(template.id)}
+                              >
+                                {isExpanded ? <ExpandLess /> : <ExpandMore />}
+                              </IconButton>
+                            </Box>
+                          </Box>
+
+                          <Collapse in={isExpanded}>
+                            <Box
+                              sx={{
+                                p: 2,
+                                color: colors.light.heading,
+                                backgroundColor: '#e5e7eb',
+                                minHeight: '65vh',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '2vh',
+                              }}
+                            >
+                              {(newTemp?.roster as DraftRoster[][])?.map(
+                                (roster, idx) => (
+                                  <Box
+                                    key={roster[0]?.id || idx}
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      backgroundColor: colors.light.surface,
+                                      borderRadius: 2,
+                                      border: '1px solid',
+                                      borderColor: 'white',
+                                      minHeight: '20vh',
+                                      gap: '1vh',
+                                    }}
+                                  >
+                                    <Box
+                                      sx={{
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                      }}
+                                    >
+                                      <Typography
+                                        variant="h5"
+                                        sx={{
+                                          fontWeight: 600,
+                                          color: colors.light.heading,
+                                          paddingLeft: '2vw',
+                                          paddingTop: '1vh',
+                                        }}
+                                      >
+                                        {' '}
+                                        {roster[0].name}{' '}
+                                      </Typography>
+                                    </Box>
+
+                                    {roster[0].shifts.map(
+                                      (shift: DraftShift) => (
+                                        <Box
+                                          sx={{
+                                            backgroundColor:
+                                              colors.shift.assigned.bg,
+                                            border: '1px solid',
+                                            borderColor:
+                                              colors.shift.assigned.border,
+                                            borderRadius: 1,
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center',
+                                            minHeight: '3vh',
+                                          }}
+                                        >
+                                          <Box
+                                            sx={{
+                                              display: 'flex',
+                                              gap: 3,
+                                              alignItems: 'center',
+                                            }}
+                                          >
+                                            <Chip
+                                              label={
+                                                shift.role === Role.TeamLeader
+                                                  ? 'TL'
+                                                  : 'TM'
+                                              }
+                                              size="small"
+                                              sx={{
+                                                color: colors.light.heading,
+                                                fontWeight: 600,
+                                              }}
+                                            />
+                                            <Typography
+                                              sx={{
+                                                fontWeight: 600,
+                                                color: colors.light.heading,
+                                              }}
+                                            >
+                                              {shift.time_start} -{' '}
+                                              {shift.time_end}
+                                            </Typography>
+                                          </Box>
+                                        </Box>
+                                      ),
+                                    )}
+                                  </Box>
+                                ),
+                              )}
+                            </Box>
+                          </Collapse>
+                        </CardContent>
+                      </Card>
+                    );
+                  })
                 )}
               </Box>
             </Box>
@@ -1577,13 +1768,3 @@ export default function ShiftTemplate() {
     </Container>
   );
 }
-
-// const compliance = res?.data?.compliance_checks;
-//       if (compliance && compliance.all_passed === false) {
-//         alert(
-//           `Trade blocked due to compliance violations:\n${(
-//             compliance.violations || []
-//           ).join('\n')}`,
-//         );
-//         return;
-//       }

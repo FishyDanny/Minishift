@@ -10,6 +10,7 @@ import {
   patchShift,
   publishDraft,
   getTemplate,
+  archiveTemplate,
 } from '../data-access/template.repository';
 
 export class TemplateService {
@@ -83,5 +84,9 @@ export class TemplateService {
 
   static async getTemplate(id: string) {
     return await getTemplate(id as string);
+  }
+
+  static async archiveTemplate(id: string, role: string) {
+    return await archiveTemplate(id as string, role as string);
   }
 }
