@@ -164,3 +164,13 @@ export const patchShift = async (id: string, rosterId: string) => {
   if (updatedError) throw new Error(updatedError.message);
   return updatedData;
 };
+
+export const archiveTemplate = async (id: string, role: string) => {
+  const { data, error } = await supabase
+    .from('templates')
+    .update({ template_status: role })
+    .eq('id', id);
+
+  if (error) throw new Error(error.message);
+  return data;
+};
