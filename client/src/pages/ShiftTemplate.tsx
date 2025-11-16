@@ -88,15 +88,20 @@ export default function ShiftTemplate() {
   ) => {
     e.preventDefault();
 
-    const draftTemplate: DraftTemplate = {
+    if (templateName == "") {
+      setMsg({ type: 'error', text: 'Must have a name' });
+    } else {
+      const draftTemplate: DraftTemplate = {
       company_id: user?.company_id ?? '',
       name: templateName,
       status: enumStatus.Draft,
       roster: [],
     };
 
-    setCurrentTemplate(draftTemplate);
-    openCreate(false);
+      setCurrentTemplate(draftTemplate);
+      openCreate(false);
+      create(true);
+    }
   };
 
   const handleRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -1864,19 +1869,21 @@ export default function ShiftTemplate() {
               <Dialog open={createPopup} onClose={() => openCreate(false)}>
                 <DialogTitle> Create New Template </DialogTitle>
                 <DialogContent>
-                  <TextField
+                  <Box component="form">
+                    <TextField
                     label="Name"
                     fullWidth
+                    required
                     value={templateName}
                     onChange={(e) => setTemplateName(e.target.value)}
-                  />
+                    />
+                  </Box>
                 </DialogContent>
                 <DialogActions>
                   <Button onClick={() => openCreate(false)}>Cancel</Button>
                   <Button
                     onClick={(e) => {
                       handleTemplateCreate(e);
-                      create(true);
                     }}
                   >
                     {' '}
