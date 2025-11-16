@@ -48,6 +48,19 @@ export const colors = {
       text: '#849ab2',
     },
   },
+
+  // Calendar colors
+  calendar: {
+    headerBg: '#589870',
+    headerText: '#eef5f1',
+    todayBg: '#76ab8a',
+    todayText: '#eef5f1',
+    cellBg: '#eef5f1',
+    cellBorder: '#E5E7EB',
+    otherMonthOpacity: 0.4,
+    shiftCardBg: '#d4e5dc',
+    shiftCardHover: '#c5dbd0',
+  },
 };
 
 export type ColorScheme = typeof colors;
