@@ -88,15 +88,15 @@ export default function ShiftTemplate() {
   ) => {
     e.preventDefault();
 
-    if (templateName == "") {
+    if (templateName == '') {
       setMsg({ type: 'error', text: 'Must have a name' });
     } else {
       const draftTemplate: DraftTemplate = {
-      company_id: user?.company_id ?? '',
-      name: templateName,
-      status: enumStatus.Draft,
-      roster: [],
-    };
+        company_id: user?.company_id ?? '',
+        name: templateName,
+        status: enumStatus.Draft,
+        roster: [],
+      };
 
       setCurrentTemplate(draftTemplate);
       openCreate(false);
@@ -1871,11 +1871,11 @@ export default function ShiftTemplate() {
                 <DialogContent>
                   <Box component="form">
                     <TextField
-                    label="Name"
-                    fullWidth
-                    required
-                    value={templateName}
-                    onChange={(e) => setTemplateName(e.target.value)}
+                      label="Name"
+                      fullWidth
+                      required
+                      value={templateName}
+                      onChange={(e) => setTemplateName(e.target.value)}
                     />
                   </Box>
                 </DialogContent>
