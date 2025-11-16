@@ -750,6 +750,8 @@ export default function ShiftTemplate() {
                           border: isExpanded ? '2px solid' : '1px solid',
                           borderColor: colors.light.primary,
                           bgcolor: colors.light.divider,
+                          marginLeft: '1vw',
+                          marginRight: '1vw',
                         }}
                       >
                         <CardContent
@@ -917,6 +919,8 @@ export default function ShiftTemplate() {
                                             justifyContent: 'space-between',
                                             alignItems: 'center',
                                             minHeight: '3vh',
+                                            marginLeft: '1vw',
+                                            marginRight: '1vw',
                                           }}
                                         >
                                           <Box
@@ -1006,6 +1010,8 @@ export default function ShiftTemplate() {
                           border: isExpanded ? '2px solid' : '1px solid',
                           borderColor: colors.light.primary,
                           bgcolor: colors.light.divider,
+                          marginLeft: '1vw',
+                          marginRight: '1vw',
                         }}
                       >
                         <CardContent
@@ -1209,6 +1215,8 @@ export default function ShiftTemplate() {
                                             justifyContent: 'space-between',
                                             alignItems: 'center',
                                             minHeight: '3vh',
+                                            marginLeft: '1vw',
+                                            marginRight: '1vw',
                                           }}
                                         >
                                           <Box
@@ -1453,6 +1461,8 @@ export default function ShiftTemplate() {
                           border: isExpanded ? '2px solid' : '1px solid',
                           borderColor: colors.light.primary,
                           bgcolor: colors.light.divider,
+                          marginLeft: '1vw',
+                          marginRight: '1vw',
                         }}
                       >
                         <CardContent
@@ -1578,6 +1588,8 @@ export default function ShiftTemplate() {
                                             justifyContent: 'space-between',
                                             alignItems: 'center',
                                             minHeight: '3vh',
+                                            marginLeft: '1vw',
+                                            marginRight: '1vw',
                                           }}
                                         >
                                           <Box
@@ -1686,6 +1698,8 @@ export default function ShiftTemplate() {
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '2vh',
+                      marginLeft: '1vw',
+                      marginRight: '1vw',
                     }}
                   >
                     <Box
@@ -1824,6 +1838,8 @@ export default function ShiftTemplate() {
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
                                 minHeight: '3vh',
+                                marginLeft: '1vh',
+                                marginRight: '1vh',
                               }}
                             >
                               <Box
