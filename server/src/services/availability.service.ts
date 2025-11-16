@@ -36,8 +36,8 @@ const validateAvailability = ({
 
   if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()))
     return 'Invalid date format';
-  // if (startDate < now || endDate < now)
-  //   return 'Cannot create availability in the past';
+  if (startDate < now || endDate < now)
+    return 'Cannot create availability in the past';
   if (startDate > endDate) return 'Start date must be before end date';
   if (repeatEndDate && repeatEndDate < endDate)
     return 'Repeat end date must be after or equal to end date';
