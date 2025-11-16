@@ -879,7 +879,7 @@ export default function ShiftTemplate() {
                                       backgroundColor: colors.light.surface,
                                       borderRadius: 2,
                                       border: '1px solid',
-                                      borderColor: 'white',
+                                      borderColor: colors.template.border,
                                       minHeight: '20vh',
                                       gap: '1vh',
                                     }}
@@ -1134,7 +1134,7 @@ export default function ShiftTemplate() {
                                       backgroundColor: colors.light.surface,
                                       borderRadius: 2,
                                       border: '1px solid',
-                                      borderColor: 'white',
+                                      borderColor: colors.template.border,
                                       minHeight: '20vh',
                                       gap: '1vh',
                                     }}
@@ -1548,7 +1548,7 @@ export default function ShiftTemplate() {
                                       backgroundColor: colors.light.surface,
                                       borderRadius: 2,
                                       border: '1px solid',
-                                      borderColor: 'white',
+                                      borderColor: colors.template.border,
                                       minHeight: '20vh',
                                       gap: '1vh',
                                     }}
@@ -1785,7 +1785,7 @@ export default function ShiftTemplate() {
                             backgroundColor: colors.light.surface,
                             borderRadius: 2,
                             border: '1px solid',
-                            borderColor: 'white',
+                            borderColor: colors.template.border,
                             minHeight: '20vh',
                             gap: '1vh',
                           }}
