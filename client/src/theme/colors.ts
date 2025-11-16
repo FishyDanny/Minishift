@@ -49,7 +49,8 @@ export const colors = {
     },
   },
   template: {
-    bg: '#ECECEC'
+    bg: '#ECECEC',
+    border: '#1B5E20',
   }
 };
 
