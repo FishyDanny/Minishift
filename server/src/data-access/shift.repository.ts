@@ -708,3 +708,30 @@ export const deleteShift = async (shiftId: number) => {
     throw new Error(`Failed to delete shift: ${error.message}`);
   }
 };
+
+export const shiftDelete = async(id: string, rosterId: string) => {
+  // Clear from roster.
+  const { data: rosterData, error: rosterError } = await supabase
+    .from('rosters')
+    .select('*')
+    .eq('id', rosterId);
+
+  if (rosterError) throw new Error(rosterError.message);
+
+  const newTemplateShifts = rosterData[0].shifts.filter(
+    (tempId: number) => tempId !== Number(id),
+  );
+
+  const { error: tempError } = await supabase
+    .from('rosters')
+    .update({ shifts: newTemplateShifts })
+    .eq('id', rosterId);
+
+  if (tempError) throw new Error(tempError.message);
+
+  const { error } = await supabase.from('shifts').delete().eq('id', id);
+
+  if (error) {
+    throw new Error(`Failed to delete shift: ${error.message}`);
+  }
+}

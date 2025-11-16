@@ -15,6 +15,17 @@ export async function getMyRoster(req: Request, res: Response) {
   }
 }
 
+export async function getMyRosterFromId(req: Request, res: Response) {
+  const { id } = req.query;
+
+  try {
+    const roster = await RosterService.getRosterFromId(id as string);
+    res.status(200).json({ success: true, data: roster });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+}
+
 export async function createNewRoster(req: Request, res: Response) {
   const { date, rosterName, shifts, assigned, companyId, createdBy } = req.body;
 
@@ -42,6 +53,17 @@ export async function updateRoster(req: Request, res: Response) {
       rosterId as number,
     );
     res.status(200).json({ success: true, data: changeRoster });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+}
+
+export async function deleteRoster(req: Request, res: Response) {
+  const { id } = req.query;
+
+  try {
+    await RosterService.deleteRoster(id as string);
+    res.status(200).json({success: true});
   } catch (error) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }

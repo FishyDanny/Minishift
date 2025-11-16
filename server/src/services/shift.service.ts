@@ -40,6 +40,7 @@ import {
   patchRosterToShifts,
   updateShift,
   deleteShift,
+  shiftDelete,
 } from '../data-access/shift.repository';
 import { ShiftAssignment } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
@@ -275,6 +276,10 @@ export class ShiftService {
     }
 
     await updateShiftTradingStatus(shiftId, true);
+  }
+
+  static async deleteShift(id: string, rosterId: string) {
+    const shift = await shiftDelete(id as string, rosterId as string)
   }
 
   static async cancelPostShift(shiftId: string, userId: string) {
