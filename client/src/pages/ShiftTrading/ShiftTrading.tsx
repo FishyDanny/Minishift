@@ -62,7 +62,6 @@ export default function ShiftTrading() {
           shiftService.fetchAvailableShifts(u.id),
           shiftService.fetchMyOutgoingTrades(u.id),
         ]);
-
         if (mounted.current) {
           setMyPostedShifts(posted);
           setMyOutgoingTrades(outgoing);
@@ -205,7 +204,12 @@ export default function ShiftTrading() {
       )}
 
       {employeeView === 'outgoing' && (
-        <OutgoingTradesView myOutgoingTrades={myOutgoingTrades} />
+        <OutgoingTradesView 
+          userId={u.id}
+          myOutgoingTrades={myOutgoingTrades}
+          onTradesUpdate={handleShiftsUpdate}
+          onSuccessMessage={handleSuccessMessage}
+        />
       )}
     </Container>
   );
