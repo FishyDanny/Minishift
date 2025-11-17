@@ -414,55 +414,61 @@ export default function ShiftCalendar() {
                         {date.getDate()}
                       </Typography>
                       <Stack spacing={0.1}>
-                        {dayShifts.map((shift) => (
-                          <Box
-                            key={shift.id}
-                            onClick={() => handleShiftClick(shift)}
-                            sx={{
-                              bgcolor:
-                                statusColors[shift.status] === 'primary'
-                                  ? colors.light.primary
-                                  : statusColors[shift.status] === 'success'
-                                    ? colors.success
-                                    : statusColors[shift.status] === 'error'
-                                      ? colors.error
-                                      : colors.light.secondaryText,
-                              color: colors.light.background,
-                              p: 0.5,
-                              borderRadius: 0.5,
-                              fontSize: '0.7rem',
-                              cursor: 'pointer',
-                              '&:hover': {
-                                opacity: 0.8,
-                              },
-                            }}
-                          >
-                            <Typography
-                              variant="caption"
-                              display="block"
-                              fontWeight="bold"
+                        {dayShifts.map((shift) => {
+                          const isPast = new Date(shift.time_end) < new Date();
+
+                          const getShiftColor = () => {
+                            if (shift.status === 'cancelled') {
+                              return colors.error;
+                            }
+                            return isPast
+                              ? colors.calendar.pastShiftBg
+                              : colors.calendar.futureShiftBg;
+                          };
+
+                          return (
+                            <Box
+                              key={shift.id}
+                              onClick={() => handleShiftClick(shift)}
+                              sx={{
+                                bgcolor: getShiftColor(),
+                                color: colors.light.background,
+                                p: 0.5,
+                                borderRadius: 0.5,
+                                fontSize: '0.7rem',
+                                cursor: 'pointer',
+                                '&:hover': {
+                                  opacity: 0.8,
+                                },
+                              }}
                             >
-                              {formatTime(shift.time_start)}
-                            </Typography>
-                            <Typography
-                              variant="caption"
-                              display="block"
-                              noWrap
-                            >
-                              {shift.role_tag}
-                            </Typography>
-                            {shift.employee && (
+                              <Typography
+                                variant="caption"
+                                display="block"
+                                fontWeight="bold"
+                              >
+                                {formatTime(shift.time_start)}
+                              </Typography>
                               <Typography
                                 variant="caption"
                                 display="block"
                                 noWrap
                               >
-                                {shift.employee.first_name}{' '}
-                                {shift.employee.last_name}
+                                {shift.role_tag}
                               </Typography>
-                            )}
-                          </Box>
-                        ))}
+                              {shift.employee && (
+                                <Typography
+                                  variant="caption"
+                                  display="block"
+                                  noWrap
+                                >
+                                  {shift.employee.first_name}{' '}
+                                  {shift.employee.last_name}
+                                </Typography>
+                              )}
+                            </Box>
+                          );
+                        })}
                       </Stack>
                     </TableCell>
                   );
