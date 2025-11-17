@@ -460,17 +460,40 @@ export class AvailabilityService {
     );
     const startDate = new Date(availability.start);
     const endDate = new Date(availability.end);
+
     const seriesIds = series.map((a) => a.id);
 
-    const hasOverlap = existing.some((a) => {
-      if (seriesIds.includes(a.id)) return false;
-      const existingStart = new Date(a.start);
-      const existingEnd = new Date(a.end);
-      return startDate < existingEnd && endDate > existingStart;
-    });
+    const hasOverlap = (start: string, end: string) =>
+      existing.some(({ start: existingStart, end: existingEnd, id }) => {
+        if (seriesIds.includes(id)) return false;
 
-    if (hasOverlap) {
-      throw new Error('This availability overlaps with another one.');
+        const existingStartDate = new Date(existingStart);
+        const existingEndDate = new Date(existingEnd);
+        return (
+          new Date(start) < existingEndDate && new Date(end) > existingStartDate
+        );
+      });
+
+    if (hasOverlap(availability.start, availability.end)) {
+      throw new Error('You already have availability during this time.');
+    }
+
+    const occurrences = availability.repeat
+      ? generateRepeats(
+          availability.employee_id,
+          availability.start,
+          availability.end,
+          availability.repeat,
+          availability.repeat_end,
+        )
+      : [];
+
+    for (const occ of occurrences) {
+      if (hasOverlap(occ.start, occ.end)) {
+        throw new Error(
+          'The repeated availability conflicts with an existing availability.',
+        );
+      }
     }
 
     const timesChanged =
@@ -493,6 +516,7 @@ export class AvailabilityService {
     if (repeatEndChanged) {
       return await this.adjustRepeatEnd(parent, availability, series);
     }
+    return series;
   }
 
   // updates the times for all repeats
@@ -513,17 +537,19 @@ export class AvailabilityService {
         const currentStart = new Date(a.start);
         const currentEnd = new Date(a.end);
 
-        return updateAvailability({
+        const updated = {
           ...a,
           start: new Date(currentStart.getTime() + startDelta).toISOString(),
           end: new Date(currentEnd.getTime() + endDelta).toISOString(),
           full_day: availability.full_day ?? a.full_day,
           repeat: availability.repeat ?? a.repeat,
           repeat_end: availability.repeat_end ?? a.repeat_end,
-        });
+        };
+        return updateAvailability(updated);
       });
 
-    return Promise.all(updates);
+    const result = await Promise.all(updates);
+    return result;
   }
 
   // Deletes and creates new availabilities if the repeat option changed

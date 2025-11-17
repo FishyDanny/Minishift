@@ -202,7 +202,6 @@ const Availability = () => {
     avail: AvailabilityEntry | AvailabilityEntry[],
   ) => {
     const newAvailabilities = Array.isArray(avail) ? avail : [avail];
-
     setAvailabilities((prev) => {
       const parentIds = newAvailabilities
         .map((a) => a.parent_id || a.id)
