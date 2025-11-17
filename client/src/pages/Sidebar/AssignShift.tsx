@@ -291,7 +291,7 @@ export default function RosterScheduler() {
     };
 
     fetchAllTemplates();
-  });
+  }, [reload]);
 
   const handleRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
