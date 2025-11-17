@@ -727,23 +727,27 @@ export const shiftDelete = async (id: string, rosterId: string) => {
     .from('rosters')
     .update({ shifts: newTemplateShifts })
     .eq('id', rosterId);
-    
 
   if (tempError) throw new Error(tempError.message);
 
   const { data: tradeData, error: tradeError } = await supabase
-  .from('trades')
-  .select('id')
-  .eq('offered_shift_id', id);
-
-  await Promise.all((tradeData ?? []).map(async (tradeId) => {
-    await supabase 
     .from('trades')
-    .update({manager_review_status: "rejected"})
-    .eq('id', tradeId.id);
+    .select('id')
+    .eq('posted_shift_id', id);
 
-    return;
-}));
+  await Promise.all(
+    (tradeData ?? []).map(async (tradeId) => {
+      await supabase
+        .from('trades')
+        .update({
+          manager_review_status: 'rejected',
+          owner_review_status: 'rejected',
+        })
+        .eq('id', tradeId.id);
+
+      return;
+    }),
+  );
 
   const { error } = await supabase.from('shifts').delete().eq('id', id);
 

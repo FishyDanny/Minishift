@@ -1079,7 +1079,7 @@ export default function RosterScheduler() {
                                     alignItems: 'center',
                                   }}
                                 >
-                                  <Tooltip title="Delete Roster">
+                                  <Tooltip title="Delete Shift">
                                     <IconButton
                                       onClick={(e) => {
                                         e.stopPropagation();
