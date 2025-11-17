@@ -226,6 +226,10 @@ export class AvailabilityService {
     return result;
   }
 
+  static async getAvailabilitiesByEmployee(id: string) {
+    return await getAvailabilitiesByEmployee(id);
+  }
+
   /**
    * Create a new availability
    */
@@ -237,20 +241,99 @@ export class AvailabilityService {
     });
 
     if (error) throw new Error(error);
-    const existing = await getAvailabilitiesByEmployee(
-      availability.employee_id,
-    );
 
     const startDate = new Date(availability.start);
     const endDate = new Date(availability.end);
 
-    const hasOverlap = existing.some((a) => {
-      const existingStart = new Date(a.start);
-      const existingEnd = new Date(a.end);
-      return startDate < existingEnd && endDate > existingStart;
-    });
-    if (hasOverlap) {
+    // Calculate the number of days the availability spans
+    const availabilityDurationInDays =
+      (endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
+
+    // Determine which repeat option is selected and compare it with the availability duration
+    if (
+      availability.repeat === RepeatOptions.Daily &&
+      availabilityDurationInDays >= 1
+    ) {
+      throw new Error(
+        'You cannot create a daily repeat availability for more than one day.',
+      );
+    }
+
+    if (
+      availability.repeat === RepeatOptions.Weekly &&
+      availabilityDurationInDays >= 7
+    ) {
+      throw new Error(
+        'You cannot create a weekly repeat availability for more than 7 days.',
+      );
+    }
+
+    if (
+      availability.repeat === RepeatOptions.Fortnightly &&
+      availabilityDurationInDays >= 14
+    ) {
+      throw new Error(
+        'You cannot create a fortnightly repeat availability for more than 14 days.',
+      );
+    }
+
+    if (
+      availability.repeat === RepeatOptions.Monthly &&
+      availabilityDurationInDays >= 30
+    ) {
+      throw new Error(
+        'You cannot create a monthly repeat availability for more than 30 days.',
+      );
+    }
+
+    if (
+      (availability.repeat === RepeatOptions.Weekday ||
+        availability.repeat === RepeatOptions.Weekend) &&
+      availabilityDurationInDays >= 1
+    ) {
+      throw new Error(
+        'You cannot create a weekday/weekend repeat availability for multiday selections.',
+      );
+    }
+
+    // Check for overlaps
+    const existing = await getAvailabilitiesByEmployee(
+      availability.employee_id,
+    );
+
+    // Helper function to check overlap between two time ranges
+    const hasOverlap = (start: string, end: string) =>
+      existing.some(({ start: existingStart, end: existingEnd }) => {
+        const existingStartDate = new Date(existingStart);
+        const existingEndDate = new Date(existingEnd);
+        return (
+          new Date(start) < existingEndDate && new Date(end) > existingStartDate
+        );
+      });
+
+    // Check for overlap for the parent availability
+    if (hasOverlap(availability.start, availability.end)) {
       throw new Error('You already have availability during this time.');
+    }
+
+    // Generate repeating occurrences and check for overlaps with existing availabilities
+    const occurrences = availability.repeat
+      ? generateRepeats(
+          availability.employee_id,
+          availability.start,
+          availability.end,
+          availability.repeat,
+          availability.repeat_end,
+        )
+      : [];
+
+    // Check for overlap with any generated occurrences (children)
+    for (const occ of occurrences) {
+      if (hasOverlap(occ.start, occ.end)) {
+        throw new Error(
+          'The repeated availability conflicts with an existing availability.',
+        );
+      }
     }
 
     const parentPayload = {
