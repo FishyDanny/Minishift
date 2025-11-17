@@ -10,11 +10,12 @@ Assigns workers to shifts for the month based on constraints:
 - (6) Workers must have appropriate role level for the shift
 """
 
-from datetime import datetime, timezone, timedelta
-from collections import defaultdict
-import itertools
-from typing import List, Dict, Tuple
 import calendar
+import itertools
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from typing import Dict, List, Tuple
+
 from ortools.sat.python import cp_model
 
 
@@ -46,6 +47,7 @@ class ShiftAutoScheduler:
         7. Role hierarchy: workers must meet or exceed shift role requirements
         8. Admin role excluded from shift assignments
     """
+
     # Labour law configuration
     LABOUR_LAW_CONFIG = {
         "maxDailyHours": 12,

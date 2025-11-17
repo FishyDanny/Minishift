@@ -38,6 +38,8 @@ import {
   getOutgoingTradesByEmployee,
   createShiftNoRoster,
   patchRosterToShifts,
+  updateShift,
+  deleteShift,
 } from '../data-access/shift.repository';
 import { ShiftAssignment } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
@@ -576,5 +578,26 @@ export class ShiftService {
     }));
 
     return outgoingTrades;
+  }
+
+  static async updateShift(
+    shiftId: number,
+    updates: {
+      time_start?: Date;
+      time_end?: Date;
+      location?: string;
+      role_tag?: string;
+      status?: 'scheduled' | 'active' | 'completed' | 'cancelled';
+      employee_id?: string | null;
+    },
+  ) {
+    return await updateShift(shiftId, updates);
+  }
+
+  static async cancelShift(shiftId: number) {
+    // Cancel any related trades first
+    await cancelRelatedTrades(shiftId.toString());
+    // Then delete the shift
+    await deleteShift(shiftId);
   }
 }
