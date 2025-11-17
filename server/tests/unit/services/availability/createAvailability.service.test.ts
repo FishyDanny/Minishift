@@ -17,9 +17,12 @@ jest.mock('../../../../src/data-access/availability.repository');
 describe('createAvailability', () => {
   let employee: Employee;
   beforeEach(() => {
-    jest.clearAllMocks();
-    resetMockData();
     employee = createTestUser();
+    resetMockData();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create a single availability when no repeat is set', async () => {
@@ -131,7 +134,7 @@ describe('createAvailability', () => {
       startDate: Date,
       repeatEnd: Date,
     ) => {
-      let current = new Date(startDate);
+      const current = new Date(startDate);
       let count = 0;
 
       // Handle the case where repeatEnd is before startDate

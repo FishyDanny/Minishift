@@ -143,7 +143,6 @@ export const updateAvailability = async (
     full_day,
     company_id,
   } = availability;
-
   const { data, error } = await supabase
     .from('availabilities')
     .update({
@@ -179,6 +178,5 @@ export async function getAvailabilitySeries(
   if (error) {
     throw new Error(error.message);
   }
-
   return data || [];
 }
