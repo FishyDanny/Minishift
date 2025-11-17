@@ -1,10 +1,13 @@
+from datetime import datetime
+from typing import Any, Dict, List
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from typing import List, Dict, Any
-from datetime import datetime, timedelta, timezone
+
 from scheduler import ShiftAutoScheduler
 
 router = APIRouter()
+
 
 class ScheduleRequest(BaseModel):
     company_id: str
@@ -14,14 +17,16 @@ class ScheduleRequest(BaseModel):
     availabilities: Dict[str, List[Dict[str, str]]]
     employee_roles: Dict[str, str]  # Map of employee_id -> role
     existing_shifts: List[Dict[str, Any]] = []
-    timezone_offset_hours: int = 11  # Offset to correct Supabase timestamps (e.g., 11 for Sydney/AEDT)
+    timezone_offset_hours: int = (
+        11  # Offset to correct Supabase timestamps (e.g., 11 for Sydney/AEDT)
+    )
 
 
 @router.post("/generate-schedule")
 async def generate_schedule(request: ScheduleRequest):
     """
     Generate an optimal shift schedule with role-based assignment
-    
+
     Request body should include:
     - company_id: Company identifier
     - month: Month number (1-12)
@@ -34,7 +39,7 @@ async def generate_schedule(request: ScheduleRequest):
     """
     try:
         request_data = request.model_dump()
-        
+
         company_id = request_data["company_id"]
         month = request_data["month"]
         year = request_data["year"]
@@ -43,34 +48,34 @@ async def generate_schedule(request: ScheduleRequest):
         employee_roles = request_data["employee_roles"]
         existing_shifts = request_data.get("existing_shifts", [])
         timezone_offset_hours = request_data.get("timezone_offset_hours", 11)
-        
+
         # Validate that all shifts have role_tag
         for shift in shifts:
             if "role_tag" not in shift:
                 raise HTTPException(
-                    status_code=400, 
-                    detail=f"Shift {shift.get('id', 'unknown')} is missing 'role_tag' field"
+                    status_code=400,
+                    detail=f"Shift {shift.get('id', 'unknown')} is missing 'role_tag' field",
                 )
-        
+
         # Validate that all employees in availabilities have roles
         for employee_id in availabilities_raw.keys():
             if employee_id not in employee_roles:
                 raise HTTPException(
                     status_code=400,
-                    detail=f"Employee {employee_id} is missing role information"
+                    detail=f"Employee {employee_id} is missing role information",
                 )
-        
+
         # Convert availabilities to datetime objects
         availabilities = {}
         for employee_id, avail_list in availabilities_raw.items():
             availabilities[employee_id] = [
                 (
-                    datetime.fromisoformat(a["start"].replace('Z', '+00:00')),
-                    datetime.fromisoformat(a["end"].replace('Z', '+00:00'))
+                    datetime.fromisoformat(a["start"].replace("Z", "+00:00")),
+                    datetime.fromisoformat(a["end"].replace("Z", "+00:00")),
                 )
                 for a in avail_list
             ]
-        
+
         # Timezone offset is applied in the scheduler's _preprocess_shifts method
         # Create scheduler and generate schedule
         scheduler = ShiftAutoScheduler(
@@ -78,21 +83,19 @@ async def generate_schedule(request: ScheduleRequest):
             month=month,
             year=year,
             existing_shifts=existing_shifts,
-            timezone_offset_hours=timezone_offset_hours
+            timezone_offset_hours=timezone_offset_hours,
         )
 
         result = scheduler.generate_schedule(
-            shifts=shifts,
-            availabilities=availabilities,
-            employee_roles=employee_roles
+            shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
-        
+
         # Check if scheduling failed
         if result.get("status") == "infeasible":
             raise HTTPException(status_code=400, detail=result.get("message"))
-        
+
         return {"success": True, "data": result}
-    
+
     except KeyError as e:
         raise HTTPException(status_code=400, detail=f"Missing required field: {str(e)}")
     except ValueError as e:
