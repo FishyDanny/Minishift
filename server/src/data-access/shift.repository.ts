@@ -501,7 +501,7 @@ export const getPendingTradeOffersByShift = async (shiftId: string) => {
     .from('trades')
     .select('*')
     .eq('posted_shift_id', shiftId)
-    .eq('owner_review_status', 'pending')
+    .or('owner_review_status.eq.pending,owner_review_status.eq.accepted')
     .order('shift_start_date', { ascending: true });
 
   if (error) {
@@ -660,13 +660,12 @@ export const getOutgoingTradesByEmployee = async (employeeId: string) => {
     .select(
       `
     *,
-    posted_shift:shifts!posted_shift_id(*),
-    offered_shift:shifts!offered_shift_id(*),
-    shift_owner:profiles!shift_owner_id(first_name, last_name)
+    posted_shift:shifts!trades_posted_shift_id_fkey(*),
+    offered_shift:shifts!trades_offered_shift_id_fkey(*),
+    shift_owner:profiles!trades_shift_owner_id_fkey(first_name, last_name)
   `,
     )
     .eq('offering_employee_id', employeeId)
-    .or('manager_review_status.eq.pending,owner_review_status.eq.pending')
     .order('shift_start_date', { ascending: true });
 
   if (error) {
@@ -674,6 +673,31 @@ export const getOutgoingTradesByEmployee = async (employeeId: string) => {
   }
 
   return data || [];
+};
+
+export const cancelTradeOffer = async (tradeRequestId: string, userId: string) => {
+  const { data, error } = await supabase
+    .from('trades')
+    .delete()
+    .eq('id', tradeRequestId)
+    .eq('offering_employee_id', userId)
+    .select()
+    .single();
+
+  if (error) {
+    if (error.code === 'PGRST116') {
+      throw new Error(
+        'Trade request not found or you do not have permission to cancel this offer',
+      );
+    }
+    throw new Error(`Error: Trade offer could not be cancelled - ${error.message}`);
+  }
+
+  if (!data) {
+    throw new Error('Trade request not found or already cancelled');
+  }
+
+  return data;
 };
 
 export const updateShift = async (

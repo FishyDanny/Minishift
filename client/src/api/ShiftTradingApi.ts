@@ -87,6 +87,20 @@ export const cancelPost = async (employeeId: string, shiftId: string) => {
   });
 };
 
+export const cancelTradeRequest = async (
+  employeeId: string,
+  tradeRequestId: string,
+) => {
+  await axios.delete(`${BACKEND_URL}/shifts/cancel-trade-offer`, {
+    data: {
+      tradeRequestId,
+    },
+    headers: {
+      'x-employee-id': employeeId,
+    },
+  });
+};
+
 export const offerTrade = async (
   employeeId: string,
   postedShiftId: string,

@@ -414,8 +414,7 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
         warnings: complianceOwner.warnings,
       });
     }
-    // Check compliance for the offerer (current user)
-    // They would lose offeredShift and gain postedShift
+  
     const offererShifts = await ShiftService.getShiftsByEmployee(
       offeredShift.employee_id,
     );
@@ -631,16 +630,15 @@ export async function managerRespondToTrade(req: AuthRequest, res: Response) {
 export async function getMyOutgoingTrades(req: AuthRequest, res: Response) {
   try {
     const employeeId = req.user?.id;
-
     if (!employeeId) {
       return res.status(401).json({
         success: false,
         error: 'User not authenticated',
       });
     }
-
+    
     const trades = await ShiftService.getMyOutgoingTrades(employeeId);
-
+    
     res.status(200).json({
       success: true,
       data: trades,
@@ -650,6 +648,41 @@ export async function getMyOutgoingTrades(req: AuthRequest, res: Response) {
     res.status(500).json({
       success: false,
       error: (error as Error).message || 'Failed to fetch outgoing trades',
+    });
+  }
+}
+
+export async function cancelTradeOffer(req: AuthRequest, res: Response) {
+  const { tradeRequestId } = req.body;
+
+  try {
+    if (!tradeRequestId || !req.user?.id) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields: tradeRequestId and userId are required',
+      });
+    }
+
+    if (isNaN(tradeRequestId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid trade request ID format',
+      });
+    }
+
+    const result = await ShiftService.cancelTradeOffer(tradeRequestId, req.user.id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Trade offer cancelled successfully',
+      data: result,
+    });
+  } catch (error) {
+    console.error('Error cancelling trade offer:', error);
+
+    res.status(500).json({
+      success: false,
+      error: (error as Error).message || 'Failed to cancel trade offer',
     });
   }
 }
