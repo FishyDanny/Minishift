@@ -1675,7 +1675,7 @@ export default function ShiftTemplate() {
                     <IconButton
                       sx={{ '&:hover': { bgcolor: colors.light.primaryHover } }}
                       size="small"
-                      onClick={(e) => {
+                      onClick={(_e) => {
                         openCreate(true);
                       }}
                     >
