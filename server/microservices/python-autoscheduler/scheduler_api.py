@@ -1,3 +1,12 @@
+"""
+Scheduler API Routes
+====================
+FastAPI router providing shift scheduling endpoints.
+
+This module defines the REST API interface for the shift auto-scheduler,
+including request validation, data transformation, and response formatting.
+"""
+
 from datetime import datetime
 from typing import Any, Dict, List
 
@@ -10,6 +19,20 @@ router = APIRouter()
 
 
 class ScheduleRequest(BaseModel):
+    """
+    Request model for shift schedule generation.
+
+    Attributes:
+        company_id: Unique identifier for the company
+        month: Target month (1-12)
+        year: Target year
+        shifts: List of shifts to schedule (must include 'role_tag')
+        availabilities: Employee availability windows (employee_id -> windows)
+        employee_roles: Employee role mapping (employee_id -> role)
+        existing_shifts: Previously assigned shifts for overlap/rest checks
+        timezone_offset_hours: Hours to add for timezone correction (default 11)
+    """
+
     company_id: str
     month: int
     year: int
@@ -18,7 +41,7 @@ class ScheduleRequest(BaseModel):
     employee_roles: Dict[str, str]  # Map of employee_id -> role
     existing_shifts: List[Dict[str, Any]] = []
     timezone_offset_hours: int = (
-        11  # Offset to correct Supabase timestamps (e.g., 11 for Sydney/AEDT)
+        11  # Offset to correct Supabase timestamps (11 for Sydney/AEDT)
     )
 
 
@@ -97,11 +120,15 @@ async def generate_schedule(request: ScheduleRequest):
         return {"success": True, "data": result}
 
     except KeyError as e:
-        raise HTTPException(status_code=400, detail=f"Missing required field: {str(e)}")
+        raise HTTPException(
+            status_code=400, detail=f"Missing required field: {str(e)}"
+        ) from e
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=f"Invalid data format: {str(e)}")
+        raise HTTPException(
+            status_code=400, detail=f"Invalid data format: {str(e)}"
+        ) from e
     except HTTPException:
         # Re-raise HTTPExceptions as-is
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}") from e

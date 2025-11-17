@@ -20,6 +20,34 @@ from ortools.sat.python import cp_model
 
 
 class ShiftAutoScheduler:
+    """
+    Shift Auto-Scheduler using Google OR-Tools CP-SAT Solver.
+
+    This class provides optimal shift assignment for employees based on multiple
+    constraints including availability, labour laws, role requirements, and rest
+    periods. Uses constraint programming to find feasible schedules that maximize
+    the number of assigned shifts while respecting all business rules.
+
+    Attributes:
+        LABOUR_LAW_CONFIG: Australian labour law limits (12h daily, 152h monthly, 10h rest)
+        ROLE_HIERARCHY: Role privilege levels (employee < team_leader < manager < admin)
+        company_id: Company identifier for multi-tenant support
+        month: Target month for scheduling (1-12)
+        year: Target year for scheduling
+        timezone_offset_hours: Timezone correction for timestamp storage issues
+        existing_shifts: Previously assigned shifts for rest period validation
+
+    Constraints Applied:
+        1. Each shift assigned to at most one worker
+        2. Workers only assigned to shifts they're available for
+        3. Daily hour limit: 12 hours maximum per day
+        4. Monthly hour limit: 152 hours maximum per month
+        5. Minimum rest period: 10 hours between consecutive day shifts
+        6. No overlapping shifts for the same worker
+        7. Role hierarchy: workers must meet or exceed shift role requirements
+        8. Admin role excluded from shift assignments
+    """
+
     # Labour law configuration
     LABOUR_LAW_CONFIG = {
         "maxDailyHours": 12,
@@ -48,14 +76,14 @@ class ShiftAutoScheduler:
         timezone_offset_hours: int = 0,
     ):
         """
-        Initialize the scheduler for a specific company and month
+        Initialize the scheduler for a specific company and month.
 
         Args:
             company_id: The company identifier
             month: Month number (1-12)
             year: Year
-            existing_shifts: Optional list of already-assigned shifts from adjacent months for rest period checks
-            timezone_offset_hours: Hours to add to correct Supabase timestamp storage (e.g., 11 for Sydney)
+            existing_shifts: Optional list of assigned shifts from adjacent months for rest checks
+            timezone_offset_hours: Hours to add to correct Supabase timestamp storage
         """
         self.company_id = company_id
         self.month = month
@@ -106,7 +134,7 @@ class ShiftAutoScheduler:
         Admin role is excluded from being assigned to shifts.
 
         Args:
-            employee_role: Role of the employee (e.g., 'employee', 'team_leader', 'manager', 'admin')
+            employee_role: Role of employee (e.g., 'employee', 'team_leader', 'manager', 'admin')
             shift_role: Required role for the shift
 
         Returns:
@@ -124,7 +152,7 @@ class ShiftAutoScheduler:
 
     def _preprocess_shifts(self, shifts: List[Dict]) -> List[Dict]:
         """
-        Preprocess shifts: parse timestamps, apply timezone correction, filter by month, and calculate durations
+        Preprocess shifts: parse time, apply timezone offset, filter by month, calculate durations
 
         Args:
             shifts: List of shift dictionaries with 'id', 'start', 'end', 'role_tag'
