@@ -1,7 +1,7 @@
 import { Employee, Role } from '../../../shared/types/user.types';
 import { Shift } from '../../../shared/types/shift.types';
 import { Roster } from '../../../shared/types/roster.types';
-import { Availability } from '../../../shared/types/availability.types';
+import { AvailabilityEntry } from '../../../shared/types/availability.types';
 import { ShiftBid, ShiftBidCount } from '../../../shared/types/bid.types';
 
 // Define a mapping for all mock tables
@@ -9,7 +9,7 @@ interface MockTables {
   profiles: Employee;
   shifts: Shift;
   rosters: Roster;
-  availability: Availability;
+  availability: AvailabilityEntry;
   shift_bids: ShiftBid;
   shift_bid_counts: ShiftBidCount;
 }
@@ -21,7 +21,7 @@ export const mockData: {
   profiles: new Map<string, Employee>(),
   shifts: new Map<string, Shift>(),
   rosters: new Map<string, Roster>(),
-  availability: new Map<string, Availability>(),
+  availability: new Map<string, AvailabilityEntry>(),
   shift_bids: new Map<string, ShiftBid>(),
   shift_bid_counts: new Map<string, ShiftBidCount>(),
 };
