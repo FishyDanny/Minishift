@@ -70,6 +70,5 @@ export const updateRoster = async (shiftId: number, rosterId: number) => {
 
 export const deleteRoster = async (id: string) => {
   const { error } = await supabase.from('rosters').delete().eq('id', id);
-
   if (error) throw new Error(error.message);
 };

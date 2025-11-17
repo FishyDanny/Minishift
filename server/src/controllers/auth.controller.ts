@@ -73,7 +73,8 @@ export async function login(req: Request, res: Response) {
 
 export async function getAssignableUsers(req: Request, res: Response) {
   try {
-    const { role, companyId } = req.query;
+    const { role, companyId, startTime, endTime } = req.query;
+
     const roles: string[] =
       role === 'team_leader'
         ? ['manager', 'team_leader']
@@ -82,6 +83,8 @@ export async function getAssignableUsers(req: Request, res: Response) {
     const profile = await AuthService.getAssignableUsers(
       roles as string[],
       companyId as string,
+      startTime as string,
+      endTime as string,
     );
     res.status(200).json({ success: true, data: profile });
   } catch (error: unknown) {
