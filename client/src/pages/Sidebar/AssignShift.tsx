@@ -429,19 +429,6 @@ export default function RosterScheduler() {
       headers: { 'x-employee-id': user?.id },
     });
 
-    const rosterData = roster.data.data[0];
-
-    await Promise.all(
-      rosterData.shifts.map(async (shiftId: string) => {
-        await axios.delete(`${BACKEND_URL}/shifts/delete-shift`, {
-          params: { shiftId, rosterId: id },
-          headers: { 'x-employee-id': user?.id },
-        });
-
-        return;
-      }),
-    );
-
     await axios.delete(`${BACKEND_URL}/rosters/my-roster`, {
       params: { id },
       headers: { 'x-employee-id': user?.id },
@@ -596,11 +583,33 @@ export default function RosterScheduler() {
     setIsTemplateOpen(false);
   };
 
-  const getValidUsers = async (roleType: string, shiftId?: number) => {
+  const getValidUsers = async (
+    roleType: string,
+    start_time: string,
+    end_time: string,
+    dateStr: string,
+    shiftId?: number,
+  ) => {
     if (!user) return;
     try {
+      const localMidnight = new Date(`${dateStr} 00:00:00`);
+      const dateString =
+        localMidnight.getFullYear() +
+        '-' +
+        String(localMidnight.getMonth() + 1).padStart(2, '0') +
+        '-' +
+        String(localMidnight.getDate()).padStart(2, '0');
+
+      const startTimestamp = new Date(`${dateString}T${start_time}:00`);
+      const endTimestamp = new Date(`${dateString}T${end_time}:00`);
+
       const users = await axios.get(`${BACKEND_URL}/auth/getAssignableUsers`, {
-        params: { role: roleType, companyId: user.company_id },
+        params: {
+          role: roleType,
+          companyId: user.company_id,
+          startTime: startTimestamp,
+          endTime: endTimestamp,
+        },
         headers: { 'x-employee-id': user.id },
       });
 
@@ -1029,11 +1038,14 @@ export default function RosterScheduler() {
                                 key={shift.shiftId}
                                 onClick={() => {
                                   setAssignShift(String(shift.shiftId));
+                                  setSelectedDate(dateStr);
                                   getValidUsers(
                                     shift.role,
+                                    shift.start_time,
+                                    shift.end_time,
+                                    dateStr,
                                     shift.shiftId ?? undefined,
                                   );
-                                  setSelectedDate(dateStr);
                                   setIsAssignShift(true);
                                 }}
                                 sx={{
