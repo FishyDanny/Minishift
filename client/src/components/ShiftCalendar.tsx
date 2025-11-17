@@ -432,9 +432,10 @@ export default function ShiftCalendar() {
                               onClick={() => handleShiftClick(shift)}
                               sx={{
                                 bgcolor: getShiftColor(),
-                                color: isPast || shift.status === 'cancelled'
-                                  ? colors.light.background
-                                  : colors.light.heading,
+                                color:
+                                  isPast || shift.status === 'cancelled'
+                                    ? colors.light.background
+                                    : colors.light.heading,
                                 p: 0.5,
                                 borderRadius: 0.5,
                                 fontSize: '0.7rem',
