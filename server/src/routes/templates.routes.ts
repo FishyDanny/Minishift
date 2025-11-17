@@ -13,6 +13,10 @@ import {
   patchShift,
   publishDraft,
   getTemplate,
+  archiveTemplate,
+  deleteShift,
+  deleteRoster,
+  deleteTemplate,
 } from '../controllers/template.controller';
 
 const router = Router();
@@ -76,6 +80,30 @@ router.patch(
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
   publishDraft,
+);
+router.patch(
+  '/archive',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  archiveTemplate,
+);
+router.delete(
+  '/delete-shifts',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  deleteShift,
+);
+router.delete(
+  '/delete-roster',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  deleteRoster,
+);
+router.delete(
+  '/delete-template',
+  requireAuth,
+  requireRole(Role.Manager, Role.Admin),
+  deleteTemplate,
 );
 
 export default router;

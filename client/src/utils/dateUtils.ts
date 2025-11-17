@@ -103,12 +103,13 @@ export const checkPast = (date: Date): boolean => {
 };
 
 /**
- * Converts a string to time in 12-hour format with AM/PM
- * @param dateString
- * @returns `string` time in 12-hr fomrmat with AM/PM
+ * Converts a Date or string to time in 12-hour format with AM/PM
+ * @param date - Date object or date string
+ * @returns `string` time in 12-hr format with AM/PM
  */
-export const formatTime = (dateString: string): string => {
-  return new Date(dateString).toLocaleTimeString('en-US', {
+export const formatTime = (date: Date | string): string => {
+  const dateObj = typeof date === 'string' ? new Date(date) : date;
+  return dateObj.toLocaleTimeString('en-US', {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,

@@ -52,6 +52,7 @@ import {
   handleFullDayToggle,
   handleMultiDayToggle,
 } from 'src/utils/availabilityUtils';
+import DeleteAvailabilityButton from './DeleteAvailabilityButton';
 
 interface AvailabilityModalProps {
   open: boolean;
@@ -60,7 +61,7 @@ interface AvailabilityModalProps {
   availability?: AvailabilityEntry | null;
   availabilities?: AvailabilityEntry[];
   onSave: (_availability: AvailabilityEntry | AvailabilityEntry[]) => void;
-  onDelete?: (_id: string) => void;
+  onDelete?: (_id: string, _deleteAll: boolean) => Promise<void>;
   onEdit?: (_availability: AvailabilityEntry) => void;
 }
 
@@ -104,7 +105,6 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   useEffect(() => {
     if (!open) return;
     const state = getInitialAvailabilityState(date, availability);
-
     setStartDate(state.startDate);
     setEndDate(state.endDate);
     setStartTime(state.startTime);
@@ -148,12 +148,12 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   }, [repeat, startDate]);
 
   const handleFullDayChange = (checked: boolean) => {
-    setFullDay(checked); // still need to update the state in modal
+    setFullDay(checked);
     handleFullDayToggle(checked, setStartTime, setEndTime);
   };
 
   const handleMultiDayChange = (checked: boolean) => {
-    setMultiDay(checked); // update modal state
+    setMultiDay(checked);
     handleMultiDayToggle(checked, startDate, setEndDate);
   };
 
@@ -213,247 +213,249 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose}>
-      <DialogTitle sx={styles.dialog}>
-        {isEditMode ? 'Edit Availability' : 'New Availability'}
-      </DialogTitle>
+    <div>
+      <Dialog open={open} onClose={onClose}>
+        <DialogTitle sx={styles.dialog}>
+          {isEditMode ? 'Edit Availability' : 'New Availability'}
+        </DialogTitle>
 
-      <DialogContent sx={styles.dialog}>
-        <Stack spacing={2}>
-          <Stack sx={styles.rowStack}>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={fullDay}
-                  onChange={(e) => handleFullDayChange(e.target.checked)}
-                  sx={styles.switch}
-                />
-              }
-              label={fullDay ? DayOptions.full : DayOptions.custom}
-            />
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={multiDay}
-                  onChange={(e) => handleMultiDayChange(e.target.checked)}
-                  sx={styles.switch}
-                />
-              }
-              label={multiDay ? DayOptions.multi : DayOptions.single}
-            />
-          </Stack>
-
-          {date &&
-            availabilities &&
-            (() => {
-              const dayAvailabilities = availabilities.filter((a) => {
-                if (!date) return false;
-
-                const start = new Date(getDate(a.start));
-                const end = new Date(getDate(a.end));
-
-                return startOfDay(start) <= date && endOfDay(end) >= date;
-              });
-
-              if (dayAvailabilities.length === 0) return null;
-
-              return (
-                <Stack sx={styles.currentAvail}>
-                  <Typography>Current Availabilities:</Typography>
-                  <Stack sx={styles.currentTimes}>
-                    {dayAvailabilities.map((a) => {
-                      return (
-                        <Stack key={a.id} sx={styles.rowStack}>
-                          <Box sx={styles.currAvailPill}>
-                            {a.full_day
-                              ? 'Full Day'
-                              : `${new Date(
-                                  getDate(a.start),
-                                ).toLocaleDateString('en-AU', {
-                                  day: '2-digit',
-                                  month: 'short',
-                                })} ${getTime(a.start)} - ${new Date(
-                                  getDate(a.end),
-                                ).toLocaleDateString('en-AU', {
-                                  day: '2-digit',
-                                  month: 'short',
-                                })} ${getTime(a.end)}`}
-                          </Box>
-
-                          {!checkPast(new Date(a.end)) && (
-                            <>
-                              <Button
-                                size="small"
-                                variant="outlined"
-                                onClick={() => {
-                                  if (!onEdit) return;
-                                  onEdit(a);
-                                }}
-                              >
-                                Edit
-                              </Button>
-
-                              {onDelete && (
-                                <Button
-                                  size="small"
-                                  color="error"
-                                  variant="outlined"
-                                  onClick={() => onDelete(a.id)}
-                                >
-                                  Delete
-                                </Button>
-                              )}
-                            </>
-                          )}
-                        </Stack>
-                      );
-                    })}
-                  </Stack>
-                </Stack>
-              );
-            })()}
-          <Stack sx={styles.rowStack}>
-            <TextField
-              label="Start Date"
-              type="date"
-              value={startDateStr}
-              onChange={(e) => setStartDateStr(e.target.value)}
-              onBlur={() => {
-                const parsed = parseDateFromInput(startDateStr);
-                setStartDate(parsed);
-              }}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-
-            <TextField
-              label="End Date"
-              type="date"
-              value={endDateStr}
-              onChange={(e) => setEndDateStr(e.target.value)}
-              onBlur={() => {
-                const parsed = parseDateFromInput(endDateStr);
-                setEndDate(parsed);
-              }}
-              fullWidth
-              sx={styles.input}
-              InputLabelProps={{ shrink: true }}
-              disabled={!multiDay}
-            />
-          </Stack>
-
-          {!fullDay && (
+        <DialogContent sx={styles.dialog}>
+          <Stack spacing={2}>
             <Stack sx={styles.rowStack}>
-              <TextField
-                label="Start Time"
-                type="time"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-                fullWidth
-                sx={styles.input}
-                InputLabelProps={{
-                  shrink: true,
-                }}
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={fullDay}
+                    onChange={(e) => handleFullDayChange(e.target.checked)}
+                    sx={styles.switch}
+                  />
+                }
+                label={fullDay ? DayOptions.full : DayOptions.custom}
               />
-              <TextField
-                label="End Time"
-                type="time"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-                fullWidth
-                sx={styles.input}
-                InputLabelProps={{
-                  shrink: true,
-                }}
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={multiDay}
+                    onChange={(e) => handleMultiDayChange(e.target.checked)}
+                    sx={styles.switch}
+                  />
+                }
+                label={multiDay ? DayOptions.multi : DayOptions.single}
               />
             </Stack>
-          )}
 
-          <FormControl fullWidth sx={styles.formControl}>
-            <InputLabel shrink>Repeat</InputLabel>
-            <Select
-              value={repeat}
-              onChange={(e) => setRepeat(e.target.value as RepeatOptions)}
-            >
-              {Object.values(RepeatOptions).map((option) => {
+            {date &&
+              availabilities &&
+              (() => {
+                const dayAvailabilities = availabilities.filter((a) => {
+                  if (!date) return false;
+
+                  const start = new Date(getDate(a.start));
+                  const end = new Date(getDate(a.end));
+
+                  return startOfDay(start) <= date && endOfDay(end) >= date;
+                });
+
+                if (dayAvailabilities.length === 0) return null;
+
                 return (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                    {(option === RepeatOptions.Weekday ||
-                      option === RepeatOptions.Weekend) && (
-                      <Tooltip
-                        title={
-                          option === RepeatOptions.Weekday
-                            ? 'Repeats on weekdays only'
-                            : 'Repeats on weekends only'
-                        }
-                        placement="right"
-                      >
-                        <InfoOutlined fontSize="small" sx={{ ml: 0.5 }} />
-                      </Tooltip>
-                    )}
-                  </MenuItem>
+                  <Stack sx={styles.currentAvail}>
+                    <Typography>Current Availabilities:</Typography>
+                    <Stack sx={styles.currentTimes}>
+                      {dayAvailabilities.map((a) => {
+                        return (
+                          <Stack key={a.id} sx={styles.rowStack}>
+                            <Box sx={styles.currAvailPill}>
+                              {a.full_day
+                                ? 'Full Day'
+                                : `${new Date(
+                                    getDate(a.start),
+                                  ).toLocaleDateString('en-AU', {
+                                    day: '2-digit',
+                                    month: 'short',
+                                  })} ${getTime(a.start)} - ${new Date(
+                                    getDate(a.end),
+                                  ).toLocaleDateString('en-AU', {
+                                    day: '2-digit',
+                                    month: 'short',
+                                  })} ${getTime(a.end)}`}
+                            </Box>
+
+                            {!checkPast(new Date(a.end)) && (
+                              <>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  onClick={() => onEdit?.({ ...a })}
+                                >
+                                  Edit
+                                </Button>
+
+                                {onDelete && (
+                                  <DeleteAvailabilityButton
+                                    availabilityId={a.id}
+                                    isParent={
+                                      a.repeat !== RepeatOptions.None &&
+                                      !a.parent_id
+                                    }
+                                    onDelete={async (id, deleteAll) => {
+                                      if (!onDelete) return;
+                                      await onDelete(id, deleteAll);
+                                    }}
+                                  />
+                                )}
+                              </>
+                            )}
+                          </Stack>
+                        );
+                      })}
+                    </Stack>
+                  </Stack>
                 );
-              })}
-            </Select>
-          </FormControl>
+              })()}
+            <Stack sx={styles.rowStack}>
+              <TextField
+                label="Start Date"
+                type="date"
+                value={startDateStr}
+                onChange={(e) => setStartDateStr(e.target.value)}
+                onBlur={() => {
+                  const parsed = parseDateFromInput(startDateStr);
+                  setStartDate(parsed);
+                }}
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+              />
 
-          {repeat !== RepeatOptions.None && (
-            <TextField
-              label="Repeat End Date"
-              type="date"
-              value={repeatEndString}
-              onChange={(e) => setRepeatEndString(e.target.value)}
-              onBlur={() => {
-                const parsed = parseDateFromInput(repeatEndString);
-                setRepeatEnd(parsed);
-              }}
-              sx={styles.input}
-              InputLabelProps={{
-                shrink: true,
-              }}
-            />
-          )}
-        </Stack>
-      </DialogContent>
+              <TextField
+                label="End Date"
+                type="date"
+                value={endDateStr}
+                onChange={(e) => setEndDateStr(e.target.value)}
+                onBlur={() => {
+                  const parsed = parseDateFromInput(endDateStr);
+                  setEndDate(parsed);
+                }}
+                fullWidth
+                sx={styles.input}
+                InputLabelProps={{ shrink: true }}
+                disabled={!multiDay}
+              />
+            </Stack>
 
-      <DialogActions sx={styles.dialog}>
-        <Button onClick={onClose} sx={{ color: colors.light.primary }}>
-          Cancel
-        </Button>
-        <Button
-          onClick={handleSave}
-          variant="contained"
-          sx={{ bgcolor: colors.light.primary }}
+            {!fullDay && (
+              <Stack sx={styles.rowStack}>
+                <TextField
+                  label="Start Time"
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  fullWidth
+                  sx={styles.input}
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                />
+                <TextField
+                  label="End Time"
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  fullWidth
+                  sx={styles.input}
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                />
+              </Stack>
+            )}
+
+            <FormControl fullWidth sx={styles.formControl}>
+              <InputLabel shrink>Repeat</InputLabel>
+              <Select
+                value={repeat}
+                onChange={(e) => setRepeat(e.target.value as RepeatOptions)}
+              >
+                {Object.values(RepeatOptions).map((option) => {
+                  return (
+                    <MenuItem key={option} value={option}>
+                      {option}
+                      {(option === RepeatOptions.Weekday ||
+                        option === RepeatOptions.Weekend) && (
+                        <Tooltip
+                          title={
+                            option === RepeatOptions.Weekday
+                              ? 'Repeats on weekdays only'
+                              : 'Repeats on weekends only'
+                          }
+                          placement="right"
+                        >
+                          <InfoOutlined fontSize="small" sx={{ ml: 0.5 }} />
+                        </Tooltip>
+                      )}
+                    </MenuItem>
+                  );
+                })}
+              </Select>
+            </FormControl>
+
+            {repeat !== RepeatOptions.None && (
+              <TextField
+                label="Repeat End Date"
+                type="date"
+                value={repeatEndString}
+                onChange={(e) => setRepeatEndString(e.target.value)}
+                onBlur={() => {
+                  const parsed = parseDateFromInput(repeatEndString);
+                  setRepeatEnd(parsed);
+                }}
+                sx={styles.input}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+              />
+            )}
+          </Stack>
+        </DialogContent>
+
+        <DialogActions sx={styles.dialog}>
+          <Button onClick={onClose} sx={{ color: colors.light.primary }}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleSave}
+            variant="contained"
+            sx={{ bgcolor: colors.light.primary }}
+          >
+            Save
+          </Button>
+        </DialogActions>
+        <Snackbar
+          open={showError}
+          autoHideDuration={4000}
+          onClose={() => setShowError(false)}
+          anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
         >
-          Save
-        </Button>
-      </DialogActions>
-      <Snackbar
-        open={showError}
-        autoHideDuration={4000}
-        onClose={() => setShowError(false)}
-        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-      >
-        <Alert severity="error" onClose={() => setShowError(false)}>
-          {error}
-        </Alert>
-      </Snackbar>
-      <Snackbar
-        open={showShiftToast}
-        autoHideDuration={4000}
-        onClose={() => setShowShiftToast(false)}
-        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-      >
-        <Alert
-          severity="info"
+          <Alert severity="error" onClose={() => setShowError(false)}>
+            {error}
+          </Alert>
+        </Snackbar>
+        <Snackbar
+          open={showShiftToast}
+          autoHideDuration={4000}
           onClose={() => setShowShiftToast(false)}
-          sx={{ width: '100%' }}
+          anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
         >
-          {shiftMessage}
-        </Alert>
-      </Snackbar>
-    </Dialog>
+          <Alert
+            severity="info"
+            onClose={() => setShowShiftToast(false)}
+            sx={{ width: '100%' }}
+          >
+            {shiftMessage}
+          </Alert>
+        </Snackbar>
+      </Dialog>
+    </div>
   );
 };
 

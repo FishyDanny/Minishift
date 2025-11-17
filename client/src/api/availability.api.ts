@@ -44,17 +44,16 @@ export const getAvailabilities = async (month: number, year: number) => {
   return response.data.data;
 };
 
-export const deleteAvailability = async (id: string) => {
+export const deleteAvailability = async (id: string, deleteAll: boolean) => {
   const user = getUser();
   if (!user) throw new Error('User not found');
 
   try {
-    const response = await axios.delete(`${BACKEND_URL}/availabilities/`, {
+    const response = await axios.delete(`${BACKEND_URL}/availabilities/${id}`, {
       headers: { 'x-employee-id': user.id },
-      data: { id },
+      params: { deleteAll },
     });
-
-    return response.data.data;
+    return response;
   } catch (err: unknown) {
     let message = 'Failed to delete availability';
     if (axios.isAxiosError(err)) {

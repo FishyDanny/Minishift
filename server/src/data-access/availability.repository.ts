@@ -116,18 +116,18 @@ export const createAvailability = async (
   return data[0];
 };
 
-export const deleteAvailability = async (id: string) => {
+export const deleteAvailabilities = async (ids: string[]) => {
   const { data, error } = await supabase
     .from('availabilities')
     .delete()
-    .eq('id', id)
+    .in('id', ids)
     .select();
 
   if (error) {
-    throw new Error(`Failed to delete availability: ${error.message}`);
+    throw new Error(`Failed to delete availabilities: ${error.message}`);
   }
 
-  return data[0];
+  return data;
 };
 
 export const updateAvailability = async (
@@ -151,7 +151,7 @@ export const updateAvailability = async (
       end,
       repeat,
       repeat_end: repeat_end || undefined,
-      parent_id: parent_id || undefined,
+      parent_id: parent_id,
       full_day,
       company_id,
     })
@@ -167,14 +167,14 @@ export const updateAvailability = async (
 };
 
 export async function getAvailabilitySeries(
-  parent_id: string,
+  id: string,
 ): Promise<AvailabilityEntry[]> {
-  if (!parent_id) return [];
+  if (!id) return [];
 
   const { data, error } = await supabase
     .from('availabilities')
     .select('*')
-    .or(`id.eq.${parent_id},parent_id.eq.${parent_id}`);
+    .or(`id.eq.${id},parent_id.eq.${id}`);
 
   if (error) {
     throw new Error(error.message);
