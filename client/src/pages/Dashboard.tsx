@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -11,6 +11,8 @@ import {
   Box,
   Avatar,
   Stack,
+  Alert,
+  Snackbar,
 } from '@mui/material';
 import { ExpandMore, Person, Email, Business, Work } from '@mui/icons-material';
 
@@ -20,10 +22,22 @@ import ShiftCalendar from '../components/ShiftCalendar';
 export default function Dashboard() {
   const navigate = useNavigate();
   const u = getUser();
+  const [notification, setNotification] = useState<{
+    message: string;
+    severity: 'success' | 'error';
+  } | null>(null);
 
   useEffect(() => {
     if (!u) navigate('/', { replace: true });
   }, [u, navigate]);
+
+  const handleNotificationClose = () => {
+    setNotification(null);
+  };
+
+  const showNotification = (message: string, severity: 'success' | 'error') => {
+    setNotification({ message, severity });
+  };
 
   if (!u) return null;
 
@@ -87,7 +101,25 @@ export default function Dashboard() {
       <Typography variant="h5" gutterBottom sx={{ mb: 1 }}>
         Shift Calendar
       </Typography>
-      <ShiftCalendar />
+      <ShiftCalendar onNotification={showNotification} />
+
+      {/* Snackbar for notifications */}
+      {notification && (
+        <Snackbar
+          open={true}
+          autoHideDuration={6000}
+          onClose={handleNotificationClose}
+          anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        >
+          <Alert
+            onClose={handleNotificationClose}
+            severity={notification.severity}
+            sx={{ width: '100%' }}
+          >
+            {notification.message}
+          </Alert>
+        </Snackbar>
+      )}
     </Container>
   );
 }
