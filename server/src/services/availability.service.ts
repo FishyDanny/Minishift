@@ -115,12 +115,8 @@ const generateRepeats = (
 const isPast = (date: string | Date) => {
   const dateToCheck = new Date(date);
   const today = new Date();
-  const todayUpdated = new Date(today);
-  todayUpdated.setDate(today.getDate() + 1);
-  dateToCheck.setHours(0, 0, 0, 0);
-  today.setHours(0, 0, 0, 0);
-
-  return dateToCheck <= todayUpdated;
+  today.setUTCHours(23, 59, 0, 0);
+  return dateToCheck <= today;
 };
 
 export class AvailabilityService {
@@ -411,9 +407,9 @@ export class AvailabilityService {
       }
 
       const children = sortedSeries.filter((a) => a.parent_id === id);
-
+      const newParentTemp = children[0];
       const newParent = await updateAvailability({
-        ...children[0],
+        ...newParentTemp,
         parent_id: null,
       });
 
