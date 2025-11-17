@@ -1,8 +1,9 @@
+import uvicorn
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from dotenv import load_dotenv
-from schedulerAPI import router as scheduler_router
-import uvicorn
+
+from scheduler_api import router as scheduler_router
 
 load_dotenv()
 
@@ -19,4 +20,4 @@ app.add_middleware(
 app.include_router(scheduler_router, prefix="/api/scheduler", tags=["Scheduler"])
 
 if __name__ == "__main__":
-    uvicorn.run(app, host='0.0.0.0', port=3081)
+    uvicorn.run(app, host="0.0.0.0", port=3081)

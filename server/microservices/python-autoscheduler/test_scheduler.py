@@ -4,7 +4,7 @@ Comprehensive tests for the shift auto-scheduler with timezone offset handling.
 IMPORTANT: Timezone Offset Behavior
 -----------------------------------
 - Availabilities are stored CORRECTLY in the database (13:00 means 13:00)
-- Shifts are stored WITH AN OFFSET in the database (13:00 is stored when it's actually 2:00 local time)
+- Shifts are stored WITH OFFSET in the database (13:00 is stored when it's actually 2:00 local time)
 - The timezone_offset_hours parameter (default 11 for Sydney) corrects this:
   * Applied to shifts to convert them to the correct local time
   * NOT applied to availabilities (they're already correct)
@@ -16,7 +16,8 @@ Test Strategy:
 """
 
 import unittest
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
+
 from scheduler import ShiftAutoScheduler
 
 
@@ -41,7 +42,7 @@ class TestShiftAutoSchedulerBasic(unittest.TestCase):
         """
         Test that timezone offset is correctly applied to shifts.
 
-        Scenario: Database stores shift at 02:00-10:00 UTC, but it should be 13:00-21:00 local (UTC+11)
+        Scenario: Database stores shift at 02:00-10:00 UTC, but it should be 13:00-21:00 local
         After applying offset of 11 hours, shift becomes 13:00-21:00
         Employee is available 12:00-22:00
         Expected: Shift should be assigned
@@ -52,7 +53,7 @@ class TestShiftAutoSchedulerBasic(unittest.TestCase):
                 "id": "shift1",
                 "start": "2024-11-15T02:00:00Z",
                 "end": "2024-11-15T10:00:00Z",
-                "role_tag": "employee"
+                "role_tag": "employee",
             }
         ]
 
@@ -61,7 +62,7 @@ class TestShiftAutoSchedulerBasic(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 15, 12, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 22, 0, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 22, 0, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -70,13 +71,13 @@ class TestShiftAutoSchedulerBasic(unittest.TestCase):
             company_id=self.company_id,
             month=self.month,
             year=self.year,
-            timezone_offset_hours=11
+            timezone_offset_hours=11,
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Verify the shift was assigned
@@ -98,7 +99,7 @@ class TestShiftAutoSchedulerBasic(unittest.TestCase):
                 "id": "shift1",
                 "start": "2024-11-15T02:00:00Z",
                 "end": "2024-11-15T10:00:00Z",
-                "role_tag": "employee"
+                "role_tag": "employee",
             }
         ]
 
@@ -107,7 +108,7 @@ class TestShiftAutoSchedulerBasic(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 15, 8, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 12, 0, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 12, 0, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -116,13 +117,13 @@ class TestShiftAutoSchedulerBasic(unittest.TestCase):
             company_id=self.company_id,
             month=self.month,
             year=self.year,
-            timezone_offset_hours=11
+            timezone_offset_hours=11,
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Verify the shift was NOT assigned
@@ -146,53 +147,52 @@ class TestAvailabilityConstraints(unittest.TestCase):
             {
                 "id": "shift1",
                 "start": "2024-11-15T02:00:00Z",  # Becomes 13:00 after +11
-                "end": "2024-11-15T06:00:00Z",    # Becomes 17:00 after +11
-                "role_tag": "employee"
+                "end": "2024-11-15T06:00:00Z",  # Becomes 17:00 after +11
+                "role_tag": "employee",
             },
             {
                 "id": "shift2",
                 "start": "2024-11-15T07:00:00Z",  # Becomes 18:00 after +11
-                "end": "2024-11-15T11:00:00Z",    # Becomes 22:00 after +11
-                "role_tag": "employee"
-            }
+                "end": "2024-11-15T11:00:00Z",  # Becomes 22:00 after +11
+                "role_tag": "employee",
+            },
         ]
 
         availabilities = {
             "emp1": [
                 (
                     datetime(2024, 11, 15, 12, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 17, 30, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 17, 30, 0, tzinfo=timezone.utc),
                 )
             ],
             "emp2": [
                 (
                     datetime(2024, 11, 15, 17, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 0, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 23, 0, 0, tzinfo=timezone.utc),
                 )
-            ]
+            ],
         }
 
         employee_roles = {"emp1": "employee", "emp2": "employee"}
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
-            shifts=shifts,
-            availabilities=availabilities,
-            employee_roles=employee_roles
+            shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
 
         # Both shifts should be assigned
         self.assertEqual(len(result["scheduled_shifts"]), 2)
 
         # Find assignments
-        shift1_assignment = next(s for s in result["scheduled_shifts"] if s["shift_id"] == "shift1")
-        shift2_assignment = next(s for s in result["scheduled_shifts"] if s["shift_id"] == "shift2")
+        shift1_assignment = next(
+            s for s in result["scheduled_shifts"] if s["shift_id"] == "shift1"
+        )
+        shift2_assignment = next(
+            s for s in result["scheduled_shifts"] if s["shift_id"] == "shift2"
+        )
 
         self.assertEqual(shift1_assignment["employee_id"], "emp1")
         self.assertEqual(shift2_assignment["employee_id"], "emp2")
@@ -204,26 +204,21 @@ class TestAvailabilityConstraints(unittest.TestCase):
                 "id": "shift1",
                 "start": "2024-11-15T02:00:00Z",
                 "end": "2024-11-15T10:00:00Z",
-                "role_tag": "employee"
+                "role_tag": "employee",
             }
         ]
 
         # No employees available
-        availabilities = {
-            "emp1": []
-        }
+        availabilities = {"emp1": []}
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         self.assertEqual(len(result["scheduled_shifts"]), 0)
@@ -245,21 +240,21 @@ class TestHourLimitConstraints(unittest.TestCase):
             {
                 "id": "shift1",
                 "start": "2024-11-14T22:00:00Z",  # Becomes Nov 15 09:00
-                "end": "2024-11-15T03:00:00Z",    # Becomes Nov 15 14:00 (5 hours)
-                "role_tag": "employee"
+                "end": "2024-11-15T03:00:00Z",  # Becomes Nov 15 14:00 (5 hours)
+                "role_tag": "employee",
             },
             {
                 "id": "shift2",
                 "start": "2024-11-15T03:00:00Z",  # Becomes Nov 15 14:00
-                "end": "2024-11-15T08:00:00Z",    # Becomes Nov 15 19:00 (5 hours)
-                "role_tag": "employee"
+                "end": "2024-11-15T08:00:00Z",  # Becomes Nov 15 19:00 (5 hours)
+                "role_tag": "employee",
             },
             {
                 "id": "shift3",
                 "start": "2024-11-15T08:00:00Z",  # Becomes Nov 15 19:00
-                "end": "2024-11-15T11:00:00Z",    # Becomes Nov 15 22:00 (3 hours)
-                "role_tag": "employee"
-            }
+                "end": "2024-11-15T11:00:00Z",  # Becomes Nov 15 22:00 (3 hours)
+                "role_tag": "employee",
+            },
         ]
 
         # Employee available all day
@@ -267,22 +262,19 @@ class TestHourLimitConstraints(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Should only assign 2 shifts (10 hours total), not all 3 (would be 13 hours)
@@ -301,34 +293,33 @@ class TestHourLimitConstraints(unittest.TestCase):
         """
         shifts = []
         for day in range(1, 17):
-            shifts.append({
-                "id": f"shift{day}",
-                "start": f"2024-11-{day:02d}T02:00:00Z",  # 13:00 after offset
-                "end": f"2024-11-{day:02d}T12:00:00Z",    # 23:00 after offset (10 hours)
-                "role_tag": "employee"
-            })
+            shifts.append(
+                {
+                    "id": f"shift{day}",
+                    "start": f"2024-11-{day:02d}T02:00:00Z",  # 13:00 after offset
+                    "end": f"2024-11-{day:02d}T12:00:00Z",  # 23:00 after offset (10 hours)
+                    "role_tag": "employee",
+                }
+            )
 
         # Employee available all month
         availabilities = {
             "emp1": [
                 (
                     datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 30, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 30, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Calculate total hours
@@ -357,15 +348,15 @@ class TestRestPeriodConstraints(unittest.TestCase):
             {
                 "id": "shift1",
                 "start": "2024-11-15T02:00:00Z",  # Nov 15 13:00 after offset
-                "end": "2024-11-15T12:00:00Z",    # Nov 15 23:00 after offset
-                "role_tag": "employee"
+                "end": "2024-11-15T12:00:00Z",  # Nov 15 23:00 after offset
+                "role_tag": "employee",
             },
             {
                 "id": "shift2",
                 "start": "2024-11-15T19:00:00Z",  # Nov 16 06:00 after offset
-                "end": "2024-11-16T03:00:00Z",    # Nov 16 14:00 after offset
-                "role_tag": "employee"
-            }
+                "end": "2024-11-16T03:00:00Z",  # Nov 16 14:00 after offset
+                "role_tag": "employee",
+            },
         ]
 
         # Employee available both days
@@ -373,22 +364,19 @@ class TestRestPeriodConstraints(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 16, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 16, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Should only assign 1 shift due to rest period violation
@@ -407,37 +395,34 @@ class TestRestPeriodConstraints(unittest.TestCase):
             {
                 "id": "shift1",
                 "start": "2024-11-14T23:00:00Z",  # Nov 15 10:00 after offset
-                "end": "2024-11-15T09:00:00Z",    # Nov 15 20:00 after offset
-                "role_tag": "employee"
+                "end": "2024-11-15T09:00:00Z",  # Nov 15 20:00 after offset
+                "role_tag": "employee",
             },
             {
                 "id": "shift2",
                 "start": "2024-11-15T21:00:00Z",  # Nov 16 08:00 after offset
-                "end": "2024-11-16T05:00:00Z",    # Nov 16 16:00 after offset
-                "role_tag": "employee"
-            }
+                "end": "2024-11-16T05:00:00Z",  # Nov 16 16:00 after offset
+                "role_tag": "employee",
+            },
         ]
 
         availabilities = {
             "emp1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 16, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 16, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Both shifts should be assigned
@@ -458,7 +443,7 @@ class TestRoleBasedAssignment(unittest.TestCase):
                 "id": "shift1",
                 "start": "2024-11-15T02:00:00Z",
                 "end": "2024-11-15T10:00:00Z",
-                "role_tag": "team_leader"
+                "role_tag": "team_leader",
             }
         ]
 
@@ -466,7 +451,7 @@ class TestRoleBasedAssignment(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -474,16 +459,11 @@ class TestRoleBasedAssignment(unittest.TestCase):
         employee_roles = {"emp1": "employee"}
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
-            shifts=shifts,
-            availabilities=availabilities,
-            employee_roles=employee_roles
+            shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
 
         # Shift should not be assigned
@@ -499,7 +479,7 @@ class TestRoleBasedAssignment(unittest.TestCase):
                 "id": "shift1",
                 "start": "2024-11-15T02:00:00Z",
                 "end": "2024-11-15T10:00:00Z",
-                "role_tag": "employee"
+                "role_tag": "employee",
             }
         ]
 
@@ -507,7 +487,7 @@ class TestRoleBasedAssignment(unittest.TestCase):
             "manager1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -515,16 +495,11 @@ class TestRoleBasedAssignment(unittest.TestCase):
         employee_roles = {"manager1": "manager"}
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
-            shifts=shifts,
-            availabilities=availabilities,
-            employee_roles=employee_roles
+            shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
 
         # Shift should be assigned to manager
@@ -540,7 +515,7 @@ class TestRoleBasedAssignment(unittest.TestCase):
                 "id": "shift1",
                 "start": "2024-11-15T02:00:00Z",
                 "end": "2024-11-15T10:00:00Z",
-                "role_tag": "employee"
+                "role_tag": "employee",
             }
         ]
 
@@ -548,7 +523,7 @@ class TestRoleBasedAssignment(unittest.TestCase):
             "admin1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -556,16 +531,11 @@ class TestRoleBasedAssignment(unittest.TestCase):
         employee_roles = {"admin1": "admin"}
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
-            shifts=shifts,
-            availabilities=availabilities,
-            employee_roles=employee_roles
+            shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
 
         # Shift should not be assigned
@@ -588,68 +558,61 @@ class TestRoleBasedAssignment(unittest.TestCase):
             {
                 "id": "shift_emp",
                 "start": "2024-11-15T02:00:00Z",  # 13:00 after offset
-                "end": "2024-11-15T06:00:00Z",    # 17:00 after offset
-                "role_tag": "employee"
+                "end": "2024-11-15T06:00:00Z",  # 17:00 after offset
+                "role_tag": "employee",
             },
             {
                 "id": "shift_tl",
                 "start": "2024-11-15T06:00:00Z",  # 17:00 after offset
-                "end": "2024-11-15T10:00:00Z",    # 21:00 after offset
-                "role_tag": "team_leader"
+                "end": "2024-11-15T10:00:00Z",  # 21:00 after offset
+                "role_tag": "team_leader",
             },
             {
                 "id": "shift_mgr",
                 "start": "2024-11-14T21:00:00Z",  # Nov 15 08:00 after offset
-                "end": "2024-11-15T01:00:00Z",    # Nov 15 12:00 after offset
-                "role_tag": "manager"
-            }
+                "end": "2024-11-15T01:00:00Z",  # Nov 15 12:00 after offset
+                "role_tag": "manager",
+            },
         ]
 
         availabilities = {
             "emp1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ],
             "tl1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ],
             "mgr1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
                 )
-            ]
+            ],
         }
 
-        employee_roles = {
-            "emp1": "employee",
-            "tl1": "team_leader",
-            "mgr1": "manager"
-        }
+        employee_roles = {"emp1": "employee", "tl1": "team_leader", "mgr1": "manager"}
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
-            shifts=shifts,
-            availabilities=availabilities,
-            employee_roles=employee_roles
+            shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
 
         # All shifts should be assigned
         self.assertEqual(len(result["scheduled_shifts"]), 3)
 
         # Manager shift should only go to manager
-        mgr_shift = next(s for s in result["scheduled_shifts"] if s["shift_id"] == "shift_mgr")
+        mgr_shift = next(
+            s for s in result["scheduled_shifts"] if s["shift_id"] == "shift_mgr"
+        )
         self.assertEqual(mgr_shift["employee_id"], "mgr1")
 
 
@@ -667,37 +630,34 @@ class TestOverlappingShifts(unittest.TestCase):
             {
                 "id": "shift1",
                 "start": "2024-11-15T02:00:00Z",  # 13:00 after offset
-                "end": "2024-11-15T07:00:00Z",    # 18:00 after offset
-                "role_tag": "employee"
+                "end": "2024-11-15T07:00:00Z",  # 18:00 after offset
+                "role_tag": "employee",
             },
             {
                 "id": "shift2",
                 "start": "2024-11-15T05:00:00Z",  # 16:00 after offset
-                "end": "2024-11-15T10:00:00Z",    # 21:00 after offset
-                "role_tag": "employee"
-            }
+                "end": "2024-11-15T10:00:00Z",  # 21:00 after offset
+                "role_tag": "employee",
+            },
         ]
 
         availabilities = {
             "emp1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Only one shift should be assigned
@@ -715,37 +675,34 @@ class TestOverlappingShifts(unittest.TestCase):
             {
                 "id": "shift1",
                 "start": "2024-11-14T22:00:00Z",  # Nov 15 09:00 after offset
-                "end": "2024-11-15T02:00:00Z",    # Nov 15 13:00 after offset
-                "role_tag": "employee"
+                "end": "2024-11-15T02:00:00Z",  # Nov 15 13:00 after offset
+                "role_tag": "employee",
             },
             {
                 "id": "shift2",
                 "start": "2024-11-15T02:00:00Z",  # Nov 15 13:00 after offset
-                "end": "2024-11-15T06:00:00Z",    # Nov 15 17:00 after offset
-                "role_tag": "employee"
-            }
+                "end": "2024-11-15T06:00:00Z",  # Nov 15 17:00 after offset
+                "role_tag": "employee",
+            },
         ]
 
         availabilities = {
             "emp1": [
                 (
                     datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Both shifts should be assigned
@@ -771,7 +728,7 @@ class TestExistingShiftsConstraints(unittest.TestCase):
                 "id": "existing1",
                 "employee_id": "emp1",
                 "start": "2024-10-31T02:00:00Z",  # Oct 31 13:00 after offset
-                "end": "2024-10-31T12:00:00Z",    # Oct 31 23:00 after offset
+                "end": "2024-10-31T12:00:00Z",  # Oct 31 23:00 after offset
             }
         ]
 
@@ -779,8 +736,8 @@ class TestExistingShiftsConstraints(unittest.TestCase):
             {
                 "id": "shift1",
                 "start": "2024-10-31T19:00:00Z",  # Nov 1 06:00 after offset
-                "end": "2024-11-01T03:00:00Z",    # Nov 1 14:00 after offset
-                "role_tag": "employee"
+                "end": "2024-11-01T03:00:00Z",  # Nov 1 14:00 after offset
+                "role_tag": "employee",
             }
         ]
 
@@ -788,7 +745,7 @@ class TestExistingShiftsConstraints(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -798,13 +755,13 @@ class TestExistingShiftsConstraints(unittest.TestCase):
             month=11,
             year=2024,
             existing_shifts=existing_shifts,
-            timezone_offset_hours=11
+            timezone_offset_hours=11,
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Shift should not be assigned due to rest period violation
@@ -824,7 +781,7 @@ class TestExistingShiftsConstraints(unittest.TestCase):
                 "id": "existing1",
                 "employee_id": "emp1",
                 "start": "2024-10-31T22:00:00Z",  # Nov 1 09:00 after offset
-                "end": "2024-11-01T06:00:00Z",    # Nov 1 17:00 after offset
+                "end": "2024-11-01T06:00:00Z",  # Nov 1 17:00 after offset
             }
         ]
 
@@ -832,8 +789,8 @@ class TestExistingShiftsConstraints(unittest.TestCase):
             {
                 "id": "shift1",
                 "start": "2024-11-01T03:00:00Z",  # Nov 1 14:00 after offset
-                "end": "2024-11-01T11:00:00Z",    # Nov 1 22:00 after offset
-                "role_tag": "employee"
+                "end": "2024-11-01T11:00:00Z",  # Nov 1 22:00 after offset
+                "role_tag": "employee",
             }
         ]
 
@@ -841,7 +798,7 @@ class TestExistingShiftsConstraints(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -851,13 +808,13 @@ class TestExistingShiftsConstraints(unittest.TestCase):
             month=11,
             year=2024,
             existing_shifts=existing_shifts,
-            timezone_offset_hours=11
+            timezone_offset_hours=11,
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Shift should not be assigned due to overlap
@@ -886,7 +843,7 @@ class TestExistingShiftsConstraints(unittest.TestCase):
                 "id": "shift1",
                 "start": "2024-11-01T02:00:00Z",  # Same time as existing
                 "end": "2024-11-01T10:00:00Z",
-                "role_tag": "employee"
+                "role_tag": "employee",
             }
         ]
 
@@ -894,15 +851,15 @@ class TestExistingShiftsConstraints(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ],
             "emp2": [
                 (
                     datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc),
                 )
-            ]
+            ],
         }
 
         employee_roles = {"emp1": "employee", "emp2": "employee"}
@@ -912,13 +869,11 @@ class TestExistingShiftsConstraints(unittest.TestCase):
             month=11,
             year=2024,
             existing_shifts=existing_shifts,
-            timezone_offset_hours=11
+            timezone_offset_hours=11,
         )
 
         result = scheduler.generate_schedule(
-            shifts=shifts,
-            availabilities=availabilities,
-            employee_roles=employee_roles
+            shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
 
         # Shift should be assigned to emp2 (not emp1)
@@ -937,22 +892,19 @@ class TestEdgeCases(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 30, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 30, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         self.assertEqual(result["status"], "no_shifts")
@@ -965,7 +917,7 @@ class TestEdgeCases(unittest.TestCase):
                 "id": "shift1",
                 "start": "2024-11-15T02:00:00Z",
                 "end": "2024-11-15T10:00:00Z",
-                "role_tag": "employee"
+                "role_tag": "employee",
             }
         ]
 
@@ -973,16 +925,11 @@ class TestEdgeCases(unittest.TestCase):
         employee_roles = {}
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
-            shifts=shifts,
-            availabilities=availabilities,
-            employee_roles=employee_roles
+            shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
 
         # All shifts should be unassigned
@@ -1001,42 +948,39 @@ class TestEdgeCases(unittest.TestCase):
                 "id": "shift_oct",
                 "start": "2024-10-15T02:00:00Z",
                 "end": "2024-10-15T10:00:00Z",
-                "role_tag": "employee"
+                "role_tag": "employee",
             },
             {
                 "id": "shift_nov",
                 "start": "2024-11-15T02:00:00Z",
                 "end": "2024-11-15T10:00:00Z",
-                "role_tag": "employee"
+                "role_tag": "employee",
             },
             {
                 "id": "shift_dec",
                 "start": "2024-12-15T02:00:00Z",
                 "end": "2024-12-15T10:00:00Z",
-                "role_tag": "employee"
-            }
+                "role_tag": "employee",
+            },
         ]
 
         availabilities = {
             "emp1": [
                 (
                     datetime(2024, 10, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 12, 31, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 12, 31, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Only Nov shift should be scheduled
@@ -1056,7 +1000,7 @@ class TestEdgeCases(unittest.TestCase):
                 "id": "shift1",
                 "start": "2024-11-15T13:00:00Z",
                 "end": "2024-11-15T21:00:00Z",
-                "role_tag": "employee"
+                "role_tag": "employee",
             }
         ]
 
@@ -1064,23 +1008,20 @@ class TestEdgeCases(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 15, 13, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 22, 0, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 15, 22, 0, 0, tzinfo=timezone.utc),
                 )
             ]
         }
 
         # Use offset of 0 (no correction)
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=0
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=0
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Shift should be assigned
@@ -1100,8 +1041,8 @@ class TestEdgeCases(unittest.TestCase):
             {
                 "id": "shift1",
                 "start": "2024-10-31T22:00:00Z",  # Becomes Nov 1 09:00 after offset
-                "end": "2024-11-01T06:00:00Z",    # Becomes Nov 1 17:00 after offset
-                "role_tag": "employee"
+                "end": "2024-11-01T06:00:00Z",  # Becomes Nov 1 17:00 after offset
+                "role_tag": "employee",
             }
         ]
 
@@ -1109,22 +1050,19 @@ class TestEdgeCases(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
             shifts=shifts,
             availabilities=availabilities,
-            employee_roles={"emp1": "employee"}
+            employee_roles={"emp1": "employee"},
         )
 
         # Shift should be scheduled (it's in November after correction)
@@ -1146,33 +1084,41 @@ class TestComplexScenarios(unittest.TestCase):
         shifts = []
         for day in range(1, 6):
             # Morning shift: 09:00-17:00
-            shifts.append({
-                "id": f"shift_morning_day{day}",
-                "start": f"2024-11-{day:02d}T22:00:00Z",  # 09:00 after +11
-                "end": f"2024-11-{day:02d}T06:00:00Z" if day > 1 else f"2024-11-01T06:00:00Z",
-                "role_tag": "employee"
-            })
+            shifts.append(
+                {
+                    "id": f"shift_morning_day{day}",
+                    "start": f"2024-11-{day:02d}T22:00:00Z",  # 09:00 after +11
+                    "end": (
+                        f"2024-11-{day:02d}T06:00:00Z"
+                        if day > 1
+                        else "2024-11-01T06:00:00Z"
+                    ),
+                    "role_tag": "employee",
+                }
+            )
             # Evening shift: 17:00-01:00 next day
-            shifts.append({
-                "id": f"shift_evening_day{day}",
-                "start": f"2024-11-{day:02d}T06:00:00Z",
-                "end": f"2024-11-{day:02d}T14:00:00Z",
-                "role_tag": "team_leader"
-            })
+            shifts.append(
+                {
+                    "id": f"shift_evening_day{day}",
+                    "start": f"2024-11-{day:02d}T06:00:00Z",
+                    "end": f"2024-11-{day:02d}T14:00:00Z",
+                    "role_tag": "team_leader",
+                }
+            )
 
         # Fix the morning shift times properly
         shifts[0] = {
             "id": "shift_morning_day1",
             "start": "2024-10-31T22:00:00Z",  # Nov 1 09:00 after +11
-            "end": "2024-11-01T06:00:00Z",    # Nov 1 17:00 after +11
-            "role_tag": "employee"
+            "end": "2024-11-01T06:00:00Z",  # Nov 1 17:00 after +11
+            "role_tag": "employee",
         }
         for day in range(2, 6):
-            shifts[(day-1)*2] = {
+            shifts[(day - 1) * 2] = {
                 "id": f"shift_morning_day{day}",
                 "start": f"2024-11-{day-1:02d}T22:00:00Z",  # 09:00 after +11
-                "end": f"2024-11-{day:02d}T06:00:00Z",      # 17:00 after +11
-                "role_tag": "employee"
+                "end": f"2024-11-{day:02d}T06:00:00Z",  # 17:00 after +11
+                "role_tag": "employee",
             }
 
         availabilities = {
@@ -1180,7 +1126,7 @@ class TestComplexScenarios(unittest.TestCase):
             "emp1": [
                 (
                     datetime(2024, 11, day, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, day, 18, 0, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, day, 18, 0, 0, tzinfo=timezone.utc),
                 )
                 for day in range(1, 6)
             ],
@@ -1188,7 +1134,15 @@ class TestComplexScenarios(unittest.TestCase):
             "tl1": [
                 (
                     datetime(2024, 11, day, 16, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, day+1 if day < 5 else day, 2, 0, 0, tzinfo=timezone.utc)
+                    datetime(
+                        2024,
+                        11,
+                        day + 1 if day < 5 else day,
+                        2,
+                        0,
+                        0,
+                        tzinfo=timezone.utc,
+                    ),
                 )
                 for day in range(1, 6)
             ],
@@ -1196,34 +1150,31 @@ class TestComplexScenarios(unittest.TestCase):
             "mgr1": [
                 (
                     datetime(2024, 11, day, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, day, 23, 59, 0, tzinfo=timezone.utc)
+                    datetime(2024, 11, day, 23, 59, 0, tzinfo=timezone.utc),
                 )
                 for day in range(1, 6)
-            ]
+            ],
         }
 
         # Flatten availability lists
-        availabilities["emp1"] = [(start, end) for avails in availabilities["emp1"] for start, end in [avails]]
-        availabilities["tl1"] = [(start, end) for avails in availabilities["tl1"] for start, end in [avails]]
-        availabilities["mgr1"] = [(start, end) for avails in availabilities["mgr1"] for start, end in [avails]]
+        availabilities["emp1"] = [
+            (start, end) for avails in availabilities["emp1"] for start, end in [avails]
+        ]
+        availabilities["tl1"] = [
+            (start, end) for avails in availabilities["tl1"] for start, end in [avails]
+        ]
+        availabilities["mgr1"] = [
+            (start, end) for avails in availabilities["mgr1"] for start, end in [avails]
+        ]
 
-        employee_roles = {
-            "emp1": "employee",
-            "tl1": "team_leader",
-            "mgr1": "manager"
-        }
+        employee_roles = {"emp1": "employee", "tl1": "team_leader", "mgr1": "manager"}
 
         scheduler = ShiftAutoScheduler(
-            company_id="test-company",
-            month=11,
-            year=2024,
-            timezone_offset_hours=11
+            company_id="test-company", month=11, year=2024, timezone_offset_hours=11
         )
 
         result = scheduler.generate_schedule(
-            shifts=shifts,
-            availabilities=availabilities,
-            employee_roles=employee_roles
+            shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
 
         # Should be able to assign most shifts
@@ -1243,10 +1194,13 @@ class TestComplexScenarios(unittest.TestCase):
             employee_hours_by_day[key] = employee_hours_by_day.get(key, 0) + duration
 
         for (emp_id, day), minutes in employee_hours_by_day.items():
-            self.assertLessEqual(minutes, 12 * 60,
-                               f"Employee {emp_id} worked {minutes/60} hours on {day}, exceeding 12-hour limit")
+            self.assertLessEqual(
+                minutes,
+                12 * 60,
+                f"Employee {emp_id} worked {minutes/60} hours on {day}, exceeding 12-hour limit",
+            )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # Run tests with verbose output
     unittest.main(verbosity=2)
