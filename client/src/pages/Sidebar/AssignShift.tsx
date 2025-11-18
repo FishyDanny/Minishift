@@ -1039,7 +1039,19 @@ export default function RosterScheduler() {
                               gap: 1,
                             }}
                           >
-                            {roster.shifts.length === 0 ? (
+                            {loading ? (
+                              <Box
+                                sx={{
+                                  display: 'flex',
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                  height: '40vh',
+                                  width: '100%',
+                                }}
+                              >
+                                <CircularProgress size={60} thickness={5} />
+                              </Box>
+                            ) : roster.shifts.length === 0 ? (
                               <Typography
                                 sx={{
                                   color: colors.warning,
