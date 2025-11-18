@@ -36,8 +36,8 @@ const validateAvailability = ({
 
   if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()))
     return 'Invalid date format';
-  // if (startDate < now || endDate < now)
-  //   return 'Cannot create availability in the past';
+  if (startDate < now || endDate < now)
+    return 'Cannot create availability in the past';
   if (startDate > endDate) return 'Start date must be before end date';
   if (repeatEndDate && repeatEndDate < endDate)
     return 'Repeat end date must be after or equal to end date';
@@ -115,12 +115,8 @@ const generateRepeats = (
 const isPast = (date: string | Date) => {
   const dateToCheck = new Date(date);
   const today = new Date();
-  const todayUpdated = new Date(today);
-  todayUpdated.setDate(today.getDate() + 1);
-  dateToCheck.setHours(0, 0, 0, 0);
-  today.setHours(0, 0, 0, 0);
-
-  return dateToCheck <= todayUpdated;
+  today.setUTCHours(23, 59, 0, 0);
+  return dateToCheck <= today;
 };
 
 export class AvailabilityService {
@@ -226,6 +222,10 @@ export class AvailabilityService {
     return result;
   }
 
+  static async getAvailabilitiesByEmployee(id: string) {
+    return await getAvailabilitiesByEmployee(id);
+  }
+
   /**
    * Create a new availability
    */
@@ -237,20 +237,99 @@ export class AvailabilityService {
     });
 
     if (error) throw new Error(error);
-    const existing = await getAvailabilitiesByEmployee(
-      availability.employee_id,
-    );
 
     const startDate = new Date(availability.start);
     const endDate = new Date(availability.end);
 
-    const hasOverlap = existing.some((a) => {
-      const existingStart = new Date(a.start);
-      const existingEnd = new Date(a.end);
-      return startDate < existingEnd && endDate > existingStart;
-    });
-    if (hasOverlap) {
+    // Calculate the number of days the availability spans
+    const availabilityDurationInDays =
+      (endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
+
+    // Determine which repeat option is selected and compare it with the availability duration
+    if (
+      availability.repeat === RepeatOptions.Daily &&
+      availabilityDurationInDays >= 1
+    ) {
+      throw new Error(
+        'You cannot create a daily repeat availability for more than one day.',
+      );
+    }
+
+    if (
+      availability.repeat === RepeatOptions.Weekly &&
+      availabilityDurationInDays >= 7
+    ) {
+      throw new Error(
+        'You cannot create a weekly repeat availability for more than 7 days.',
+      );
+    }
+
+    if (
+      availability.repeat === RepeatOptions.Fortnightly &&
+      availabilityDurationInDays >= 14
+    ) {
+      throw new Error(
+        'You cannot create a fortnightly repeat availability for more than 14 days.',
+      );
+    }
+
+    if (
+      availability.repeat === RepeatOptions.Monthly &&
+      availabilityDurationInDays >= 30
+    ) {
+      throw new Error(
+        'You cannot create a monthly repeat availability for more than 30 days.',
+      );
+    }
+
+    if (
+      (availability.repeat === RepeatOptions.Weekday ||
+        availability.repeat === RepeatOptions.Weekend) &&
+      availabilityDurationInDays >= 1
+    ) {
+      throw new Error(
+        'You cannot create a weekday/weekend repeat availability for multiday selections.',
+      );
+    }
+
+    // Check for overlaps
+    const existing = await getAvailabilitiesByEmployee(
+      availability.employee_id,
+    );
+
+    // Helper function to check overlap between two time ranges
+    const hasOverlap = (start: string, end: string) =>
+      existing.some(({ start: existingStart, end: existingEnd }) => {
+        const existingStartDate = new Date(existingStart);
+        const existingEndDate = new Date(existingEnd);
+        return (
+          new Date(start) < existingEndDate && new Date(end) > existingStartDate
+        );
+      });
+
+    // Check for overlap for the parent availability
+    if (hasOverlap(availability.start, availability.end)) {
       throw new Error('You already have availability during this time.');
+    }
+
+    // Generate repeating occurrences and check for overlaps with existing availabilities
+    const occurrences = availability.repeat
+      ? generateRepeats(
+          availability.employee_id,
+          availability.start,
+          availability.end,
+          availability.repeat,
+          availability.repeat_end,
+        )
+      : [];
+
+    // Check for overlap with any generated occurrences (children)
+    for (const occ of occurrences) {
+      if (hasOverlap(occ.start, occ.end)) {
+        throw new Error(
+          'The repeated availability conflicts with an existing availability.',
+        );
+      }
     }
 
     const parentPayload = {
@@ -328,9 +407,9 @@ export class AvailabilityService {
       }
 
       const children = sortedSeries.filter((a) => a.parent_id === id);
-
+      const newParentTemp = children[0];
       const newParent = await updateAvailability({
-        ...children[0],
+        ...newParentTemp,
         parent_id: null,
       });
 
@@ -381,17 +460,40 @@ export class AvailabilityService {
     );
     const startDate = new Date(availability.start);
     const endDate = new Date(availability.end);
+
     const seriesIds = series.map((a) => a.id);
 
-    const hasOverlap = existing.some((a) => {
-      if (seriesIds.includes(a.id)) return false;
-      const existingStart = new Date(a.start);
-      const existingEnd = new Date(a.end);
-      return startDate < existingEnd && endDate > existingStart;
-    });
+    const hasOverlap = (start: string, end: string) =>
+      existing.some(({ start: existingStart, end: existingEnd, id }) => {
+        if (seriesIds.includes(id)) return false;
 
-    if (hasOverlap) {
-      throw new Error('This availability overlaps with another one.');
+        const existingStartDate = new Date(existingStart);
+        const existingEndDate = new Date(existingEnd);
+        return (
+          new Date(start) < existingEndDate && new Date(end) > existingStartDate
+        );
+      });
+
+    if (hasOverlap(availability.start, availability.end)) {
+      throw new Error('You already have availability during this time.');
+    }
+
+    const occurrences = availability.repeat
+      ? generateRepeats(
+          availability.employee_id,
+          availability.start,
+          availability.end,
+          availability.repeat,
+          availability.repeat_end,
+        )
+      : [];
+
+    for (const occ of occurrences) {
+      if (hasOverlap(occ.start, occ.end)) {
+        throw new Error(
+          'The repeated availability conflicts with an existing availability.',
+        );
+      }
     }
 
     const timesChanged =
@@ -414,6 +516,7 @@ export class AvailabilityService {
     if (repeatEndChanged) {
       return await this.adjustRepeatEnd(parent, availability, series);
     }
+    return series;
   }
 
   // updates the times for all repeats
@@ -434,17 +537,19 @@ export class AvailabilityService {
         const currentStart = new Date(a.start);
         const currentEnd = new Date(a.end);
 
-        return updateAvailability({
+        const updated = {
           ...a,
           start: new Date(currentStart.getTime() + startDelta).toISOString(),
           end: new Date(currentEnd.getTime() + endDelta).toISOString(),
           full_day: availability.full_day ?? a.full_day,
           repeat: availability.repeat ?? a.repeat,
           repeat_end: availability.repeat_end ?? a.repeat_end,
-        });
+        };
+        return updateAvailability(updated);
       });
 
-    return Promise.all(updates);
+    const result = await Promise.all(updates);
+    return result;
   }
 
   // Deletes and creates new availabilities if the repeat option changed

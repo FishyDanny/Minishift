@@ -174,7 +174,6 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
       setShowError(true);
       return;
     }
-
     const payload: NewAvailability = {
       start: combineDateAndTime(formatDateForInput(startDate), startTime),
       end: combineDateAndTime(formatDateForInput(endDate), endTime),
