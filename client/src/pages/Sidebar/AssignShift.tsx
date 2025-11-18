@@ -866,7 +866,19 @@ export default function RosterScheduler() {
           const rosters = rostersByDate.get(dateStr) || [];
           const today = isToday(date);
 
-          return (
+          return loading ? (
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '40vh',
+                width: '100%',
+              }}
+            >
+              <CircularProgress size={60} thickness={5} />
+            </Box>
+          ) : (
             <Card
               key={dateStr}
               sx={{
