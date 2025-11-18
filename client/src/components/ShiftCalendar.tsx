@@ -976,7 +976,7 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                       </Button>
                     </>
                   )}
-                  
+
                   <Button
                     variant="contained"
                     startIcon={<SwapHoriz />}
