@@ -1886,12 +1886,15 @@ export default function ShiftTemplate() {
               <Dialog open={createPopup} onClose={() => openCreate(false)}>
                 <DialogTitle> Create New Template </DialogTitle>
                 <DialogContent>
-                  <TextField
-                    label="Name"
-                    fullWidth
-                    value={templateName}
-                    onChange={(e) => setTemplateName(e.target.value)}
-                  />
+                  <Box component="form">
+                    <TextField
+                      label="Name"
+                      fullWidth
+                      required
+                      value={templateName}
+                      onChange={(e) => setTemplateName(e.target.value)}
+                    />
+                  </Box>
                 </DialogContent>
                 <DialogActions>
                   <Button onClick={() => openCreate(false)}>Cancel</Button>
