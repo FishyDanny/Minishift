@@ -16,6 +16,7 @@ import {
   ownerRespondToOffer,
   managerRespondToTrade,
   getMyOutgoingTrades,
+  cancelTradeOffer,
   getUnassignedShiftsForMonth,
   bulkAssignShifts,
   createShiftNoRoster,
@@ -75,6 +76,7 @@ router.post(
   managerRespondToTrade,
 );
 router.get('/my-outgoing-trades', requireAuth, getMyOutgoingTrades);
+router.delete('/cancel-trade-offer', requireAuth, cancelTradeOffer);
 router.get('/unassigned', requireAuth, getUnassignedShiftsForMonth);
 router.patch(
   '/bulk-assign',

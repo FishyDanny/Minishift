@@ -10,6 +10,7 @@ export type ManagerReviewStatus =
   | 'approved'
   | 'rejected'
   | 'cancelled'
+  | 'withdrawn'
   | null;
 
 export type OwnerReviewStatus = 'pending' | 'accepted' | 'rejected';
@@ -54,6 +55,9 @@ export interface TradeOffer {
   };
   offered_shift: Shift;
   notes?: string;
+  owner_review_status: OwnerReviewStatus;
+  manager_review_status: ManagerReviewStatus;
+  rejection_reason: string;
 }
 
 export interface MyPostedShift {

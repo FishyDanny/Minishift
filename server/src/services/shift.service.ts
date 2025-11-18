@@ -36,6 +36,7 @@ import {
   swapShiftEmployees,
   rejectTradeRequest,
   getOutgoingTradesByEmployee,
+  cancelTradeOffer,
   createShiftNoRoster,
   patchRosterToShifts,
   updateShift,
@@ -454,6 +455,9 @@ export class ShiftService {
             offering_employee: employeeData,
             offered_shift: offeredShift,
             notes: trade.notes || '',
+            owner_review_status: trade.owner_review_status,
+            manager_review_status: trade.manager_review_status,
+            rejection_reason: trade.rejection_reason,
           } as TradeOffer;
         } catch (err) {
           console.error(`Error processing trade offer ${trade.id}:`, err);
@@ -567,8 +571,6 @@ export class ShiftService {
   ): Promise<TradeRequest[]> {
     const data = await getOutgoingTradesByEmployee(employeeId);
     if (!data || data.length === 0) return [];
-
-    // Map the data to TradeRequest format
     const outgoingTrades: TradeRequest[] = data.map((trade) => ({
       id: trade.id.toString(),
       posted_shift_id: trade.posted_shift_id.toString(),
@@ -593,6 +595,23 @@ export class ShiftService {
     }));
 
     return outgoingTrades;
+  }
+
+  static async cancelTradeOffer(tradeRequestId: string, userId: string) {
+    const tradeRequest = await getTradeRequestById(tradeRequestId);
+
+    if (!tradeRequest) {
+      throw new Error('Trade request not found');
+    }
+
+    if (tradeRequest.offering_employee_id !== userId) {
+      throw new Error(
+        'Unauthorized: You can only cancel your own trade offers',
+      );
+    }
+
+    const data = await cancelTradeOffer(tradeRequestId, userId);
+    return data;
   }
 
   static async updateShift(

@@ -50,24 +50,30 @@ export default function AvailableShiftsView({
         tradeNotes,
       );
 
-      const compliance = data?.compliance_checks;
-      if (compliance && compliance.all_passed === false) {
-        alert(
-          `Trade blocked due to compliance violations:\n${(
-            compliance.violations || []
-          ).join('\n')}`,
-        );
-        return;
-      }
-
       onSuccessMessage('Trade offer submitted successfully!');
       setSelectedAvailableShift('');
       setSelectedShiftForSwap('');
       setTradeNotes('');
       onShiftsUpdate();
     } catch (err) {
-      const error = err as AxiosError<{ error?: string }>;
-      alert(error?.response?.data?.error ?? 'Failed to submit trade offer.');
+      const error = err as AxiosError<{
+        error?: string;
+        message?: string;
+        warnings?: string[];
+      }>;
+
+      const warnings = error?.response?.data?.warnings;
+      if (warnings && warnings.length > 0) {
+        alert(
+          `Trade blocked due to compliance violations:\n${warnings.join('\n')}`,
+        );
+      } else {
+        alert(
+          error?.response?.data?.message ??
+            error?.response?.data?.error ??
+            'Failed to submit trade offer.',
+        );
+      }
     } finally {
       setLoadingTrade(false);
     }

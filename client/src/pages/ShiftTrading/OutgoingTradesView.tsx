@@ -6,18 +6,27 @@ import {
   Chip,
   Card,
   CardContent,
+  CardActions,
+  Button,
   Grid,
 } from '@mui/material';
+import { AxiosError } from 'axios';
 import { TradeRequest } from '@shared/types/shift.types';
 import * as shiftService from '../../api/ShiftTradingApi';
 import { colors } from '../../theme/colors';
 
 interface OutgoingTradesViewProps {
+  userId: string;
   myOutgoingTrades: TradeRequest[];
+  onTradesUpdate: () => void;
+  onSuccessMessage: (_message: string) => void;
 }
 
 export default function OutgoingTradesView({
+  userId,
   myOutgoingTrades,
+  onTradesUpdate,
+  onSuccessMessage,
 }: OutgoingTradesViewProps) {
   const getStatusColor = (trade: TradeRequest) => {
     if (trade.owner_review_status === 'pending') return colors.light.divider;
@@ -31,6 +40,17 @@ export default function OutgoingTradesView({
     if (trade.owner_review_status === 'pending')
       return colors.light.secondaryText;
     return '#FFFFFF';
+  };
+
+  const handleCancelTrade = async (tradeRequestId: string) => {
+    try {
+      await shiftService.cancelTradeRequest(userId, tradeRequestId);
+      onSuccessMessage('Trade request cancelled.');
+      onTradesUpdate();
+    } catch (err) {
+      const error = err as AxiosError<{ error?: string }>;
+      alert(error?.response?.data?.error ?? 'Failed to cancel trade request.');
+    }
   };
 
   return (
@@ -220,6 +240,24 @@ export default function OutgoingTradesView({
                     </Alert>
                   )}
                 </CardContent>
+                <CardActions>
+                  <Button
+                    size="small"
+                    onClick={() => handleCancelTrade(trade.id)}
+                    sx={{
+                      color: colors.error,
+                      '&:hover': {
+                        bgcolor: 'rgba(239, 68, 68, 0.04)',
+                      },
+                    }}
+                  >
+                    {trade.manager_review_status === 'approved' ||
+                    trade.manager_review_status === 'rejected' ||
+                    trade.owner_review_status === 'rejected'
+                      ? 'Close Trade Request'
+                      : 'Cancel Trade Request'}
+                  </Button>
+                </CardActions>
               </Card>
             </Grid>
           ))}
