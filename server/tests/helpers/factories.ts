@@ -2,7 +2,10 @@ import { mockData } from './mockDatabase';
 import { Employee, Role } from '../../../shared/types/user.types';
 import { Shift } from '../../../shared/types/shift.types';
 import { Roster } from '../../../shared/types/roster.types';
-import { Availability } from '../../../shared/types/availability.types';
+import {
+  AvailabilityEntry,
+  RepeatOptions,
+} from '../../../shared/types/availability.types';
 import { ShiftBid, ShiftBidCount } from '../../../shared/types/bid.types';
 
 export const createTestUser = (overrides: Partial<Employee> = {}): Employee => {
@@ -62,18 +65,32 @@ export const createTestRoster = (overrides: Partial<Roster> = {}) => {
 };
 
 export const createTestAvailability = (
-  overrides: Partial<Availability> = {},
+  overrides: Partial<AvailabilityEntry> = {},
 ) => {
   const timestamp = Date.now();
   const random = Math.random().toString(36).substring(7);
-  const availability: Availability = {
+
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+
+  const start = new Date(tomorrow);
+  start.setUTCHours(9, 0, 0, 0);
+
+  const end = new Date(tomorrow);
+  end.setUTCHours(17, 0, 0, 0);
+  const baseAvailability: AvailabilityEntry = {
     id: `availability-${timestamp}-${random}`,
     employee_id: 'test-user-123',
-    start_time: '2025-11-01T09:00:00Z',
-    end_time: '2025-11-01T17:00:00Z',
-    status: 'available',
-    ...overrides,
+    company_id: 'company-123',
+    start: start.toISOString(),
+    end: end.toISOString(),
+    full_day: false,
+    repeat: RepeatOptions.None,
+    repeat_end: undefined,
+    parent_id: null,
   };
+  const availability = { ...baseAvailability, ...overrides };
   mockData.availability.set(availability.id, availability);
   return availability;
 };

@@ -87,14 +87,67 @@ export async function createAvailability(req: AuthRequest, res: Response) {
     }
     const { start, end, full_day, repeat, repeat_end, parent_id } = req.body;
 
+    // Check if the required fields are present
     if (!start || !end || !repeat) {
       return res
         .status(400)
         .json({ error: 'Missing required fields: start, end, or repeat' });
     }
 
+    // Validate the repeat option
     if (!Object.values(RepeatOptions).includes(repeat)) {
       return res.status(400).json({ error: 'Invalid repeat option' });
+    }
+
+    // Validate date formats
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    const repeatEndDate = repeat_end ? new Date(repeat_end) : undefined;
+
+    const isValidDate = (date: Date) => !isNaN(date.getTime());
+
+    // Check if the start and end dates are valid
+    if (!isValidDate(startDate)) {
+      return res.status(400).json({ error: 'Invalid start date format' });
+    }
+    if (!isValidDate(endDate)) {
+      return res.status(400).json({ error: 'Invalid end date format' });
+    }
+
+    // Check if repeat_end is a valid date
+    if (repeatEndDate && !isValidDate(repeatEndDate)) {
+      return res.status(400).json({ error: 'Invalid repeat end date format' });
+    }
+
+    // Check if start is before end
+    if (startDate >= endDate) {
+      return res
+        .status(400)
+        .json({ error: 'Start date must be before end date' });
+    }
+
+    // Check if repeat_end is after start date
+    if (repeatEndDate && repeatEndDate <= startDate) {
+      return res
+        .status(400)
+        .json({ error: 'Repeat end date must be after start date' });
+    }
+
+    const maxYear = 9999;
+    const minYear = 1000;
+    const startYear = startDate.getFullYear();
+    const endYear = endDate.getFullYear();
+
+    if (
+      startYear < minYear ||
+      startYear > maxYear ||
+      endYear < minYear ||
+      endYear > maxYear
+    ) {
+      return res.status(400).json({
+        error:
+          'Invalid year in date. Please provide a valid date within the reasonable year range.',
+      });
     }
 
     const availability: AvailabilityEntry = {
