@@ -81,6 +81,7 @@ export default function RosterScheduler() {
     text: string;
   } | null>(null);
   const [autoScheduleLoading, setAutoScheduleLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [reload, setReload] = useState(false);
 
   const user = getUser();
@@ -251,6 +252,7 @@ export default function RosterScheduler() {
 
   useEffect(() => {
     const fetchAllRosters = async () => {
+      setLoading(true);
       const dates = getDateRange();
       const newRostersByDate = new Map<string, Roster[]>();
 
@@ -263,6 +265,7 @@ export default function RosterScheduler() {
       );
 
       setRostersByDate(newRostersByDate);
+      setLoading(false);
     };
 
     fetchAllRosters();
@@ -270,6 +273,7 @@ export default function RosterScheduler() {
 
   useEffect(() => {
     const fetchAllTemplates = async () => {
+      setLoading(true);
       const published_template = await axios.get(
         `${BACKEND_URL}/templates/get-from-status`,
         {
@@ -288,6 +292,7 @@ export default function RosterScheduler() {
       }
 
       setTemplates(temp_array);
+      setLoading(false);
     };
 
     fetchAllTemplates();
@@ -960,207 +965,224 @@ export default function RosterScheduler() {
                       gap: 2,
                     }}
                   >
-                    {rosters.map((roster) => (
+                    {loading ? (
                       <Box
-                        key={roster.id}
                         sx={{
-                          p: 2,
-                          bgcolor: colors.light.surface,
-                          borderRadius: 2,
-                          border: '1px solid',
-                          borderColor: colors.light.divider,
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          height: '40vh',
+                          width: '100%',
                         }}
                       >
+                        <CircularProgress size={60} thickness={5} />
+                      </Box>
+                    ) : (
+                      rosters.map((roster) => (
                         <Box
+                          key={roster.id}
                           sx={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            mb: 2,
+                            p: 2,
+                            bgcolor: colors.light.surface,
+                            borderRadius: 2,
+                            border: '1px solid',
+                            borderColor: colors.light.divider,
                           }}
                         >
-                          <Typography
-                            variant="h6"
+                          <Box
                             sx={{
-                              fontWeight: 600,
-                              color: colors.light.heading,
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              mb: 2,
                             }}
                           >
-                            {roster.roster_name}
-                          </Typography>
-                          <Box>
-                            <Tooltip title="Create Shift">
-                              <IconButton
-                                onClick={() => {
-                                  setShiftRoster(roster.id);
-                                  setSelectedDate(dateStr);
-                                  setIsShiftOpen(true);
-                                }}
-                              >
-                                <EventAvailable />
-                              </IconButton>
-                            </Tooltip>
-
-                            <Tooltip title="Delete Roster">
-                              <IconButton
-                                onClick={() => {
-                                  setSelectedDate(dateStr);
-                                  handleRosterDelete(roster.id);
-                                }}
-                              >
-                                <DeleteOutline />
-                              </IconButton>
-                            </Tooltip>
-                          </Box>
-                        </Box>
-
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 1,
-                          }}
-                        >
-                          {roster.shifts.length === 0 ? (
                             <Typography
+                              variant="h6"
                               sx={{
-                                color: colors.warning,
-                                fontStyle: 'italic',
-                                py: 2,
-                                textAlign: 'center',
+                                fontWeight: 600,
+                                color: colors.light.heading,
                               }}
                             >
-                              No shifts created yet
+                              {roster.roster_name}
                             </Typography>
-                          ) : (
-                            roster.shifts.map((shift) => (
-                              <Box
-                                key={shift.shiftId}
-                                onClick={() => {
-                                  setAssignShift(String(shift.shiftId));
-                                  setSelectedDate(dateStr);
-                                  getValidUsers(
-                                    shift.role,
-                                    shift.start_time,
-                                    shift.end_time,
-                                    dateStr,
-                                    shift.shiftId ?? undefined,
-                                  );
-                                  setIsAssignShift(true);
-                                }}
-                                sx={{
-                                  p: 2,
-                                  bgcolor:
-                                    shift.assigned === 'Unassigned'
-                                      ? colors.shift.unassigned.bg
-                                      : colors.shift.assigned.bg,
-                                  ...(shift.isOvernight
-                                    ? {
-                                        backgroundColor:
-                                          colors.overnight.background,
-                                      }
-                                    : {}),
+                            <Box>
+                              <Tooltip title="Create Shift">
+                                <IconButton
+                                  onClick={() => {
+                                    setShiftRoster(roster.id);
+                                    setSelectedDate(dateStr);
+                                    setIsShiftOpen(true);
+                                  }}
+                                >
+                                  <EventAvailable />
+                                </IconButton>
+                              </Tooltip>
 
-                                  border: `2px solid ${
-                                    shift.assigned === 'Unassigned'
-                                      ? colors.shift.unassigned.border
-                                      : colors.shift.assigned.border
-                                  }`,
-                                  ...(shift.isOvernight
-                                    ? {
-                                        border: `2px solid ${colors.overnight.background}`,
-                                      }
-                                    : {}),
-                                  borderRadius: 1,
-                                  cursor: 'pointer',
-                                  display: 'flex',
-                                  justifyContent: 'space-between',
-                                  alignItems: 'center',
-                                  '&:hover': {
-                                    bgcolor:
-                                      shift.assigned === 'Unassigned'
-                                        ? colors.shift.unassigned.bgHover
-                                        : colors.shift.assigned.bgHover,
-                                  },
+                              <Tooltip title="Delete Roster">
+                                <IconButton
+                                  onClick={() => {
+                                    setSelectedDate(dateStr);
+                                    handleRosterDelete(roster.id);
+                                  }}
+                                >
+                                  <DeleteOutline />
+                                </IconButton>
+                              </Tooltip>
+                            </Box>
+                          </Box>
+
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: 1,
+                            }}
+                          >
+                            {roster.shifts.length === 0 ? (
+                              <Typography
+                                sx={{
+                                  color: colors.warning,
+                                  fontStyle: 'italic',
+                                  py: 2,
+                                  textAlign: 'center',
                                 }}
                               >
+                                No shifts created yet
+                              </Typography>
+                            ) : (
+                              roster.shifts.map((shift) => (
                                 <Box
+                                  key={shift.shiftId}
+                                  onClick={() => {
+                                    setAssignShift(String(shift.shiftId));
+                                    setSelectedDate(dateStr);
+                                    getValidUsers(
+                                      shift.role,
+                                      shift.start_time,
+                                      shift.end_time,
+                                      dateStr,
+                                      shift.shiftId ?? undefined,
+                                    );
+                                    setIsAssignShift(true);
+                                  }}
                                   sx={{
+                                    p: 2,
+                                    bgcolor:
+                                      shift.assigned === 'Unassigned'
+                                        ? colors.shift.unassigned.bg
+                                        : colors.shift.assigned.bg,
+                                    ...(shift.isOvernight
+                                      ? {
+                                          backgroundColor:
+                                            colors.overnight.background,
+                                        }
+                                      : {}),
+
+                                    border: `2px solid ${
+                                      shift.assigned === 'Unassigned'
+                                        ? colors.shift.unassigned.border
+                                        : colors.shift.assigned.border
+                                    }`,
+                                    ...(shift.isOvernight
+                                      ? {
+                                          border: `2px solid ${colors.overnight.background}`,
+                                        }
+                                      : {}),
+                                    borderRadius: 1,
+                                    cursor: 'pointer',
                                     display: 'flex',
-                                    gap: 3,
+                                    justifyContent: 'space-between',
                                     alignItems: 'center',
+                                    '&:hover': {
+                                      bgcolor:
+                                        shift.assigned === 'Unassigned'
+                                          ? colors.shift.unassigned.bgHover
+                                          : colors.shift.assigned.bgHover,
+                                    },
                                   }}
                                 >
-                                  <Tooltip title="Delete Shift">
-                                    <IconButton
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setSelectedDate(dateStr);
-                                        handleShiftDelete(
-                                          shift.shiftId,
-                                          roster.id,
-                                        );
-                                        setIsAssignShift(false);
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      gap: 3,
+                                      alignItems: 'center',
+                                    }}
+                                  >
+                                    <Tooltip title="Delete Shift">
+                                      <IconButton
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setSelectedDate(dateStr);
+                                          handleShiftDelete(
+                                            shift.shiftId,
+                                            roster.id,
+                                          );
+                                          setIsAssignShift(false);
+                                        }}
+                                      >
+                                        <DeleteOutline />
+                                      </IconButton>
+                                    </Tooltip>
+                                    <Chip
+                                      label={
+                                        shift.role === Role.TeamLeader
+                                          ? 'TL'
+                                          : 'TM'
+                                      }
+                                      size="small"
+                                      sx={{
+                                        bgcolor: shift.isOvernight
+                                          ? colors.light.background
+                                          : colors.light.heading,
+                                        color: shift.isOvernight
+                                          ? colors.light.heading
+                                          : colors.light.background,
+                                        fontWeight: 600,
+                                      }}
+                                    />
+                                    <Typography
+                                      sx={{
+                                        fontWeight: 600,
+                                        color: shift.isOvernight
+                                          ? colors.overnight.primaryText
+                                          : colors.light.heading,
                                       }}
                                     >
-                                      <DeleteOutline />
-                                    </IconButton>
-                                  </Tooltip>
-                                  <Chip
-                                    label={
-                                      shift.role === Role.TeamLeader
-                                        ? 'TL'
-                                        : 'TM'
-                                    }
-                                    size="small"
-                                    sx={{
-                                      bgcolor: shift.isOvernight
-                                        ? colors.light.background
-                                        : colors.light.heading,
-                                      color: shift.isOvernight
-                                        ? colors.light.heading
-                                        : colors.light.background,
-                                      fontWeight: 600,
-                                    }}
-                                  />
+                                      {shift.start_time} - {shift.end_time}
+                                    </Typography>
+                                  </Box>
+                                  {shift.isOvernight && (
+                                    <Typography
+                                      variant="subtitle1"
+                                      component="span"
+                                      sx={{
+                                        fontWeight: 'bold',
+                                        color: 'white',
+                                      }}
+                                    >
+                                      Overnight Shift
+                                    </Typography>
+                                  )}
+
                                   <Typography
                                     sx={{
                                       fontWeight: 600,
-                                      color: shift.isOvernight
-                                        ? colors.overnight.primaryText
-                                        : colors.light.heading,
+                                      color:
+                                        shift.assigned === 'Unassigned'
+                                          ? colors.shift.unassigned.text
+                                          : colors.shift.assigned.text,
                                     }}
                                   >
-                                    {shift.start_time} - {shift.end_time}
+                                    {shift.assigned}
                                   </Typography>
                                 </Box>
-                                {shift.isOvernight && (
-                                  <Typography
-                                    variant="subtitle1"
-                                    component="span"
-                                    sx={{ fontWeight: 'bold', color: 'white' }}
-                                  >
-                                    Overnight Shift
-                                  </Typography>
-                                )}
-
-                                <Typography
-                                  sx={{
-                                    fontWeight: 600,
-                                    color:
-                                      shift.assigned === 'Unassigned'
-                                        ? colors.shift.unassigned.text
-                                        : colors.shift.assigned.text,
-                                  }}
-                                >
-                                  {shift.assigned}
-                                </Typography>
-                              </Box>
-                            ))
-                          )}
+                              ))
+                            )}
+                          </Box>
                         </Box>
-                      </Box>
-                    ))}
+                      ))
+                    )}
 
                     {rosters.length === 0 && (
                       <Typography
