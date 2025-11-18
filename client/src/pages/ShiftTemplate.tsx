@@ -88,15 +88,21 @@ export default function ShiftTemplate() {
   ) => {
     e.preventDefault();
 
-    const draftTemplate: DraftTemplate = {
-      company_id: user?.company_id ?? '',
-      name: templateName,
-      status: enumStatus.Draft,
-      roster: [],
-    };
+    if (templateName === '') {
+      setMsg({ type: 'error', text: 'Must have a template name' });
+      return;
+    } else {
+      const draftTemplate: DraftTemplate = {
+        company_id: user?.company_id ?? '',
+        name: templateName,
+        status: enumStatus.Draft,
+        roster: [],
+      };
 
-    setCurrentTemplate(draftTemplate);
-    openCreate(false);
+      setCurrentTemplate(draftTemplate);
+      openCreate(false);
+      create(true);
+    }
   };
 
   const handleRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -1669,7 +1675,7 @@ export default function ShiftTemplate() {
                     <IconButton
                       sx={{ '&:hover': { bgcolor: colors.light.primaryHover } }}
                       size="small"
-                      onClick={(e) => {
+                      onClick={(_e) => {
                         openCreate(true);
                       }}
                     >
@@ -1880,19 +1886,21 @@ export default function ShiftTemplate() {
               <Dialog open={createPopup} onClose={() => openCreate(false)}>
                 <DialogTitle> Create New Template </DialogTitle>
                 <DialogContent>
-                  <TextField
-                    label="Name"
-                    fullWidth
-                    value={templateName}
-                    onChange={(e) => setTemplateName(e.target.value)}
-                  />
+                  <Box component="form">
+                    <TextField
+                      label="Name"
+                      fullWidth
+                      required
+                      value={templateName}
+                      onChange={(e) => setTemplateName(e.target.value)}
+                    />
+                  </Box>
                 </DialogContent>
                 <DialogActions>
                   <Button onClick={() => openCreate(false)}>Cancel</Button>
                   <Button
                     onClick={(e) => {
                       handleTemplateCreate(e);
-                      create(true);
                     }}
                   >
                     {' '}

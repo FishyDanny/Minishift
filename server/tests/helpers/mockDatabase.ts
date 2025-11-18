@@ -170,6 +170,20 @@ class MockQueryBuilder<K extends keyof MockTables> {
             }
             return value !== filter.value;
           case 'gte':
+            // Handle Date comparisons
+            if (
+              value instanceof Date ||
+              filter.value instanceof Date ||
+              (typeof value === 'string' && value.includes('T'))
+            ) {
+              const dateValue =
+                value instanceof Date ? value.toISOString() : String(value);
+              const filterDate =
+                filter.value instanceof Date
+                  ? filter.value.toISOString()
+                  : String(filter.value);
+              return dateValue >= filterDate;
+            }
             return (
               (value as number | string) >= (filter.value as number | string)
             );
@@ -186,6 +200,12 @@ class MockQueryBuilder<K extends keyof MockTables> {
               (value as number | string) < (filter.value as number | string)
             );
           case 'in':
+            // Handle ID fields which might be string vs number
+            if (filter.field === 'id') {
+              return (filter.values ?? []).some(
+                (v) => String(v) === String(value),
+              );
+            }
             return (filter.values ?? []).includes(value);
           case 'is':
             return value === filter.value;
