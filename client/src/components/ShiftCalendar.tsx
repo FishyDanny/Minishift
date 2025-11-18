@@ -41,6 +41,7 @@ import {
   Search,
   Person,
   Edit,
+  SwapHoriz,
 } from '@mui/icons-material';
 
 import { BACKEND_URL } from '../config';
@@ -53,6 +54,7 @@ import {
   ShiftStatus,
 } from '@shared/types/shift.types';
 import EditShiftModal from './EditShiftModal';
+import TradeShiftModal from './TradeShiftModal';
 import { colors } from '../theme/colors';
 
 import { isCurrentMonth, isToday, formatTime } from '../utils/dateUtils';
@@ -79,7 +81,11 @@ const DAYS_OF_WEEK = [
   'Saturday',
 ];
 
-export default function ShiftCalendar() {
+interface ShiftCalendarProps {
+  onNotification?: (message: string, severity: 'success' | 'error') => void;
+}
+
+export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +95,7 @@ export default function ShiftCalendar() {
   const [selectedShift, setSelectedShift] = useState<Shift | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [tradeModalOpen, setTradeModalOpen] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchInput, setSearchInput] = useState('');
@@ -262,6 +269,11 @@ export default function ShiftCalendar() {
     setEditModalOpen(true);
   };
 
+  const handleTradeShift = () => {
+    setModalOpen(false);
+    setTradeModalOpen(true);
+  };
+
   const handleSaveEditedShift = async (
     shiftId: string,
     updatedData: ShiftUpdateData,
@@ -330,6 +342,11 @@ export default function ShiftCalendar() {
       setError(errorMessage);
       setCancelConfirmOpen(false);
     }
+  };
+
+  const handleTradeSuccess = () => {
+    fetchShifts();
+    setSelectedShift(null);
   };
 
   if (loading) {
@@ -665,7 +682,6 @@ export default function ShiftCalendar() {
 
   return (
     <div>
-      {/* <CalendarView></CalendarView> */}
       <Box sx={{ width: '100%' }}>
         {/* Header Controls */}
         <Stack
@@ -693,7 +709,7 @@ export default function ShiftCalendar() {
               currentDate={currentDate}
               navigateDate={navigateDate}
               goToToday={goToToday}
-            />{' '}
+            />
           </Box>
 
           {calendarMode === 'search-shifts' && (
@@ -928,32 +944,53 @@ export default function ShiftCalendar() {
                 <Divider sx={{ my: 3 }} />
 
                 {/* Action Buttons */}
-                {(user?.role === 'manager' || user?.role === 'admin') && (
-                  <Stack direction="row" spacing={2} justifyContent="center">
-                    <Button
-                      variant="contained"
-                      startIcon={<Edit />}
-                      onClick={handleEditShift}
-                      sx={{
-                        bgcolor: colors.light.primary,
-                        color: colors.light.background,
-                        '&:hover': {
-                          bgcolor: colors.light.primaryHover,
-                        },
-                      }}
-                    >
-                      Edit Shift
-                    </Button>
-                    <Button
-                      variant="contained"
-                      color="error"
-                      startIcon={<Cancel />}
-                      onClick={handleCancelShift}
-                    >
-                      Cancel Shift
-                    </Button>
-                  </Stack>
-                )}
+                <Stack
+                  direction="row"
+                  spacing={2}
+                  justifyContent="center"
+                  flexWrap="wrap"
+                >
+                  {(user?.role === 'manager' || user?.role === 'admin') && (
+                    <>
+                      <Button
+                        variant="contained"
+                        startIcon={<Edit />}
+                        onClick={handleEditShift}
+                        sx={{
+                          bgcolor: colors.light.primary,
+                          color: colors.light.background,
+                          '&:hover': {
+                            bgcolor: colors.light.primaryHover,
+                          },
+                        }}
+                      >
+                        Edit Shift
+                      </Button>
+                      <Button
+                        variant="contained"
+                        color="error"
+                        startIcon={<Cancel />}
+                        onClick={handleCancelShift}
+                      >
+                        Cancel Shift
+                      </Button>
+                    </>
+                  )}
+
+                  <Button
+                    variant="contained"
+                    startIcon={<SwapHoriz />}
+                    onClick={handleTradeShift}
+                    sx={{
+                      bgcolor: 'green',
+                      '&:hover': {
+                        bgcolor: 'darkgreen',
+                      },
+                    }}
+                  >
+                    Trade Shift
+                  </Button>
+                </Stack>
               </>
             )}
           </Box>
@@ -968,6 +1005,18 @@ export default function ShiftCalendar() {
             setSelectedShift(null);
           }}
           onSave={handleSaveEditedShift}
+        />
+
+        {/* Trade Shift Modal */}
+        <TradeShiftModal
+          open={tradeModalOpen}
+          onClose={() => {
+            setTradeModalOpen(false);
+            setSelectedShift(null);
+          }}
+          originalShift={selectedShift}
+          onTradeSuccess={handleTradeSuccess}
+          onNotification={onNotification}
         />
 
         {/* Cancel Shift Confirmation Dialog */}
