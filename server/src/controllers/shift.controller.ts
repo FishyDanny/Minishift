@@ -401,7 +401,7 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
       postedShift.employee_id,
     );
     const ownerShiftsAfterTrade = ownerShifts.filter(
-      shift => shift.id !== postedShiftId
+      (shift) => shift.id !== postedShiftId,
     );
     const complianceOwner = ComplianceService.checkShiftCompliance(
       ownerShiftsAfterTrade,
@@ -414,12 +414,12 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
         warnings: complianceOwner.warnings,
       });
     }
-  
+
     const offererShifts = await ShiftService.getShiftsByEmployee(
       offeredShift.employee_id,
     );
     const offererShiftsAfterTrade = offererShifts.filter(
-      shift => shift.id !== offeredShiftId
+      (shift) => shift.id !== offeredShiftId,
     );
     const complianceOfferer = ComplianceService.checkShiftCompliance(
       offererShiftsAfterTrade,
@@ -435,17 +435,13 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
     const now = new Date();
     const postedShiftEnd = new Date(postedShift.time_end);
     const offeredShiftEnd = new Date(offeredShift.time_end);
-    
-    const postedShiftDiff = Math.abs(
-      now.getTime() - postedShiftEnd.getTime(),
-    );
+
+    const postedShiftDiff = Math.abs(now.getTime() - postedShiftEnd.getTime());
     const offeredShiftDiff = Math.abs(
       now.getTime() - offeredShiftEnd.getTime(),
     );
     const closerShift =
-      postedShiftDiff < offeredShiftDiff
-        ? postedShiftEnd
-        : offeredShiftEnd;
+      postedShiftDiff < offeredShiftDiff ? postedShiftEnd : offeredShiftEnd;
     const tradeRequest = await ShiftService.createTradeOffer(
       postedShiftId,
       offeredShiftId,
@@ -636,9 +632,9 @@ export async function getMyOutgoingTrades(req: AuthRequest, res: Response) {
         error: 'User not authenticated',
       });
     }
-    
+
     const trades = await ShiftService.getMyOutgoingTrades(employeeId);
-    
+
     res.status(200).json({
       success: true,
       data: trades,
@@ -659,7 +655,8 @@ export async function cancelTradeOffer(req: AuthRequest, res: Response) {
     if (!tradeRequestId || !req.user?.id) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: tradeRequestId and userId are required',
+        error:
+          'Missing required fields: tradeRequestId and userId are required',
       });
     }
 
@@ -670,7 +667,10 @@ export async function cancelTradeOffer(req: AuthRequest, res: Response) {
       });
     }
 
-    const result = await ShiftService.cancelTradeOffer(tradeRequestId, req.user.id);
+    const result = await ShiftService.cancelTradeOffer(
+      tradeRequestId,
+      req.user.id,
+    );
 
     res.status(200).json({
       success: true,

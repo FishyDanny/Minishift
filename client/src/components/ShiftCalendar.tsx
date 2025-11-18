@@ -908,7 +908,12 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                 <Divider sx={{ my: 3 }} />
 
                 {/* Action Buttons */}
-                <Stack direction="row" spacing={2} justifyContent="center" flexWrap="wrap">
+                <Stack
+                  direction="row"
+                  spacing={2}
+                  justifyContent="center"
+                  flexWrap="wrap"
+                >
                   <Button
                     variant="contained"
                     startIcon={<Edit />}
