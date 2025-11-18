@@ -1,3 +1,4 @@
+import { stringify } from 'querystring';
 import { getAssignableUsers } from '../data-access/auth.repository';
 import { supabase } from '../utils/database';
 import { randomBytes } from 'crypto';
@@ -90,8 +91,18 @@ export class AuthService {
     return { user: data.user, session: data.session };
   }
 
-  static async getAssignableUsers(role: string[], companyId: string) {
-    return await getAssignableUsers(role as string[], companyId as string);
+  static async getAssignableUsers(
+    role: string[],
+    companyId: string,
+    startTime: string,
+    endTime: string,
+  ) {
+    return await getAssignableUsers(
+      role as string[],
+      companyId as string,
+      startTime as string,
+      endTime as string,
+    );
   }
 
   static async generateInviteCode(userId: string, role: string) {
