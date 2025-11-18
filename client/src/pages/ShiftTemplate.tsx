@@ -816,6 +816,7 @@ export default function ShiftTemplate() {
                                       onClick={(e) => {
                                         e.preventDefault();
                                         handleCopyPublish(template.id);
+                                        toggleExpand(template.id);
                                       }}
                                     >
                                       <ContentCopy fontSize="small" />
@@ -836,6 +837,7 @@ export default function ShiftTemplate() {
                                           onClick={(e) => {
                                             e.preventDefault();
                                             handleArchivePublish(template.id);
+                                            toggleExpand(template.id);
                                           }}
                                         >
                                           <ArchiveOutlined />
@@ -1104,6 +1106,7 @@ export default function ShiftTemplate() {
                                       onClick={(e) => {
                                         e.preventDefault();
                                         handlePublishDraft(template.id);
+                                        toggleExpand(template.id);
                                       }}
                                     >
                                       <RocketLaunch fontSize="small">
