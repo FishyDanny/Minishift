@@ -204,7 +204,7 @@ export default function ShiftTrading() {
       )}
 
       {employeeView === 'outgoing' && (
-        <OutgoingTradesView 
+        <OutgoingTradesView
           userId={u.id}
           myOutgoingTrades={myOutgoingTrades}
           onTradesUpdate={handleShiftsUpdate}

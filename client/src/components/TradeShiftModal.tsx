@@ -38,11 +38,7 @@ import {
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 import CalendarHeader from './calendar/CalendarHeader';
-import {
-  ViewMode,
-  Shift,
-  ShiftStatus,
-} from '@shared/types/shift.types';
+import { ViewMode, Shift, ShiftStatus } from '@shared/types/shift.types';
 import { isCurrentMonth, isToday, formatTime } from '../utils/dateUtils';
 import { offerTrade } from '../api/ShiftTradingApi';
 
@@ -240,7 +236,7 @@ export default function TradeShiftModal({
 
       onNotification?.(
         'Trade request submitted successfully! You can track its status on the outgoing trades tab within the Shift Trading page.',
-        'success'
+        'success',
       );
 
       setConfirmModalOpen(false);
@@ -249,23 +245,24 @@ export default function TradeShiftModal({
       onTradeSuccess();
       onClose();
     } catch (err: unknown) {
-      const error = err as AxiosError<{ 
+      const error = err as AxiosError<{
         error?: string;
         message?: string;
         warnings?: string[];
       }>;
-      
+
       const warnings = error?.response?.data?.warnings;
       let errorMessage: string;
-      
+
       if (warnings && warnings.length > 0) {
         errorMessage = `Trade blocked due to compliance violations:\n${warnings.join('\n')}`;
       } else {
-        errorMessage = error?.response?.data?.message ?? 
-          error?.response?.data?.error ?? 
+        errorMessage =
+          error?.response?.data?.message ??
+          error?.response?.data?.error ??
           'Failed to submit trade request';
       }
-      
+
       onNotification?.(errorMessage, 'error');
       setConfirmModalOpen(false);
     } finally {
@@ -561,11 +558,7 @@ export default function TradeShiftModal({
 
   return (
     <>
-      <Modal
-        open={open}
-        onClose={onClose}
-        aria-labelledby="trade-shift-modal"
-      >
+      <Modal open={open} onClose={onClose} aria-labelledby="trade-shift-modal">
         <Box
           sx={{
             position: 'absolute',
@@ -599,11 +592,14 @@ export default function TradeShiftModal({
               </strong>{' '}
               on{' '}
               <strong>
-                {new Date(originalShift.time_start).toLocaleDateString('en-US', {
-                  weekday: 'long',
-                  month: 'long',
-                  day: 'numeric',
-                })}
+                {new Date(originalShift.time_start).toLocaleDateString(
+                  'en-US',
+                  {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                  },
+                )}
               </strong>
             </Alert>
           )}
@@ -926,13 +922,13 @@ export default function TradeShiftModal({
           />
 
           <Alert severity="info" sx={{ mt: 2 }}>
-            The backend will check compliance with labor laws. If compliant, the
+            The server will check compliance with labor laws. If compliant, the
             shift owner will review your request, followed by manager approval.
           </Alert>
         </DialogContent>
         <DialogActions>
-          <Button 
-            onClick={() => setConfirmModalOpen(false)} 
+          <Button
+            onClick={() => setConfirmModalOpen(false)}
             color="inherit"
             disabled={submitting}
           >

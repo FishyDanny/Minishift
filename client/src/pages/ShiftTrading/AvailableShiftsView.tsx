@@ -37,47 +37,47 @@ export default function AvailableShiftsView({
   const [loadingTrade, setLoadingTrade] = useState(false);
 
   const handleOfferTrade = async () => {
-  if (!selectedAvailableShift || !selectedShiftForSwap) {
-    alert('Please select both shifts for the trade.');
-    return;
-  }
-  setLoadingTrade(true);
-  try {
-    const data = await shiftService.offerTrade(
-      userId,
-      selectedAvailableShift,
-      selectedShiftForSwap,
-      tradeNotes,
-    );
-
-    onSuccessMessage('Trade offer submitted successfully!');
-    setSelectedAvailableShift('');
-    setSelectedShiftForSwap('');
-    setTradeNotes('');
-    onShiftsUpdate();
-  } catch (err) {
-    const error = err as AxiosError<{ 
-      error?: string;
-      message?: string;
-      warnings?: string[];
-    }>;
-    
-    const warnings = error?.response?.data?.warnings;
-    if (warnings && warnings.length > 0) {
-      alert(
-        `Trade blocked due to compliance violations:\n${warnings.join('\n')}`,
-      );
-    } else {
-      alert(
-        error?.response?.data?.message ?? 
-        error?.response?.data?.error ?? 
-        'Failed to submit trade offer.'
-      );
+    if (!selectedAvailableShift || !selectedShiftForSwap) {
+      alert('Please select both shifts for the trade.');
+      return;
     }
-  } finally {
-    setLoadingTrade(false);
-  }
-};
+    setLoadingTrade(true);
+    try {
+      const data = await shiftService.offerTrade(
+        userId,
+        selectedAvailableShift,
+        selectedShiftForSwap,
+        tradeNotes,
+      );
+
+      onSuccessMessage('Trade offer submitted successfully!');
+      setSelectedAvailableShift('');
+      setSelectedShiftForSwap('');
+      setTradeNotes('');
+      onShiftsUpdate();
+    } catch (err) {
+      const error = err as AxiosError<{
+        error?: string;
+        message?: string;
+        warnings?: string[];
+      }>;
+
+      const warnings = error?.response?.data?.warnings;
+      if (warnings && warnings.length > 0) {
+        alert(
+          `Trade blocked due to compliance violations:\n${warnings.join('\n')}`,
+        );
+      } else {
+        alert(
+          error?.response?.data?.message ??
+            error?.response?.data?.error ??
+            'Failed to submit trade offer.',
+        );
+      }
+    } finally {
+      setLoadingTrade(false);
+    }
+  };
 
   return (
     <Paper

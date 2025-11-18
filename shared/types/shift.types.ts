@@ -55,8 +55,9 @@ export interface TradeOffer {
   };
   offered_shift: Shift;
   notes?: string;
-  owner_review_status: OwnerReviewStatus
+  owner_review_status: OwnerReviewStatus;
   manager_review_status: ManagerReviewStatus;
+  rejection_reason: string;
 }
 
 export interface MyPostedShift {

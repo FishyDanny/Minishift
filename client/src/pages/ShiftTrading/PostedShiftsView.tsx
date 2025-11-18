@@ -89,7 +89,7 @@ export default function PostedShiftsView({
 
   const getAcceptedOffer = (posted: MyPostedShift) => {
     return posted.offers?.find(
-      (offer) => offer.owner_review_status === 'accepted'
+      (offer) => offer.owner_review_status === 'accepted',
     );
   };
 
@@ -279,26 +279,29 @@ export default function PostedShiftsView({
                         sx={{
                           p: 2,
                           mt: 2,
-                          bgcolor: acceptedOffer.manager_review_status === 'rejected' 
-                            ? `${colors.error}15` 
-                            : `${colors.success}15`,
-                          border: acceptedOffer.manager_review_status === 'rejected'
-                            ? `2px solid ${colors.error}`
-                            : `2px solid ${colors.success}`,
+                          bgcolor:
+                            acceptedOffer.manager_review_status === 'rejected'
+                              ? `${colors.error}15`
+                              : `${colors.success}15`,
+                          border:
+                            acceptedOffer.manager_review_status === 'rejected'
+                              ? `2px solid ${colors.error}`
+                              : `2px solid ${colors.success}`,
                         }}
                       >
                         <Typography
                           variant="subtitle2"
                           gutterBottom
-                          sx={{ 
-                            color: acceptedOffer.manager_review_status === 'rejected' 
-                              ? colors.error 
-                              : colors.success, 
-                            fontWeight: 600 
+                          sx={{
+                            color:
+                              acceptedOffer.manager_review_status === 'rejected'
+                                ? colors.error
+                                : colors.success,
+                            fontWeight: 600,
                           }}
                         >
-                          {acceptedOffer.manager_review_status === 'rejected' 
-                            ? '✗ Trade Offer Rejected by Manager' 
+                          {acceptedOffer.manager_review_status === 'rejected'
+                            ? '✗ Trade Offer Rejected by Manager'
                             : '✓ Accepted Trade Offer'}
                         </Typography>
                         <Typography
@@ -337,11 +340,38 @@ export default function PostedShiftsView({
                         {acceptedOffer.notes && (
                           <Typography
                             variant="caption"
-                            sx={{ color: colors.light.secondaryText, mt: 1 }}
+                            sx={{
+                              color: colors.light.secondaryText,
+                              mt: 1,
+                              display: 'block',
+                            }}
                           >
                             Notes: {acceptedOffer.notes}
                           </Typography>
                         )}
+
+                        {/* Show rejection reason if offer was rejected */}
+                        {acceptedOffer.manager_review_status === 'rejected' &&
+                          acceptedOffer.rejection_reason && (
+                            <Alert
+                              severity="error"
+                              sx={{
+                                mt: 2,
+                                bgcolor: `${colors.error}10`,
+                                '& .MuiAlert-icon': {
+                                  color: colors.error,
+                                },
+                              }}
+                            >
+                              <Typography
+                                variant="caption"
+                                sx={{ color: colors.light.heading }}
+                              >
+                                <strong>Rejection reason:</strong>{' '}
+                                {acceptedOffer.rejection_reason}
+                              </Typography>
+                            </Alert>
+                          )}
                       </Paper>
                     )}
 
@@ -349,7 +379,9 @@ export default function PostedShiftsView({
                     {posted.offers &&
                       posted.offers.length > 0 &&
                       acceptedOffer?.manager_review_status !== 'approved' &&
-                      posted.offers.filter((offer) => offer.manager_review_status === null).length > 0 && (
+                      posted.offers.filter(
+                        (offer) => offer.manager_review_status === null,
+                      ).length > 0 && (
                         <Box sx={{ mt: 2 }}>
                           <Typography
                             variant="subtitle2"
@@ -359,102 +391,106 @@ export default function PostedShiftsView({
                             Trade Offers:
                           </Typography>
                           {posted.offers
-                            .filter((offer) => 
-                              offer.manager_review_status === null
+                            .filter(
+                              (offer) => offer.manager_review_status === null,
                             )
                             .map((offer) => (
-                            <Paper
-                              key={offer.offer_id}
-                              sx={{
-                                p: 1.5,
-                                mb: 1,
-                                bgcolor: colors.light.background,
-                                border: `1px solid ${colors.light.divider}`,
-                              }}
-                            >
-                              <Typography
-                                variant="body2"
-                                fontWeight="bold"
-                                sx={{ color: colors.light.heading }}
+                              <Paper
+                                key={offer.offer_id}
+                                sx={{
+                                  p: 1.5,
+                                  mb: 1,
+                                  bgcolor: colors.light.background,
+                                  border: `1px solid ${colors.light.divider}`,
+                                }}
                               >
-                                From:{' '}
-                                {offer.offering_employee.first_name +
-                                  ' ' +
-                                  offer.offering_employee.last_name}
-                              </Typography>
-                              <Typography
-                                variant="body2"
-                                sx={{ color: colors.light.secondaryText }}
-                              >
-                                {shiftService.formatDate(
-                                  offer.offered_shift?.time_start,
-                                )}{' '}
-                                •{' '}
-                                {shiftService.formatTime(
-                                  offer.offered_shift?.time_start,
-                                )}{' '}
-                                -{' '}
-                                {shiftService.formatTime(
-                                  offer.offered_shift?.time_end,
-                                )}
-                              </Typography>
-                              <Typography
-                                variant="body2"
-                                sx={{ color: colors.light.secondaryText }}
-                              >
-                                {offer.offered_shift?.role_tag} •{' '}
-                                {offer.offered_shift?.location}
-                              </Typography>
-                              {offer.notes && (
                                 <Typography
-                                  variant="caption"
+                                  variant="body2"
+                                  fontWeight="bold"
+                                  sx={{ color: colors.light.heading }}
+                                >
+                                  From:{' '}
+                                  {offer.offering_employee.first_name +
+                                    ' ' +
+                                    offer.offering_employee.last_name}
+                                </Typography>
+                                <Typography
+                                  variant="body2"
                                   sx={{ color: colors.light.secondaryText }}
                                 >
-                                  Notes: {offer.notes}
+                                  {shiftService.formatDate(
+                                    offer.offered_shift?.time_start,
+                                  )}{' '}
+                                  •{' '}
+                                  {shiftService.formatTime(
+                                    offer.offered_shift?.time_start,
+                                  )}{' '}
+                                  -{' '}
+                                  {shiftService.formatTime(
+                                    offer.offered_shift?.time_end,
+                                  )}
                                 </Typography>
-                              )}
-                              <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-                                <Button
-                                  size="small"
-                                  variant="contained"
-                                  onClick={() =>
-                                    handleRespondToOffer(
-                                      offer.offer_id,
-                                      'accepted'
-                                    )
-                                  }
-                                  sx={{
-                                    bgcolor: colors.success,
-                                    '&:hover': {
-                                      bgcolor: '#059669',
-                                    },
-                                  }}
+                                <Typography
+                                  variant="body2"
+                                  sx={{ color: colors.light.secondaryText }}
                                 >
-                                  Accept
-                                </Button>
-                                <Button
-                                  size="small"
-                                  variant="outlined"
-                                  onClick={() =>
-                                    handleRespondToOffer(
-                                      offer.offer_id,
-                                      'rejected'
-                                    )
-                                  }
-                                  sx={{
-                                    borderColor: colors.error,
-                                    color: colors.error,
-                                    '&:hover': {
+                                  {offer.offered_shift?.role_tag} •{' '}
+                                  {offer.offered_shift?.location}
+                                </Typography>
+                                {offer.notes && (
+                                  <Typography
+                                    variant="caption"
+                                    sx={{ color: colors.light.secondaryText }}
+                                  >
+                                    Notes: {offer.notes}
+                                  </Typography>
+                                )}
+                                <Stack
+                                  direction="row"
+                                  spacing={1}
+                                  sx={{ mt: 1 }}
+                                >
+                                  <Button
+                                    size="small"
+                                    variant="contained"
+                                    onClick={() =>
+                                      handleRespondToOffer(
+                                        offer.offer_id,
+                                        'accepted',
+                                      )
+                                    }
+                                    sx={{
+                                      bgcolor: colors.success,
+                                      '&:hover': {
+                                        bgcolor: '#059669',
+                                      },
+                                    }}
+                                  >
+                                    Accept
+                                  </Button>
+                                  <Button
+                                    size="small"
+                                    variant="outlined"
+                                    onClick={() =>
+                                      handleRespondToOffer(
+                                        offer.offer_id,
+                                        'rejected',
+                                      )
+                                    }
+                                    sx={{
                                       borderColor: colors.error,
-                                      bgcolor: 'rgba(239, 68, 68, 0.04)',
-                                    },
-                                  }}
-                                >
-                                  Reject
-                                </Button>
-                              </Stack>
-                            </Paper>
-                          ))}
+                                      color: colors.error,
+                                      '&:hover': {
+                                        borderColor: colors.error,
+                                        bgcolor: 'rgba(239, 68, 68, 0.04)',
+                                      },
+                                    }}
+                                  >
+                                    Reject
+                                  </Button>
+                                </Stack>
+                              </Paper>
+                            ))}
                         </Box>
                       )}
                   </CardContent>
