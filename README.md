@@ -782,6 +782,48 @@ The bid service test suite includes 25 comprehensive tests covering:
 - **Error Handling**: Validates shift existence, company ownership, shift availability, and role matching
 - **Edge Cases**: Duplicate bids, partial bulk failures, empty datasets
 
+#### Bid Integration Tests
+
+```bash
+cd server
+npm test -- tests/integration/bids.routes.test.ts
+```
+
+The bid integration test suite includes 26 comprehensive tests covering all bidding routes:
+
+- **GET /bids/available**:
+  - Returns 401 without authentication
+  - Returns available shifts for bidding
+  - Includes bid counts and hasBid flags
+  - Excludes shifts above employee role level
+- **GET /bids/mine**:
+  - Returns 401 without authentication
+  - Returns user bids with derivedStatus field
+  - Shows correct bid status (pending, accepted, lost)
+- **POST /bids**:
+  - Returns 401 without authentication
+  - Returns 400 without shiftId
+  - Creates new bid successfully (201 status)
+  - Returns 200 if bid already exists (idempotent)
+  - Prevents bidding on shifts requiring higher role
+  - Prevents bidding on already assigned shifts
+- **POST /bids/bulk**:
+  - Returns 401 without authentication
+  - Returns 400 without shiftIds
+  - Returns 400 with empty ShiftIds array
+  - Creates multiple bids successfully
+  - Returns partial success when some bids fail
+  - Provides detailed results for each bid
+- **DELETE /bids/:shiftId**:
+  - Returns 401 without authentication
+  - Deletes bid successfully (204 status)
+  - Handles deleting non-existent bid gracefully
+- **GET /bids/shift/:shiftId/bidders**:
+  - Returns 401 without authentication
+  - Returns list of bidder IDs for a shift
+  - Returns bidder IDs for each bidder
+  - Returns empty array when no bidders exist
+
 ## 🐛 Known Issues & Limitations
 
 ### Current Limitations

@@ -35,6 +35,7 @@ import {
   PlaylistAdd,
   BuildCircle,
   EventAvailable,
+  DeleteOutline,
 } from '@mui/icons-material';
 import { BACKEND_URL } from '../../config';
 import { getUser } from '../../utils/sessionUtils';
@@ -290,7 +291,7 @@ export default function RosterScheduler() {
     };
 
     fetchAllTemplates();
-  });
+  }, [reload]);
 
   const handleRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -420,6 +421,32 @@ export default function RosterScheduler() {
     } finally {
       setIsAssignShift(false);
     }
+  };
+
+  const handleRosterDelete = async (id: number) => {
+    const roster = await axios.get(`${BACKEND_URL}/rosters/my-roster-from-id`, {
+      params: { id },
+      headers: { 'x-employee-id': user?.id },
+    });
+
+    await axios.delete(`${BACKEND_URL}/rosters/my-roster`, {
+      params: { id },
+      headers: { 'x-employee-id': user?.id },
+    });
+
+    setReload(!reload);
+  };
+
+  const handleShiftDelete = async (
+    id: number | null,
+    rosterId: number | null,
+  ) => {
+    await axios.delete(`${BACKEND_URL}/shifts/delete-shift`, {
+      params: { shiftId: id, rosterId },
+      headers: { 'x-employee-id': user?.id },
+    });
+
+    setReload(!reload);
   };
 
   const handleTemplateSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -556,11 +583,33 @@ export default function RosterScheduler() {
     setIsTemplateOpen(false);
   };
 
-  const getValidUsers = async (roleType: string, shiftId?: number) => {
+  const getValidUsers = async (
+    roleType: string,
+    start_time: string,
+    end_time: string,
+    dateStr: string,
+    shiftId?: number,
+  ) => {
     if (!user) return;
     try {
+      const localMidnight = new Date(`${dateStr} 00:00:00`);
+      const dateString =
+        localMidnight.getFullYear() +
+        '-' +
+        String(localMidnight.getMonth() + 1).padStart(2, '0') +
+        '-' +
+        String(localMidnight.getDate()).padStart(2, '0');
+
+      const startTimestamp = new Date(`${dateString}T${start_time}:00`);
+      const endTimestamp = new Date(`${dateString}T${end_time}:00`);
+
       const users = await axios.get(`${BACKEND_URL}/auth/getAssignableUsers`, {
-        params: { role: roleType, companyId: user.company_id },
+        params: {
+          role: roleType,
+          companyId: user.company_id,
+          startTime: startTimestamp,
+          endTime: endTimestamp,
+        },
         headers: { 'x-employee-id': user.id },
       });
 
@@ -871,7 +920,8 @@ export default function RosterScheduler() {
                       <Box>
                         <Tooltip title="Add Roster">
                           <IconButton
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setSelectedDate(dateStr);
                               setIsRosterOpen(true);
                             }}
@@ -882,7 +932,8 @@ export default function RosterScheduler() {
 
                         <Tooltip title="Use Template">
                           <IconButton
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setSelectedDate(dateStr);
                               setIsTemplateOpen(true);
                             }}
@@ -937,17 +988,30 @@ export default function RosterScheduler() {
                           >
                             {roster.roster_name}
                           </Typography>
-                          <Tooltip title="Create Shift">
-                            <IconButton
-                              onClick={() => {
-                                setShiftRoster(roster.id);
-                                setSelectedDate(dateStr);
-                                setIsShiftOpen(true);
-                              }}
-                            >
-                              <EventAvailable />
-                            </IconButton>
-                          </Tooltip>
+                          <Box>
+                            <Tooltip title="Create Shift">
+                              <IconButton
+                                onClick={() => {
+                                  setShiftRoster(roster.id);
+                                  setSelectedDate(dateStr);
+                                  setIsShiftOpen(true);
+                                }}
+                              >
+                                <EventAvailable />
+                              </IconButton>
+                            </Tooltip>
+
+                            <Tooltip title="Delete Roster">
+                              <IconButton
+                                onClick={() => {
+                                  setSelectedDate(dateStr);
+                                  handleRosterDelete(roster.id);
+                                }}
+                              >
+                                <DeleteOutline />
+                              </IconButton>
+                            </Tooltip>
+                          </Box>
                         </Box>
 
                         <Box
@@ -974,11 +1038,14 @@ export default function RosterScheduler() {
                                 key={shift.shiftId}
                                 onClick={() => {
                                   setAssignShift(String(shift.shiftId));
+                                  setSelectedDate(dateStr);
                                   getValidUsers(
                                     shift.role,
+                                    shift.start_time,
+                                    shift.end_time,
+                                    dateStr,
                                     shift.shiftId ?? undefined,
                                   );
-                                  setSelectedDate(dateStr);
                                   setIsAssignShift(true);
                                 }}
                                 sx={{
@@ -1024,6 +1091,21 @@ export default function RosterScheduler() {
                                     alignItems: 'center',
                                   }}
                                 >
+                                  <Tooltip title="Delete Shift">
+                                    <IconButton
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedDate(dateStr);
+                                        handleShiftDelete(
+                                          shift.shiftId,
+                                          roster.id,
+                                        );
+                                        setIsAssignShift(false);
+                                      }}
+                                    >
+                                      <DeleteOutline />
+                                    </IconButton>
+                                  </Tooltip>
                                   <Chip
                                     label={
                                       shift.role === Role.TeamLeader
