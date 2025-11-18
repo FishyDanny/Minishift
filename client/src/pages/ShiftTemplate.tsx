@@ -22,7 +22,10 @@ import {
   IconButton,
   Collapse,
   Tooltip,
+  CircularProgress,
 } from '@mui/material';
+import Skeleton from '@mui/material/Skeleton';
+
 import axios from 'axios';
 import React, { useEffect, useState } from 'react';
 import { colors } from '../theme/colors';
@@ -73,6 +76,7 @@ export default function ShiftTemplate() {
     text: string;
   } | null>(null);
 
+  const [loading, setLoading] = useState(true);
   const [expandable, setExpanded] = useState<Set<string>>(new Set());
   const [user] = useState(getUser());
 
@@ -450,6 +454,7 @@ export default function ShiftTemplate() {
 
   useEffect(() => {
     const fetchAllTemplates = async () => {
+      setLoading(true);
       const published_array = [];
       const draft_array = [];
       const archive_array = [];
@@ -674,6 +679,8 @@ export default function ShiftTemplate() {
       setPublishedTemplates(published_array);
       setDraftTemplates(draft_array);
       setArchivedTemplates(archive_array);
+
+      setLoading(false);
     };
 
     fetchAllTemplates();
@@ -737,7 +744,19 @@ export default function ShiftTemplate() {
                   gap: '2vh',
                 }}
               >
-                {publishedTemplates.length === 0 ? (
+                {loading ? (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      height: '50vh',
+                      width: '100%',
+                    }}
+                  >
+                    <CircularProgress size={60} thickness={5} />
+                  </Box>
+                ) : publishedTemplates.length === 0 ? (
                   <Typography variant="h6" fontStyle={'italic'}>
                     {' '}
                     No Published Templates{' '}
@@ -797,6 +816,7 @@ export default function ShiftTemplate() {
                                       onClick={(e) => {
                                         e.preventDefault();
                                         handleCopyPublish(template.id);
+                                        toggleExpand(template.id);
                                       }}
                                     >
                                       <ContentCopy fontSize="small" />
@@ -817,6 +837,7 @@ export default function ShiftTemplate() {
                                           onClick={(e) => {
                                             e.preventDefault();
                                             handleArchivePublish(template.id);
+                                            toggleExpand(template.id);
                                           }}
                                         >
                                           <ArchiveOutlined />
@@ -997,7 +1018,19 @@ export default function ShiftTemplate() {
                   gap: '2vh',
                 }}
               >
-                {draftTemplates.length === 0 ? (
+                {loading ? (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      height: '50vh',
+                      width: '100%',
+                    }}
+                  >
+                    <CircularProgress size={60} thickness={5} />
+                  </Box>
+                ) : draftTemplates.length === 0 ? (
                   <Typography variant="h6" fontStyle={'italic'}>
                     {' '}
                     No Draft Templates{' '}
@@ -1073,6 +1106,7 @@ export default function ShiftTemplate() {
                                       onClick={(e) => {
                                         e.preventDefault();
                                         handlePublishDraft(template.id);
+                                        toggleExpand(template.id);
                                       }}
                                     >
                                       <RocketLaunch fontSize="small">
@@ -1448,7 +1482,19 @@ export default function ShiftTemplate() {
                   gap: '2vh',
                 }}
               >
-                {archivedTemplates.length === 0 ? (
+                {loading ? (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      height: '50vh',
+                      width: '100%',
+                    }}
+                  >
+                    <CircularProgress size={60} thickness={5} />
+                  </Box>
+                ) : archivedTemplates.length === 0 ? (
                   <Typography variant="h6" fontStyle={'italic'}>
                     {' '}
                     No Published Templates{' '}
