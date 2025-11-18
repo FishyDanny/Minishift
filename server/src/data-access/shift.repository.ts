@@ -1,6 +1,7 @@
 import { supabase } from '../utils/database';
 import { Shift } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
+import axios from 'axios';
 
 export const getShiftById = async (shiftId: number): Promise<Shift> => {
   const { data, error } = await supabase
@@ -823,6 +824,52 @@ export const updateShift = async (
 
 export const deleteShift = async (shiftId: number) => {
   const { error } = await supabase.from('shifts').delete().eq('id', shiftId);
+
+  if (error) {
+    throw new Error(`Failed to delete shift: ${error.message}`);
+  }
+};
+
+export const shiftDelete = async (id: string, rosterId: string) => {
+  // Clear from roster.
+  const { data: rosterData, error: rosterError } = await supabase
+    .from('rosters')
+    .select('*')
+    .eq('id', rosterId);
+
+  if (rosterError) throw new Error(rosterError.message);
+
+  const newTemplateShifts = rosterData[0].shifts.filter(
+    (tempId: number) => tempId !== Number(id),
+  );
+
+  const { error: tempError } = await supabase
+    .from('rosters')
+    .update({ shifts: newTemplateShifts })
+    .eq('id', rosterId);
+
+  if (tempError) throw new Error(tempError.message);
+
+  const { data: tradeData, error: tradeError } = await supabase
+    .from('trades')
+    .select('id')
+    .eq('posted_shift_id', id);
+
+  await Promise.all(
+    (tradeData ?? []).map(async (tradeId) => {
+      await supabase
+        .from('trades')
+        .update({
+          manager_review_status: 'rejected',
+          owner_review_status: 'rejected',
+        })
+        .eq('id', tradeId.id);
+
+      return;
+    }),
+  );
+
+  const { error } = await supabase.from('shifts').delete().eq('id', id);
 
   if (error) {
     throw new Error(`Failed to delete shift: ${error.message}`);

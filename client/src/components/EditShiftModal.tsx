@@ -24,7 +24,7 @@ interface EditShiftModalProps {
   open: boolean;
   shift: Shift | null;
   onClose: () => void;
-  onSave: (shiftId: string, updatedData: ShiftUpdateData) => void;
+  onSave: (_shiftId: string, _updatedData: ShiftUpdateData) => void;
   employees?: Employee[];
   showEmployeeDropdown?: boolean;
 }

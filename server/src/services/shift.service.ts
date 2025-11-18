@@ -41,6 +41,7 @@ import {
   patchRosterToShifts,
   updateShift,
   deleteShift,
+  shiftDelete,
 } from '../data-access/shift.repository';
 import { ShiftAssignment } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
@@ -179,14 +180,21 @@ export class ShiftService {
 
   /**
    * Get all unassigned shifts for a specific month and company
+   * Adjusted to account for UTC-11 timezone offset
    */
   static async getUnassignedShiftsForMonth(
     company_id: string,
     month: number,
     year: number,
   ) {
-    const startDate = new Date(Date.UTC(year, month - 1, 1));
-    const endDate = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
+    // TEMPORARY FIX! Start from the last day of previous month at 13:00 UTC
+    // This accounts for shifts stored in UTC that are actually on the 1st in local time
+    // (13:00 UTC previous day + 11h offset = 00:00 local time on 1st)
+    const startDate = new Date(Date.UTC(year, month - 1, 0, 13, 0, 0, 0));
+
+    // End at the first day of next month at 12:59:59 UTC
+    // This ensures we capture all shifts that fall within the month when adjusted for local time
+    const endDate = new Date(Date.UTC(year, month, 1, 12, 59, 59, 999));
 
     const startISO = startDate.toISOString();
     const endISO = endDate.toISOString();
@@ -230,6 +238,7 @@ export class ShiftService {
   /**
    * Get existing assigned shifts for scheduling
    * Includes shifts from the current month and adjacent months (for rest period checking)
+   * Adjusted to account for UTC-11 timezone offset
    */
   static async getExistingShiftsForScheduling(
     company_id: string,
@@ -246,8 +255,10 @@ export class ShiftService {
       }
 
       // Filter to relevant date range
-      const startDate = new Date(year, month - 1, 0, 0, 0, 0); // Last day of previous month
-      const endDate = new Date(year, month, 1, 23, 59, 59); // First day of next month (end of day)
+      // TEMPORARY FIX! Start from the last day of previous month at 13:00 UTC to capture early morning shifts
+      const startDate = new Date(Date.UTC(year, month - 1, 0, 13, 0, 0, 0));
+      // End at the first day of next month at 12:59:59 UTC
+      const endDate = new Date(Date.UTC(year, month, 1, 12, 59, 59, 999));
 
       const relevantShifts = allAssignedShifts.filter((shift) => {
         const shiftDate = new Date(shift.time_start);
@@ -276,6 +287,10 @@ export class ShiftService {
     }
 
     await updateShiftTradingStatus(shiftId, true);
+  }
+
+  static async deleteShift(id: string, rosterId: string) {
+    const shift = await shiftDelete(id as string, rosterId as string);
   }
 
   static async cancelPostShift(shiftId: string, userId: string) {

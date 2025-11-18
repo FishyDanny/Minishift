@@ -13,13 +13,6 @@ export interface TemplateRoster {
   shifts: number[];
 }
 
-export interface TemplateShift {
-  id: string;
-  time_start: string;
-  time_end: string;
-  role: string;
-}
-
 export interface DraftTemplate {
   company_id: string;
   name: string;
@@ -34,6 +27,7 @@ export interface DraftRoster {
 }
 
 export interface DraftShift {
+  id: string;
   time_start: string;
   time_end: string;
   role: string;
