@@ -33,7 +33,7 @@ export default function Header() {
     'Shift Trading',
     'Assign Shifts',
     // 'Data',
-    'ShiftTemplates',
+    'Shift Templates',
   ];
   const sideBarAdminOptions = [
     'Dashboard',
