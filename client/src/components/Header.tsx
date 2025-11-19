@@ -114,7 +114,6 @@ export default function Header() {
                   sidebarManagerOptions.map((item, index) => (
                     <Button
                       key={index}
-                      sx={{ p: 2, my: 10 }}
                       onClick={() =>
                         navigate(`/${item.toLowerCase().replace(' ', '-')}`)
                       }
