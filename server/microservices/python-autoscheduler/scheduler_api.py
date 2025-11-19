@@ -40,9 +40,7 @@ class ScheduleRequest(BaseModel):
     availabilities: Dict[str, List[Dict[str, str]]]
     employee_roles: Dict[str, str]  # Map of employee_id -> role
     existing_shifts: List[Dict[str, Any]] = []
-    timezone_offset_hours: int = (
-        11  # Offset to correct Supabase timestamps (11 for Sydney/AEDT)
-    )
+    timezone_offset_hours: int = 11  # Offset to correct Supabase timestamps (11 for Sydney/AEDT)
 
 
 @router.post("/generate-schedule")
@@ -113,7 +111,7 @@ async def generate_schedule(request: ScheduleRequest):
             shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
 
-        # Check if scheduling failed
+        # Should return infeasible if autoscheduler fails
         if result.get("status") == "infeasible":
             raise HTTPException(status_code=400, detail=result.get("message"))
 
