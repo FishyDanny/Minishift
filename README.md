@@ -167,7 +167,6 @@ docker-compose up --build -d
 - **Frontend**: [http://localhost:3000](http://localhost:3000)
 - **Backend API**: [http://localhost:3080](http://localhost:3080)
 - **Scheduler API**: [http://localhost:3081](http://localhost:3081)
-- **Scheduler Health Check**: [http://localhost:3081/health](http://localhost:3081/health)
 
 #### 6. View Logs
 
