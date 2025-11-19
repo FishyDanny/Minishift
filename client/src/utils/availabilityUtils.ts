@@ -177,7 +177,6 @@ export const filterCurrentMonthForList = (
   const month = currentDate.getMonth();
   const year = currentDate.getFullYear();
 
-  // Start and end of month, as local dates
   const monthStart = new Date(year, month, 1);
   const monthEnd = new Date(year, month + 1, 0, 23, 59, 59);
 
@@ -187,4 +186,48 @@ export const filterCurrentMonthForList = (
 
     return start <= monthEnd && end >= monthStart;
   });
+};
+
+export const parseDate = (
+  input: string | Date | undefined,
+  fieldName: string,
+): Date => {
+  if (!input) throw new Error(`${fieldName} is required`);
+
+  const date = input instanceof Date ? input : new Date(input);
+
+  if (isNaN(date.getTime())) throw new Error(`Invalid ${fieldName}`);
+
+  if (date.getFullYear() < 1900 || date.getFullYear() > 2100)
+    throw new Error(`${fieldName} year is out of valid range`);
+
+  return date;
+};
+
+export const validateAvailabilityDates = (availability: {
+  start: string | Date | undefined;
+  end: string | Date | undefined;
+  repeat?: string;
+  repeat_end?: string | Date | undefined;
+}) => {
+  const start = parseDate(availability.start, 'start date');
+  const end = parseDate(availability.end, 'end date');
+
+  if (end.getTime() < start.getTime())
+    throw new Error('End date cannot be before start date');
+
+  if (
+    availability.repeat &&
+    availability.repeat !== 'None' &&
+    availability.repeat_end
+  ) {
+    const repeatEnd = parseDate(availability.repeat_end, 'repeat end date');
+
+    if (repeatEnd.getTime() <= end.getTime())
+      throw new Error(
+        'Repeat end date must be after the availability end date',
+      );
+  }
+
+  return { start, end };
 };
