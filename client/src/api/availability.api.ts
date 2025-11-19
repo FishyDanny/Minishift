@@ -2,6 +2,7 @@ import axios from 'axios';
 import { AvailabilityEntry } from '@shared/types';
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
+import { validateAvailabilityDates } from 'src/utils/availabilityUtils';
 
 export type NewAvailability = Omit<
   AvailabilityEntry,
@@ -13,6 +14,8 @@ export const createAvailability = async (
 ): Promise<AvailabilityEntry> => {
   const user = getUser();
   if (!user) throw new Error('User not found');
+  validateAvailabilityDates(availability);
+
   try {
     const res = await axios.post(
       `${BACKEND_URL}/availabilities`,
@@ -71,33 +74,7 @@ export const updateAvailability = async (
 ): Promise<AvailabilityEntry> => {
   const user = getUser();
   if (!user) throw new Error('User not found');
-
-  const parseDate = (input: string | Date | undefined): Date => {
-    if (!input) throw new Error('Date is required');
-    const date = input instanceof Date ? input : new Date(input);
-    if (isNaN(date.getTime())) throw new Error('Invalid date');
-    if (date.getFullYear() < 1900 || date.getFullYear() > 2100)
-      throw new Error('Year is out of valid range');
-    return date;
-  };
-
-  const start = parseDate(availability.start);
-  const end = parseDate(availability.end);
-
-  if (end.getTime() < start.getTime())
-    throw new Error('End date cannot be before start date');
-
-  if (
-    availability.repeat &&
-    availability.repeat !== 'None' &&
-    availability.repeat_end
-  ) {
-    const repeatEnd = parseDate(availability.repeat_end);
-    if (repeatEnd.getTime() <= end.getTime())
-      throw new Error(
-        'Repeat end date must be after the availability end date',
-      );
-  }
+  validateAvailabilityDates(availability);
 
   try {
     const res = await axios.patch(
