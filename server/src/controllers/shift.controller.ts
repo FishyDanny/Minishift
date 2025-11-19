@@ -76,9 +76,9 @@ export async function createShift(req: AuthRequest, res: Response) {
     const diffMs = end.getTime() - start.getTime();
     const diffHours = diffMs / (1000 * 60 * 60);
 
-    if (diffHours > 10) {
+    if (diffHours > 12) {
       return res.status(400).json({
-        error: 'Shifts cannot exceed 10 hours',
+        error: 'Shifts cannot exceed 12 hours',
       });
     }
 
