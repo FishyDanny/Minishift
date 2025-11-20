@@ -17,7 +17,9 @@ from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Tuple
 
 from ortools.sat.python import cp_model
-from constraints import SchedulingConstraints, LABOUR_LAW_CONFIG, ROLE_HIERARCHY
+
+from constraints import (LABOUR_LAW_CONFIG, ROLE_HIERARCHY,
+                         SchedulingConstraints)
 
 
 class ShiftAutoScheduler:
@@ -26,7 +28,7 @@ class ShiftAutoScheduler:
 
     This class provides optimal shift assignment for employees based on multiple
     constraints including availability, labour laws, role requirements, and rest
-    periods. Finds feasible schedules that maximize the number of assigned 
+    periods. Finds feasible schedules that maximize the number of assigned
     shifts while respecting all business rules.
 
     Attributes:
@@ -220,7 +222,7 @@ class ShiftAutoScheduler:
         constraints = SchedulingConstraints(
             max_daily_mins=self.MAX_DAILY_MINS,
             max_monthly_mins=self.MAX_MONTHLY_MINS,
-            min_rest_mins=self.MIN_REST_MINS
+            min_rest_mins=self.MIN_REST_MINS,
         )
 
         # This applies all the constraints. To those reading this code later,
@@ -236,7 +238,7 @@ class ShiftAutoScheduler:
             existing_shifts=self.existing_shifts,
             employee_ids=employee_ids,
             timezone_offset_func=self._apply_timezone_offset,
-            make_naive_func=self._make_naive
+            make_naive_func=self._make_naive,
         )
 
         return model, assign
