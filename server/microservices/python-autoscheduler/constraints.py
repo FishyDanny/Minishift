@@ -7,8 +7,8 @@ Modify this file to adjust scheduling rules and business logic.
 
 import itertools
 from typing import Dict, List
-from ortools.sat.python import cp_model
 
+from ortools.sat.python import cp_model
 
 # Labour law configuration (hours)
 LABOUR_LAW_CONFIG = {
@@ -48,11 +48,7 @@ class SchedulingConstraints:
         self.min_rest_mins = min_rest_mins
 
     def add_one_worker_per_shift(
-        self,
-        model: cp_model.CpModel,
-        assign: Dict,
-        num_workers: int,
-        num_shifts: int
+        self, model: cp_model.CpModel, assign: Dict, num_workers: int, num_shifts: int
     ) -> None:
         """
         Constraint 1: Each shift can have at most one worker assigned.
@@ -71,7 +67,7 @@ class SchedulingConstraints:
         model: cp_model.CpModel,
         assign: Dict,
         num_workers: int,
-        shifts: List[Dict]
+        shifts: List[Dict],
     ) -> None:
         """
         Constraint 2: Workers cannot exceed daily hour limits (default: 12 hours).
@@ -99,7 +95,7 @@ class SchedulingConstraints:
         assign: Dict,
         num_workers: int,
         num_shifts: int,
-        shifts: List[Dict]
+        shifts: List[Dict],
     ) -> None:
         """
         Constraint 3: Workers cannot exceed monthly hour limits (default: 152 hours).
@@ -124,7 +120,7 @@ class SchedulingConstraints:
         assign: Dict,
         num_workers: int,
         num_shifts: int,
-        shifts: List[Dict]
+        shifts: List[Dict],
     ) -> None:
         """
         Constraint 4: Minimum rest period between shifts on consecutive days (default: 10 hours).
@@ -158,7 +154,7 @@ class SchedulingConstraints:
         assign: Dict,
         num_workers: int,
         num_shifts: int,
-        shifts: List[Dict]
+        shifts: List[Dict],
     ) -> None:
         """
         Constraint 5: No overlapping shifts for the same worker.
@@ -195,7 +191,7 @@ class SchedulingConstraints:
         existing_shifts: List[Dict],
         employee_ids: List[str],
         timezone_offset_func,
-        make_naive_func
+        make_naive_func,
     ) -> None:
         """
         Constraint 6: Rest period and overlap checks with existing shifts from adjacent months.
@@ -270,11 +266,7 @@ class SchedulingConstraints:
                             model.Add(assign[(w, s_idx)] == 0)
 
     def set_objective_maximise_assignments(
-        self,
-        model: cp_model.CpModel,
-        assign: Dict,
-        num_workers: int,
-        num_shifts: int
+        self, model: cp_model.CpModel, assign: Dict, num_workers: int, num_shifts: int
     ) -> None:
         """
         Objective function: Maximise total number of assigned shifts.
@@ -304,7 +296,7 @@ class SchedulingConstraints:
         existing_shifts: List[Dict],
         employee_ids: List[str],
         timezone_offset_func,
-        make_naive_func
+        make_naive_func,
     ) -> None:
         """
         Apply all constraints to the model in sequence.
@@ -328,11 +320,19 @@ class SchedulingConstraints:
         self.add_one_worker_per_shift(model, assign, num_workers, num_shifts)
         self.add_daily_hour_limits(model, assign, num_workers, shifts)
         self.add_monthly_hour_limits(model, assign, num_workers, num_shifts, shifts)
-        self.add_rest_period_between_shifts(model, assign, num_workers, num_shifts, shifts)
+        self.add_rest_period_between_shifts(
+            model, assign, num_workers, num_shifts, shifts
+        )
         self.add_no_overlapping_shifts(model, assign, num_workers, num_shifts, shifts)
         self.add_existing_shift_constraints(
-            model, assign, num_shifts, shifts, existing_shifts,
-            employee_ids, timezone_offset_func, make_naive_func
+            model,
+            assign,
+            num_shifts,
+            shifts,
+            existing_shifts,
+            employee_ids,
+            timezone_offset_func,
+            make_naive_func,
         )
 
         # Set objective function

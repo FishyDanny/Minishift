@@ -40,7 +40,9 @@ class ScheduleRequest(BaseModel):
     availabilities: Dict[str, List[Dict[str, str]]]
     employee_roles: Dict[str, str]  # Map of employee_id -> role
     existing_shifts: List[Dict[str, Any]] = []
-    timezone_offset_hours: int = 11  # Offset to correct Supabase timestamps (11 for Sydney/AEDT)
+    timezone_offset_hours: int = (
+        11  # Offset to correct Supabase timestamps (11 for Sydney/AEDT)
+    )
 
 
 @router.post("/generate-schedule")
