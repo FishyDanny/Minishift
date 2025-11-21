@@ -127,7 +127,7 @@ export async function createShiftNoRoster(req: Request, res: Response) {
     const shifts = await ShiftService.createShiftNoRoster(
       start_time as Date,
       end_time as Date,
-      role as Enumerator,
+      role as Role,
       creatorId as string,
       companyId as string,
     );
