@@ -102,7 +102,7 @@ export class ShiftService {
   static async createShiftNoRoster(
     shiftStart: Date,
     shiftEnd: Date,
-    role: Enumerator,
+    role: Role,
     userId: string,
     companyId: string,
   ) {
@@ -117,7 +117,7 @@ export class ShiftService {
     return await createShiftNoRoster(
       shiftStart as Date,
       shiftEnd as Date,
-      role as Enumerator,
+      role as Role,
       userId as string,
       companyId as string,
       isOvernight as boolean,

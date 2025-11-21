@@ -89,7 +89,7 @@ export const createShift = async (
 export const createShiftNoRoster = async (
   shiftStart: Date,
   shiftEnd: Date,
-  role: Enumerator,
+  role: Role,
   userId: string,
   companyId: string,
   isOvernight: boolean,
