@@ -876,6 +876,7 @@ The bid integration test suite includes 26 comprehensive tests covering all bidd
 ### Sprint 3 ❌
 
 **Note**: Sprint 3 was dedicated to code quality improvements, refactoring, and testing rather than implementing new features. The focus was on:
+
 - Comprehensive testing
 - Code refactoring and removing technical debt
 - Performance optimisation
@@ -884,6 +885,7 @@ The bid integration test suite includes 26 comprehensive tests covering all bidd
 - Production deployment preparation
 
 The following user stories were identified for future development:
+
 - ❌**W18ADATE-28**: As a Manager, I want to view compliance and performance metrics so that I can monitor staffing and employee patterns.
 - ❌**W18ADATE-29**: As a Manager, I want to filter and sort shifts by date, time, department, and role so that I can manage rosters efficiently
 - ❌**W18ADATE-30**: As an Employee/Manager, I want to receive notifications about shift events so that I stay updated without manually checking
