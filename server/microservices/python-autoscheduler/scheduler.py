@@ -18,7 +18,8 @@ from typing import Dict, List, Tuple
 
 from ortools.sat.python import cp_model
 
-from constraints import LABOUR_LAW_CONFIG, ROLE_HIERARCHY, SchedulingConstraints
+from constraints import (LABOUR_LAW_CONFIG, ROLE_HIERARCHY,
+                         SchedulingConstraints)
 
 
 class ShiftAutoScheduler:
