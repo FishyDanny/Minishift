@@ -41,7 +41,6 @@ import {
   patchRosterToShifts,
   updateShift,
   deleteShift,
-  shiftDelete,
 } from '../data-access/shift.repository';
 import { ShiftAssignment } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
@@ -289,8 +288,10 @@ export class ShiftService {
     await updateShiftTradingStatus(shiftId, true);
   }
 
-  static async deleteShift(id: string, rosterId: string) {
-    const shift = await shiftDelete(id as string, rosterId as string);
+  // Delete a shift from a roster (used in assign shift page)
+  // Includes trade cancellation for roster management operations
+  static async deleteShiftFromRoster(id: string, rosterId: string) {
+    await deleteShift(Number(id), { rosterId, cancelTrades: true });
   }
 
   static async cancelPostShift(shiftId: string, userId: string) {
@@ -628,10 +629,12 @@ export class ShiftService {
     return await updateShift(shiftId, updates);
   }
 
+  // Cancel/delete a shift from the calendar
+  // Automatically handles: trade cancellation, roster cleanup (if applicable), and deletion
   static async cancelShift(shiftId: number) {
     // Cancel any related trades first
     await cancelRelatedTrades(shiftId.toString());
-    // Then delete the shift
+    // Then delete the shift (automatically cleans up roster if needed)
     await deleteShift(shiftId);
   }
 }
