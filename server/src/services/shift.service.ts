@@ -193,12 +193,16 @@ export class ShiftService {
       // Timezone ahead of UTC: adjust from previous month
       const hoursOffset = 24 - timezoneOffset;
       startDate = new Date(Date.UTC(year, month - 1, 0, hoursOffset, 0, 0, 0));
-      endDate = new Date(Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999));
+      endDate = new Date(
+        Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999),
+      );
     } else {
       // Timezone behind UTC: adjust from current month
       const hoursOffset = timezoneOffset;
       startDate = new Date(Date.UTC(year, month - 1, 1, hoursOffset, 0, 0, 0));
-      endDate = new Date(Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999));
+      endDate = new Date(
+        Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999),
+      );
     }
 
     const startISO = startDate.toISOString();
@@ -267,13 +271,21 @@ export class ShiftService {
       if (timezoneOffset < 0) {
         // Timezone ahead of UTC: adjust from previous month
         const hoursOffset = 24 - timezoneOffset;
-        startDate = new Date(Date.UTC(year, month - 1, 0, hoursOffset, 0, 0, 0));
-        endDate = new Date(Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999));
+        startDate = new Date(
+          Date.UTC(year, month - 1, 0, hoursOffset, 0, 0, 0),
+        );
+        endDate = new Date(
+          Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999),
+        );
       } else {
         // Timezone behind UTC: adjust from current month
         const hoursOffset = timezoneOffset;
-        startDate = new Date(Date.UTC(year, month - 1, 1, hoursOffset, 0, 0, 0));
-        endDate = new Date(Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999));
+        startDate = new Date(
+          Date.UTC(year, month - 1, 1, hoursOffset, 0, 0, 0),
+        );
+        endDate = new Date(
+          Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999),
+        );
       }
 
       const relevantShifts = allAssignedShifts.filter((shift) => {
