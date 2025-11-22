@@ -30,11 +30,11 @@ export async function autogenerateSchedule(req: Request, res: Response) {
           status: 'no_shifts',
           scheduled_shifts: [],
           unassigned_shifts: [],
-          statistics: {
-            total_shifts_requested: 0,
-            total_shifts_scheduled: 0,
-            unassigned_shifts: 0,
-          },
+          // statistics: {
+          //   total_shifts_requested: 0,
+          //   total_shifts_scheduled: 0,
+          //   unassigned_shifts: 0,
+          // }, Info unnecessary atm
         },
       });
     }
@@ -80,6 +80,7 @@ export async function autogenerateSchedule(req: Request, res: Response) {
         availabilities,
         employee_roles: employeeRoles,
         existing_shifts: existingShifts,
+        timezone: new Date().getTimezoneOffset() / 60,
       },
     );
 
