@@ -113,7 +113,7 @@ async def generate_schedule(request: ScheduleRequest):
             shifts=shifts, availabilities=availabilities, employee_roles=employee_roles
         )
 
-        # Check if scheduling failed
+        # Should return infeasible if autoscheduler fails
         if result.get("status") == "infeasible":
             raise HTTPException(status_code=400, detail=result.get("message"))
 

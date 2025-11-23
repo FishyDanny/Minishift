@@ -4,7 +4,7 @@
 
 ### Problem Statement
 
-Manual shift management in large organizations is:
+Manual shift management in large organisations is:
 
 - **Error-prone**: Spreadsheets lead to scheduling conflicts and compliance violations
 - **Time-consuming**: Managers spend hours on shift assignments and swap requests
@@ -167,7 +167,6 @@ docker-compose up --build -d
 - **Frontend**: [http://localhost:3000](http://localhost:3000)
 - **Backend API**: [http://localhost:3080](http://localhost:3080)
 - **Scheduler API**: [http://localhost:3081](http://localhost:3081)
-- **Scheduler Health Check**: [http://localhost:3081/health](http://localhost:3081/health)
 
 #### 6. View Logs
 
@@ -378,12 +377,12 @@ Shiftopia/
 
 **Scheduler: Python + OR-Tools**
 
-- OR-Tools is Google's premier optimization library
+- OR-Tools is Google's premier optimisation library
 - CP-SAT solver excels at constraint satisfaction problems
 - Python's simplicity ideal for complex algorithmic logic
 - Microservice architecture isolates heavy computation
 
-**Containerization: Docker**
+**Containerisation: Docker**
 
 - Consistent environments across development and production
 - Easy onboarding for team members
@@ -408,7 +407,7 @@ Shiftopia/
 
 #### `rosters`
 
-- Roster definitions for organizing shifts
+- Roster definitions for organising shifts
 - Date-based grouping
 - Creator tracking
 
@@ -419,7 +418,7 @@ Shiftopia/
 
 #### `companies`
 
-- Organization/company data
+- Organisation/company data
 - Multi-tenant separation
 
 #### `trades`
@@ -756,11 +755,11 @@ npm test -- tests/integration/shift.routes.test.ts
 
 The shift integration test suite includes 15 tests covering:
 
-- **POST /shifts/create**: Authorization checks and time range validation
+- **POST /shifts/create**: Authorisation checks and time range validation
 - **PATCH /shifts/assignShift**: Manager-only access and successful assignment
 - **GET /shifts/unassigned**: Returns unassigned shifts for authenticated users
-- **PATCH /shifts/bulk-assign**: Bulk assignment with authorization
-- **GET /shifts/search**: Employee name search with manager authorization
+- **PATCH /shifts/bulk-assign**: Bulk assignment with authorisation
+- **GET /shifts/search**: Employee name search with manager authorisation
 
 #### Bid Service Tests
 
@@ -874,13 +873,24 @@ The bid integration test suite includes 26 comprehensive tests covering all bidd
 - ✅**W18ADATE-34**: As an Admin, I want the actions I input and the employees/shift data to persist so that the information is saved and retrievable even after the application restarts or refreshes.
 - ✅**W18ADATE-54**: As an Employee, I want to be able to set my availabilities in bulk with the ability to repeat daily/weekly/fortnightly/monthly so that I can save time when setting repetitive availabilities.
 
-### Sprint 3
+### Sprint 3 ❌
 
-- **W18ADATE-28**: As a Manager, I want to view compliance and performance metrics so that I can monitor staffing and employee patterns.
-- **W18ADATE-29**: As a Manager, I want to filter and sort shifts by date, time, department, and role so that I can manage rosters efficiently
-- **W18ADATE-30**: As an Employee/Manager, I want to receive notifications about shift events so that I stay updated without manually checking
-- **W18ADATE-31**: As an Admin/Manager, I want to view a full audit trail of shift lifecycle events so that I can track actions
-- **W18ADATE-32**: As a Manager, I want to view and edit timecards so that shift attendance is accurately recorded for payroll processing
+**Note**: Sprint 3 was dedicated to code quality improvements, refactoring, and testing rather than implementing new features. The focus was on:
+
+- Comprehensive testing
+- Code refactoring and removing technical debt
+- Performance optimisation
+- Documentation improvements
+- Bug fixes and stability improvements
+- Production deployment preparation
+
+The following user stories were identified for future development:
+
+- ❌**W18ADATE-28**: As a Manager, I want to view compliance and performance metrics so that I can monitor staffing and employee patterns.
+- ❌**W18ADATE-29**: As a Manager, I want to filter and sort shifts by date, time, department, and role so that I can manage rosters efficiently
+- ❌**W18ADATE-30**: As an Employee/Manager, I want to receive notifications about shift events so that I stay updated without manually checking
+- ❌**W18ADATE-31**: As an Admin/Manager, I want to view a full audit trail of shift lifecycle events so that I can track actions
+- ❌**W18ADATE-32**: As a Manager, I want to view and edit timecards so that shift attendance is accurately recorded for payroll processing
 
 ## 📄 License
 

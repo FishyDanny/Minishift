@@ -92,7 +92,10 @@ const generateRepeats = (
       case RepeatOptions.Weekday:
         currentStart = addDays(currentStart, 1);
         currentEnd = addDays(currentEnd, 1);
-        while (currentStart.getDay() === 0 || currentStart.getDay() === 6) {
+        while (
+          currentStart.getUTCDay() === 0 ||
+          currentStart.getUTCDay() === 6
+        ) {
           currentStart = addDays(currentStart, 1);
           currentEnd = addDays(currentEnd, 1);
         }
@@ -101,7 +104,7 @@ const generateRepeats = (
       case RepeatOptions.Weekend:
         currentStart = addDays(currentStart, 1);
         currentEnd = addDays(currentEnd, 1);
-        while (currentStart.getDay() >= 1 && currentStart.getDay() <= 5) {
+        while (currentStart.getUTCDay() >= 1 && currentStart.getUTCDay() <= 5) {
           currentStart = addDays(currentStart, 1);
           currentEnd = addDays(currentEnd, 1);
         }
@@ -332,10 +335,30 @@ export class AvailabilityService {
       }
     }
 
+    let adjustedStart = new Date(availability.start);
+    let adjustedEnd = new Date(availability.end);
+
+    if (availability.repeat === RepeatOptions.Weekday) {
+      while (
+        adjustedStart.getUTCDay() === 0 ||
+        adjustedStart.getUTCDay() === 6
+      ) {
+        adjustedStart = addDays(adjustedStart, 1);
+        adjustedEnd = addDays(adjustedEnd, 1);
+      }
+    }
+
+    if (availability.repeat === RepeatOptions.Weekend) {
+      while (adjustedStart.getUTCDay() >= 1 && adjustedStart.getUTCDay() <= 5) {
+        adjustedStart = addDays(adjustedStart, 1);
+        adjustedEnd = addDays(adjustedEnd, 1);
+      }
+    }
+
     const parentPayload = {
       employee_id: availability.employee_id,
-      start: availability.start,
-      end: availability.end,
+      start: adjustedStart.toISOString(),
+      end: adjustedEnd.toISOString(),
       repeat: availability.repeat,
       repeat_end: availability.repeat_end || undefined,
       company_id: availability.company_id,
@@ -350,8 +373,8 @@ export class AvailabilityService {
     if (availability.repeat && availability.repeat !== RepeatOptions.None) {
       const occurrences = generateRepeats(
         parent.id,
-        availability.start,
-        availability.end,
+        adjustedStart.toISOString(),
+        adjustedEnd.toISOString(),
         availability.repeat,
         availability.repeat_end,
       );

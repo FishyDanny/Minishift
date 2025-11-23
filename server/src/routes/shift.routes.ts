@@ -23,7 +23,7 @@ import {
   patchRosterToShifts,
   updateShift,
   cancelShift,
-  deleteShift,
+  deleteShiftFromRoster,
 } from '../controllers/shift.controller';
 import { requireAuth } from '../middleware/auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
@@ -66,7 +66,7 @@ router.delete(
   '/delete-shift',
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
-  deleteShift,
+  deleteShiftFromRoster,
 );
 router.post('/owner-respond-offer', requireAuth, ownerRespondToOffer);
 router.post(
