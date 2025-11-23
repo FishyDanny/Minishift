@@ -24,9 +24,23 @@ import {
   Tooltip,
   CircularProgress,
 } from '@mui/material';
-import Skeleton from '@mui/material/Skeleton';
+import {
+  archivePublishedTemplate,
+  deleteRoster,
+  deleteShifts,
+  deleteTemplate,
+  getRoster,
+  getShift,
+  getTemplate,
+  getTemplateFromStatus,
+  patchRoster,
+  patchShift,
+  postRoster,
+  postShift,
+  postTemplate,
+  publishDraft,
+} from '../api/ShiftTemplatesApi';
 
-import axios from 'axios';
 import React, { useEffect, useState } from 'react';
 import { colors } from '../theme/colors';
 import { getUser } from 'src/utils/sessionUtils';
@@ -34,7 +48,6 @@ import {
   DraftTemplate,
   enumStatus,
   Template,
-  TemplateRoster,
   DraftShift,
   DraftRoster,
 } from '../utils/createTemplate';
@@ -126,23 +139,8 @@ export default function ShiftTemplate() {
     e: React.FormEvent<HTMLFormElement>,
   ) => {
     e.preventDefault();
-
-    const tempRoster = {
-      id: 0,
-      name: rosterName,
-      shifts: [],
-    };
-
-    const roster = await axios.post(
-      `${BACKEND_URL}/templates/make-roster`,
-      tempRoster,
-      { headers: { 'x-employee-id': user?.id } },
-    );
-    await axios.patch(
-      `${BACKEND_URL}/templates/patch-roster`,
-      { id: roster.data.data[0].id, templateId: currentTemplateId },
-      { headers: { 'x-employee-id': user?.id } },
-    );
+    const roster = await postRoster(0, rosterName, []);
+    patchRoster(roster.data.data[0].id, currentTemplateId);
     openRoster(false);
     setReload(!reload);
   };
@@ -152,122 +150,67 @@ export default function ShiftTemplate() {
   ) => {
     e.preventDefault();
 
-    const tempShifts = {
-      time_start: shiftStart,
-      time_end: shiftEnd,
-      role: role,
-    };
-
-    const shift = await axios.post(
-      `${BACKEND_URL}/templates/make-shift`,
-      tempShifts,
-      { headers: { 'x-employee-id': user?.id } },
-    );
-    await axios.patch(
-      `${BACKEND_URL}/templates/patch-shift`,
-      { id: shift.data.data[0].id, rosterId: shiftsRoster },
-      { headers: { 'x-employee-id': user?.id } },
-    );
-
+    const shift = await postShift(shiftStart, shiftEnd, role);
+    patchShift(shift.data.data[0].id, shiftsRoster);
     setReload(!reload);
     openShift(false);
   };
 
   const handlePublishDraft = async (id: string) => {
-    await axios.patch(
-      `${BACKEND_URL}/templates/publish-draft`,
-      { id: id, role: enumStatus.Published },
-      { headers: { 'x-employee-id': user?.id } },
-    );
+    publishDraft(id);
     setReload(!reload);
   };
 
   const handleDeleteTemplate = async (id: string) => {
-    const template = await axios.get(`${BACKEND_URL}/templates/get-template`, {
-      params: { id: id },
-      headers: { 'x-employee-id': user?.id },
-    });
+    const template = await getTemplate(id);
 
     await Promise.all(
       template.data.data[0].rosters.map(async (rosterId: string) => {
-        const tempRoster = await axios.get(
-          `${BACKEND_URL}/templates/get-roster`,
-          {
-            params: { id: rosterId, templateId: id },
-            headers: { 'x-employee-id': user?.id },
-          },
-        );
+        const tempRoster = await getRoster(rosterId);
 
         await Promise.all(
           JSON.parse(tempRoster.data.data[0].shifts).map(
             async (shiftId: string) => {
-              await axios.delete(`${BACKEND_URL}/templates/delete-shifts`, {
-                params: { id: shiftId, rosterId },
-                headers: { 'x-employee-id': user?.id },
-              });
+              deleteShifts(shiftId, rosterId);
             },
           ),
         );
 
-        await axios.delete(`${BACKEND_URL}/templates/delete-roster`, {
-          params: { id: rosterId, templateId: id },
-          headers: { 'x-employee-id': user?.id },
-        });
+        await deleteRoster(rosterId, id);
         return;
       }),
     );
 
-    await axios.delete(`${BACKEND_URL}/templates/delete-template`, {
-      params: { id },
-      headers: { 'x-employee-id': user?.id },
-    });
-
+    await deleteTemplate(id);
     setReload(!reload);
   };
 
   const handleRosterDelete = async (id: string, templateId: string) => {
-    const roster = await axios.get(`${BACKEND_URL}/templates/get-roster`, {
-      params: { id },
-      headers: { 'x-employee-id': user?.id },
-    });
+    const roster = await getRoster(id);
     const shifts = JSON.parse(roster.data.data[0].shifts);
 
     shifts.map(async (shiftId: string) => {
-      await axios.delete(`${BACKEND_URL}/templates/delete-shifts`, {
-        params: { id: shiftId, rosterId: id },
-        headers: { 'x-employee-id': user?.id },
-      });
+      deleteShifts(shiftId, id);
     });
 
-    await axios.delete(`${BACKEND_URL}/templates/delete-roster`, {
-      params: { id, templateId },
-      headers: { 'x-employee-id': user?.id },
-    });
+    deleteRoster(id, templateId);
     setReload(!reload);
   };
+
   const handleShiftDelete = async (id: string, rosterId: string) => {
-    await axios.delete(`${BACKEND_URL}/templates/delete-shifts`, {
-      params: { id, rosterId },
-      headers: { 'x-employee-id': user?.id },
-    });
+    deleteShifts(id, rosterId);
     setReload(!reload);
   };
 
   const handleCopyPublish = async (id: string) => {
-    const template = await axios.get(`${BACKEND_URL}/templates/get-template`, {
-      params: { id },
-      headers: { 'x-employee-id': user?.id },
-    });
+    const template = await getTemplate(id);
     const templateData = template.data.data[0];
 
     // GET THE ROSTERS YOU ARE CLONING
     const roster = await Promise.all(
       templateData.rosters.map(async (rosterId: string) => {
         // Now I have a map of every single rosterId - and from this I want to return the rosters. But I would need to return the shifts first.
-        const rosterRes = await axios.get(
-          `${BACKEND_URL}/templates/get-roster`,
-          { params: { id: rosterId }, headers: { 'x-employee-id': user?.id } },
-        );
+        const rosterRes = await getRoster(rosterId);
         const rosterArray = rosterRes.data.data;
 
         return Promise.all(
@@ -282,10 +225,7 @@ export default function ShiftTemplate() {
               const parsedShifts = JSON.parse(roster.shifts || '[]');
               const shifts = await Promise.all(
                 parsedShifts.map(async (id: number) => {
-                  const shiftRes = await axios.get(
-                    `${BACKEND_URL}/templates/get-shift`,
-                    { params: { id }, headers: { 'x-employee-id': user?.id } },
-                  );
+                  const shiftRes = await getShift(id);
                   const shift = shiftRes.data.data[0];
 
                   return {
@@ -314,38 +254,26 @@ export default function ShiftTemplate() {
       flattenedRosters.map(async (rosters) => {
         const shiftIds = await Promise.all(
           rosters.shifts.map(async (tempShifts: DraftShift) => {
-            const shiftTemp = await axios.post(
-              `${BACKEND_URL}/templates/make-shift`,
-              {
-                time_start: tempShifts.time_start,
-                time_end: tempShifts.time_end,
-                role: tempShifts.role,
-              },
-              { headers: { 'x-employee-id': user?.id } },
+            const shiftTemp = await postShift(
+              tempShifts.time_start,
+              tempShifts.time_end,
+              tempShifts.role,
             );
             return shiftTemp.data.data[0].id;
           }),
         );
 
-        const rosterTemp = await axios.post(
-          `${BACKEND_URL}/templates/make-roster`,
-          { name: rosters.name, shifts: shiftIds },
-          { headers: { 'x-employee-id': user?.id } },
-        );
+        const rosterTemp = await postRoster(0, rosters.name, shiftIds);
         return rosterTemp.data.data[0].id;
       }),
     );
 
-    await axios.post(
-      `${BACKEND_URL}/templates/make-template`,
-      {
-        company_id: templateData.company_id,
-        name: templateData.template_name,
-        status: enumStatus.Draft,
-        roster: rosterIds,
-        created_by: templateData.created_by,
-      },
-      { headers: { 'x-employee-id': user?.id } },
+    postTemplate(
+      templateData.company_id,
+      templateData.template_name,
+      enumStatus.Draft,
+      rosterIds,
+      templateData.created_by,
     );
     setReload(!reload);
   };
@@ -367,11 +295,7 @@ export default function ShiftTemplate() {
 
   const handleArchivePublish = async (templateId: string) => {
     try {
-      axios.patch(
-        `${BACKEND_URL}/templates/archive`,
-        { id: templateId, role: enumStatus.Archived },
-        { headers: { 'x-employee-id': user?.id } },
-      );
+      archivePublishedTemplate(templateId, enumStatus.Archived);
       setReload(!reload);
     } catch (err: unknown) {
       const error = err as { response?: { data?: unknown }; message?: string };
@@ -395,48 +319,25 @@ export default function ShiftTemplate() {
         const shiftArray: number[] = [];
 
         for (const shifts of rosters.shifts ?? []) {
-          const tempShift: DraftShift = {
-            id: '0',
-            time_start: shifts.time_start,
-            time_end: shifts.time_end,
-            role: shifts.role,
-          };
-
-          const shift = await axios.post(
-            `${BACKEND_URL}/templates/make-shift`,
-            tempShift,
-            { headers: { 'x-employee-id': user?.id } },
+          const shift = await postShift(
+            shifts.time_start,
+            shifts.time_end,
+            shifts.role,
           );
-
           shiftArray.push(shift.data.data[0].id);
         }
 
-        const tempRoster: TemplateRoster = {
-          id: 0,
-          name: rosters.name,
-          shifts: shiftArray,
-        };
-
-        const roster = await axios.post(
-          `${BACKEND_URL}/templates/make-roster`,
-          tempRoster,
-          { headers: { 'x-employee-id': user?.id } },
-        );
+        const roster = await postRoster(0, rosters.name, shiftArray);
         rosterArray.push(roster.data.data[0].id);
       }
 
-      const tempTemplate: Template = {
-        id: '0',
-        company_id: currentTemplate?.company_id ?? '0',
-        name: currentTemplate?.name ?? 'filler',
-        status: isDraft ? enumStatus.Draft : enumStatus.Published,
-        roster: rosterArray,
-        created_by: user?.id ?? 'filler',
-      };
-
-      await axios.post(`${BACKEND_URL}/templates/make-template`, tempTemplate, {
-        headers: { 'x-employee-id': user?.id },
-      });
+      postTemplate(
+        currentTemplate?.company_id ?? '0',
+        currentTemplate?.name ?? 'filler',
+        isDraft ? enumStatus.Draft : enumStatus.Published,
+        rosterArray,
+        user?.id ?? 'filler',
+      );
       setMsg({
         type: 'success',
         text: isDraft
@@ -459,47 +360,26 @@ export default function ShiftTemplate() {
       const draft_array = [];
       const archive_array = [];
 
-      const published_template = await axios.get(
-        `${BACKEND_URL}/templates/get-from-status`,
-        {
-          params: {
-            companyId: user?.company_id,
-            status: enumStatus.Published,
-            created_by: user?.id,
-          },
-          headers: { 'x-employee-id': user?.id },
-        },
+      const published_template = await getTemplateFromStatus(
+        user?.company_id,
+        enumStatus.Published,
+        user?.id,
       );
-      const draft_templates = await axios.get(
-        `${BACKEND_URL}/templates/get-from-status`,
-        {
-          params: {
-            companyId: user?.company_id,
-            status: enumStatus.Draft,
-            created_by: user?.id,
-          },
-          headers: { 'x-employee-id': user?.id },
-        },
+      const draft_templates = await getTemplateFromStatus(
+        user?.company_id,
+        enumStatus.Draft,
+        user?.id,
       );
-      const archive_templates = await axios.get(
-        `${BACKEND_URL}/templates/get-from-status`,
-        {
-          params: {
-            companyId: user?.company_id,
-            status: enumStatus.Archived,
-            created_by: user?.id,
-          },
-          headers: { 'x-employee-id': user?.id },
-        },
+      const archive_templates = await getTemplateFromStatus(
+        user?.company_id,
+        enumStatus.Archived,
+        user?.id,
       );
 
       for (const temp of published_template.data.data) {
         const rosters = await Promise.all(
           temp.rosters.map(async (id: number) => {
-            const rosterRes = await axios.get(
-              `${BACKEND_URL}/templates/get-roster`,
-              { params: { id } },
-            );
+            const rosterRes = await getRoster(id);
             const rosterArray = rosterRes.data.data;
 
             return Promise.all(
@@ -513,13 +393,7 @@ export default function ShiftTemplate() {
                   const parsedShifts = JSON.parse(roster.shifts || '[]');
                   const shifts: DraftShift[] = await Promise.all(
                     parsedShifts.map(async (id: number) => {
-                      const shiftRes = await axios.get(
-                        `${BACKEND_URL}/templates/get-shift`,
-                        {
-                          params: { id },
-                          headers: { 'x-employee-id': user?.id },
-                        },
-                      );
+                      const shiftRes = await getShift(id);
                       const shift = shiftRes.data.data[0];
 
                       return {
@@ -557,10 +431,7 @@ export default function ShiftTemplate() {
       for (const temp of draft_templates.data.data) {
         const rosters = await Promise.all(
           temp.rosters.map(async (id: number) => {
-            const rosterRes = await axios.get(
-              `${BACKEND_URL}/templates/get-roster`,
-              { params: { id } },
-            );
+            const rosterRes = await getRoster(id);
             const rosterArray = rosterRes.data.data;
 
             return Promise.all(
@@ -574,13 +445,7 @@ export default function ShiftTemplate() {
                   const parsedShifts = JSON.parse(roster.shifts || '[]');
                   const shifts: DraftShift[] = await Promise.all(
                     parsedShifts.map(async (id: number) => {
-                      const shiftRes = await axios.get(
-                        `${BACKEND_URL}/templates/get-shift`,
-                        {
-                          params: { id },
-                          headers: { 'x-employee-id': user?.id },
-                        },
-                      );
+                      const shiftRes = await getShift(id);
                       const shift = shiftRes.data.data[0];
 
                       return {
@@ -618,10 +483,7 @@ export default function ShiftTemplate() {
       for (const temp of archive_templates.data.data) {
         const rosters = await Promise.all(
           temp.rosters.map(async (id: number) => {
-            const rosterRes = await axios.get(
-              `${BACKEND_URL}/templates/get-roster`,
-              { params: { id } },
-            );
+            const rosterRes = await getRoster(id);
             const rosterArray = rosterRes.data.data;
 
             return Promise.all(
@@ -635,13 +497,7 @@ export default function ShiftTemplate() {
                   const parsedShifts = JSON.parse(roster.shifts || '[]');
                   const shifts: DraftShift[] = await Promise.all(
                     parsedShifts.map(async (id: number) => {
-                      const shiftRes = await axios.get(
-                        `${BACKEND_URL}/templates/get-shift`,
-                        {
-                          params: { id },
-                          headers: { 'x-employee-id': user?.id },
-                        },
-                      );
+                      const shiftRes = await getShift(id);
                       const shift = shiftRes.data.data[0];
 
                       return {
