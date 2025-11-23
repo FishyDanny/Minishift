@@ -572,6 +572,7 @@ export class AvailabilityService {
       });
 
     const result = await Promise.all(updates);
+
     return result;
   }
 

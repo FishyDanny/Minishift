@@ -56,6 +56,7 @@ export const filterCurrentMonth = (
  * Returns true if an availability is considered active (i.e. ends after today)
  * @param availability
  * @param referenceDate optional, defaults to current date
+ * @returns boolean if an availabity is active
  */
 export const isActiveAvailability = (
   availability: AvailabilityEntry,
@@ -66,6 +67,16 @@ export const isActiveAvailability = (
   return startOfDay(new Date(availability.end)) > refStart;
 };
 
+/**
+ * Validates an availability request
+ * @param startDate
+ * @param endDate
+ * @param startTime
+ * @param endTime
+ * @param fullDay
+ * @param repeatEnd
+ * @returns error message or null if all valid.
+ */
 export function validateAvailability(
   startDate: Date | null,
   endDate: Date | null,
@@ -101,6 +112,12 @@ interface AvailabilityFormState {
   multiDay: boolean;
 }
 
+/**
+ * Gets the fields of a modal depending on if there is an availability on the selected date
+ * @param date
+ * @param availability
+ * @returns Input fields for the availability modal
+ */
 export const getInitialAvailabilityState = (
   date: Date | null,
   availability?: AvailabilityEntry | null,
@@ -148,6 +165,12 @@ export const getInitialAvailabilityState = (
   };
 };
 
+/**
+ * Checks the full day toggle
+ * @param checked
+ * @param setStartTime
+ * @param setEndTime
+ */
 export const handleFullDayToggle = (
   checked: boolean,
   setStartTime: (_val: string) => void,
@@ -162,6 +185,12 @@ export const handleFullDayToggle = (
   }
 };
 
+/**
+ * Checks the multiday toggle
+ * @param checked
+ * @param startDate
+ * @param setEndDate
+ */
 export const handleMultiDayToggle = (
   checked: boolean,
   startDate: Date | null,
@@ -170,6 +199,12 @@ export const handleMultiDayToggle = (
   if (!checked && startDate) setEndDate(startDate);
 };
 
+/**
+ * Returns an array of availabilities for the current month
+ * @param availabilities
+ * @param currentDate
+ * @returns
+ */
 export const filterCurrentMonthForList = (
   availabilities: AvailabilityEntry[],
   currentDate: Date,
@@ -188,7 +223,13 @@ export const filterCurrentMonthForList = (
   });
 };
 
-export const parseDate = (
+/**
+ * Checks input year is valid
+ * @param input
+ * @param fieldName
+ * @returns Error message or valid date
+ */
+export const checkYear = (
   input: string | Date | undefined,
   fieldName: string,
 ): Date => {
@@ -204,14 +245,19 @@ export const parseDate = (
   return date;
 };
 
+/**
+ * Validates input date field
+ * @param availability
+ * @returns Error message or start/end date
+ */
 export const validateAvailabilityDates = (availability: {
   start: string | Date | undefined;
   end: string | Date | undefined;
   repeat?: string;
   repeat_end?: string | Date | undefined;
 }) => {
-  const start = parseDate(availability.start, 'start date');
-  const end = parseDate(availability.end, 'end date');
+  const start = checkYear(availability.start, 'start date');
+  const end = checkYear(availability.end, 'end date');
 
   if (end.getTime() < start.getTime())
     throw new Error('End date cannot be before start date');
@@ -221,7 +267,7 @@ export const validateAvailabilityDates = (availability: {
     availability.repeat !== 'None' &&
     availability.repeat_end
   ) {
-    const repeatEnd = parseDate(availability.repeat_end, 'repeat end date');
+    const repeatEnd = checkYear(availability.repeat_end, 'repeat end date');
 
     if (repeatEnd.getTime() <= end.getTime())
       throw new Error(
