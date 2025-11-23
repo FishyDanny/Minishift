@@ -92,7 +92,10 @@ const generateRepeats = (
       case RepeatOptions.Weekday:
         currentStart = addDays(currentStart, 1);
         currentEnd = addDays(currentEnd, 1);
-        while (currentStart.getUTCDay() === 0 || currentStart.getUTCDay() === 6) {
+        while (
+          currentStart.getUTCDay() === 0 ||
+          currentStart.getUTCDay() === 6
+        ) {
           currentStart = addDays(currentStart, 1);
           currentEnd = addDays(currentEnd, 1);
         }
@@ -336,7 +339,10 @@ export class AvailabilityService {
     let adjustedEnd = new Date(availability.end);
 
     if (availability.repeat === RepeatOptions.Weekday) {
-      while (adjustedStart.getUTCDay() === 0 || adjustedStart.getUTCDay() === 6) {
+      while (
+        adjustedStart.getUTCDay() === 0 ||
+        adjustedStart.getUTCDay() === 6
+      ) {
         adjustedStart = addDays(adjustedStart, 1);
         adjustedEnd = addDays(adjustedEnd, 1);
       }
