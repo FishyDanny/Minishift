@@ -235,20 +235,7 @@ describe('createAvailability', () => {
         const result =
           await AvailabilityService.createAvailability(availability);
 
-        let expectedCount = getExpectedCount(repeat, startDate, repeatEnd);
-
-        if (
-          repeat === RepeatOptions.Weekday ||
-          repeat === RepeatOptions.Weekend
-        ) {
-          const today = new Date().getUTCDay();
-          if (
-            (repeat === RepeatOptions.Weekend && today >= 1 && today <= 5) ||
-            (repeat === RepeatOptions.Weekday && (today === 0 || today === 6))
-          ) {
-            expectedCount += 1;
-          }
-        }
+        const expectedCount = getExpectedCount(repeat, startDate, repeatEnd);
 
         expect(result).toHaveLength(expectedCount);
         expect(result.every((entry) => entry.employee_id === employee.id)).toBe(
