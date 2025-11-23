@@ -73,7 +73,6 @@ export const updateAvailability = async (
   availability: NewAvailability & { id: string },
 ): Promise<AvailabilityEntry> => {
   const user = getUser();
-  console.log(availability);
   if (!user) throw new Error('User not found');
   validateAvailabilityDates(availability);
   try {
