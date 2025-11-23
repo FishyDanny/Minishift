@@ -15,11 +15,15 @@ export async function autogenerateSchedule(req: Request, res: Response) {
       });
     }
 
+    // Get timezone offset from the client's Date object
+    const timezone = new Date().getTimezoneOffset() / 60;
+
     // Fetch unassigned shifts for the month
     const shifts = await ShiftService.getUnassignedShiftsForMonth(
       company_id,
       month,
       year,
+      timezone,
     );
 
     if (!shifts || shifts.length === 0) {
@@ -30,11 +34,11 @@ export async function autogenerateSchedule(req: Request, res: Response) {
           status: 'no_shifts',
           scheduled_shifts: [],
           unassigned_shifts: [],
-          statistics: {
-            total_shifts_requested: 0,
-            total_shifts_scheduled: 0,
-            unassigned_shifts: 0,
-          },
+          // statistics: {
+          //   total_shifts_requested: 0,
+          //   total_shifts_scheduled: 0,
+          //   unassigned_shifts: 0,
+          // }, Info unnecessary atm
         },
       });
     }
@@ -67,6 +71,7 @@ export async function autogenerateSchedule(req: Request, res: Response) {
       company_id,
       month,
       year,
+      timezone,
     );
 
     // Call the Python scheduler with all required data
@@ -80,6 +85,7 @@ export async function autogenerateSchedule(req: Request, res: Response) {
         availabilities,
         employee_roles: employeeRoles,
         existing_shifts: existingShifts,
+        timezone: timezone,
       },
     );
 
