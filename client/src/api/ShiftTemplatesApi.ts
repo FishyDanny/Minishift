@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
-import { Role } from '@shared/types';
 
 import { enumStatus } from '../utils/createTemplate';
 
