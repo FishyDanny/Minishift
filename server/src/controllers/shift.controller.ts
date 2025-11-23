@@ -61,7 +61,7 @@ export async function createShift(req: AuthRequest, res: Response) {
     const start = new Date(start_time);
     const end = new Date(end_time);
 
-    // 🧠 Validation: start must be before end
+    // Validation: start must be before end
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       return res.status(400).json({ error: 'Invalid date format' });
     }
@@ -103,7 +103,7 @@ export async function createShiftNoRoster(req: Request, res: Response) {
     const start = new Date(start_time);
     const end = new Date(end_time);
 
-    // 🧠 Validation: start must be before end
+    // Validation: start must be before end
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       return res.status(400).json({ error: 'Invalid date format' });
     }
