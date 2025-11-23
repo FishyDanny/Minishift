@@ -605,8 +605,8 @@ export default function RosterScheduler() {
         '-' +
         String(localMidnight.getDate()).padStart(2, '0');
 
-      const startTimestamp = new Date(`${dateString}T${start_time}:00`);
-      const endTimestamp = new Date(`${dateString}T${end_time}:00`);
+      const startTimestamp = `${dateString}T${start_time}:00`;
+      const endTimestamp = `${dateString}T${end_time}:00`;
 
       const users = await axios.get(`${BACKEND_URL}/auth/getAssignableUsers`, {
         params: {

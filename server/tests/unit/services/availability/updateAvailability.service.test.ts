@@ -54,20 +54,20 @@ describe('updateAvailability', () => {
   it('should throw if the update causes an overlap with another availability', async () => {
     const parent = createTestAvailability({
       id: 'parent',
-      start: '2025-11-21T09:00:00.000Z',
-      end: '2025-11-21T11:00:00.000Z',
+      start: '2026-11-21T09:00:00.000Z',
+      end: '2026-11-21T11:00:00.000Z',
     });
 
     const overlapping = createTestAvailability({
       id: 'other',
-      start: '2025-11-21T12:00:00.000Z',
-      end: '2025-11-21T14:00:00.000Z',
+      start: '2026-11-21T12:00:00.000Z',
+      end: '2026-11-21T14:00:00.000Z',
     });
 
     const updated = {
       ...parent,
-      start: '2025-11-21T09:00:00.000Z',
-      end: '2025-11-21T13:00:00.000Z',
+      start: '2026-11-21T09:00:00.000Z',
+      end: '2026-11-21T13:00:00.000Z',
     };
 
     (
@@ -85,24 +85,24 @@ describe('updateAvailability', () => {
   it('updates a repeating availability correctly', async () => {
     const parent = createTestAvailability({
       id: 'parent',
-      start: '2025-11-21T09:00:00.000Z',
-      end: '2025-11-21T10:00:00.000Z',
+      start: '2026-11-21T09:00:00.000Z',
+      end: '2026-11-21T10:00:00.000Z',
       repeat: RepeatOptions.Daily,
-      repeat_end: '2025-11-23T10:00:00.000Z',
+      repeat_end: '2026-11-23T10:00:00.000Z',
     });
 
     const child1 = createTestAvailability({
       id: 'child1',
       parent_id: 'parent',
-      start: '2025-11-22T09:00:00.000Z',
-      end: '2025-11-22T10:00:00.000Z',
+      start: '2026-11-22T09:00:00.000Z',
+      end: '2026-11-22T10:00:00.000Z',
     });
 
     const child2 = createTestAvailability({
       id: 'child2',
       parent_id: 'parent',
-      start: '2025-11-23T09:00:00.000Z',
-      end: '2025-11-23T10:00:00.000Z',
+      start: '2026-11-23T09:00:00.000Z',
+      end: '2026-11-23T10:00:00.000Z',
     });
 
     (
@@ -115,8 +115,8 @@ describe('updateAvailability', () => {
 
     const updatedParent = {
       ...parent,
-      start: '2025-11-21T10:00:00.000Z',
-      end: '2025-11-21T11:00:00.000Z',
+      start: '2026-11-21T10:00:00.000Z',
+      end: '2026-11-21T11:00:00.000Z',
     };
 
     const result = (await AvailabilityService.updateAvailability(
@@ -124,13 +124,13 @@ describe('updateAvailability', () => {
     )) as AvailabilityEntry[];
     expect(result).toHaveLength(3);
     expect(result.find((a) => a.id === 'parent')?.start).toBe(
-      '2025-11-21T10:00:00.000Z',
+      '2026-11-21T10:00:00.000Z',
     );
     expect(result.find((a) => a.id === 'child1')?.start).toBe(
-      '2025-11-22T10:00:00.000Z',
+      '2026-11-22T10:00:00.000Z',
     );
     expect(result.find((a) => a.id === 'child2')?.start).toBe(
-      '2025-11-23T10:00:00.000Z',
+      '2026-11-23T10:00:00.000Z',
     );
   });
 });

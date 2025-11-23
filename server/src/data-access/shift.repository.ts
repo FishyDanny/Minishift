@@ -89,7 +89,7 @@ export const createShift = async (
 export const createShiftNoRoster = async (
   shiftStart: Date,
   shiftEnd: Date,
-  role: Enumerator,
+  role: Role,
   userId: string,
   companyId: string,
   isOvernight: boolean,
@@ -822,54 +822,82 @@ export const updateShift = async (
   return data;
 };
 
-export const deleteShift = async (shiftId: number) => {
-  const { error } = await supabase.from('shifts').delete().eq('id', shiftId);
+// Deletes a shift with automatic cleanup of roster references and trades
+// Can be called with just shiftId (auto-detects roster) or with explicit rosterId
+export const deleteShift = async (
+  shiftId: number,
+  options?: { rosterId?: string; cancelTrades?: boolean },
+) => {
+  const shiftIdNum = Number(shiftId);
 
-  if (error) {
-    throw new Error(`Failed to delete shift: ${error.message}`);
+  // Determine the roster ID - either provided explicitly or fetch it
+  let rosterId = options?.rosterId;
+
+  if (!rosterId) {
+    const { data: shiftData, error: shiftError } = await supabase
+      .from('shifts')
+      .select('roster_id')
+      .eq('id', shiftIdNum)
+      .single();
+
+    if (shiftError) {
+      throw new Error(`Failed to fetch shift: ${shiftError.message}`);
+    }
+
+    rosterId = shiftData?.roster_id;
   }
-};
 
-export const shiftDelete = async (id: string, rosterId: string) => {
-  // Clear from roster.
-  const { data: rosterData, error: rosterError } = await supabase
-    .from('rosters')
-    .select('*')
-    .eq('id', rosterId);
+  // If the shift belongs to a roster, remove it from the roster's shifts array
+  if (rosterId) {
+    const { data: rosterData, error: rosterError } = await supabase
+      .from('rosters')
+      .select('shifts')
+      .eq('id', rosterId)
+      .single();
 
-  if (rosterError) throw new Error(rosterError.message);
+    if (rosterError) {
+      throw new Error(`Failed to fetch roster: ${rosterError.message}`);
+    }
 
-  const newTemplateShifts = rosterData[0].shifts.filter(
-    (tempId: number) => tempId !== Number(id),
-  );
+    // Remove this shift ID from the roster's shifts array
+    const updatedShifts = rosterData.shifts.filter(
+      (id: number) => id !== shiftIdNum,
+    );
 
-  const { error: tempError } = await supabase
-    .from('rosters')
-    .update({ shifts: newTemplateShifts })
-    .eq('id', rosterId);
+    const { error: updateError } = await supabase
+      .from('rosters')
+      .update({ shifts: updatedShifts })
+      .eq('id', rosterId);
 
-  if (tempError) throw new Error(tempError.message);
+    if (updateError) {
+      throw new Error(`Failed to update roster: ${updateError.message}`);
+    }
+  }
 
-  const { data: tradeData, error: tradeError } = await supabase
-    .from('trades')
-    .select('id')
-    .eq('posted_shift_id', id);
+  // Cancel any related trades if requested
+  if (options?.cancelTrades) {
+    const { data: tradeData, error: tradeError } = await supabase
+      .from('trades')
+      .select('id')
+      .eq('posted_shift_id', shiftIdNum);
 
-  await Promise.all(
-    (tradeData ?? []).map(async (tradeId) => {
-      await supabase
-        .from('trades')
-        .update({
-          manager_review_status: 'rejected',
-          owner_review_status: 'rejected',
-        })
-        .eq('id', tradeId.id);
+    if (!tradeError && tradeData) {
+      await Promise.all(
+        tradeData.map(async (trade) => {
+          await supabase
+            .from('trades')
+            .update({
+              manager_review_status: 'rejected',
+              owner_review_status: 'rejected',
+            })
+            .eq('id', trade.id);
+        }),
+      );
+    }
+  }
 
-      return;
-    }),
-  );
-
-  const { error } = await supabase.from('shifts').delete().eq('id', id);
+  // Now delete the shift
+  const { error } = await supabase.from('shifts').delete().eq('id', shiftIdNum);
 
   if (error) {
     throw new Error(`Failed to delete shift: ${error.message}`);
