@@ -51,7 +51,6 @@ import {
   DraftShift,
   DraftRoster,
 } from '../utils/createTemplate';
-import { BACKEND_URL } from 'src/config';
 import {
   ExpandMore,
   ExpandLess,
