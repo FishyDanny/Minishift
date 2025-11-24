@@ -823,6 +823,47 @@ The bid integration test suite includes 26 comprehensive tests covering all bidd
   - Returns bidder IDs for each bidder
   - Returns empty array when no bidders exist
 
+#### Availability Service Tests
+
+```bash
+cd server
+npm test -- tests/unit/services/availability/createAvailability.service.test.ts
+npm test -- tests/unit/services/availability/updateAvailability.service.test.ts
+npm test -- tests/unit/services/availability/deleteAvailability.service.test.ts
+```
+
+The availability service test suite includes comprehensive tests covering:
+
+**Create Availability Tests (9 tests)**:
+- **Single Availability**: Creates a single availability when no repeat is set
+- **Overlap Detection**: Throws error for partial and complete overlaps with existing entries
+- **Multi-day Support**: Creates multi-day availability as a single entry
+- **Repeat Options**: Creates correct number of availabilities for:
+  - Daily repeats
+  - Weekly repeats
+  - Fortnightly repeats
+  - Monthly repeats
+  - Weekday repeats (Monday-Friday)
+  - Weekend repeats (Saturday-Sunday)
+- **Repeat Validation**:
+  - Prevents multi-day availabilities with repeat options
+  - Throws error if repeat overlaps with existing availability
+- **Parent-Child Relationships**: Correctly assigns parent_id to child availabilities
+
+**Update Availability Tests (5 tests)**:
+- **Validation**: Throws error if no ID provided or invalid start/end/repeatEnd dates
+- **Series Management**: Throws error if no availabilities exist in the series
+- **Overlap Prevention**: Prevents updates that cause overlaps with other availabilities
+- **Repeating Availability Updates**: Updates parent availability and propagates time changes to all children in the series
+
+**Delete Availability Tests (5 tests)**:
+- **Validation**: Throws error if no ID provided
+- **Past Availability Protection**: Prevents deletion of availabilities that have already started or are in the past
+- **Single Deletion**: Deletes single availability when not part of repeat series
+- **Parent Deletion with Reassignment**: Deletes parent availability and promotes first child to new parent
+- **Series Deletion**: Deletes entire series (parent and all children) when deleteSeries flag is true
+- **Past Parent Protection**: Prevents series deletion when parent is in the past
+
 ## 🐛 Known Issues & Limitations
 
 ### Current Limitations
