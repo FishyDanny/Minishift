@@ -173,7 +173,8 @@ export async function getAvailabilitySeries(
   const { data, error } = await supabase
     .from('availabilities')
     .select('*')
-    .or(`id.eq.${id},parent_id.eq.${id}`);
+    .or(`id.eq.${id},parent_id.eq.${id}`)
+    .order('created_at', { ascending: true });
 
   if (error) {
     throw new Error(error.message);
