@@ -6,8 +6,17 @@
     "moduleResolution": "node",
     "sourceMap": true,
     "outDir": "dist",
-    "strict": true
+    "strict": true,
+    "types": ["node", "jest"],
+    "lib": ["es2015"]
   },
-  "lib": ["es2015"],
-  "include": ["src/**/*", "../shared/**/*", "src/types/**/*.d.ts"]
+  
+  "include": [
+    "src/**/*",
+    "tests/**/*",
+    "../shared/**/*",
+    "src/types/**/*.d.ts",
+    "jest.config.js",
+    "jest.config.ts"
+  ]
 }
