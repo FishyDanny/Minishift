@@ -24,7 +24,6 @@ import {
   Tooltip,
   CircularProgress,
 } from '@mui/material';
-import Skeleton from '@mui/material/Skeleton';
 
 import axios from 'axios';
 import React, { useEffect, useState } from 'react';
