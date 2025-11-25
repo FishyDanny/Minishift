@@ -329,23 +329,20 @@ export class ShiftService {
     return data;
   }
 
-  static async getPostedShiftsByEmployee(
-    employeeId: string,
-  ): Promise<MyPostedShift[]> {
+ static async getPostedShiftsByEmployee(employeeId: string): Promise<MyPostedShift[]> {
     const data = await getPostedShiftsByEmployee(employeeId);
-    if (!data) return [];
+    if (!data?.length) return [];
 
-    const postedShifts = await Promise.all(
+    return Promise.all(
       data.map(async (shift) => {
-        const offers = await this.getTradeOffersByShift(shift.id);
-        const currShift = await getShiftById(shift.id);
-        const acceptedTrades = await getAcceptedTradesByShift(shift.id);
+        const [offers, currShift, acceptedTrades] = await Promise.all([
+          this.getTradeOffersByShift(shift.id),
+          getShiftById(shift.id),
+          getAcceptedTradesByShift(shift.id),
+        ]);
 
-        const hasAcceptedOffer = acceptedTrades && acceptedTrades.length > 0;
-        const managerApprovedOffer =
-          acceptedTrades && acceptedTrades.length > 0
-            ? acceptedTrades[0].manager_review_status
-            : null;
+        const hasAcceptedOffer = acceptedTrades?.length > 0;
+        const managerStatus = hasAcceptedOffer ? acceptedTrades[0].manager_review_status : null;
 
         return {
           shift_id: shift.id.toString(),
@@ -353,28 +350,18 @@ export class ShiftService {
           offers,
           posted_at: new Date(),
           accepted_offer: hasAcceptedOffer,
-          manager_reviewed_offer: managerApprovedOffer,
+          manager_reviewed_offer: managerStatus,
         } as MyPostedShift;
-      }),
+      })
     );
-
-    return postedShifts;
   }
 
-  static async getAvailableShifts(
-    employeeId: string,
-    companyId: string,
-  ): Promise<Shift[]> {
+  static async getAvailableShifts(employeeId: string, companyId: string): Promise<Shift[]> {
     const data = await getAvailableShiftsForEmployee(employeeId, companyId);
-    if (!data || data.length === 0) return [];
+    if (!data?.length) return [];
 
-    const availableShifts = await Promise.all(
-      data.map(async (shift) => {
-        const fullShift = await getShiftById(shift.id);
-        return fullShift;
-      }),
-    );
-    return availableShifts;
+    const shiftPromises = data.map(shift => getShiftById(shift.id));
+    return Promise.all(shiftPromises);
   }
 
   static async createTradeOffer(
@@ -407,10 +394,10 @@ export class ShiftService {
     );
 
     if (existingTrade) {
-      throw new Error('A trade offer already exists for these shifts');
+      throw new Error('You already have a pending offer for these shifts');
     }
 
-    const data = await insertTradeOffer(
+    return insertTradeOffer(
       posted_shift_id,
       offered_shift_id,
       company_id,
@@ -419,24 +406,20 @@ export class ShiftService {
       notes,
       shift_start_date,
     );
-
-    return data;
   }
 
-  static async getTradeRequestsByCompany(
-    companyId: string,
-  ): Promise<TradeRequest[]> {
+  static async getTradeRequestsByCompany(companyId: string): Promise<TradeRequest[]> {
     const data = await getTradeRequestsByCompany(companyId);
-    if (!data || data.length === 0) return [];
+    if (!data?.length) return [];
 
-    const tradeRequests = await Promise.all(
+    return Promise.all(
       data.map(async (trade) => {
-        const postedShift = await getShiftById(trade.posted_shift_id);
-        const offeredShift = await getShiftById(trade.offered_shift_id);
-        const requesterData = await getEmployeeProfile(
-          trade.offering_employee_id,
-        );
-        const targetData = await getEmployeeProfile(trade.shift_owner_id);
+        const [postedShift, offeredShift, requesterData, targetData] = await Promise.all([
+          getShiftById(trade.posted_shift_id),
+          getShiftById(trade.offered_shift_id),
+          getEmployeeProfile(trade.offering_employee_id),
+          getEmployeeProfile(trade.shift_owner_id),
+        ]);
 
         return {
           id: trade.id.toString(),
@@ -459,25 +442,21 @@ export class ShiftService {
           notes: trade.notes || '',
           created_at: trade.created_at,
         } as TradeRequest;
-      }),
+      })
     );
-
-    return tradeRequests;
   }
 
   static async getTradeOffersByShift(shiftId: string): Promise<TradeOffer[]> {
     const data = await getPendingTradeOffersByShift(shiftId);
-    if (!data || data.length === 0) {
-      return [];
-    }
+    if (!data?.length) return [];
 
-    const tradeOffers = await Promise.all(
+    const offers = await Promise.all(
       data.map(async (trade) => {
         try {
-          const offeredShift = await getShiftById(trade.offered_shift_id);
-          const employeeData = await getEmployeeProfile(
-            trade.offering_employee_id,
-          );
+          const [offeredShift, employeeData] = await Promise.all([
+            getShiftById(trade.offered_shift_id),
+            getEmployeeProfile(trade.offering_employee_id),
+          ]);
 
           return {
             offer_id: trade.id.toString(),
@@ -490,16 +469,16 @@ export class ShiftService {
             rejection_reason: trade.rejection_reason,
           } as TradeOffer;
         } catch (err) {
-          console.error(`Error processing trade offer ${trade.id}:`, err);
+          console.error(`Skipping trade offer ${trade.id}:`, err);
           return null;
         }
-      }),
+      })
     );
 
-    return tradeOffers.filter((offer): offer is TradeOffer => offer !== null);
+    return offers.filter((offer): offer is TradeOffer => offer !== null);
   }
 
-  static async ownerRespondToOffer(
+   static async ownerRespondToOffer(
     tradeOfferId: string,
     userId: string,
     action: 'accepted' | 'rejected',
@@ -520,58 +499,39 @@ export class ShiftService {
   }> {
     const trade = await getTradeOfferWithShiftOwner(tradeOfferId);
 
+    // Basic auth check - is this your shift?
     if (trade.posted_shift?.employee_id !== userId) {
-      throw new Error('You do not have permission to respond to this offer');
+      throw new Error('Not your shift');
     }
 
+    // Can't respond twice
     if (trade.owner_review_status !== 'pending') {
-      throw new Error('This offer has already been responded to');
+      throw new Error('Already responded to this offer');
     }
 
+    // If accepting, cancel any other accepted offers for this shift
     if (action === 'accepted') {
       await cancelPreviousAcceptedTrades(trade.posted_shift_id, tradeOfferId);
     }
 
-    const data = await updateTradeOwnerResponse(tradeOfferId, action);
-    return data;
+    return updateTradeOwnerResponse(tradeOfferId, action);
   }
 
   static async managerRespondToTrade(
     requestId: string,
     managerId: string,
-    action: string,
+    action: 'approve' | 'reject',
     reason?: string,
-  ): Promise<{
-    id?: string;
-    trade_id?: string;
-    status?: string;
-    shifts_swapped?: boolean;
-    posted_shift_id?: number;
-    offered_shift_id?: number;
-    company_id?: string;
-    shift_owner_id?: string;
-    offering_employee_id?: string;
-    owner_review_status?: string;
-    manager_review_status?: string;
-    notes?: string | null;
-    created_at?: string;
-    shift_start_date?: string;
-    reviewed_by?: string | null;
-    rejection_reason?: string | null;
-  }> {
+  ) {
     const trade = await getTradeRequestById(requestId);
 
     if (trade.owner_review_status !== 'accepted') {
-      throw new Error(
-        'This trade has not been accepted by the shift owner yet',
-      );
+      throw new Error('Shift owner hasn\'t accepted this trade yet');
     }
 
-    if (
-      trade.manager_review_status === 'approved' ||
-      trade.manager_review_status === 'rejected'
-    ) {
-      throw new Error('This trade request has already been reviewed');
+    const alreadyReviewed = ['approved', 'rejected'].includes(trade.manager_review_status);
+    if (alreadyReviewed) {
+      throw new Error('Trade already reviewed');
     }
 
     if (action === 'approve') {
@@ -588,20 +548,20 @@ export class ShiftService {
         status: 'approved',
         shifts_swapped: true,
       };
-    } else if (action === 'reject') {
-      const data = await rejectTradeRequest(requestId, managerId, reason);
-      return data;
-    } else {
-      throw new Error('Invalid action. Must be "approve" or "reject"');
     }
+
+    if (!reason) {
+      throw new Error('Need a reason for rejection');
+    }
+
+    return rejectTradeRequest(requestId, managerId, reason);
   }
 
-  static async getMyOutgoingTrades(
-    employeeId: string,
-  ): Promise<TradeRequest[]> {
+   static async getMyOutgoingTrades(employeeId: string): Promise<TradeRequest[]> {
     const data = await getOutgoingTradesByEmployee(employeeId);
-    if (!data || data.length === 0) return [];
-    const outgoingTrades: TradeRequest[] = data.map((trade) => ({
+    if (!data?.length) return [];
+
+    return data.map((trade) => ({
       id: trade.id.toString(),
       posted_shift_id: trade.posted_shift_id.toString(),
       offered_shift_id: trade.offered_shift_id.toString(),
@@ -623,10 +583,7 @@ export class ShiftService {
       created_at: trade.created_at,
       rejection_reason: trade.rejection_reason || '',
     }));
-
-    return outgoingTrades;
   }
-
   static async cancelTradeOffer(tradeRequestId: string, userId: string) {
     const tradeRequest = await getTradeRequestById(tradeRequestId);
 
@@ -635,13 +592,10 @@ export class ShiftService {
     }
 
     if (tradeRequest.offering_employee_id !== userId) {
-      throw new Error(
-        'Unauthorized: You can only cancel your own trade offers',
-      );
+      throw new Error('Not your trade to cancel');
     }
 
-    const data = await cancelTradeOffer(tradeRequestId, userId);
-    return data;
+    return cancelTradeOffer(tradeRequestId, userId);
   }
 
   static async updateShift(

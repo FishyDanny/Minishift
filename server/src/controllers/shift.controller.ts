@@ -401,34 +401,39 @@ export async function getAvailableShifts(req: AuthRequest, res: Response) {
 export async function createTradeOffer(req: AuthRequest, res: Response) {
   try {
     const { postedShiftId, offeredShiftId, notes } = req.body;
+    
     const postedShift: Shift = await ShiftService.getShiftById(postedShiftId);
     if (!postedShift) {
-      return res
-        .status(404)
-        .json({ success: false, message: 'Posted shift not found.' });
+      return res.status(404).json({ 
+        success: false, 
+        message: 'Posted shift not found.' 
+      });
     }
+    
     const offeredShift: Shift = await ShiftService.getShiftById(offeredShiftId);
     if (!offeredShift) {
-      return res
-        .status(404)
-        .json({ success: false, message: 'Offered shift not found.' });
+      return res.status(404).json({ 
+        success: false, 
+        message: 'Offered shift not found.' 
+      });
     }
-    // Check compliance for the owner of the posted shift
-    // They would lose postedShift and gain offeredShift
+
     const ownerShifts = await ShiftService.getShiftsByEmployee(
       postedShift.employee_id,
     );
     const ownerShiftsAfterTrade = ownerShifts.filter(
       (shift) => shift.id !== postedShiftId,
     );
+    
     const complianceOwner = ComplianceService.checkShiftCompliance(
       ownerShiftsAfterTrade,
       offeredShift,
     );
+    
     if (!complianceOwner.compliant) {
       return res.status(400).json({
         success: false,
-        message: 'Trade offer is non-compliant for owner of posted shift',
+        message: 'This trade would put the shift owner out of compliance',
         warnings: complianceOwner.warnings,
       });
     }
@@ -439,27 +444,28 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
     const offererShiftsAfterTrade = offererShifts.filter(
       (shift) => shift.id !== offeredShiftId,
     );
+    
     const complianceOfferer = ComplianceService.checkShiftCompliance(
       offererShiftsAfterTrade,
       postedShift,
     );
+    
     if (!complianceOfferer.compliant) {
       return res.status(400).json({
         success: false,
-        message: 'Trade offer is non-compliant with your shifts',
+        message: 'This trade would put you out of compliance',
         warnings: complianceOfferer.warnings,
       });
     }
+
     const now = new Date();
     const postedShiftEnd = new Date(postedShift.time_end);
     const offeredShiftEnd = new Date(offeredShift.time_end);
 
     const postedShiftDiff = Math.abs(now.getTime() - postedShiftEnd.getTime());
-    const offeredShiftDiff = Math.abs(
-      now.getTime() - offeredShiftEnd.getTime(),
-    );
-    const closerShift =
-      postedShiftDiff < offeredShiftDiff ? postedShiftEnd : offeredShiftEnd;
+    const offeredShiftDiff = Math.abs(now.getTime() - offeredShiftEnd.getTime());
+    const closerShift = postedShiftDiff < offeredShiftDiff ? postedShiftEnd : offeredShiftEnd;
+
     const tradeRequest = await ShiftService.createTradeOffer(
       postedShiftId,
       offeredShiftId,
@@ -469,35 +475,29 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
       notes,
       closerShift,
     );
+
     return res.status(200).json({
       success: true,
-      message: `Trade offer submitted successfully for posted shift ${postedShiftId}.`,
+      message: `Trade offer submitted for shift ${postedShiftId}`,
       data: tradeRequest,
     });
   } catch (error) {
     console.error('Error submitting trade offer:', error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       error: (error as Error).message,
     });
   }
 }
 
-export async function getTradeRequestsByCompany(
-  req: AuthRequest,
-  res: Response,
-) {
+export async function getTradeRequestsByCompany(req: AuthRequest, res: Response) {
   try {
     const company_id = req.user?.company_id;
-
     if (!company_id) {
-      return res
-        .status(401)
-        .json({ error: 'Unauthorized: Company ID not found' });
+      return res.status(401).json({ error: 'No company ID found' });
     }
 
-    const trade_requests =
-      await ShiftService.getTradeRequestsByCompany(company_id);
+    const trade_requests = await ShiftService.getTradeRequestsByCompany(company_id);
 
     res.status(200).json({
       success: true,
@@ -505,7 +505,7 @@ export async function getTradeRequestsByCompany(
       count: trade_requests.length,
     });
   } catch (error) {
-    console.error('Error searching trade requests:', error);
+    console.error('Error fetching trade requests:', error);
     res.status(500).json({
       success: false,
       error: (error as Error).message,
@@ -520,14 +520,14 @@ export async function cancelPostShift(req: AuthRequest, res: Response) {
     if (!shiftId || !req.user?.id) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: shiftId and userId are required',
+        error: 'Missing shift ID or user ID',
       });
     }
 
     if (isNaN(shiftId)) {
       return res.status(400).json({
         success: false,
-        error: 'Invalid shift ID format',
+        error: 'Invalid shift ID',
       });
     }
 
@@ -535,15 +535,14 @@ export async function cancelPostShift(req: AuthRequest, res: Response) {
 
     res.status(200).json({
       success: true,
-      message: 'Shift trade post cancelled successfully',
+      message: 'Shift post cancelled',
       data: result,
     });
   } catch (error) {
-    console.error('Error cancelling shift trade post:', error);
-
+    console.error('Error cancelling shift post:', error);
     res.status(500).json({
       success: false,
-      error: (error as Error).message || 'Failed to cancel shift trade post',
+      error: (error as Error).message,
     });
   }
 }
@@ -555,15 +554,14 @@ export async function ownerRespondToOffer(req: AuthRequest, res: Response) {
     if (!tradeRequestId || !action || !req.user?.id) {
       return res.status(400).json({
         success: false,
-        error:
-          'Missing required fields: offerId, action, and userId are required',
+        error: 'Missing trade request ID, action, or user ID',
       });
     }
 
-    if (!['accepted', 'rejected'].includes(action)) {
+    if (action !== 'accepted' && action !== 'rejected') {
       return res.status(400).json({
         success: false,
-        error: "Invalid action. Must be 'accepted' or 'rejected'",
+        error: "Action must be 'accepted' or 'rejected'",
       });
     }
 
@@ -573,20 +571,20 @@ export async function ownerRespondToOffer(req: AuthRequest, res: Response) {
       action,
     );
 
+    const message = action === 'accepted' 
+      ? 'Trade offer accepted - waiting on manager approval'
+      : 'Trade offer rejected';
+
     res.status(200).json({
       success: true,
-      message:
-        action === 'accepted'
-          ? 'Trade offer accepted successfully. Awaiting manager approval.'
-          : 'Trade offer rejected successfully',
+      message,
       data: result,
     });
   } catch (error) {
     console.error('Error responding to trade offer:', error);
-
     res.status(500).json({
       success: false,
-      error: (error as Error).message || 'Failed to respond to trade offer',
+      error: (error as Error).message,
     });
   }
 }
@@ -598,22 +596,21 @@ export async function managerRespondToTrade(req: AuthRequest, res: Response) {
     if (!tradeRequestId || !action || !req.user?.id) {
       return res.status(400).json({
         success: false,
-        error:
-          'Missing required fields: requestId, action, and managerId are required',
+        error: 'Missing required info',
       });
     }
 
-    if (!['approve', 'reject'].includes(action)) {
+    if (action !== 'approve' && action !== 'reject') {
       return res.status(400).json({
         success: false,
-        error: "Invalid action. Must be 'approve' or 'reject'",
+        error: "Action must be 'approve' or 'reject'",
       });
     }
 
     if (action === 'reject' && !reason) {
       return res.status(400).json({
         success: false,
-        error: 'Reason is required for rejections',
+        error: 'Please provide a reason for rejection',
       });
     }
 
@@ -624,30 +621,31 @@ export async function managerRespondToTrade(req: AuthRequest, res: Response) {
       reason,
     );
 
+    const message = action === 'approve'
+      ? 'Trade approved - shifts have been swapped'
+      : 'Trade rejected';
+
     res.status(200).json({
       success: true,
-      message:
-        action === 'approve'
-          ? 'Trade request approved successfully. Shifts have been swapped.'
-          : 'Trade request rejected successfully',
+      message,
       data: result,
     });
   } catch (error) {
     console.error('Error processing trade request:', error);
-
     res.status(500).json({
       success: false,
-      error: (error as Error).message || 'Failed to process trade request',
+      error: (error as Error).message,
     });
   }
 }
+
 export async function getMyOutgoingTrades(req: AuthRequest, res: Response) {
   try {
     const employeeId = req.user?.id;
     if (!employeeId) {
       return res.status(401).json({
         success: false,
-        error: 'User not authenticated',
+        error: 'Not authenticated',
       });
     }
 
@@ -661,7 +659,7 @@ export async function getMyOutgoingTrades(req: AuthRequest, res: Response) {
     console.error('Error fetching outgoing trades:', error);
     res.status(500).json({
       success: false,
-      error: (error as Error).message || 'Failed to fetch outgoing trades',
+      error: (error as Error).message,
     });
   }
 }
@@ -673,15 +671,14 @@ export async function cancelTradeOffer(req: AuthRequest, res: Response) {
     if (!tradeRequestId || !req.user?.id) {
       return res.status(400).json({
         success: false,
-        error:
-          'Missing required fields: tradeRequestId and userId are required',
+        error: 'Missing trade request ID or user ID',
       });
     }
 
     if (isNaN(tradeRequestId)) {
       return res.status(400).json({
         success: false,
-        error: 'Invalid trade request ID format',
+        error: 'Invalid trade request ID',
       });
     }
 
@@ -692,15 +689,14 @@ export async function cancelTradeOffer(req: AuthRequest, res: Response) {
 
     res.status(200).json({
       success: true,
-      message: 'Trade offer cancelled successfully',
+      message: 'Trade offer cancelled',
       data: result,
     });
   } catch (error) {
     console.error('Error cancelling trade offer:', error);
-
     res.status(500).json({
       success: false,
-      error: (error as Error).message || 'Failed to cancel trade offer',
+      error: (error as Error).message,
     });
   }
 }
