@@ -446,7 +446,7 @@ export default function RosterScheduler() {
     id: number | null,
     rosterId: number | null,
   ) => {
-    await axios.delete(`${BACKEND_URL}/shifts/delete-shift`, {
+    await axios.delete(`${BACKEND_URL}/shifts/delete`, {
       params: { shiftId: id, rosterId },
       headers: { 'x-employee-id': user?.id },
     });
