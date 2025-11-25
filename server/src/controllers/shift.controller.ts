@@ -401,20 +401,20 @@ export async function getAvailableShifts(req: AuthRequest, res: Response) {
 export async function createTradeOffer(req: AuthRequest, res: Response) {
   try {
     const { postedShiftId, offeredShiftId, notes } = req.body;
-    
+
     const postedShift: Shift = await ShiftService.getShiftById(postedShiftId);
     if (!postedShift) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Posted shift not found.' 
+      return res.status(404).json({
+        success: false,
+        message: 'Posted shift not found.',
       });
     }
-    
+
     const offeredShift: Shift = await ShiftService.getShiftById(offeredShiftId);
     if (!offeredShift) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Offered shift not found.' 
+      return res.status(404).json({
+        success: false,
+        message: 'Offered shift not found.',
       });
     }
 
@@ -424,12 +424,12 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
     const ownerShiftsAfterTrade = ownerShifts.filter(
       (shift) => shift.id !== postedShiftId,
     );
-    
+
     const complianceOwner = ComplianceService.checkShiftCompliance(
       ownerShiftsAfterTrade,
       offeredShift,
     );
-    
+
     if (!complianceOwner.compliant) {
       return res.status(400).json({
         success: false,
@@ -444,12 +444,12 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
     const offererShiftsAfterTrade = offererShifts.filter(
       (shift) => shift.id !== offeredShiftId,
     );
-    
+
     const complianceOfferer = ComplianceService.checkShiftCompliance(
       offererShiftsAfterTrade,
       postedShift,
     );
-    
+
     if (!complianceOfferer.compliant) {
       return res.status(400).json({
         success: false,
@@ -463,8 +463,11 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
     const offeredShiftEnd = new Date(offeredShift.time_end);
 
     const postedShiftDiff = Math.abs(now.getTime() - postedShiftEnd.getTime());
-    const offeredShiftDiff = Math.abs(now.getTime() - offeredShiftEnd.getTime());
-    const closerShift = postedShiftDiff < offeredShiftDiff ? postedShiftEnd : offeredShiftEnd;
+    const offeredShiftDiff = Math.abs(
+      now.getTime() - offeredShiftEnd.getTime(),
+    );
+    const closerShift =
+      postedShiftDiff < offeredShiftDiff ? postedShiftEnd : offeredShiftEnd;
 
     const tradeRequest = await ShiftService.createTradeOffer(
       postedShiftId,
@@ -490,14 +493,18 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
   }
 }
 
-export async function getTradeRequestsByCompany(req: AuthRequest, res: Response) {
+export async function getTradeRequestsByCompany(
+  req: AuthRequest,
+  res: Response,
+) {
   try {
     const company_id = req.user?.company_id;
     if (!company_id) {
       return res.status(401).json({ error: 'No company ID found' });
     }
 
-    const trade_requests = await ShiftService.getTradeRequestsByCompany(company_id);
+    const trade_requests =
+      await ShiftService.getTradeRequestsByCompany(company_id);
 
     res.status(200).json({
       success: true,
@@ -571,9 +578,10 @@ export async function ownerRespondToOffer(req: AuthRequest, res: Response) {
       action,
     );
 
-    const message = action === 'accepted' 
-      ? 'Trade offer accepted - waiting on manager approval'
-      : 'Trade offer rejected';
+    const message =
+      action === 'accepted'
+        ? 'Trade offer accepted - waiting on manager approval'
+        : 'Trade offer rejected';
 
     res.status(200).json({
       success: true,
@@ -621,9 +629,10 @@ export async function managerRespondToTrade(req: AuthRequest, res: Response) {
       reason,
     );
 
-    const message = action === 'approve'
-      ? 'Trade approved - shifts have been swapped'
-      : 'Trade rejected';
+    const message =
+      action === 'approve'
+        ? 'Trade approved - shifts have been swapped'
+        : 'Trade rejected';
 
     res.status(200).json({
       success: true,

@@ -329,7 +329,9 @@ export class ShiftService {
     return data;
   }
 
- static async getPostedShiftsByEmployee(employeeId: string): Promise<MyPostedShift[]> {
+  static async getPostedShiftsByEmployee(
+    employeeId: string,
+  ): Promise<MyPostedShift[]> {
     const data = await getPostedShiftsByEmployee(employeeId);
     if (!data?.length) return [];
 
@@ -342,7 +344,9 @@ export class ShiftService {
         ]);
 
         const hasAcceptedOffer = acceptedTrades?.length > 0;
-        const managerStatus = hasAcceptedOffer ? acceptedTrades[0].manager_review_status : null;
+        const managerStatus = hasAcceptedOffer
+          ? acceptedTrades[0].manager_review_status
+          : null;
 
         return {
           shift_id: shift.id.toString(),
@@ -352,15 +356,18 @@ export class ShiftService {
           accepted_offer: hasAcceptedOffer,
           manager_reviewed_offer: managerStatus,
         } as MyPostedShift;
-      })
+      }),
     );
   }
 
-  static async getAvailableShifts(employeeId: string, companyId: string): Promise<Shift[]> {
+  static async getAvailableShifts(
+    employeeId: string,
+    companyId: string,
+  ): Promise<Shift[]> {
     const data = await getAvailableShiftsForEmployee(employeeId, companyId);
     if (!data?.length) return [];
 
-    const shiftPromises = data.map(shift => getShiftById(shift.id));
+    const shiftPromises = data.map((shift) => getShiftById(shift.id));
     return Promise.all(shiftPromises);
   }
 
@@ -408,18 +415,21 @@ export class ShiftService {
     );
   }
 
-  static async getTradeRequestsByCompany(companyId: string): Promise<TradeRequest[]> {
+  static async getTradeRequestsByCompany(
+    companyId: string,
+  ): Promise<TradeRequest[]> {
     const data = await getTradeRequestsByCompany(companyId);
     if (!data?.length) return [];
 
     return Promise.all(
       data.map(async (trade) => {
-        const [postedShift, offeredShift, requesterData, targetData] = await Promise.all([
-          getShiftById(trade.posted_shift_id),
-          getShiftById(trade.offered_shift_id),
-          getEmployeeProfile(trade.offering_employee_id),
-          getEmployeeProfile(trade.shift_owner_id),
-        ]);
+        const [postedShift, offeredShift, requesterData, targetData] =
+          await Promise.all([
+            getShiftById(trade.posted_shift_id),
+            getShiftById(trade.offered_shift_id),
+            getEmployeeProfile(trade.offering_employee_id),
+            getEmployeeProfile(trade.shift_owner_id),
+          ]);
 
         return {
           id: trade.id.toString(),
@@ -442,7 +452,7 @@ export class ShiftService {
           notes: trade.notes || '',
           created_at: trade.created_at,
         } as TradeRequest;
-      })
+      }),
     );
   }
 
@@ -472,13 +482,13 @@ export class ShiftService {
           console.error(`Skipping trade offer ${trade.id}:`, err);
           return null;
         }
-      })
+      }),
     );
 
     return offers.filter((offer): offer is TradeOffer => offer !== null);
   }
 
-   static async ownerRespondToOffer(
+  static async ownerRespondToOffer(
     tradeOfferId: string,
     userId: string,
     action: 'accepted' | 'rejected',
@@ -523,10 +533,12 @@ export class ShiftService {
     const trade = await getTradeRequestById(requestId);
 
     if (trade.owner_review_status !== 'accepted') {
-      throw new Error('Shift owner hasn\'t accepted this trade yet');
+      throw new Error("Shift owner hasn't accepted this trade yet");
     }
 
-    const alreadyReviewed = ['approved', 'rejected'].includes(trade.manager_review_status);
+    const alreadyReviewed = ['approved', 'rejected'].includes(
+      trade.manager_review_status,
+    );
     if (alreadyReviewed) {
       throw new Error('Trade already reviewed');
     }
@@ -554,7 +566,9 @@ export class ShiftService {
     return rejectTradeRequest(requestId, managerId, reason);
   }
 
-   static async getMyOutgoingTrades(employeeId: string): Promise<TradeRequest[]> {
+  static async getMyOutgoingTrades(
+    employeeId: string,
+  ): Promise<TradeRequest[]> {
     const data = await getOutgoingTradesByEmployee(employeeId);
     if (!data?.length) return [];
 
