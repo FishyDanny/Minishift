@@ -781,27 +781,18 @@ export async function updateShift(req: AuthRequest, res: Response) {
   }
 }
 
-// Delete a shift from a roster (used in assign shift page)
-export async function deleteShiftFromRoster(req: AuthRequest, res: Response) {
+/**
+ * Delete a shift with automatic cleanup
+ * Supports two usage patterns:
+ * 1. DELETE with query params (from assign shift page): ?shiftId=123&rosterId=456
+ * 2. DELETE with body (from calendar view): { shiftId: 123 }
+ * Automatically handles: trade cancellation, roster cleanup, and deletion
+ */
+export async function deleteShift(req: AuthRequest, res: Response) {
   try {
-    const { shiftId, rosterId } = req.query;
-    await ShiftService.deleteShiftFromRoster(
-      shiftId as string,
-      rosterId as string,
-    );
-    res.status(200).json({ success: true });
-  } catch (error) {
-    console.error('Error deleting shift from roster:', error);
-    res.status(500).json({
-      success: false,
-      error: (error as Error).message || 'Failed to delete shift from roster',
-    });
-  }
-}
-
-export async function cancelShift(req: AuthRequest, res: Response) {
-  try {
-    const { shiftId } = req.body;
+    // Support both query params (from assign shift page) and body (from calendar)
+    const shiftId = req.query.shiftId || req.body.shiftId;
+    const rosterId = req.query.rosterId;
 
     if (!shiftId) {
       return res.status(400).json({
@@ -810,17 +801,20 @@ export async function cancelShift(req: AuthRequest, res: Response) {
       });
     }
 
-    await ShiftService.cancelShift(parseInt(shiftId));
+    await ShiftService.deleteShift(
+      shiftId as string,
+      rosterId as string | undefined,
+    );
 
     res.status(200).json({
       success: true,
-      message: 'Shift cancelled successfully',
+      message: 'Shift deleted successfully',
     });
   } catch (error) {
-    console.error('Error cancelling shift:', error);
+    console.error('Error deleting shift:', error);
     res.status(500).json({
       success: false,
-      error: (error as Error).message || 'Failed to cancel shift',
+      error: (error as Error).message || 'Failed to delete shift',
     });
   }
 }
