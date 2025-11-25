@@ -42,7 +42,7 @@ export const mockData: {
   availability: new Map<string, AvailabilityEntry>(),
   shift_bids: new Map<string, ShiftBid>(),
   shift_bid_counts: new Map<string, ShiftBidCount>(),
-  trades: new Map<string, Trade>(), 
+  trades: new Map<string, Trade>(),
 };
 
 // Seed initial test data
@@ -160,7 +160,7 @@ class MockQueryBuilder<K extends keyof MockTables> {
   or(conditions: string): this {
     // Parse conditions like "posted_shift_id.eq.1,offered_shift_id.eq.1"
     const parts = conditions.split(',');
-    parts.forEach(part => {
+    parts.forEach((part) => {
       const [fieldOp, value] = part.split(/\.eq\.|\.neq\./);
       const operator = part.includes('.eq.') ? 'eq' : 'neq';
       this.orFilters.push({ field: fieldOp, operator, value });
@@ -209,14 +209,18 @@ class MockQueryBuilder<K extends keyof MockTables> {
           case 'eq':
             // Special handling for ID fields - compare as strings and numbers
             if (filter.field === 'id' || String(filter.field).includes('_id')) {
-              return String(value) === String(filter.value) || 
-                     Number(value) === Number(filter.value);
+              return (
+                String(value) === String(filter.value) ||
+                Number(value) === Number(filter.value)
+              );
             }
             return value === filter.value;
           case 'neq':
             if (filter.field === 'id' || String(filter.field).includes('_id')) {
-              return String(value) !== String(filter.value) && 
-                     Number(value) !== Number(filter.value);
+              return (
+                String(value) !== String(filter.value) &&
+                Number(value) !== Number(filter.value)
+              );
             }
             return value !== filter.value;
           case 'gte':
@@ -251,7 +255,8 @@ class MockQueryBuilder<K extends keyof MockTables> {
           case 'in':
             if (filter.field === 'id' || String(filter.field).includes('_id')) {
               return (filter.values ?? []).some(
-                (v) => String(v) === String(value) || Number(v) === Number(value),
+                (v) =>
+                  String(v) === String(value) || Number(v) === Number(value),
               );
             }
             return (filter.values ?? []).includes(value);
@@ -278,12 +283,14 @@ class MockQueryBuilder<K extends keyof MockTables> {
     // Apply OR filters if present
     if (this.orFilters.length > 0) {
       results = results.filter((item) => {
-        return this.orFilters.some(filter => {
+        return this.orFilters.some((filter) => {
           const value = (item as any)[filter.field];
           switch (filter.operator) {
             case 'eq':
-              return String(value) === String(filter.value) || 
-                     Number(value) === Number(filter.value);
+              return (
+                String(value) === String(filter.value) ||
+                Number(value) === Number(filter.value)
+              );
             case 'neq':
               return String(value) !== String(filter.value);
             default:
@@ -348,7 +355,8 @@ class MockInsertBuilder<K extends keyof MockTables> {
     const newItem = {
       ...this.insertData,
       ...((this.insertData as any).id ? {} : { id }),
-      created_at: (this.insertData as any).created_at || new Date().toISOString(),
+      created_at:
+        (this.insertData as any).created_at || new Date().toISOString(),
     } as MockTables[K];
     tableData.set(String(id), newItem);
     return { data: newItem, error: null };
@@ -371,8 +379,16 @@ class MockInsertBuilder<K extends keyof MockTables> {
 class MockUpdateBuilder<K extends keyof MockTables> {
   private table: K;
   private updateData: Partial<MockTables[K]>;
-  private filters: { field: keyof MockTables[K] | string; operator: string; value: unknown }[] = [];
-  private orFilters: { field: keyof MockTables[K] | string; operator: string; value?: unknown }[] = [];
+  private filters: {
+    field: keyof MockTables[K] | string;
+    operator: string;
+    value: unknown;
+  }[] = [];
+  private orFilters: {
+    field: keyof MockTables[K] | string;
+    operator: string;
+    value?: unknown;
+  }[] = [];
   private shouldSelect: boolean = false;
 
   constructor(table: K, data: Partial<MockTables[K]>) {
@@ -392,7 +408,7 @@ class MockUpdateBuilder<K extends keyof MockTables> {
 
   or(conditions: string): this {
     const parts = conditions.split(',');
-    parts.forEach(part => {
+    parts.forEach((part) => {
       const [fieldOp, value] = part.split(/\.eq\./);
       this.orFilters.push({ field: fieldOp, operator: 'eq', value });
     });
@@ -420,31 +436,35 @@ class MockUpdateBuilder<K extends keyof MockTables> {
   ): Promise<TResult> {
     const tableData = mockData[this.table];
     const items = Array.from(tableData.values());
-    
-    let matching = items.filter((item) => {
+
+    const matching = items.filter((item) => {
       // Check AND filters
       const andMatch = this.filters.every((filter) => {
         const value = (item as any)[filter.field];
         if (filter.operator === 'eq') {
-          return String(value) === String(filter.value) || 
-                 Number(value) === Number(filter.value);
+          return (
+            String(value) === String(filter.value) ||
+            Number(value) === Number(filter.value)
+          );
         }
         if (filter.operator === 'neq') {
           return String(value) !== String(filter.value);
         }
         return true;
       });
-      
+
       // Check OR filters if present
       if (this.orFilters.length > 0) {
-        const orMatch = this.orFilters.some(filter => {
+        const orMatch = this.orFilters.some((filter) => {
           const value = (item as any)[filter.field];
-          return String(value) === String(filter.value) || 
-                 Number(value) === Number(filter.value);
+          return (
+            String(value) === String(filter.value) ||
+            Number(value) === Number(filter.value)
+          );
         });
         return andMatch && orMatch;
       }
-      
+
       return andMatch;
     });
 
@@ -462,7 +482,11 @@ class MockUpdateBuilder<K extends keyof MockTables> {
 // ===================
 class MockDeleteBuilder<K extends keyof MockTables> {
   private table: K;
-  private filters: { field: keyof MockTables[K]; operator: string; value: unknown }[] = [];
+  private filters: {
+    field: keyof MockTables[K];
+    operator: string;
+    value: unknown;
+  }[] = [];
   private shouldSelect: boolean = false;
 
   constructor(table: K) {
@@ -499,8 +523,10 @@ class MockDeleteBuilder<K extends keyof MockTables> {
       this.filters.every((filter) => {
         const value = (item as any)[filter.field];
         if (filter.operator === 'eq') {
-          return String(value) === String(filter.value) || 
-                 Number(value) === Number(filter.value);
+          return (
+            String(value) === String(filter.value) ||
+            Number(value) === Number(filter.value)
+          );
         }
         return true;
       }),

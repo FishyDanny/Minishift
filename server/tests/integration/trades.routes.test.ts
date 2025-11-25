@@ -27,117 +27,125 @@ jest.mock('../../src/middleware/auth.middleware', () => ({
 
 jest.mock('../../src/data-access/shift.repository', () => {
   const { mockData } = jest.requireActual('../helpers/mockDatabase');
-  
+
   return {
     getShiftById: jest.fn(async (shiftId: number) => {
       const shift = mockData.shifts.get(shiftId.toString());
       if (!shift) return null;
       return shift;
     }),
-    
+
     getScheduledShiftsByEmployee: jest.fn(async (employeeId: string) => {
       return (Array.from(mockData.shifts.values()) as Shift[]).filter(
-        shift => shift.employee_id === employeeId
+        (shift) => shift.employee_id === employeeId,
       );
     }),
-    
-    insertTradeOffer: jest.fn(async (
-      posted_shift_id: number,
-      offered_shift_id: number,
-      company_id: string,
-      shift_owner_id: string,
-      offering_employee_id: string,
-      notes: string,
-      shift_start_date: Date,
-    ) => {
-      const trade = {
-        id: (mockData.trades.size + 1).toString(),
-        posted_shift_id,
-        offered_shift_id,
-        company_id,
-        shift_owner_id,
-        offering_employee_id,
-        owner_review_status: 'pending',
-        manager_review_status: 'pending',
-        notes: notes || null,
-        created_at: new Date().toISOString(),
-        shift_start_date: shift_start_date.toISOString(),
-        reviewed_by: null,
-      };
-      mockData.trades.set(trade.id, trade);
-      return trade;
-    }),
-    
+
+    insertTradeOffer: jest.fn(
+      async (
+        posted_shift_id: number,
+        offered_shift_id: number,
+        company_id: string,
+        shift_owner_id: string,
+        offering_employee_id: string,
+        notes: string,
+        shift_start_date: Date,
+      ) => {
+        const trade = {
+          id: (mockData.trades.size + 1).toString(),
+          posted_shift_id,
+          offered_shift_id,
+          company_id,
+          shift_owner_id,
+          offering_employee_id,
+          owner_review_status: 'pending',
+          manager_review_status: 'pending',
+          notes: notes || null,
+          created_at: new Date().toISOString(),
+          shift_start_date: shift_start_date.toISOString(),
+          reviewed_by: null,
+        };
+        mockData.trades.set(trade.id, trade);
+        return trade;
+      },
+    ),
+
     checkExistingTradeOffer: jest.fn(async () => null),
-    
+
     getTradeOfferWithShiftOwner: jest.fn(async (tradeId: string) => {
       const trade = mockData.trades.get(tradeId);
       if (!trade) throw new Error('Trade not found');
-      
+
       const postedShift = mockData.shifts.get(trade.posted_shift_id.toString());
       return {
         ...trade,
         posted_shift: postedShift,
       };
     }),
-    
-    updateTradeOwnerResponse: jest.fn(async (tradeId: string, action: string) => {
-      const trade = mockData.trades.get(tradeId);
-      if (!trade) throw new Error('Trade not found');
-      
-      trade.owner_review_status = action;
-      mockData.trades.set(tradeId, trade);
-      return trade;
-    }),
-    
+
+    updateTradeOwnerResponse: jest.fn(
+      async (tradeId: string, action: string) => {
+        const trade = mockData.trades.get(tradeId);
+        if (!trade) throw new Error('Trade not found');
+
+        trade.owner_review_status = action;
+        mockData.trades.set(tradeId, trade);
+        return trade;
+      },
+    ),
+
     cancelPreviousAcceptedTrades: jest.fn(async () => {}),
-    
+
     getTradeRequestById: jest.fn(async (tradeId: string) => {
       const trade = mockData.trades.get(tradeId);
       if (!trade) throw new Error('Trade not found');
       return trade;
     }),
-    
+
     approveTradeRequest: jest.fn(async (tradeId: string, managerId: string) => {
       const trade = mockData.trades.get(tradeId);
       if (!trade) throw new Error('Trade not found');
-      
+
       trade.manager_review_status = 'approved';
       trade.reviewed_by = managerId;
       mockData.trades.set(tradeId, trade);
       return trade;
     }),
-    
-    swapShiftEmployees: jest.fn(async (
-      postedShiftId: number,
-      offeredShiftId: number,
-      offeringEmployeeId: string,
-      shiftOwnerId: string,
-    ) => {
-      const postedShift = mockData.shifts.get(postedShiftId.toString());
-      const offeredShift = mockData.shifts.get(offeredShiftId.toString());
-      
-      if (postedShift) {
-        postedShift.employee_id = offeringEmployeeId;
-        mockData.shifts.set(postedShiftId.toString(), postedShift);
-      }
-      
-      if (offeredShift) {
-        offeredShift.employee_id = shiftOwnerId;
-        mockData.shifts.set(offeredShiftId.toString(), offeredShift);
-      }
-    }),
-    
-    rejectTradeRequest: jest.fn(async (tradeId: string, managerId: string, reason: string) => {
-      const trade = mockData.trades.get(tradeId);
-      if (!trade) throw new Error('Trade not found');
-      
-      trade.manager_review_status = 'rejected';
-      trade.reviewed_by = managerId;
-      trade.rejection_reason = reason;
-      mockData.trades.set(tradeId, trade);
-      return trade;
-    }),
+
+    swapShiftEmployees: jest.fn(
+      async (
+        postedShiftId: number,
+        offeredShiftId: number,
+        offeringEmployeeId: string,
+        shiftOwnerId: string,
+      ) => {
+        const postedShift = mockData.shifts.get(postedShiftId.toString());
+        const offeredShift = mockData.shifts.get(offeredShiftId.toString());
+
+        if (postedShift) {
+          postedShift.employee_id = offeringEmployeeId;
+          mockData.shifts.set(postedShiftId.toString(), postedShift);
+        }
+
+        if (offeredShift) {
+          offeredShift.employee_id = shiftOwnerId;
+          mockData.shifts.set(offeredShiftId.toString(), offeredShift);
+        }
+      },
+    ),
+
+    rejectTradeRequest: jest.fn(
+      async (tradeId: string, managerId: string, reason: string) => {
+        const trade = mockData.trades.get(tradeId);
+        if (!trade) throw new Error('Trade not found');
+
+        trade.manager_review_status = 'rejected';
+        trade.reviewed_by = managerId;
+        trade.rejection_reason = reason;
+        mockData.trades.set(tradeId, trade);
+        return trade;
+      },
+    ),
   };
 });
 
@@ -163,21 +171,21 @@ describe('Trade Operations - Controller Integration Tests', () => {
   beforeEach(() => {
     resetMockData();
     jest.clearAllMocks();
-    
+
     consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    
+
     alice = createTestUser({
       id: 'alice-123',
       role: Role.Employee,
       company_id: 'acme-corp',
     });
-    
+
     bob = createTestUser({
       id: 'bob-456',
       role: Role.Employee,
       company_id: 'acme-corp',
     });
-    
+
     manager = createTestUser({
       id: 'manager-789',
       role: Role.Manager,

@@ -344,8 +344,7 @@ export const cancelShiftPost = async (shiftId: string, userId: string) => {
 
   if (shift.is_trading) {
     updates.is_trading = false;
-  } 
-  else if (shift.previous_shift_owner) {
+  } else if (shift.previous_shift_owner) {
     updates.previous_shift_owner = null;
   }
 
@@ -397,10 +396,11 @@ export const getPostedShiftsByEmployee = async (employeeId: string) => {
   if (err2) throw new Error('Failed to fetch traded shifts');
 
   const combined = [...(currentlyPosted || []), ...(previouslyOwned || [])];
-  const unique = new Map(combined.map(s => [s.id, s]));
-  
+  const unique = new Map(combined.map((s) => [s.id, s]));
+
   return Array.from(unique.values()).sort(
-    (a, b) => new Date(a.time_start).getTime() - new Date(b.time_start).getTime()
+    (a, b) =>
+      new Date(a.time_start).getTime() - new Date(b.time_start).getTime(),
   );
 };
 
@@ -448,7 +448,6 @@ export const checkExistingTradeOffer = async (
   if (error) throw new Error('Failed to check for existing trade');
   return data;
 };
-
 
 export const insertTradeOffer = async (
   postedShiftId: number,
@@ -611,7 +610,6 @@ export const approveTradeRequest = async (
 
   if (rejectError) throw new Error('Failed to reject other offers');
 };
-
 
 export const swapShiftEmployees = async (
   postedShiftId: number,

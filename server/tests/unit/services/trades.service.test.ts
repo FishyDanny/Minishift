@@ -31,8 +31,16 @@ describe('ShiftService - Trade Operations', () => {
 
   describe('createTradeOffer', () => {
     it('creates a trade offer when both shifts exist and everyone stays compliant', async () => {
-      const alicesShift: Shift = { ...basicShift, id: '1', employee_id: 'alice-123' };
-      const bobsShift: Shift = { ...basicShift, id: '2', employee_id: 'bob-456' };
+      const alicesShift: Shift = {
+        ...basicShift,
+        id: '1',
+        employee_id: 'alice-123',
+      };
+      const bobsShift: Shift = {
+        ...basicShift,
+        id: '2',
+        employee_id: 'bob-456',
+      };
 
       (shiftRepository.getShiftById as jest.Mock)
         .mockResolvedValueOnce(alicesShift)
@@ -46,7 +54,9 @@ describe('ShiftService - Trade Operations', () => {
         .mockReturnValueOnce({ compliant: true, warnings: [] })
         .mockReturnValueOnce({ compliant: true, warnings: [] });
 
-      (shiftRepository.checkExistingTradeOffer as jest.Mock).mockResolvedValue(null);
+      (shiftRepository.checkExistingTradeOffer as jest.Mock).mockResolvedValue(
+        null,
+      );
       (shiftRepository.insertTradeOffer as jest.Mock).mockResolvedValue({
         id: 'trade-1',
         posted_shift_id: 1,
@@ -214,8 +224,14 @@ describe('ShiftService - Trade Operations', () => {
         .mockReset()
         .mockReturnValue({ compliant: true, warnings: [] });
 
-      const aliceCompliance = ComplianceService.checkShiftCompliance([], bobsShift);
-      const bobCompliance = ComplianceService.checkShiftCompliance([], alicesShift);
+      const aliceCompliance = ComplianceService.checkShiftCompliance(
+        [],
+        bobsShift,
+      );
+      const bobCompliance = ComplianceService.checkShiftCompliance(
+        [],
+        alicesShift,
+      );
 
       expect(aliceCompliance.compliant).toBe(true);
       expect(bobCompliance.compliant).toBe(true);
@@ -228,9 +244,14 @@ describe('ShiftService - Trade Operations', () => {
       const postedShiftEnds = new Date('2026-01-15T17:00:00Z');
       const offeredShiftEnds = new Date('2026-01-20T17:00:00Z');
 
-      const timeUntilPosted = Math.abs(today.getTime() - postedShiftEnds.getTime());
-      const timeUntilOffered = Math.abs(today.getTime() - offeredShiftEnds.getTime());
-      const moreUrgent = timeUntilPosted < timeUntilOffered ? postedShiftEnds : offeredShiftEnds;
+      const timeUntilPosted = Math.abs(
+        today.getTime() - postedShiftEnds.getTime(),
+      );
+      const timeUntilOffered = Math.abs(
+        today.getTime() - offeredShiftEnds.getTime(),
+      );
+      const moreUrgent =
+        timeUntilPosted < timeUntilOffered ? postedShiftEnds : offeredShiftEnds;
 
       expect(moreUrgent).toEqual(postedShiftEnds);
     });
@@ -240,9 +261,14 @@ describe('ShiftService - Trade Operations', () => {
       const postedShiftEnds = new Date('2026-01-20T17:00:00Z');
       const offeredShiftEnds = new Date('2026-01-15T17:00:00Z');
 
-      const timeUntilPosted = Math.abs(today.getTime() - postedShiftEnds.getTime());
-      const timeUntilOffered = Math.abs(today.getTime() - offeredShiftEnds.getTime());
-      const moreUrgent = timeUntilPosted < timeUntilOffered ? postedShiftEnds : offeredShiftEnds;
+      const timeUntilPosted = Math.abs(
+        today.getTime() - postedShiftEnds.getTime(),
+      );
+      const timeUntilOffered = Math.abs(
+        today.getTime() - offeredShiftEnds.getTime(),
+      );
+      const moreUrgent =
+        timeUntilPosted < timeUntilOffered ? postedShiftEnds : offeredShiftEnds;
 
       expect(moreUrgent).toEqual(offeredShiftEnds);
     });
@@ -253,9 +279,14 @@ describe('ShiftService - Trade Operations', () => {
       const postedShiftEnds = sameEndTime;
       const offeredShiftEnds = sameEndTime;
 
-      const timeUntilPosted = Math.abs(today.getTime() - postedShiftEnds.getTime());
-      const timeUntilOffered = Math.abs(today.getTime() - offeredShiftEnds.getTime());
-      const moreUrgent = timeUntilPosted < timeUntilOffered ? postedShiftEnds : offeredShiftEnds;
+      const timeUntilPosted = Math.abs(
+        today.getTime() - postedShiftEnds.getTime(),
+      );
+      const timeUntilOffered = Math.abs(
+        today.getTime() - offeredShiftEnds.getTime(),
+      );
+      const moreUrgent =
+        timeUntilPosted < timeUntilOffered ? postedShiftEnds : offeredShiftEnds;
 
       expect(moreUrgent).toEqual(offeredShiftEnds);
     });
@@ -270,17 +301,19 @@ describe('ShiftService - Trade Operations', () => {
         owner_review_status: 'pending',
       };
 
-      (shiftRepository.getTradeOfferWithShiftOwner as jest.Mock).mockResolvedValue(
-        tradeOffer,
+      (
+        shiftRepository.getTradeOfferWithShiftOwner as jest.Mock
+      ).mockResolvedValue(tradeOffer);
+      (
+        shiftRepository.cancelPreviousAcceptedTrades as jest.Mock
+      ).mockResolvedValue(undefined);
+      (shiftRepository.updateTradeOwnerResponse as jest.Mock).mockResolvedValue(
+        {
+          ...tradeOffer,
+          owner_review_status: 'accepted',
+          manager_review_status: 'pending',
+        },
       );
-      (shiftRepository.cancelPreviousAcceptedTrades as jest.Mock).mockResolvedValue(
-        undefined,
-      );
-      (shiftRepository.updateTradeOwnerResponse as jest.Mock).mockResolvedValue({
-        ...tradeOffer,
-        owner_review_status: 'accepted',
-        manager_review_status: 'pending',
-      });
 
       const result = await ShiftService.ownerRespondToOffer(
         'trade-1',
@@ -303,13 +336,15 @@ describe('ShiftService - Trade Operations', () => {
         owner_review_status: 'pending',
       };
 
-      (shiftRepository.getTradeOfferWithShiftOwner as jest.Mock).mockResolvedValue(
-        tradeOffer,
+      (
+        shiftRepository.getTradeOfferWithShiftOwner as jest.Mock
+      ).mockResolvedValue(tradeOffer);
+      (shiftRepository.updateTradeOwnerResponse as jest.Mock).mockResolvedValue(
+        {
+          ...tradeOffer,
+          owner_review_status: 'rejected',
+        },
       );
-      (shiftRepository.updateTradeOwnerResponse as jest.Mock).mockResolvedValue({
-        ...tradeOffer,
-        owner_review_status: 'rejected',
-      });
 
       const result = await ShiftService.ownerRespondToOffer(
         'trade-1',
@@ -318,19 +353,21 @@ describe('ShiftService - Trade Operations', () => {
       );
 
       expect(result.owner_review_status).toBe('rejected');
-      expect(shiftRepository.cancelPreviousAcceptedTrades).not.toHaveBeenCalled();
+      expect(
+        shiftRepository.cancelPreviousAcceptedTrades,
+      ).not.toHaveBeenCalled();
     });
 
-    it('prevents someone from responding to a trade for a shift they don\'t own', async () => {
+    it("prevents someone from responding to a trade for a shift they don't own", async () => {
       const tradeOffer = {
         id: 'trade-1',
         posted_shift: { employee_id: 'alice-123' },
         owner_review_status: 'pending',
       };
 
-      (shiftRepository.getTradeOfferWithShiftOwner as jest.Mock).mockResolvedValue(
-        tradeOffer,
-      );
+      (
+        shiftRepository.getTradeOfferWithShiftOwner as jest.Mock
+      ).mockResolvedValue(tradeOffer);
 
       await expect(
         ShiftService.ownerRespondToOffer('trade-1', 'bob-456', 'accepted'),
@@ -344,9 +381,9 @@ describe('ShiftService - Trade Operations', () => {
         owner_review_status: 'accepted',
       };
 
-      (shiftRepository.getTradeOfferWithShiftOwner as jest.Mock).mockResolvedValue(
-        tradeOffer,
-      );
+      (
+        shiftRepository.getTradeOfferWithShiftOwner as jest.Mock
+      ).mockResolvedValue(tradeOffer);
 
       await expect(
         ShiftService.ownerRespondToOffer('trade-1', 'alice-123', 'accepted'),
@@ -366,9 +403,15 @@ describe('ShiftService - Trade Operations', () => {
         manager_review_status: 'pending',
       };
 
-      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(acceptedTrade);
-      (shiftRepository.approveTradeRequest as jest.Mock).mockResolvedValue(undefined);
-      (shiftRepository.swapShiftEmployees as jest.Mock).mockResolvedValue(undefined);
+      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(
+        acceptedTrade,
+      );
+      (shiftRepository.approveTradeRequest as jest.Mock).mockResolvedValue(
+        undefined,
+      );
+      (shiftRepository.swapShiftEmployees as jest.Mock).mockResolvedValue(
+        undefined,
+      );
 
       const result = await ShiftService.managerRespondToTrade(
         'trade-1',
@@ -393,7 +436,9 @@ describe('ShiftService - Trade Operations', () => {
         manager_review_status: 'pending',
       };
 
-      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(acceptedTrade);
+      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(
+        acceptedTrade,
+      );
       (shiftRepository.rejectTradeRequest as jest.Mock).mockResolvedValue({
         ...acceptedTrade,
         manager_review_status: 'rejected',
@@ -420,7 +465,9 @@ describe('ShiftService - Trade Operations', () => {
         manager_review_status: 'pending',
       };
 
-      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(acceptedTrade);
+      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(
+        acceptedTrade,
+      );
 
       await expect(
         ShiftService.managerRespondToTrade('trade-1', 'manager-789', 'reject'),
@@ -433,7 +480,9 @@ describe('ShiftService - Trade Operations', () => {
         manager_review_status: 'pending',
       };
 
-      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(pendingTrade);
+      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(
+        pendingTrade,
+      );
 
       await expect(
         ShiftService.managerRespondToTrade('trade-1', 'manager-789', 'approve'),
@@ -446,7 +495,9 @@ describe('ShiftService - Trade Operations', () => {
         manager_review_status: 'approved',
       };
 
-      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(alreadyReviewed);
+      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(
+        alreadyReviewed,
+      );
 
       await expect(
         ShiftService.managerRespondToTrade('trade-1', 'manager-789', 'approve'),
@@ -456,7 +507,9 @@ describe('ShiftService - Trade Operations', () => {
 
   describe('getPostedShiftsByEmployee', () => {
     it('returns an empty list when the employee has no shifts posted for trade', async () => {
-      (shiftRepository.getPostedShiftsByEmployee as jest.Mock).mockResolvedValue([]);
+      (
+        shiftRepository.getPostedShiftsByEmployee as jest.Mock
+      ).mockResolvedValue([]);
 
       const result = await ShiftService.getPostedShiftsByEmployee('alice-123');
 
@@ -468,14 +521,16 @@ describe('ShiftService - Trade Operations', () => {
         { id: 1, employee_id: 'alice-123', is_trading: true },
       ];
 
-      (shiftRepository.getPostedShiftsByEmployee as jest.Mock).mockResolvedValue(
-        postedShifts,
-      );
+      (
+        shiftRepository.getPostedShiftsByEmployee as jest.Mock
+      ).mockResolvedValue(postedShifts);
       (shiftRepository.getShiftById as jest.Mock).mockResolvedValue(basicShift);
-      (shiftRepository.getAcceptedTradesByShift as jest.Mock).mockResolvedValue([]);
-      (shiftRepository.getPendingTradeOffersByShift as jest.Mock).mockResolvedValue(
+      (shiftRepository.getAcceptedTradesByShift as jest.Mock).mockResolvedValue(
         [],
       );
+      (
+        shiftRepository.getPendingTradeOffersByShift as jest.Mock
+      ).mockResolvedValue([]);
 
       const result = await ShiftService.getPostedShiftsByEmployee('alice-123');
 
@@ -488,7 +543,9 @@ describe('ShiftService - Trade Operations', () => {
 
   describe('getTradeRequestsByCompany', () => {
     it('returns an empty list when there are no pending trade requests', async () => {
-      (shiftRepository.getTradeRequestsByCompany as jest.Mock).mockResolvedValue([]);
+      (
+        shiftRepository.getTradeRequestsByCompany as jest.Mock
+      ).mockResolvedValue([]);
 
       const result = await ShiftService.getTradeRequestsByCompany('acme-corp');
 
@@ -510,9 +567,9 @@ describe('ShiftService - Trade Operations', () => {
         },
       ];
 
-      (shiftRepository.getTradeRequestsByCompany as jest.Mock).mockResolvedValue(
-        pendingTrades,
-      );
+      (
+        shiftRepository.getTradeRequestsByCompany as jest.Mock
+      ).mockResolvedValue(pendingTrades);
       (shiftRepository.getShiftById as jest.Mock).mockResolvedValue(basicShift);
       (shiftRepository.getEmployeeProfile as jest.Mock).mockResolvedValue({
         first_name: 'Alice',
@@ -531,7 +588,9 @@ describe('ShiftService - Trade Operations', () => {
 
   describe('postShift', () => {
     it('marks a shift as available for trade', async () => {
-      (shiftRepository.getShiftWithTradingStatus as jest.Mock).mockResolvedValue({
+      (
+        shiftRepository.getShiftWithTradingStatus as jest.Mock
+      ).mockResolvedValue({
         id: '1',
         is_trading: false,
       });
@@ -541,11 +600,16 @@ describe('ShiftService - Trade Operations', () => {
 
       await ShiftService.postShift('1');
 
-      expect(shiftRepository.updateShiftTradingStatus).toHaveBeenCalledWith('1', true);
+      expect(shiftRepository.updateShiftTradingStatus).toHaveBeenCalledWith(
+        '1',
+        true,
+      );
     });
 
     it('prevents posting a shift that is already available for trade', async () => {
-      (shiftRepository.getShiftWithTradingStatus as jest.Mock).mockResolvedValue({
+      (
+        shiftRepository.getShiftWithTradingStatus as jest.Mock
+      ).mockResolvedValue({
         id: '1',
         is_trading: true,
       });
@@ -562,11 +626,16 @@ describe('ShiftService - Trade Operations', () => {
         id: '1',
         is_trading: false,
       });
-      (shiftRepository.cancelRelatedTrades as jest.Mock).mockResolvedValue(undefined);
+      (shiftRepository.cancelRelatedTrades as jest.Mock).mockResolvedValue(
+        undefined,
+      );
 
       const result = await ShiftService.cancelPostShift('1', 'alice-123');
 
-      expect(shiftRepository.cancelShiftPost).toHaveBeenCalledWith('1', 'alice-123');
+      expect(shiftRepository.cancelShiftPost).toHaveBeenCalledWith(
+        '1',
+        'alice-123',
+      );
       expect(shiftRepository.cancelRelatedTrades).toHaveBeenCalledWith('1');
     });
   });
@@ -578,8 +647,12 @@ describe('ShiftService - Trade Operations', () => {
         offering_employee_id: 'bob-456',
       };
 
-      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(myOffer);
-      (shiftRepository.cancelTradeOffer as jest.Mock).mockResolvedValue(myOffer);
+      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(
+        myOffer,
+      );
+      (shiftRepository.cancelTradeOffer as jest.Mock).mockResolvedValue(
+        myOffer,
+      );
 
       const result = await ShiftService.cancelTradeOffer('trade-1', 'bob-456');
 
@@ -590,20 +663,24 @@ describe('ShiftService - Trade Operations', () => {
     });
 
     it('returns an error when trying to cancel a non-existent trade', async () => {
-      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(null);
+      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(
+        null,
+      );
 
       await expect(
         ShiftService.cancelTradeOffer('trade-1', 'bob-456'),
       ).rejects.toThrow('Trade request not found');
     });
 
-    it('prevents someone from canceling another person\'s trade offer', async () => {
+    it("prevents someone from canceling another person's trade offer", async () => {
       const someoneElsesOffer = {
         id: 'trade-1',
         offering_employee_id: 'alice-123',
       };
 
-      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(someoneElsesOffer);
+      (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(
+        someoneElsesOffer,
+      );
 
       await expect(
         ShiftService.cancelTradeOffer('trade-1', 'bob-456'),
