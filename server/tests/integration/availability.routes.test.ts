@@ -38,12 +38,18 @@ describe('Availability Routes Integration Tests', () => {
   let testEmployee: Employee;
 
   beforeEach(() => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
     resetMockData();
     testEmployee = createTestUser({
       id: 'test-employee-123',
       role: Role.Employee,
       company_id: 'test-company-123',
     });
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+    (console.error as jest.Mock).mockRestore();
   });
 
   describe('GET /availability', () => {
