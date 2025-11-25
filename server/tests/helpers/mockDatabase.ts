@@ -9,7 +9,7 @@ interface MockTables {
   profiles: Employee;
   shifts: Shift;
   rosters: Roster;
-  availability: AvailabilityEntry;
+  availabilities: AvailabilityEntry;
   shift_bids: ShiftBid;
   shift_bid_counts: ShiftBidCount;
 }
@@ -21,7 +21,7 @@ export const mockData: {
   profiles: new Map<string, Employee>(),
   shifts: new Map<string, Shift>(),
   rosters: new Map<string, Roster>(),
-  availability: new Map<string, AvailabilityEntry>(),
+  availabilities: new Map<string, AvailabilityEntry>(),
   shift_bids: new Map<string, ShiftBid>(),
   shift_bid_counts: new Map<string, ShiftBidCount>(),
 };
@@ -135,6 +135,10 @@ class MockQueryBuilder<K extends keyof MockTables> {
   order(field: keyof MockTables[K], options?: { ascending?: boolean }): this {
     this.orderField = field;
     this.orderAscending = options?.ascending !== false;
+    return this;
+  }
+
+  or(_condition: string): this {
     return this;
   }
 
