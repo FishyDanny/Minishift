@@ -12,7 +12,7 @@ export const postRoster = async (
   const user = getUser();
 
   const tempRoster = {
-    id: 0,
+    id,
     name: rosterName,
     shifts,
   };
@@ -101,7 +101,7 @@ export const getTemplate = async (id: string) => {
   });
 };
 
-export const getRoster = async (id: number | string) => {
+export const getTemplateRoster = async (id: number | string) => {
   const user = getUser();
 
   return await axios.get(`${BACKEND_URL}/templates/get-roster`, {
@@ -146,7 +146,7 @@ export const archivePublishedTemplate = async (id: string, role: string) => {
   );
 };
 
-export const deleteShifts = async (id: string, rosterId: string) => {
+export const deleteTemplateShifts = async (id: string, rosterId: string) => {
   const user = getUser();
 
   await axios.delete(`${BACKEND_URL}/templates/delete-shifts`, {
@@ -155,7 +155,7 @@ export const deleteShifts = async (id: string, rosterId: string) => {
   });
 };
 
-export const deleteRoster = async (id: string, templateId: string) => {
+export const deleteTemplateRoster = async (id: string, templateId: string) => {
   const user = getUser();
 
   await axios.delete(`${BACKEND_URL}/templates/delete-roster`, {

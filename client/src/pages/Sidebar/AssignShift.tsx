@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import {
   DialogContent,
   DialogTitle,
@@ -51,6 +50,31 @@ import {
 
 import { Employee } from '../../../../shared/types/user.types';
 import { DraftShift, enumStatus } from 'src/utils/createTemplate';
+import {
+  getShift,
+  getTemplate,
+  getTemplateFromStatus,
+  getTemplateRoster,
+} from 'src/api/ShiftTemplates.api';
+import {
+  getProfileFromId,
+  getRoster,
+  getShiftFromId,
+  patchRoster,
+  postRoster,
+  postShift,
+  shiftAssign,
+  deleteRoster,
+  deleteShift,
+  postShiftNoRoster,
+  patchRosterToShifts,
+  getBidFromId,
+  getAssignableUsers,
+  getUnassignedShifts,
+  getMonthAvaliability,
+  callAutoscheduler,
+} from 'src/api/ShiftAssign.api';
+import { createRoutesFromChildren } from 'react-router-dom';
 
 export default function RosterScheduler() {
   const [viewMode, setViewMode] = useState<ViewMode>('7d');
@@ -188,24 +212,14 @@ export default function RosterScheduler() {
     if (!user) return;
 
     try {
-      const rosterRes = await axios.get(`${BACKEND_URL}/rosters/my-roster`, {
-        params: { date, companyId: user.company_id },
-        headers: { 'x-employee-id': user.id },
-      });
-
+      const rosterRes = await getRoster(date, user.company_id);
       const rosters = await Promise.all(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         rosterRes.data.data.map(async (data: any) => {
           const shifts = await Promise.all(
             data.shifts.map(async (id: number) => {
-              const shiftRes = await axios.get(
-                `${BACKEND_URL}/shifts/shift-id/${id}`,
-                {
-                  headers: { 'x-employee-id': user.id },
-                },
-              );
+              const shiftRes = await getShiftFromId(id);
               const shiftData = shiftRes.data.data;
-
               const start = new Date(shiftData.time_start);
               const end = new Date(shiftData.time_end);
               const readableStart = start.toTimeString().slice(0, 5);
@@ -213,10 +227,7 @@ export default function RosterScheduler() {
 
               let assignedUser = 'Unassigned';
               if (shiftData.employee_id) {
-                const nameRes = await axios.get(
-                  `${BACKEND_URL}/auth/profile/${shiftData.employee_id}`,
-                  { headers: { 'x-employee-id': user.id } },
-                );
+                const nameRes = await getProfileFromId(shiftData.employee_id);
                 assignedUser = `${nameRes.data.first_name} ${nameRes.data.last_name}`;
               }
 
@@ -274,16 +285,10 @@ export default function RosterScheduler() {
   useEffect(() => {
     const fetchAllTemplates = async () => {
       setLoading(true);
-      const published_template = await axios.get(
-        `${BACKEND_URL}/templates/get-from-status`,
-        {
-          params: {
-            companyId: user?.company_id,
-            status: enumStatus.Published,
-            created_by: user?.id,
-          },
-          headers: { 'x-employee-id': user?.id },
-        },
+      const published_template = await getTemplateFromStatus(
+        user?.company_id,
+        enumStatus.Published,
+        user?.id,
       );
       const temp_array: TemporaryTemplate[] = [];
 
@@ -319,10 +324,14 @@ export default function RosterScheduler() {
         return;
       }
 
-      await axios.post(`${BACKEND_URL}/rosters/my-roster`, newRoster, {
-        headers: { 'x-employee-id': user.id },
-      });
-
+      postRoster(
+        selectedDate,
+        formName.value,
+        [],
+        null,
+        user?.company_id,
+        user?.id,
+      );
       const rosters = await fetchRostersForDate(selectedDate);
       const newMap = new Map(rostersByDate);
       newMap.set(selectedDate, rosters ?? []);
@@ -359,26 +368,16 @@ export default function RosterScheduler() {
     const startTimestamp = new Date(`${dateString}T${shiftStart}:00`);
     const endTimestamp = new Date(`${dateString}T${shiftEnd}:00`);
 
-    const newShift = {
-      start_time: startTimestamp,
-      end_time: endTimestamp,
-      role,
-      rosterId: shiftRoster,
-      creatorId: user.id,
-      companyId: user.company_id ?? '',
-    };
-
     try {
-      const res = await axios.post(`${BACKEND_URL}/shifts/create`, newShift, {
-        headers: { 'x-employee-id': user.id },
-      });
-
-      await axios.patch(
-        `${BACKEND_URL}/rosters/my-roster`,
-        { shiftId: res.data.data.id, rosterId: res.data.data.roster_id },
-        { headers: { 'x-employee-id': user.id } },
+      const res = await postShift(
+        startTimestamp,
+        endTimestamp,
+        role,
+        shiftRoster,
+        user.id,
+        user.company_id ?? '',
       );
-
+      patchRoster(res.data.data.id, res.data.data.roster_id);
       const rosters = await fetchRostersForDate(selectedDate);
       const newMap = new Map(rostersByDate);
       newMap.set(selectedDate, rosters ?? []); //!TODO: fix possible null
@@ -405,12 +404,7 @@ export default function RosterScheduler() {
     }
 
     try {
-      await axios.patch(
-        `${BACKEND_URL}/shifts/assignShift`,
-        { shiftId: assignShift, employeeId: assignWorker },
-        { headers: { 'x-employee-id': user.id } },
-      );
-
+      shiftAssign(assignShift, assignWorker);
       const rosters = await fetchRostersForDate(selectedDate);
       const newMap = new Map(rostersByDate);
       newMap.set(selectedDate, rosters ?? []);
@@ -424,21 +418,13 @@ export default function RosterScheduler() {
         text: err?.response?.data?.error ?? 'Shift assignment failed',
       });
     } finally {
+      setReload(!reload);
       setIsAssignShift(false);
     }
   };
 
   const handleRosterDelete = async (id: number) => {
-    const roster = await axios.get(`${BACKEND_URL}/rosters/my-roster-from-id`, {
-      params: { id },
-      headers: { 'x-employee-id': user?.id },
-    });
-
-    await axios.delete(`${BACKEND_URL}/rosters/my-roster`, {
-      params: { id },
-      headers: { 'x-employee-id': user?.id },
-    });
-
+    deleteRoster(id);
     setReload(!reload);
   };
 
@@ -446,31 +432,21 @@ export default function RosterScheduler() {
     id: number | null,
     rosterId: number | null,
   ) => {
-    await axios.delete(`${BACKEND_URL}/shifts/delete-shift`, {
-      params: { shiftId: id, rosterId },
-      headers: { 'x-employee-id': user?.id },
-    });
-
+    deleteShift(id, rosterId);
     setReload(!reload);
   };
 
   const handleTemplateSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const template = await axios.get(`${BACKEND_URL}/templates/get-template`, {
-      params: { id: chosenTemplate },
-      headers: { 'x-employee-id': user?.id },
-    });
+    const template = await getTemplate(chosenTemplate);
     const templateData = template.data.data[0];
 
     // GET THE ROSTERS YOU ARE CLONING
     const roster = await Promise.all(
       templateData.rosters.map(async (rosterId: string) => {
         // Now I have a map of every single rosterId - and from this I want to return the rosters. But I would need to return the shifts first.
-        const rosterRes = await axios.get(
-          `${BACKEND_URL}/templates/get-roster`,
-          { params: { id: rosterId }, headers: { 'x-employee-id': user?.id } },
-        );
+        const rosterRes = await getTemplateRoster(rosterId);
         const rosterArray = rosterRes.data.data;
 
         return Promise.all(
@@ -485,10 +461,7 @@ export default function RosterScheduler() {
               const parsedShifts = JSON.parse(roster.shifts || '[]');
               const shifts = await Promise.all(
                 parsedShifts.map(async (id: number) => {
-                  const shiftRes = await axios.get(
-                    `${BACKEND_URL}/templates/get-shift`,
-                    { params: { id }, headers: { 'x-employee-id': user?.id } },
-                  );
+                  const shiftRes = await getShift(id);
                   const shift = shiftRes.data.data[0];
 
                   return {
@@ -535,19 +508,13 @@ export default function RosterScheduler() {
               `${dateString}T${tempShifts.time_end}:00`,
             );
 
-            const newShift = {
-              start_time: startTimestamp,
-              end_time: endTimestamp,
-              role: tempShifts.role,
-              creatorId: user?.id,
-              companyId: user?.company_id ?? '',
-            };
-
             try {
-              const shiftTemp = await axios.post(
-                `${BACKEND_URL}/shifts/createShiftNoRoster`,
-                newShift,
-                { headers: { 'x-employee-id': user?.id } },
+              const shiftTemp = await postShiftNoRoster(
+                startTimestamp,
+                endTimestamp,
+                tempShifts.role,
+                user?.id,
+                user?.company_id ?? '',
               );
               return shiftTemp.data.data.id;
             } catch {
@@ -557,29 +524,17 @@ export default function RosterScheduler() {
           }),
         );
         // Create roster and put shift ids in it.
-        const newRoster = {
-          date: selectedDate,
-          rosterName: rosters.name,
-          shifts: shift,
-          assigned: null,
-          companyId: user?.company_id,
-          createdBy: user?.id,
-        };
-
-        const rosterRes = await axios.post(
-          `${BACKEND_URL}/rosters/my-roster`,
-          newRoster,
-          {
-            headers: { 'x-employee-id': user?.id },
-          },
+        const rosterRes = await postRoster(
+          selectedDate,
+          rosters.name,
+          shift,
+          null,
+          user?.company_id,
+          user?.id,
         );
 
         shift.map((tempShifts) => {
-          axios.patch(
-            `${BACKEND_URL}/shifts/patchRosterToShifts`,
-            { shiftId: tempShifts, rosterId: rosterRes.data.data.id },
-            { headers: { 'x-employee-id': user?.id } },
-          );
+          patchRosterToShifts(tempShifts, rosterRes.data.data.id);
         });
       }),
     );
@@ -608,15 +563,12 @@ export default function RosterScheduler() {
       const startTimestamp = `${dateString}T${start_time}:00`;
       const endTimestamp = `${dateString}T${end_time}:00`;
 
-      const users = await axios.get(`${BACKEND_URL}/auth/getAssignableUsers`, {
-        params: {
-          role: roleType,
-          companyId: user.company_id,
-          startTime: startTimestamp,
-          endTime: endTimestamp,
-        },
-        headers: { 'x-employee-id': user.id },
-      });
+      const users = await getAssignableUsers(
+        roleType,
+        user.company_id,
+        startTimestamp,
+        endTimestamp,
+      );
 
       const assignArray: Option[] = users.data.data.map((value: Employee) => ({
         label: `${value.first_name} ${value.last_name}`,
@@ -628,10 +580,7 @@ export default function RosterScheduler() {
       // Optionally fetch bidders for this shift to annotate dropdown
       if (shiftId) {
         try {
-          const resp = await axios.get(
-            `${BACKEND_URL}/bids/shift/${shiftId}/bidders`,
-            { headers: { 'x-employee-id': user.id } },
-          );
+          const resp = await getBidFromId(shiftId);
           const ids: string[] = resp.data?.data || [];
           setBidders(new Set(ids.map(String)));
         } catch {
@@ -660,31 +609,17 @@ export default function RosterScheduler() {
       const year = currentDisplayDate.getFullYear();
 
       // Fetch unassigned shifts for the month
-      const shiftsResponse = await axios.get(
-        `${BACKEND_URL}/shifts/unassigned`,
-        {
-          params: {
-            month,
-            year,
-            company_id: user.company_id,
-          },
-          headers: { 'x-employee-id': user.id },
-        },
+      const shiftsResponse = await getUnassignedShifts(
+        month,
+        year,
+        user.company_id,
       );
-
       // Fetch employee availabilities for the month
-      const availabilitiesResponse = await axios.get(
-        `${BACKEND_URL}/availabilities/month`,
-        {
-          params: {
-            month,
-            year,
-            company_id: user.company_id,
-          },
-          headers: { 'x-employee-id': user.id },
-        },
+      const availabilitiesResponse = await getMonthAvaliability(
+        month,
+        year,
+        user.company_id,
       );
-
       const shifts = shiftsResponse.data.data || [];
       const availabilities = availabilitiesResponse.data.data || {};
 
@@ -709,16 +644,12 @@ export default function RosterScheduler() {
       }
 
       // Call the auto-scheduler
-      const response = await axios.post(
-        `${BACKEND_URL}/scheduler/generate-schedule`,
-        {
-          company_id: user.company_id,
-          month,
-          year,
-          shifts,
-          availabilities,
-        },
-        { headers: { 'x-employee-id': user.id } },
+      const response = await callAutoscheduler(
+        user.company_id,
+        month,
+        year,
+        shifts,
+        availabilities,
       );
 
       if (response.data.success) {

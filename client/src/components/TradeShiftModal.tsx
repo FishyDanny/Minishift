@@ -40,7 +40,7 @@ import { getUser } from '../utils/sessionUtils';
 import CalendarHeader from './calendar/CalendarHeader';
 import { ViewMode, Shift, ShiftStatus } from '@shared/types/shift.types';
 import { isCurrentMonth, isToday, formatTime } from '../utils/dateUtils';
-import { offerTrade } from '../api/ShiftTradingApi';
+import { offerTrade } from '../api/ShiftTrading.api';
 
 const statusColors: Record<
   ShiftStatus,
