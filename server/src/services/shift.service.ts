@@ -499,17 +499,14 @@ export class ShiftService {
   }> {
     const trade = await getTradeOfferWithShiftOwner(tradeOfferId);
 
-    // Basic auth check - is this your shift?
     if (trade.posted_shift?.employee_id !== userId) {
       throw new Error('Not your shift');
     }
 
-    // Can't respond twice
     if (trade.owner_review_status !== 'pending') {
       throw new Error('Already responded to this offer');
     }
 
-    // If accepting, cancel any other accepted offers for this shift
     if (action === 'accepted') {
       await cancelPreviousAcceptedTrades(trade.posted_shift_id, tradeOfferId);
     }
