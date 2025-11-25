@@ -4,11 +4,18 @@ import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
 import { Shift } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
+
+function validateShiftTimes(start: Date, end: Date) {
+  if (end <= start && !(start.getHours() >= 12 && end.getHours() < 12)) {
+    return 'End time must be after start time unless its an overnight shift';
+  }
+  return null;
+}
+
 /**
  * Get shifts for the authenticated employee.
  * Use employee ID from the request user object set by authentication middleware.
  */
-
 export async function getMyShifts(req: AuthRequest, res: Response) {
   try {
     const employee_id = req.user?.id;
@@ -65,12 +72,10 @@ export async function createShift(req: AuthRequest, res: Response) {
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       return res.status(400).json({ error: 'Invalid date format' });
     }
-    // If the start is greater than the end AND it's not an overnight shift sack.
-    if (end <= start && !(start.getHours() >= 12 && end.getHours() < 12)) {
-      return res.status(400).json({
-        error:
-          'End time must be after start time unless its an overnight shift',
-      });
+
+    const validationError = validateShiftTimes(start, end);
+    if (validationError) {
+      return res.status(400).json({ error: validationError });
     }
 
     const diffMs = end.getTime() - start.getTime();
@@ -107,12 +112,10 @@ export async function createShiftNoRoster(req: Request, res: Response) {
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       return res.status(400).json({ error: 'Invalid date format' });
     }
-    // If the start is greater than the end AND it's not an overnight shift sack.
-    if (end <= start && !(start.getHours() >= 12 && end.getHours() < 12)) {
-      return res.status(400).json({
-        error:
-          'End time must be after start time unless its an overnight shift',
-      });
+
+    const validationError = validateShiftTimes(start, end);
+    if (validationError) {
+      return res.status(400).json({ error: validationError });
     }
 
     const diffMs = end.getTime() - start.getTime();
@@ -733,12 +736,9 @@ export async function updateShift(req: AuthRequest, res: Response) {
         return res.status(400).json({ error: 'Invalid date format' });
       }
 
-      // Check if it's not an overnight shift
-      if (end <= start && !(start.getHours() >= 12 && end.getHours() < 12)) {
-        return res.status(400).json({
-          error:
-            'End time must be after start time unless its an overnight shift',
-        });
+      const validationError = validateShiftTimes(start, end);
+      if (validationError) {
+        return res.status(400).json({ error: validationError });
       }
     }
 
