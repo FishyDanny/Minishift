@@ -1,5 +1,3 @@
-
-
 export interface Template {
   id: string;
   company_id: string;
