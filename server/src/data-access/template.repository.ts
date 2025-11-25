@@ -151,7 +151,9 @@ export const patchShift = async (id: string, rosterId: string) => {
     .eq('id', rosterId);
   if (error) throw new Error(error.message);
 
-  const shifts = JSON.parse(data[0].shifts ?? []);
+  const shifts = Array.isArray(data[0].shifts)
+    ? data[0].shifts
+    : JSON.parse(data[0].shifts ?? '[]');
   const newArray = [...shifts, id];
   const { data: updatedData, error: updatedError } = await supabase
     .from('template_roster')
@@ -181,7 +183,11 @@ export const deleteShift = async (id: string, rosterId: string) => {
 
   if (rosterError) throw new Error(rosterError.message);
 
-  const newTemplateShifts = JSON.parse(rosterData[0].shifts).filter(
+  const newShifts = Array.isArray(rosterData[0].shifts)
+    ? rosterData[0].shifts
+    : JSON.parse(rosterData[0].shifts ?? '[]');
+
+  const newTemplateShifts = newShifts.filter(
     (tempId: number) => tempId !== Number(id),
   );
 

@@ -3,6 +3,12 @@ import { Shift } from '../../../shared/types/shift.types';
 import { Roster } from '../../../shared/types/roster.types';
 import { AvailabilityEntry } from '../../../shared/types/availability.types';
 import { ShiftBid, ShiftBidCount } from '../../../shared/types/bid.types';
+import {
+  Template,
+  TemplateRoster,
+  TemplateShift,
+  enumStatus,
+} from '../../../shared/types/template.types';
 
 // Define a mapping for all mock tables
 interface MockTables {
@@ -12,6 +18,9 @@ interface MockTables {
   availability: AvailabilityEntry;
   shift_bids: ShiftBid;
   shift_bid_counts: ShiftBidCount;
+  templates: Template;
+  template_roster: TemplateRoster;
+  template_shifts: TemplateShift;
 }
 
 // Strongly typed mock data storage
@@ -24,6 +33,9 @@ export const mockData: {
   availability: new Map<string, AvailabilityEntry>(),
   shift_bids: new Map<string, ShiftBid>(),
   shift_bid_counts: new Map<string, ShiftBidCount>(),
+  templates: new Map<string, Template>(),
+  template_roster: new Map<string, TemplateRoster>(),
+  template_shifts: new Map<string, TemplateShift>(),
 };
 
 // Seed initial test data

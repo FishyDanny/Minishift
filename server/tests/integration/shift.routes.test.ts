@@ -32,7 +32,7 @@ jest.mock('../../src/middleware/auth.middleware', () => ({
       return res.status(401).json({ error: 'Unauthorized: Profile not found' });
     }
 
-    req.user = user;
+    (req as any).user = user;
     next();
   },
 }));
@@ -40,7 +40,7 @@ jest.mock('../../src/middleware/auth.middleware', () => ({
 jest.mock('../../src/middleware/rbac.middleware', () => ({
   requireRole: (...allowed: Role[]) => {
     return (req: Request, res: Response, next: NextFunction) => {
-      const role = req.user?.role;
+      const role = (req as any).user?.role;
       if (!role || !allowed.includes(role)) {
         return res.status(403).json({ error: 'Forbidden' });
       }

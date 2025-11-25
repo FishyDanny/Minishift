@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { getUser } from '../../utils/sessionUtils';
 import { Shift, MyPostedShift, TradeRequest } from '@shared/types/shift.types';
-import * as shiftService from '../../api/ShiftTradingApi';
+import * as shiftService from '../../api/ShiftTrading.api';
 import PostedShiftsView from './PostedShiftsView';
 import AvailableShiftsView from './AvailableShiftsView';
 import OutgoingTradesView from './OutgoingTradesView';
