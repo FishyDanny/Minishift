@@ -16,17 +16,24 @@ import {
 } from '../../../shared/types/availability.types';
 
 /**
- * Validation helper for creating availabilities
+ * Validation helper for creating availabilities.
+ * @param start - ISO string
+ * @param end - ISO string
+ * @param repeatEnd - ISO string or null
+ * @returns string error message or null if valid
  */
-const validateAvailability = ({
-  start,
-  end,
-  repeatEnd,
-}: {
-  start: string;
-  end: string;
-  repeatEnd?: string | null;
-}): string | null => {
+function validateAvailability(
+  // {
+  start: string,
+  end: string,
+  repeatEnd?: string | null,
+  // }
+  // : {
+  //   start: string;
+  //   end: string;
+  //   repeatEnd?: string | null;
+  // }
+): string | null {
   if (!start || !end) return 'Start and end are required';
 
   const startDate = new Date(start);
@@ -43,15 +50,24 @@ const validateAvailability = ({
     return 'Repeat end date must be after or equal to end date';
 
   return null;
-};
+}
 
-const generateRepeats = (
+/**
+ * Generates repeating availability occurrences.
+ * @param parentId - string
+ * @param start - ISO string
+ * @param end - ISO string
+ * @param repeat - RepeatOptions
+ * @param repeatEnd - ISO string or undefined
+ * @returns Array of occurrences with start, end, parent_id
+ */
+function generateRepeats(
   parentId: string,
   start: string,
   end: string,
   repeat: RepeatOptions,
   repeatEnd?: string,
-): { start: string; end: string; parent_id: string }[] => {
+): { start: string; end: string; parent_id: string }[] {
   const occurrences: { start: string; end: string; parent_id: string }[] = [];
 
   let currentStart = new Date(start);
@@ -113,18 +129,30 @@ const generateRepeats = (
   } while (repeatEndDate && currentStart <= repeatEndDate);
 
   return occurrences;
-};
+}
 
-const isPast = (date: string | Date) => {
+/**
+ * Check if a date is in the past or today
+ * @param date - string | Date
+ * @returns boolean - true if date is in the past or today
+ */
+function isPast(date: string | Date) {
   const dateToCheck = new Date(date);
   const today = new Date();
   today.setUTCHours(23, 59, 0, 0);
   return dateToCheck <= today;
-};
+}
 
+/**
+ * Availability Service
+ */
 export class AvailabilityService {
   /**
-   * Get all employee availabilities for a specific month and company
+   * Get availabilities for all employees in a company for a given month
+   * @param company_id - string
+   * @param month - number
+   * @param year - number
+   * @returns Record<string, Array<{ start: string; end: string }>>
    */
   static async getAvailabilitiesForMonth(
     company_id: string,
@@ -164,8 +192,9 @@ export class AvailabilityService {
   }
 
   /**
-   * Get employee roles for all employees in a company
-   * Returns a mapping of employee_id to role string
+   * Get employee roles for a given company
+   * @param company_id - string
+   * @returns Record<string, string> - mapping of employee_id to role
    */
   static async getEmployeeRoles(
     company_id: string,
@@ -184,6 +213,13 @@ export class AvailabilityService {
     return roles;
   }
 
+  /**
+   * Get availabilities for all employees in a company for a given month
+   * @param company_id - string
+   * @param month - number
+   * @param year - number
+   * @returns Record<string, Array<{ start: string; end: string }>>
+   */
   static async getAvailabilities(
     company_id: string,
     month: number,
@@ -230,14 +266,16 @@ export class AvailabilityService {
   }
 
   /**
-   * Create a new availability
+   * Create availability for an employee
+   * @param availability - AvailabilityEntry
+   * @returns Array<AvailabilityEntry>
    */
   static async createAvailability(availability: AvailabilityEntry) {
-    const error = validateAvailability({
-      start: availability.start,
-      end: availability.end,
-      repeatEnd: availability.repeat_end || undefined,
-    });
+    const error = validateAvailability(
+      availability.start,
+      availability.end,
+      availability.repeat_end,
+    );
 
     if (error) throw new Error(error);
 
@@ -397,6 +435,12 @@ export class AvailabilityService {
     return allSaved;
   }
 
+  /**
+   * Delete availability by ID
+   * @param id - availability ID
+   * @param deleteAll - whether to delete all in series
+   * @returns object with details of deletion and reassignment
+   */
   static async deleteAvailability(id: string, deleteAll: boolean) {
     // Check id exists just in case.
     if (!id) throw new Error('Availability ID is required');
@@ -456,14 +500,19 @@ export class AvailabilityService {
     }
   }
 
+  /**
+   * Update availability entry
+   * @param availability - AvailabilityEntry
+   * @returns Array<AvailabilityEntry>
+   */
   static async updateAvailability(availability: AvailabilityEntry) {
     if (!availability.id) throw new Error('Availability ID is required');
 
-    const error = validateAvailability({
-      start: availability.start,
-      end: availability.end,
-      repeatEnd: availability.repeat_end,
-    });
+    const error = validateAvailability(
+      availability.start,
+      availability.end,
+      availability.repeat_end,
+    );
     if (error) throw new Error(error);
 
     // Determine the parent ID
@@ -542,7 +591,12 @@ export class AvailabilityService {
     return series;
   }
 
-  // updates the times for all repeats
+  /**
+   * Update repeats preserving time offsets
+   * @param availability - AvailabilityEntry
+   * @param series - AvailabilityEntry[]
+   * @returns Array<AvailabilityEntry>
+   */
   private static async updateRepeatsPreservingOffsets(
     availability: AvailabilityEntry,
     series: AvailabilityEntry[],
@@ -575,7 +629,13 @@ export class AvailabilityService {
     return result;
   }
 
-  // Deletes and creates new availabilities if the repeat option changed
+  /**
+   * Rebuild repeats when repeat pattern changes
+   * @param parent - AvailabilityEntry
+   * @param newData - AvailabilityEntry
+   * @param series - AvailabilityEntry[]
+   * @returns Array<AvailabilityEntry>
+   */
   private static async rebuildRepeats(
     parent: AvailabilityEntry,
     newData: AvailabilityEntry,
@@ -629,7 +689,13 @@ export class AvailabilityService {
     ];
   }
 
-  // Adjusts repeat series when repeat_end changes
+  /**
+   * Adjust repeat end date
+   * @param parent - AvailabilityEntry
+   * @param newData - AvailabilityEntry
+   * @param series - AvailabilityEntry[]
+   * @returns Array<AvailabilityEntry>
+   */
   private static async adjustRepeatEnd(
     parent: AvailabilityEntry,
     newData: AvailabilityEntry,
