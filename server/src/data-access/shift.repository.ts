@@ -313,9 +313,7 @@ export const updateShiftTradingStatus = async (
     .update({ is_trading: isTrading })
     .eq('id', shiftId);
 
-  if (error) {
-    throw new Error(`Error: Shift trading status could not be updated`);
-  }
+  if (error) throw new Error('Failed to update shift trading status');
 };
 
 export const getShiftWithTradingStatus = async (shiftId: string) => {
@@ -325,10 +323,7 @@ export const getShiftWithTradingStatus = async (shiftId: string) => {
     .eq('id', shiftId)
     .single();
 
-  if (error) {
-    throw new Error('Shift not found');
-  }
-
+  if (error) throw new Error('Shift not found');
   return data;
 };
 
@@ -339,76 +334,48 @@ export const cancelShiftPost = async (shiftId: string, userId: string) => {
     .eq('id', shiftId)
     .or(`employee_id.eq.${userId},previous_shift_owner.eq.${userId}`);
 
-  if (fetchError) {
-    if (fetchError.code === 'PGRST116') {
-      throw new Error(
-        'Shift not found or you do not have permission to cancel this post',
-      );
-    }
-    throw new Error(
-      `Error: Shift could not be fetched - ${fetchError.message}`,
-    );
+  if (fetchError || !shifts?.length) {
+    throw new Error('Shift not found or not yours to cancel');
   }
 
-  if (!shifts || shifts.length === 0) {
-    throw new Error(
-      'Shift not found or you do not have permission to cancel this post',
-    );
+  const shift = shifts[0];
+  const updates: { is_trading?: boolean; previous_shift_owner?: null } = {};
+
+  if (shift.is_trading) {
+    updates.is_trading = false;
+  } else if (shift.previous_shift_owner) {
+    updates.previous_shift_owner = null;
   }
 
-  const currentShift = shifts[0];
-
-  const updateData: { is_trading?: boolean; previous_shift_owner?: null } = {};
-
-  if (currentShift.is_trading === true) {
-    updateData.is_trading = false;
-  } else if (
-    currentShift.is_trading === false &&
-    currentShift.previous_shift_owner !== null
-  ) {
-    updateData.previous_shift_owner = null;
-  }
-
-  if (Object.keys(updateData).length === 0) {
-    return currentShift;
-  }
+  if (!Object.keys(updates).length) return shift;
 
   const { data, error } = await supabase
     .from('shifts')
-    .update(updateData)
+    .update(updates)
     .eq('id', shiftId)
-    .select();
+    .select()
+    .single();
 
-  if (error) {
-    throw new Error(`Error: Shift could not be cancelled - ${error.message}`);
-  }
-
-  if (!data || data.length === 0) {
-    throw new Error('Shift not found or already cancelled');
-  }
-
-  return data[0];
+  if (error) throw new Error('Failed to cancel shift post');
+  return data;
 };
 
 export const cancelRelatedTrades = async (shiftId: string) => {
-  const { error: rejectOtherTradesError } = await supabase
+  const { error } = await supabase
     .from('trades')
     .update({
       owner_review_status: 'rejected',
       manager_review_status: 'cancelled',
     })
     .or(`posted_shift_id.eq.${shiftId},offered_shift_id.eq.${shiftId}`)
-    .not('manager_review_status', 'in', '(approved,rejected)');
+    .neq('manager_review_status', 'approved')
+    .neq('manager_review_status', 'rejected');
 
-  if (rejectOtherTradesError) {
-    throw new Error(
-      `Failed to reject other trades: ${rejectOtherTradesError.message}`,
-    );
-  }
+  if (error) throw new Error('Failed to cancel related trades');
 };
 
 export const getPostedShiftsByEmployee = async (employeeId: string) => {
-  const { data, error } = await supabase
+  const { data: currentlyPosted, error: err1 } = await supabase
     .from('shifts')
     .select('*')
     .eq('employee_id', employeeId)
@@ -416,26 +383,21 @@ export const getPostedShiftsByEmployee = async (employeeId: string) => {
     .eq('is_trading', true)
     .order('time_start', { ascending: true });
 
-  if (error) throw new Error(`Error fetching posted shifts: ${error.message}`);
+  if (err1) throw new Error('Failed to fetch posted shifts');
 
-  const { data: previousOwnerData, error: previousOwnerError } = await supabase
+  const { data: previouslyOwned, error: err2 } = await supabase
     .from('shifts')
     .select('*')
     .eq('previous_shift_owner', employeeId)
     .eq('status', 'scheduled')
     .order('time_start', { ascending: true });
 
-  if (previousOwnerError)
-    throw new Error(
-      `Error fetching previous owner shifts: ${previousOwnerError.message}`,
-    );
+  if (err2) throw new Error('Failed to fetch traded shifts');
 
-  const allShifts = [...(data || []), ...(previousOwnerData || [])];
-  const uniqueShifts = Array.from(
-    new Map(allShifts.map((shift) => [shift.id, shift])).values(),
-  );
+  const combined = [...(currentlyPosted || []), ...(previouslyOwned || [])];
+  const unique = new Map(combined.map((s) => [s.id, s]));
 
-  return uniqueShifts.sort(
+  return Array.from(unique.values()).sort(
     (a, b) =>
       new Date(a.time_start).getTime() - new Date(b.time_start).getTime(),
   );
@@ -464,10 +426,7 @@ export const getAvailableShiftsForEmployee = async (
     .eq('is_trading', true)
     .order('time_start', { ascending: true });
 
-  if (error) {
-    throw new Error(`Error fetching available shifts: ${error.message}`);
-  }
-
+  if (error) throw new Error('Failed to fetch available shifts');
   return data || [];
 };
 
@@ -485,10 +444,7 @@ export const checkExistingTradeOffer = async (
     .eq('owner_review_status', 'pending')
     .maybeSingle();
 
-  if (error) {
-    throw new Error(`Error checking existing trades: ${error.message}`);
-  }
-
+  if (error) throw new Error('Failed to check for existing trade');
   return data;
 };
 
@@ -517,10 +473,7 @@ export const insertTradeOffer = async (
     .select()
     .single();
 
-  if (error) {
-    throw new Error(`Error creating trade offer: ${error.message}`);
-  }
-
+  if (error) throw new Error('Failed to create trade offer');
   return data;
 };
 
@@ -533,12 +486,7 @@ export const getTradeRequestsByCompany = async (companyId: string) => {
     .eq('manager_review_status', 'pending')
     .order('shift_start_date', { ascending: true });
 
-  if (error) {
-    throw new Error(
-      `Error fetching trade requests for company ${companyId}: ${error.message}`,
-    );
-  }
-
+  if (error) throw new Error('Failed to fetch trade requests');
   return data || [];
 };
 
@@ -560,12 +508,7 @@ export const getPendingTradeOffersByShift = async (shiftId: string) => {
     .or('owner_review_status.eq.pending,owner_review_status.eq.accepted')
     .order('shift_start_date', { ascending: true });
 
-  if (error) {
-    throw new Error(
-      `Error fetching trade offers for shift ${shiftId}: ${error.message}`,
-    );
-  }
-
+  if (error) throw new Error('Failed to fetch trade offers');
   return data || [];
 };
 
@@ -576,10 +519,7 @@ export const getTradeOfferWithShiftOwner = async (tradeOfferId: string) => {
     .eq('id', tradeOfferId)
     .single();
 
-  if (error || !data) {
-    throw new Error('Trade offer not found');
-  }
-
+  if (error || !data) throw new Error('Trade offer not found');
   return data;
 };
 
@@ -597,9 +537,7 @@ export const cancelPreviousAcceptedTrades = async (
     .eq('owner_review_status', 'accepted')
     .neq('id', currentTradeId);
 
-  if (error) {
-    console.error('Error cancelling previous accepted trades:', error);
-  }
+  if (error) console.error('Failed to cancel previous trades:', error);
 };
 
 export const updateTradeOwnerResponse = async (
@@ -616,10 +554,7 @@ export const updateTradeOwnerResponse = async (
     .select()
     .single();
 
-  if (error) {
-    throw new Error(`Failed to respond to offer: ${error.message}`);
-  }
-
+  if (error) throw new Error('Failed to respond to offer');
   return data;
 };
 
@@ -630,10 +565,7 @@ export const getTradeRequestById = async (requestId: string) => {
     .eq('id', requestId)
     .single();
 
-  if (error || !data) {
-    throw new Error('Trade request not found');
-  }
-
+  if (error || !data) throw new Error('Trade request not found');
   return data;
 };
 
@@ -647,11 +579,9 @@ export const approveTradeRequest = async (
     .eq('id', requestId)
     .single();
 
-  if (tradeError) {
-    throw new Error(`Failed to fetch trade: ${tradeError.message}`);
-  }
+  if (tradeError) throw new Error('Failed to fetch trade');
 
-  const { error: updateTradeError } = await supabase
+  const { error: approveError } = await supabase
     .from('trades')
     .update({
       manager_review_status: 'approved',
@@ -659,11 +589,9 @@ export const approveTradeRequest = async (
     })
     .eq('id', requestId);
 
-  if (updateTradeError) {
-    throw new Error(`Failed to approve trade: ${updateTradeError.message}`);
-  }
+  if (approveError) throw new Error('Failed to approve trade');
 
-  const { error: updateShiftError } = await supabase
+  const { error: shiftError } = await supabase
     .from('shifts')
     .update({
       is_trading: false,
@@ -671,55 +599,36 @@ export const approveTradeRequest = async (
     })
     .eq('id', trade.posted_shift_id);
 
-  if (updateShiftError) {
-    throw new Error(`Failed to update shift: ${updateShiftError.message}`);
-  }
+  if (shiftError) throw new Error('Failed to update shift');
 
-  const { error: rejectOtherTradesError } = await supabase
+  const { error: rejectError } = await supabase
     .from('trades')
-    .update({
-      owner_review_status: 'rejected',
-    })
+    .update({ owner_review_status: 'rejected' })
     .eq('posted_shift_id', trade.posted_shift_id)
     .neq('id', requestId);
 
-  if (rejectOtherTradesError) {
-    throw new Error(
-      `Failed to reject other trades: ${rejectOtherTradesError.message}`,
-    );
-  }
+  if (rejectError) throw new Error('Failed to reject other offers');
 };
+
 export const swapShiftEmployees = async (
   postedShiftId: number,
   offeredShiftId: number,
   offeringEmployeeId: string,
   shiftOwnerId: string,
 ) => {
-  const { error: postedShiftError } = await supabase
+  const { error: err1 } = await supabase
     .from('shifts')
-    .update({
-      employee_id: offeringEmployeeId,
-    })
+    .update({ employee_id: offeringEmployeeId })
     .eq('id', postedShiftId);
 
-  if (postedShiftError) {
-    throw new Error(
-      `Failed to update posted shift: ${postedShiftError.message}`,
-    );
-  }
+  if (err1) throw new Error('Failed to update posted shift');
 
-  const { error: offeredShiftError } = await supabase
+  const { error: err2 } = await supabase
     .from('shifts')
-    .update({
-      employee_id: shiftOwnerId,
-    })
+    .update({ employee_id: shiftOwnerId })
     .eq('id', offeredShiftId);
 
-  if (offeredShiftError) {
-    throw new Error(
-      `Failed to update offered shift: ${offeredShiftError.message}`,
-    );
-  }
+  if (err2) throw new Error('Failed to update offered shift');
 };
 
 export const rejectTradeRequest = async (
@@ -738,10 +647,7 @@ export const rejectTradeRequest = async (
     .select()
     .single();
 
-  if (error) {
-    throw new Error(`Failed to reject trade: ${error.message}`);
-  }
-
+  if (error) throw new Error('Failed to reject trade');
   return data;
 };
 
@@ -759,10 +665,7 @@ export const getOutgoingTradesByEmployee = async (employeeId: string) => {
     .eq('offering_employee_id', employeeId)
     .order('shift_start_date', { ascending: true });
 
-  if (error) {
-    throw new Error(`Error fetching outgoing trades: ${error.message}`);
-  }
-
+  if (error) throw new Error('Failed to fetch outgoing trades');
   return data || [];
 };
 
@@ -780,19 +683,12 @@ export const cancelTradeOffer = async (
 
   if (error) {
     if (error.code === 'PGRST116') {
-      throw new Error(
-        'Trade request not found or you do not have permission to cancel this offer',
-      );
+      throw new Error('Trade not found or not yours to cancel');
     }
-    throw new Error(
-      `Error: Trade offer could not be cancelled - ${error.message}`,
-    );
+    throw new Error('Failed to cancel trade offer');
   }
 
-  if (!data) {
-    throw new Error('Trade request not found or already cancelled');
-  }
-
+  if (!data) throw new Error('Trade not found');
   return data;
 };
 

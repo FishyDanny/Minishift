@@ -7,6 +7,7 @@ import {
   RepeatOptions,
 } from '../../../shared/types/availability.types';
 import { ShiftBid, ShiftBidCount } from '../../../shared/types/bid.types';
+import { Trade } from './mockDatabase';
 
 export const createTestUser = (overrides: Partial<Employee> = {}): Employee => {
   const timestamp = Date.now();
@@ -120,4 +121,27 @@ export const createTestBidCount = (
   };
   mockData.shift_bid_counts.set(String(bidCount.shift_id), bidCount);
   return bidCount;
+};
+
+export const createTestTrade = (overrides: Partial<Trade> = {}): Trade => {
+  const timestamp = Date.now();
+  const random = Math.random().toString(36).substring(7);
+  const trade: Trade = {
+    id: `trade-${timestamp}-${random}`,
+    posted_shift_id: 1,
+    offered_shift_id: 2,
+    company_id: 'test-company-123',
+    shift_owner_id: 'test-user-123',
+    offering_employee_id: 'test-user-456',
+    owner_review_status: 'pending',
+    manager_review_status: 'pending',
+    notes: null,
+    created_at: new Date().toISOString(),
+    shift_start_date: new Date().toISOString(),
+    reviewed_by: null,
+    rejection_reason: null,
+    ...overrides,
+  };
+  mockData.trades.set(trade.id, trade);
+  return trade;
 };
