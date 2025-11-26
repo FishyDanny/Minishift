@@ -34,11 +34,12 @@ export async function autogenerateSchedule(req: Request, res: Response) {
           status: 'no_shifts',
           scheduled_shifts: [],
           unassigned_shifts: [],
-          // statistics: {
-          //   total_shifts_requested: 0,
-          //   total_shifts_scheduled: 0,
-          //   unassigned_shifts: 0,
-          // }, Info unnecessary atm
+          statistics: {
+            // Unnecessary info atm
+            total_shifts_requested: 0,
+            total_shifts_scheduled: 0,
+            unassigned_shifts: 0,
+          },
         },
       });
     }
