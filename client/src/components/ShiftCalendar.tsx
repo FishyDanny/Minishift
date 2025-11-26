@@ -320,7 +320,7 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
     if (!selectedShift) return;
 
     try {
-      await axios.delete(`${BACKEND_URL}/shifts/cancel`, {
+      await axios.delete(`${BACKEND_URL}/shifts/delete`, {
         data: {
           shiftId: parseInt(selectedShift.id),
         },
