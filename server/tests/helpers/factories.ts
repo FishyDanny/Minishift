@@ -13,6 +13,7 @@ import {
   TemplateShift,
   enumStatus,
 } from '../../../shared/types/template.types';
+import { Trade } from './mockDatabase';
 
 export const createTestUser = (overrides: Partial<Employee> = {}): Employee => {
   const timestamp = Date.now();
@@ -97,7 +98,7 @@ export const createTestAvailability = (
     parent_id: null,
   };
   const availability = { ...baseAvailability, ...overrides };
-  mockData.availability.set(availability.id, availability);
+  mockData.availabilities.set(availability.id, availability);
   return availability;
 };
 
@@ -221,4 +222,25 @@ export const createEmployeeTemplateShift = (): TemplateShift => {
 
   mockData.template_shifts.set(String(templateShift.id), templateShift);
   return templateShift;
+export const createTestTrade = (overrides: Partial<Trade> = {}): Trade => {
+  const timestamp = Date.now();
+  const random = Math.random().toString(36).substring(7);
+  const trade: Trade = {
+    id: `trade-${timestamp}-${random}`,
+    posted_shift_id: 1,
+    offered_shift_id: 2,
+    company_id: 'test-company-123',
+    shift_owner_id: 'test-user-123',
+    offering_employee_id: 'test-user-456',
+    owner_review_status: 'pending',
+    manager_review_status: 'pending',
+    notes: null,
+    created_at: new Date().toISOString(),
+    shift_start_date: new Date().toISOString(),
+    reviewed_by: null,
+    rejection_reason: null,
+    ...overrides,
+  };
+  mockData.trades.set(trade.id, trade);
+  return trade;
 };

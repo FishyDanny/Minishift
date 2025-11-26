@@ -9,17 +9,35 @@ import {
   TemplateShift,
 } from '../../../shared/types/template.types';
 
+// Add Trade type
+export interface Trade {
+  id: string;
+  posted_shift_id: number;
+  offered_shift_id: number;
+  company_id: string;
+  shift_owner_id: string;
+  offering_employee_id: string;
+  owner_review_status: 'pending' | 'accepted' | 'rejected';
+  manager_review_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  notes: string | null;
+  created_at: string;
+  shift_start_date: string;
+  reviewed_by: string | null;
+  rejection_reason?: string | null;
+}
+
 // Define a mapping for all mock tables
 interface MockTables {
   profiles: Employee;
   shifts: Shift;
   rosters: Roster;
-  availability: AvailabilityEntry;
+  availabilities: AvailabilityEntry;
   shift_bids: ShiftBid;
   shift_bid_counts: ShiftBidCount;
   templates: Template;
   template_roster: TemplateRoster;
   template_shifts: TemplateShift;
+  trades: Trade; // ADD THIS
 }
 
 // Strongly typed mock data storage
@@ -29,12 +47,13 @@ export const mockData: {
   profiles: new Map<string, Employee>(),
   shifts: new Map<string, Shift>(),
   rosters: new Map<string, Roster>(),
-  availability: new Map<string, AvailabilityEntry>(),
+  availabilities: new Map<string, AvailabilityEntry>(),
   shift_bids: new Map<string, ShiftBid>(),
   shift_bid_counts: new Map<string, ShiftBidCount>(),
   templates: new Map<string, Template>(),
   template_roster: new Map<string, TemplateRoster>(),
   template_shifts: new Map<string, TemplateShift>(),
+  trades: new Map<string, Trade>(),
 };
 
 // Seed initial test data
@@ -74,7 +93,7 @@ export function resetMockData(): void {
 class MockQueryBuilder<K extends keyof MockTables> {
   private table: K;
   private filters: {
-    field: keyof MockTables[K];
+    field: keyof MockTables[K] | string;
     operator: string;
     value?: unknown;
     values?: unknown[];
@@ -83,6 +102,11 @@ class MockQueryBuilder<K extends keyof MockTables> {
   private selectFields = '*';
   private orderField?: keyof MockTables[K];
   private orderAscending = true;
+  private orFilters: {
+    field: keyof MockTables[K] | string;
+    operator: string;
+    value?: unknown;
+  }[] = [];
 
   constructor(table: K) {
     this.table = table;
@@ -143,9 +167,37 @@ class MockQueryBuilder<K extends keyof MockTables> {
     return this;
   }
 
+  // Add OR filter support for trade queries
+  or(conditions: string): this {
+    // Parse conditions like "posted_shift_id.eq.1,offered_shift_id.eq.1"
+    const parts = conditions.split(',');
+    parts.forEach((part) => {
+      const [fieldOp, value] = part.split(/\.eq\.|\.neq\./);
+      const operator = part.includes('.eq.') ? 'eq' : 'neq';
+      this.orFilters.push({ field: fieldOp, operator, value });
+    });
+    return this;
+  }
+
+  // Add maybeSingle for trade queries
+  async maybeSingle(): Promise<{
+    data: MockTables[K] | null;
+    error: { message: string } | null;
+  }> {
+    const results = await this.execute();
+    if (results.length === 0) {
+      return { data: null, error: null };
+    }
+    return { data: results[0], error: null };
+  }
+
   order(field: keyof MockTables[K], options?: { ascending?: boolean }): this {
     this.orderField = field;
     this.orderAscending = options?.ascending !== false;
+    return this;
+  }
+
+  or(_condition: string): this {
     return this;
   }
 
@@ -164,24 +216,29 @@ class MockQueryBuilder<K extends keyof MockTables> {
     const tableData = mockData[this.table];
     let results = Array.from(tableData.values());
 
-    // Apply filters
+    // Apply AND filters
     for (const filter of this.filters) {
       results = results.filter((item) => {
-        const value = item[filter.field];
+        const value = (item as any)[filter.field];
         switch (filter.operator) {
           case 'eq':
-            // Special handling for ID fields - compare as strings
-            if (filter.field === 'id') {
-              return String(value) === String(filter.value);
+            // Special handling for ID fields - compare as strings and numbers
+            if (filter.field === 'id' || String(filter.field).includes('_id')) {
+              return (
+                String(value) === String(filter.value) ||
+                Number(value) === Number(filter.value)
+              );
             }
             return value === filter.value;
           case 'neq':
-            if (filter.field === 'id') {
-              return String(value) !== String(filter.value);
+            if (filter.field === 'id' || String(filter.field).includes('_id')) {
+              return (
+                String(value) !== String(filter.value) &&
+                Number(value) !== Number(filter.value)
+              );
             }
             return value !== filter.value;
           case 'gte':
-            // Handle Date comparisons
             if (
               value instanceof Date ||
               filter.value instanceof Date ||
@@ -211,10 +268,10 @@ class MockQueryBuilder<K extends keyof MockTables> {
               (value as number | string) < (filter.value as number | string)
             );
           case 'in':
-            // Handle ID fields which might be string vs number
-            if (filter.field === 'id') {
+            if (filter.field === 'id' || String(filter.field).includes('_id')) {
               return (filter.values ?? []).some(
-                (v) => String(v) === String(value),
+                (v) =>
+                  String(v) === String(value) || Number(v) === Number(value),
               );
             }
             return (filter.values ?? []).includes(value);
@@ -235,6 +292,26 @@ class MockQueryBuilder<K extends keyof MockTables> {
           default:
             return true;
         }
+      });
+    }
+
+    // Apply OR filters if present
+    if (this.orFilters.length > 0) {
+      results = results.filter((item) => {
+        return this.orFilters.some((filter) => {
+          const value = (item as any)[filter.field];
+          switch (filter.operator) {
+            case 'eq':
+              return (
+                String(value) === String(filter.value) ||
+                Number(value) === Number(filter.value)
+              );
+            case 'neq':
+              return String(value) !== String(filter.value);
+            default:
+              return false;
+          }
+        });
       });
     }
 
@@ -263,7 +340,6 @@ class MockQueryBuilder<K extends keyof MockTables> {
 // ===================
 // Insert Builder
 // ===================
-// Mock insert builder
 class MockInsertBuilder<K extends keyof MockTables> {
   private table: K;
   private insertData: MockTables[K];
@@ -294,7 +370,8 @@ class MockInsertBuilder<K extends keyof MockTables> {
     const newItem = {
       ...this.insertData,
       ...((this.insertData as any).id ? {} : { id }),
-      created_at: new Date().toISOString(),
+      created_at:
+        (this.insertData as any).created_at || new Date().toISOString(),
     } as MockTables[K];
     tableData.set(String(id), newItem);
     return { data: newItem, error: null };
@@ -312,7 +389,174 @@ class MockInsertBuilder<K extends keyof MockTables> {
 }
 
 // ===================
-// Upsert Builder
+// Update Builder
+// ===================
+class MockUpdateBuilder<K extends keyof MockTables> {
+  private table: K;
+  private updateData: Partial<MockTables[K]>;
+  private filters: {
+    field: keyof MockTables[K] | string;
+    operator: string;
+    value: unknown;
+  }[] = [];
+  private orFilters: {
+    field: keyof MockTables[K] | string;
+    operator: string;
+    value?: unknown;
+  }[] = [];
+  private shouldSelect: boolean = false;
+
+  constructor(table: K, data: Partial<MockTables[K]>) {
+    this.table = table;
+    this.updateData = data;
+  }
+
+  eq(field: keyof MockTables[K], value: unknown): this {
+    this.filters.push({ field, operator: 'eq', value });
+    return this;
+  }
+
+  neq(field: keyof MockTables[K], value: unknown): this {
+    this.filters.push({ field, operator: 'neq', value });
+    return this;
+  }
+
+  or(conditions: string): this {
+    const parts = conditions.split(',');
+    parts.forEach((part) => {
+      const [fieldOp, value] = part.split(/\.eq\./);
+      this.orFilters.push({ field: fieldOp, operator: 'eq', value });
+    });
+    return this;
+  }
+
+  select(_fields: string = '*'): this {
+    this.shouldSelect = true;
+    return this;
+  }
+
+  async single(): Promise<{
+    data: MockTables[K] | null;
+    error: { message: string } | null;
+  }> {
+    const result = await this.then((r) => r);
+    if (result.data.length === 0) {
+      return { data: null, error: { message: 'No rows found' } };
+    }
+    return { data: result.data[0], error: null };
+  }
+
+  async then<TResult>(
+    resolve: (_value: { data: MockTables[K][]; error: null }) => TResult,
+  ): Promise<TResult> {
+    const tableData = mockData[this.table];
+    const items = Array.from(tableData.values());
+
+    const matching = items.filter((item) => {
+      // Check AND filters
+      const andMatch = this.filters.every((filter) => {
+        const value = (item as any)[filter.field];
+        if (filter.operator === 'eq') {
+          return (
+            String(value) === String(filter.value) ||
+            Number(value) === Number(filter.value)
+          );
+        }
+        if (filter.operator === 'neq') {
+          return String(value) !== String(filter.value);
+        }
+        return true;
+      });
+
+      // Check OR filters if present
+      if (this.orFilters.length > 0) {
+        const orMatch = this.orFilters.some((filter) => {
+          const value = (item as any)[filter.field];
+          return (
+            String(value) === String(filter.value) ||
+            Number(value) === Number(filter.value)
+          );
+        });
+        return andMatch && orMatch;
+      }
+
+      return andMatch;
+    });
+
+    matching.forEach((item) => {
+      const updated = { ...item, ...this.updateData };
+      tableData.set((item as any).id, updated);
+    });
+
+    return resolve({ data: matching, error: null });
+  }
+}
+
+// ===================
+// Delete Builder
+// ===================
+class MockDeleteBuilder<K extends keyof MockTables> {
+  private table: K;
+  private filters: {
+    field: keyof MockTables[K];
+    operator: string;
+    value: unknown;
+  }[] = [];
+  private shouldSelect: boolean = false;
+
+  constructor(table: K) {
+    this.table = table;
+  }
+
+  eq(field: keyof MockTables[K], value: unknown): this {
+    this.filters.push({ field, operator: 'eq', value });
+    return this;
+  }
+
+  select(_fields: string = '*'): this {
+    this.shouldSelect = true;
+    return this;
+  }
+
+  async single(): Promise<{
+    data: MockTables[K] | null;
+    error: { message: string } | null;
+  }> {
+    const result = await this.then((r) => r);
+    if (result.data.length === 0) {
+      return { data: null, error: { message: 'No rows found' } };
+    }
+    return { data: result.data[0], error: null };
+  }
+
+  async then<TResult>(
+    resolve: (_value: { data: MockTables[K][]; error: null }) => TResult,
+  ): Promise<TResult> {
+    const tableData = mockData[this.table];
+    const entries = Array.from(tableData.entries());
+    const toDelete = entries.filter(([_, item]) =>
+      this.filters.every((filter) => {
+        const value = (item as any)[filter.field];
+        if (filter.operator === 'eq') {
+          return (
+            String(value) === String(filter.value) ||
+            Number(value) === Number(filter.value)
+          );
+        }
+        return true;
+      }),
+    );
+
+    toDelete.forEach(([id]) => {
+      tableData.delete(id);
+    });
+
+    return resolve({ data: toDelete.map(([_, item]) => item), error: null });
+  }
+}
+
+// ===================
+// Upsert Builder (keep existing)
 // ===================
 class MockUpsertBuilder<K extends keyof MockTables> {
   private table: K;
@@ -339,12 +583,9 @@ class MockUpsertBuilder<K extends keyof MockTables> {
     }) => TResult,
   ): Promise<TResult> {
     const tableData = mockData[this.table];
-
-    // Check if item already exists based on conflict columns or composite key
     let existingId: string | null = null;
 
     if (this.conflictColumns.length > 0) {
-      // Find existing item based on conflict columns
       for (const [id, item] of tableData.entries()) {
         const matches = this.conflictColumns.every(
           (col) => (item as any)[col] === (this.upsertData as any)[col],
@@ -357,12 +598,10 @@ class MockUpsertBuilder<K extends keyof MockTables> {
     }
 
     if (existingId && this.ignoreDupes) {
-      // Duplicate exists and we're ignoring it - return empty array
       return resolve({ data: [], error: null, status: 200 });
     }
 
     if (existingId) {
-      // Update existing item
       const updated = { ...tableData.get(existingId), ...this.upsertData };
       tableData.set(existingId, updated as MockTables[K]);
       return resolve({
@@ -372,7 +611,6 @@ class MockUpsertBuilder<K extends keyof MockTables> {
       });
     }
 
-    // Insert new item
     const id =
       (this.upsertData as any).id ||
       `${String(this.table)}-${Date.now()}-${Math.random()}`;
@@ -387,79 +625,6 @@ class MockUpsertBuilder<K extends keyof MockTables> {
       error: null,
       status: 201,
     });
-  }
-}
-
-// ===================
-// Update Builder
-// ===================
-class MockUpdateBuilder<K extends keyof MockTables> {
-  private table: K;
-  private updateData: Partial<MockTables[K]>;
-  private filters: { field: keyof MockTables[K]; value: unknown }[] = [];
-
-  constructor(table: K, data: Partial<MockTables[K]>) {
-    this.table = table;
-    this.updateData = data;
-  }
-
-  eq(field: keyof MockTables[K], value: unknown): this {
-    this.filters.push({ field, value });
-    return this;
-  }
-
-  select(_fields: string = '*'): this {
-    return this;
-  }
-
-  async then<TResult>(
-    resolve: (_value: { data: MockTables[K][]; error: null }) => TResult,
-  ): Promise<TResult> {
-    const tableData = mockData[this.table];
-    const items = Array.from(tableData.values());
-    const matching = items.filter((item) =>
-      this.filters.every((filter) => item[filter.field] === filter.value),
-    );
-
-    matching.forEach((item) => {
-      const updated = { ...item, ...this.updateData };
-      tableData.set((item as any).id, updated);
-    });
-
-    return resolve({ data: matching, error: null });
-  }
-}
-
-// ===================
-// Delete Builder
-// ===================
-class MockDeleteBuilder<K extends keyof MockTables> {
-  private table: K;
-  private filters: { field: keyof MockTables[K]; value: unknown }[] = [];
-
-  constructor(table: K) {
-    this.table = table;
-  }
-
-  eq(field: keyof MockTables[K], value: unknown): this {
-    this.filters.push({ field, value });
-    return this;
-  }
-
-  async then<TResult>(
-    resolve: (_value: { data: MockTables[K][]; error: null }) => TResult,
-  ): Promise<TResult> {
-    const tableData = mockData[this.table];
-    const entries = Array.from(tableData.entries());
-    const toDelete = entries.filter(([_, item]) =>
-      this.filters.every((filter) => item[filter.field] === filter.value),
-    );
-
-    toDelete.forEach(([id]) => {
-      tableData.delete(id);
-    });
-
-    return resolve({ data: toDelete.map(([_, item]) => item), error: null });
   }
 }
 
