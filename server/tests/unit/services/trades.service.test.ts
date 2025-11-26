@@ -122,14 +122,6 @@ describe('ShiftService - Trade Operations', () => {
 
   describe('Trade Compliance Checks', () => {
     it('blocks trades that would violate rest periods for the shift owner', async () => {
-      const alicesNightShift: Shift = {
-        ...basicShift,
-        id: '1',
-        employee_id: 'alice-123',
-        time_start: new Date('2026-01-15T22:00:00Z'),
-        time_end: new Date('2026-01-16T06:00:00Z'),
-      };
-
       const bobsMorningShift: Shift = {
         ...basicShift,
         id: '2',
@@ -170,14 +162,6 @@ describe('ShiftService - Trade Operations', () => {
         employee_id: 'alice-123',
         time_start: new Date('2026-01-15T09:00:00Z'),
         time_end: new Date('2026-01-15T17:00:00Z'),
-      };
-
-      const bobsNextDayShift: Shift = {
-        ...basicShift,
-        id: '2',
-        employee_id: 'bob-456',
-        time_start: new Date('2026-01-16T09:00:00Z'),
-        time_end: new Date('2026-01-16T17:00:00Z'),
       };
 
       const bobsNightShift = {
@@ -445,7 +429,7 @@ describe('ShiftService - Trade Operations', () => {
         rejection_reason: 'Not enough floor coverage',
       });
 
-      const result = await ShiftService.managerRespondToTrade(
+      await ShiftService.managerRespondToTrade(
         'trade-1',
         'manager-789',
         'reject',
@@ -630,7 +614,7 @@ describe('ShiftService - Trade Operations', () => {
         undefined,
       );
 
-      const result = await ShiftService.cancelPostShift('1', 'alice-123');
+      await ShiftService.cancelPostShift('1', 'alice-123');
 
       expect(shiftRepository.cancelShiftPost).toHaveBeenCalledWith(
         '1',
@@ -654,7 +638,7 @@ describe('ShiftService - Trade Operations', () => {
         myOffer,
       );
 
-      const result = await ShiftService.cancelTradeOffer('trade-1', 'bob-456');
+      await ShiftService.cancelTradeOffer('trade-1', 'bob-456');
 
       expect(shiftRepository.cancelTradeOffer).toHaveBeenCalledWith(
         'trade-1',
