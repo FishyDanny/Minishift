@@ -8,15 +8,17 @@ Assigns workers to shifts for the month based on constraints:
 - (4) Minimum rest periods between shifts on consecutive days
 - (5) No overlapping shifts for the same worker
 - (6) Workers must have appropriate role level for the shift
+- (7) Admin role is excluded from shift assignments
 """
 
 import calendar
-import itertools
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Tuple
 
 from ortools.sat.python import cp_model
+
+from constraints import LABOUR_LAW_CONFIG, ROLE_HIERARCHY, SchedulingConstraints
 
 
 class ShiftAutoScheduler:
@@ -25,47 +27,20 @@ class ShiftAutoScheduler:
 
     This class provides optimal shift assignment for employees based on multiple
     constraints including availability, labour laws, role requirements, and rest
-    periods. Uses constraint programming to find feasible schedules that maximize
-    the number of assigned shifts while respecting all business rules.
+    periods. Finds feasible schedules that maximize the number of assigned
+    shifts while respecting all business rules.
 
     Attributes:
-        LABOUR_LAW_CONFIG: Australian labour law limits (12h daily, 152h monthly, 10h rest)
-        ROLE_HIERARCHY: Role privilege levels (employee < team_leader < manager < admin)
         company_id: Company identifier for multi-tenant support
         month: Target month for scheduling (1-12)
         year: Target year for scheduling
         timezone_offset_hours: Timezone correction for timestamp storage issues
         existing_shifts: Previously assigned shifts for rest period validation
-
-    Constraints Applied:
-        1. Each shift assigned to at most one worker
-        2. Workers only assigned to shifts they're available for
-        3. Daily hour limit: 12 hours maximum per day
-        4. Monthly hour limit: 152 hours maximum per month
-        5. Minimum rest period: 10 hours between consecutive day shifts
-        6. No overlapping shifts for the same worker
-        7. Role hierarchy: workers must meet or exceed shift role requirements
-        8. Admin role excluded from shift assignments
     """
-
-    # Labour law configuration
-    LABOUR_LAW_CONFIG = {
-        "maxDailyHours": 12,
-        "maxMonthlyHours": 152,
-        "minRestHours": 10,
-    }
 
     MAX_DAILY_MINS = LABOUR_LAW_CONFIG["maxDailyHours"] * 60
     MAX_MONTHLY_MINS = LABOUR_LAW_CONFIG["maxMonthlyHours"] * 60
     MIN_REST_MINS = LABOUR_LAW_CONFIG["minRestHours"] * 60
-
-    # Role hierarchy mapping (lower number = lower privilege)
-    ROLE_HIERARCHY = {
-        "employee": 1,
-        "team_leader": 2,
-        "manager": 3,
-        "admin": 4,  # Admin excluded from scheduling
-    }
 
     def __init__(
         self,
@@ -144,8 +119,8 @@ class ShiftAutoScheduler:
         if employee_role == "admin":
             return False
 
-        employee_level = self.ROLE_HIERARCHY.get(employee_role, 0)
-        shift_level = self.ROLE_HIERARCHY.get(shift_role, 0)
+        employee_level = ROLE_HIERARCHY.get(employee_role, 0)
+        shift_level = ROLE_HIERARCHY.get(shift_role, 0)
 
         # Employee must have equal or higher role level than shift requires
         return employee_level >= shift_level
@@ -242,120 +217,28 @@ class ShiftAutoScheduler:
                     # Worker not available or not qualified - force to 0
                     assign[(w, s)] = model.NewConstant(0)
 
-        # Constraint 1: Each shift can have at most one worker
-        for s in range(num_shifts):
-            model.Add(sum(assign[(w, s)] for w in range(num_workers)) <= 1)
-
-        # Constraint 2: Daily hour limits (12 hours per day)
-        for w in range(num_workers):
-            days_in_shifts = set(s["start"].date() for s in shifts)
-
-            for day in days_in_shifts:
-                daily_minutes = sum(
-                    assign[(w, s_idx)] * shifts[s_idx]["duration_mins"]
-                    for s_idx, s in enumerate(shifts)
-                    if s["start"].date() == day
-                )
-                model.Add(daily_minutes <= self.MAX_DAILY_MINS)
-
-        # Constraint 3: Monthly hour limits (152 hours per month)
-        for w in range(num_workers):
-            monthly_minutes = sum(
-                assign[(w, s_idx)] * shifts[s_idx]["duration_mins"]
-                for s_idx in range(num_shifts)
-            )
-            model.Add(monthly_minutes <= self.MAX_MONTHLY_MINS)
-
-        # Constraint 4: Rest period constraint (only when shifts cross days)
-        for w in range(num_workers):
-            for s1, s2 in itertools.permutations(range(num_shifts), 2):
-                end1 = shifts[s1]["end"]
-                start2 = shifts[s2]["start"]
-
-                # Only apply rest constraint if shifts are on different days
-                if start2.date() != end1.date() and start2 > end1:
-                    rest_mins = int((start2 - end1).total_seconds() / 60)
-
-                    # If rest period is less than minimum, worker can't do both
-                    if rest_mins < self.MIN_REST_MINS:
-                        model.Add(assign[(w, s1)] + assign[(w, s2)] <= 1)
-
-        # Constraint 5: No overlapping shifts for the same worker
-        for w in range(num_workers):
-            for s1 in range(num_shifts):
-                for s2 in range(s1 + 1, num_shifts):
-                    shift1_start = shifts[s1]["start"]
-                    shift1_end = shifts[s1]["end"]
-                    shift2_start = shifts[s2]["start"]
-                    shift2_end = shifts[s2]["end"]
-
-                    # Check if shifts overlap (including same time)
-                    # Shifts overlap if: start1 < end2 AND start2 < end1
-                    if shift1_start < shift2_end and shift2_start < shift1_end:
-                        model.Add(assign[(w, s1)] + assign[(w, s2)] <= 1)
-
-        # Constraint 6: Rest period and overlap check with existing shifts
-        # Check rest periods and overlaps between existing shifts and new shifts being scheduled
-        for existing_shift in self.existing_shifts:
-            employee_id = existing_shift.get("employee_id")
-            try:
-                w = employee_ids.index(employee_id)
-            except ValueError:
-                continue
-
-            existing_start = existing_shift["start"]
-            existing_end = existing_shift["end"]
-
-            # Parse existing shift times
-            if isinstance(existing_start, str):
-                existing_start = datetime.fromisoformat(
-                    existing_start.replace("Z", "+00:00")
-                )
-            if isinstance(existing_end, str):
-                existing_end = datetime.fromisoformat(
-                    existing_end.replace("Z", "+00:00")
-                )
-
-            # Apply timezone correction and make naive
-            existing_start = self._make_naive(
-                self._apply_timezone_offset(existing_start)
-            )
-            existing_end = self._make_naive(self._apply_timezone_offset(existing_end))
-
-            # Check against all new shifts
-            for s_idx in range(num_shifts):
-                new_shift_start = shifts[s_idx]["start"]
-                new_shift_end = shifts[s_idx]["end"]
-
-                # Check 1: Overlap detection - prevent assignment if overlapping
-                if existing_start < new_shift_end and new_shift_start < existing_end:
-                    model.Add(assign[(w, s_idx)] == 0)
-                    continue
-
-                # Check 2: Rest period (only if shifts don't overlap and are on different days)
-                if new_shift_start > existing_end:
-                    if new_shift_start.date() != existing_end.date():
-                        rest_mins = int(
-                            (new_shift_start - existing_end).total_seconds() / 60
-                        )
-                        if rest_mins < self.MIN_REST_MINS:
-                            model.Add(assign[(w, s_idx)] == 0)
-
-                # If existing shift starts after new shift ends
-                elif existing_start > new_shift_end:
-                    # Only apply rest constraint if they're on different days
-                    if existing_start.date() != new_shift_end.date():
-                        rest_mins = int(
-                            (existing_start - new_shift_end).total_seconds() / 60
-                        )
-                        if rest_mins < self.MIN_REST_MINS:
-                            model.Add(assign[(w, s_idx)] == 0)
-
-        # Objective: Maximize total number of assigned shifts. Does not guarantee fairness
-        total_assigned = sum(
-            assign[(w, s)] for w in range(num_workers) for s in range(num_shifts)
+        # Apply all constraints
+        constraints = SchedulingConstraints(
+            max_daily_mins=self.MAX_DAILY_MINS,
+            max_monthly_mins=self.MAX_MONTHLY_MINS,
+            min_rest_mins=self.MIN_REST_MINS,
         )
-        model.Maximize(total_assigned)
+
+        # This applies all the constraints. To those reading this code later,
+        # such as my team members, the reason why this still changes the model
+        # even though we don't return anything is because the model are
+        # mutable objects passed by reference. Basically, its pointers.
+        constraints.apply_all_constraints(
+            model=model,
+            assign=assign,
+            num_workers=num_workers,
+            num_shifts=num_shifts,
+            shifts=shifts,
+            existing_shifts=self.existing_shifts,
+            employee_ids=employee_ids,
+            timezone_offset_func=self._apply_timezone_offset,
+            make_naive_func=self._make_naive,
+        )
 
         return model, assign
 
@@ -492,13 +375,13 @@ class ShiftAutoScheduler:
             "year": self.year,
             "scheduled_shifts": scheduled_shifts,
             "unassigned_shifts": unassigned_shifts,
-            "statistics": {
-                "total_shifts_requested": len(shifts),
-                "total_shifts_scheduled": len(scheduled_shifts),
-                "unassigned_shifts": len(unassigned_shifts),
-                "workers_used": len(worker_hours),
-                "worker_hours": {
-                    emp_id: mins // 60 for emp_id, mins in worker_hours.items()
-                },
-            },
+            # "statistics": {
+            #     "total_shifts_requested": len(shifts),
+            #     "total_shifts_scheduled": len(scheduled_shifts),
+            #     "unassigned_shifts": len(unassigned_shifts),
+            #     "workers_used": len(worker_hours),
+            #     "worker_hours": {
+            #         emp_id: mins // 60 for emp_id, mins in worker_hours.items()
+            #     },
+            # }, # All these are unnessary at this point in time
         }

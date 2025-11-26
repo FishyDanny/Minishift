@@ -41,7 +41,6 @@ import {
   patchRosterToShifts,
   updateShift,
   deleteShift,
-  shiftDelete,
 } from '../data-access/shift.repository';
 import { ShiftAssignment } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
@@ -103,7 +102,7 @@ export class ShiftService {
   static async createShiftNoRoster(
     shiftStart: Date,
     shiftEnd: Date,
-    role: Enumerator,
+    role: Role,
     userId: string,
     companyId: string,
   ) {
@@ -118,7 +117,7 @@ export class ShiftService {
     return await createShiftNoRoster(
       shiftStart as Date,
       shiftEnd as Date,
-      role as Enumerator,
+      role as Role,
       userId as string,
       companyId as string,
       isOvernight as boolean,
@@ -156,7 +155,6 @@ export class ShiftService {
     });
   }
 
-  // !TODO: change this to get shifts by department (SPRINT 2)
   static async getShiftsByDepartment(employeeId: string): Promise<Shift[]> {
     const companyId = await getUserCompanyId(employeeId);
     const data = await getShiftsByCompany(companyId);
@@ -180,21 +178,32 @@ export class ShiftService {
 
   /**
    * Get all unassigned shifts for a specific month and company
-   * Adjusted to account for UTC-11 timezone offset
+   * Adjusted to account for client timezone offset
    */
   static async getUnassignedShiftsForMonth(
     company_id: string,
     month: number,
     year: number,
+    timezoneOffset: number = 0,
   ) {
-    // TEMPORARY FIX! Start from the last day of previous month at 13:00 UTC
-    // This accounts for shifts stored in UTC that are actually on the 1st in local time
-    // (13:00 UTC previous day + 11h offset = 00:00 local time on 1st)
-    const startDate = new Date(Date.UTC(year, month - 1, 0, 13, 0, 0, 0));
+    let startDate: Date;
+    let endDate: Date;
 
-    // End at the first day of next month at 12:59:59 UTC
-    // This ensures we capture all shifts that fall within the month when adjusted for local time
-    const endDate = new Date(Date.UTC(year, month, 1, 12, 59, 59, 999));
+    if (timezoneOffset < 0) {
+      // Timezone ahead of UTC: adjust from previous month
+      const hoursOffset = 24 - timezoneOffset;
+      startDate = new Date(Date.UTC(year, month - 1, 0, hoursOffset, 0, 0, 0));
+      endDate = new Date(
+        Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999),
+      );
+    } else {
+      // Timezone behind UTC: adjust from current month
+      const hoursOffset = timezoneOffset;
+      startDate = new Date(Date.UTC(year, month - 1, 1, hoursOffset, 0, 0, 0));
+      endDate = new Date(
+        Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999),
+      );
+    }
 
     const startISO = startDate.toISOString();
     const endISO = endDate.toISOString();
@@ -238,12 +247,13 @@ export class ShiftService {
   /**
    * Get existing assigned shifts for scheduling
    * Includes shifts from the current month and adjacent months (for rest period checking)
-   * Adjusted to account for UTC-11 timezone offset
+   * Adjusted to account for client timezone offset
    */
   static async getExistingShiftsForScheduling(
     company_id: string,
     month: number,
     year: number,
+    timezoneOffset: number = 0,
   ): Promise<ShiftAssignment[]> {
     try {
       // Get ALL assigned shifts for the company
@@ -255,10 +265,28 @@ export class ShiftService {
       }
 
       // Filter to relevant date range
-      // TEMPORARY FIX! Start from the last day of previous month at 13:00 UTC to capture early morning shifts
-      const startDate = new Date(Date.UTC(year, month - 1, 0, 13, 0, 0, 0));
-      // End at the first day of next month at 12:59:59 UTC
-      const endDate = new Date(Date.UTC(year, month, 1, 12, 59, 59, 999));
+      let startDate: Date;
+      let endDate: Date;
+
+      if (timezoneOffset < 0) {
+        // Timezone ahead of UTC: adjust from previous month
+        const hoursOffset = 24 - timezoneOffset;
+        startDate = new Date(
+          Date.UTC(year, month - 1, 0, hoursOffset, 0, 0, 0),
+        );
+        endDate = new Date(
+          Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999),
+        );
+      } else {
+        // Timezone behind UTC: adjust from current month
+        const hoursOffset = timezoneOffset;
+        startDate = new Date(
+          Date.UTC(year, month - 1, 1, hoursOffset, 0, 0, 0),
+        );
+        endDate = new Date(
+          Date.UTC(year, month, 1, hoursOffset - 1, 59, 59, 999),
+        );
+      }
 
       const relevantShifts = allAssignedShifts.filter((shift) => {
         const shiftDate = new Date(shift.time_start);
@@ -289,8 +317,10 @@ export class ShiftService {
     await updateShiftTradingStatus(shiftId, true);
   }
 
-  static async deleteShift(id: string, rosterId: string) {
-    const shift = await shiftDelete(id as string, rosterId as string);
+  // Delete a shift from a roster (used in assign shift page)
+  // Includes trade cancellation for roster management operations
+  static async deleteShiftFromRoster(id: string, rosterId: string) {
+    await deleteShift(Number(id), { rosterId, cancelTrades: true });
   }
 
   static async cancelPostShift(shiftId: string, userId: string) {
@@ -303,19 +333,20 @@ export class ShiftService {
     employeeId: string,
   ): Promise<MyPostedShift[]> {
     const data = await getPostedShiftsByEmployee(employeeId);
-    if (!data) return [];
+    if (!data?.length) return [];
 
-    const postedShifts = await Promise.all(
+    return Promise.all(
       data.map(async (shift) => {
-        const offers = await this.getTradeOffersByShift(shift.id);
-        const currShift = await getShiftById(shift.id);
-        const acceptedTrades = await getAcceptedTradesByShift(shift.id);
+        const [offers, currShift, acceptedTrades] = await Promise.all([
+          this.getTradeOffersByShift(shift.id),
+          getShiftById(shift.id),
+          getAcceptedTradesByShift(shift.id),
+        ]);
 
-        const hasAcceptedOffer = acceptedTrades && acceptedTrades.length > 0;
-        const managerApprovedOffer =
-          acceptedTrades && acceptedTrades.length > 0
-            ? acceptedTrades[0].manager_review_status
-            : null;
+        const hasAcceptedOffer = acceptedTrades?.length > 0;
+        const managerStatus = hasAcceptedOffer
+          ? acceptedTrades[0].manager_review_status
+          : null;
 
         return {
           shift_id: shift.id.toString(),
@@ -323,12 +354,10 @@ export class ShiftService {
           offers,
           posted_at: new Date(),
           accepted_offer: hasAcceptedOffer,
-          manager_reviewed_offer: managerApprovedOffer,
+          manager_reviewed_offer: managerStatus,
         } as MyPostedShift;
       }),
     );
-
-    return postedShifts;
   }
 
   static async getAvailableShifts(
@@ -336,15 +365,10 @@ export class ShiftService {
     companyId: string,
   ): Promise<Shift[]> {
     const data = await getAvailableShiftsForEmployee(employeeId, companyId);
-    if (!data || data.length === 0) return [];
+    if (!data?.length) return [];
 
-    const availableShifts = await Promise.all(
-      data.map(async (shift) => {
-        const fullShift = await getShiftById(shift.id);
-        return fullShift;
-      }),
-    );
-    return availableShifts;
+    const shiftPromises = data.map((shift) => getShiftById(shift.id));
+    return Promise.all(shiftPromises);
   }
 
   static async createTradeOffer(
@@ -377,10 +401,10 @@ export class ShiftService {
     );
 
     if (existingTrade) {
-      throw new Error('A trade offer already exists for these shifts');
+      throw new Error('You already have a pending offer for these shifts');
     }
 
-    const data = await insertTradeOffer(
+    return insertTradeOffer(
       posted_shift_id,
       offered_shift_id,
       company_id,
@@ -389,24 +413,23 @@ export class ShiftService {
       notes,
       shift_start_date,
     );
-
-    return data;
   }
 
   static async getTradeRequestsByCompany(
     companyId: string,
   ): Promise<TradeRequest[]> {
     const data = await getTradeRequestsByCompany(companyId);
-    if (!data || data.length === 0) return [];
+    if (!data?.length) return [];
 
-    const tradeRequests = await Promise.all(
+    return Promise.all(
       data.map(async (trade) => {
-        const postedShift = await getShiftById(trade.posted_shift_id);
-        const offeredShift = await getShiftById(trade.offered_shift_id);
-        const requesterData = await getEmployeeProfile(
-          trade.offering_employee_id,
-        );
-        const targetData = await getEmployeeProfile(trade.shift_owner_id);
+        const [postedShift, offeredShift, requesterData, targetData] =
+          await Promise.all([
+            getShiftById(trade.posted_shift_id),
+            getShiftById(trade.offered_shift_id),
+            getEmployeeProfile(trade.offering_employee_id),
+            getEmployeeProfile(trade.shift_owner_id),
+          ]);
 
         return {
           id: trade.id.toString(),
@@ -431,23 +454,19 @@ export class ShiftService {
         } as TradeRequest;
       }),
     );
-
-    return tradeRequests;
   }
 
   static async getTradeOffersByShift(shiftId: string): Promise<TradeOffer[]> {
     const data = await getPendingTradeOffersByShift(shiftId);
-    if (!data || data.length === 0) {
-      return [];
-    }
+    if (!data?.length) return [];
 
-    const tradeOffers = await Promise.all(
+    const offers = await Promise.all(
       data.map(async (trade) => {
         try {
-          const offeredShift = await getShiftById(trade.offered_shift_id);
-          const employeeData = await getEmployeeProfile(
-            trade.offering_employee_id,
-          );
+          const [offeredShift, employeeData] = await Promise.all([
+            getShiftById(trade.offered_shift_id),
+            getEmployeeProfile(trade.offering_employee_id),
+          ]);
 
           return {
             offer_id: trade.id.toString(),
@@ -460,13 +479,13 @@ export class ShiftService {
             rejection_reason: trade.rejection_reason,
           } as TradeOffer;
         } catch (err) {
-          console.error(`Error processing trade offer ${trade.id}:`, err);
+          console.error(`Skipping trade offer ${trade.id}:`, err);
           return null;
         }
       }),
     );
 
-    return tradeOffers.filter((offer): offer is TradeOffer => offer !== null);
+    return offers.filter((offer): offer is TradeOffer => offer !== null);
   }
 
   static async ownerRespondToOffer(
@@ -491,57 +510,37 @@ export class ShiftService {
     const trade = await getTradeOfferWithShiftOwner(tradeOfferId);
 
     if (trade.posted_shift?.employee_id !== userId) {
-      throw new Error('You do not have permission to respond to this offer');
+      throw new Error('Not your shift');
     }
 
     if (trade.owner_review_status !== 'pending') {
-      throw new Error('This offer has already been responded to');
+      throw new Error('Already responded to this offer');
     }
 
     if (action === 'accepted') {
       await cancelPreviousAcceptedTrades(trade.posted_shift_id, tradeOfferId);
     }
 
-    const data = await updateTradeOwnerResponse(tradeOfferId, action);
-    return data;
+    return updateTradeOwnerResponse(tradeOfferId, action);
   }
 
   static async managerRespondToTrade(
     requestId: string,
     managerId: string,
-    action: string,
+    action: 'approve' | 'reject',
     reason?: string,
-  ): Promise<{
-    id?: string;
-    trade_id?: string;
-    status?: string;
-    shifts_swapped?: boolean;
-    posted_shift_id?: number;
-    offered_shift_id?: number;
-    company_id?: string;
-    shift_owner_id?: string;
-    offering_employee_id?: string;
-    owner_review_status?: string;
-    manager_review_status?: string;
-    notes?: string | null;
-    created_at?: string;
-    shift_start_date?: string;
-    reviewed_by?: string | null;
-    rejection_reason?: string | null;
-  }> {
+  ) {
     const trade = await getTradeRequestById(requestId);
 
     if (trade.owner_review_status !== 'accepted') {
-      throw new Error(
-        'This trade has not been accepted by the shift owner yet',
-      );
+      throw new Error("Shift owner hasn't accepted this trade yet");
     }
 
-    if (
-      trade.manager_review_status === 'approved' ||
-      trade.manager_review_status === 'rejected'
-    ) {
-      throw new Error('This trade request has already been reviewed');
+    const alreadyReviewed = ['approved', 'rejected'].includes(
+      trade.manager_review_status,
+    );
+    if (alreadyReviewed) {
+      throw new Error('Trade already reviewed');
     }
 
     if (action === 'approve') {
@@ -558,20 +557,22 @@ export class ShiftService {
         status: 'approved',
         shifts_swapped: true,
       };
-    } else if (action === 'reject') {
-      const data = await rejectTradeRequest(requestId, managerId, reason);
-      return data;
-    } else {
-      throw new Error('Invalid action. Must be "approve" or "reject"');
     }
+
+    if (!reason) {
+      throw new Error('Need a reason for rejection');
+    }
+
+    return rejectTradeRequest(requestId, managerId, reason);
   }
 
   static async getMyOutgoingTrades(
     employeeId: string,
   ): Promise<TradeRequest[]> {
     const data = await getOutgoingTradesByEmployee(employeeId);
-    if (!data || data.length === 0) return [];
-    const outgoingTrades: TradeRequest[] = data.map((trade) => ({
+    if (!data?.length) return [];
+
+    return data.map((trade) => ({
       id: trade.id.toString(),
       posted_shift_id: trade.posted_shift_id.toString(),
       offered_shift_id: trade.offered_shift_id.toString(),
@@ -593,10 +594,7 @@ export class ShiftService {
       created_at: trade.created_at,
       rejection_reason: trade.rejection_reason || '',
     }));
-
-    return outgoingTrades;
   }
-
   static async cancelTradeOffer(tradeRequestId: string, userId: string) {
     const tradeRequest = await getTradeRequestById(tradeRequestId);
 
@@ -605,13 +603,10 @@ export class ShiftService {
     }
 
     if (tradeRequest.offering_employee_id !== userId) {
-      throw new Error(
-        'Unauthorized: You can only cancel your own trade offers',
-      );
+      throw new Error('Not your trade to cancel');
     }
 
-    const data = await cancelTradeOffer(tradeRequestId, userId);
-    return data;
+    return cancelTradeOffer(tradeRequestId, userId);
   }
 
   static async updateShift(
@@ -628,10 +623,12 @@ export class ShiftService {
     return await updateShift(shiftId, updates);
   }
 
+  // Cancel/delete a shift from the calendar
+  // Automatically handles: trade cancellation, roster cleanup (if applicable), and deletion
   static async cancelShift(shiftId: number) {
     // Cancel any related trades first
     await cancelRelatedTrades(shiftId.toString());
-    // Then delete the shift
+    // Then delete the shift (automatically cleans up roster if needed)
     await deleteShift(shiftId);
   }
 }
