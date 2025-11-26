@@ -4,3 +4,4 @@ build/
 server/dist/
 client/dist/
 server/tests/**/*.ts
+cypress/

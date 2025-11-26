@@ -37,3 +37,8 @@ __pycache__/
 .Python
 venv/
 .venv/
+
+# Cypress
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
