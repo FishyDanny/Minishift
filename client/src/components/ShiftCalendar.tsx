@@ -82,7 +82,7 @@ const DAYS_OF_WEEK = [
 ];
 
 interface ShiftCalendarProps {
-  onNotification?: (message: string, severity: 'success' | 'error') => void;
+  onNotification?: (_message: string, _severity: 'success' | 'error') => void;
 }
 
 export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
