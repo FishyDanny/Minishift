@@ -48,7 +48,16 @@ export const enumStatus = {
   Create: 'Create',
 };
 
-export const generateTemplatesFrontend = async (data: any) => {
+interface TemplateData {
+  rosters: number[];
+  template_name: string;
+  id: string;
+  company_id: string;
+  status: string;
+  created_by: string;
+}
+
+export const generateTemplatesFrontend = async (data: TemplateData[]) => {
   const published_array = [];
   for (const temp of data) {
     const rosters = await Promise.all(
@@ -176,7 +185,7 @@ export const buildRosterObject = async (rosterId: string | number) => {
   );
 };
 
-export const cloneRosters = async (flattenedRosters: any[]) => {
+export const cloneRosters = async (flattenedRosters: DraftRoster[]) => {
   return Promise.all(
     flattenedRosters.map(async (rosters) => {
       const shiftIds = await Promise.all(

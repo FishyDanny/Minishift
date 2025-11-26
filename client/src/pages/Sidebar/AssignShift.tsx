@@ -36,7 +36,6 @@ import {
   EventAvailable,
   DeleteOutline,
 } from '@mui/icons-material';
-import { BACKEND_URL } from '../../config';
 import { getUser } from '../../utils/sessionUtils';
 import { colors } from '../../theme/colors';
 // import { Shift } from '../../../../shared/types/shift.types';
@@ -74,7 +73,6 @@ import {
   getMonthAvaliability,
   callAutoscheduler,
 } from 'src/api/ShiftAssign.api';
-import { createRoutesFromChildren } from 'react-router-dom';
 
 export default function RosterScheduler() {
   const [viewMode, setViewMode] = useState<ViewMode>('7d');
@@ -308,15 +306,6 @@ export default function RosterScheduler() {
     const form = e.currentTarget;
     const formName = form.elements.namedItem('rostertype') as HTMLInputElement;
     setMsg(null);
-
-    const newRoster = {
-      date: selectedDate,
-      rosterName: formName.value,
-      shifts: [],
-      assigned: null,
-      companyId: user?.company_id,
-      createdBy: user?.id,
-    };
 
     try {
       if (!user) {

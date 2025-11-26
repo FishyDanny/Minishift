@@ -1,17 +1,16 @@
 import request from 'supertest';
 import express, { Request, Response, NextFunction } from 'express';
 import { authHeaders } from '../helpers/testUtils';
-import { mockData, resetMockData } from '../helpers/mockDatabase';
+import { resetMockData } from '../helpers/mockDatabase';
 import {
   createTestUser,
-  createTestShift,
   createTemplatePublished,
   createTemplateArchived,
   createTemplateRoster,
   createLeaderTemplateShift,
 } from '../helpers/factories';
 import { Role, Employee } from '../../../shared/types/user.types';
-import { enumStatus, Template } from '../../../shared/types/template.types';
+import { enumStatus } from '../../../shared/types/template.types';
 
 // Mock the middleware BEFORE importing routes
 jest.mock('../../src/middleware/auth.middleware', () => ({
@@ -213,19 +212,17 @@ describe('Template route integration test', () => {
     let templateRoster: any;
     let templateShift: any;
     let id: number;
-    let patchRosterResponse: any;
-    let patchShiftResponse: any;
 
     beforeEach(async () => {
       archivedTemplateOne = createTemplateArchived();
       templateRoster = createTemplateRoster();
       templateShift = createLeaderTemplateShift();
       id = templateRoster.id;
-      patchRosterResponse = await request(app)
+      await request(app)
         .patch('/templates/patch-roster')
         .send({ id, templateId: archivedTemplateOne.id })
         .set(authHeaders(managerUser.id));
-      patchShiftResponse = await request(app)
+      await request(app)
         .patch('/templates/patch-shift')
         .send({ id: templateShift.id, rosterId: templateRoster.id })
         .set(authHeaders(managerUser.id));

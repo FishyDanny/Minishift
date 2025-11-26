@@ -191,7 +191,7 @@ export const deleteShift = async (id: string, rosterId: string) => {
     (tempId: number) => tempId !== Number(id),
   );
 
-  const { data: tempData, error: tempError } = await supabase
+  const { error: tempError } = await supabase
     .from('template_roster')
     .update({ shifts: newTemplateShifts })
     .eq('id', rosterId);
@@ -219,7 +219,7 @@ export const deleteRoster = async (id: string, templateId: string) => {
     (tempId: number) => tempId !== Number(id),
   );
 
-  const { data: tempData, error: tempError } = await supabase
+  const { error: tempError } = await supabase
     .from('templates')
     .update({ rosters: newTemplateRosters })
     .eq('id', templateId);
