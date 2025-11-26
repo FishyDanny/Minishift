@@ -375,13 +375,13 @@ class ShiftAutoScheduler:
             "year": self.year,
             "scheduled_shifts": scheduled_shifts,
             "unassigned_shifts": unassigned_shifts,
-            # "statistics": {
-            #     "total_shifts_requested": len(shifts),
-            #     "total_shifts_scheduled": len(scheduled_shifts),
-            #     "unassigned_shifts": len(unassigned_shifts),
-            #     "workers_used": len(worker_hours),
-            #     "worker_hours": {
-            #         emp_id: mins // 60 for emp_id, mins in worker_hours.items()
-            #     },
-            # }, # All these are unnessary at this point in time
+            "statistics": { # All these are unnessary at this point in time
+                "total_shifts_requested": len(shifts),
+                "total_shifts_scheduled": len(scheduled_shifts),
+                "unassigned_shifts": len(unassigned_shifts),
+                "workers_used": len(worker_hours),
+                "worker_hours": {
+                    emp_id: mins // 60 for emp_id, mins in worker_hours.items()
+                },
+            }, 
         }
