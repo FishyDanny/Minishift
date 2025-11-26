@@ -575,6 +575,22 @@ export class AvailabilityService {
     const repeatChanged = availability.repeat !== parent.repeat;
     const repeatEndChanged = availability.repeat_end !== parent.repeat_end;
 
+    // user changed both repeat end and start/end times
+    if (timesChanged && repeatEndChanged) {
+      const adjustedRepeatEnd = await this.adjustRepeatEnd(
+        parent,
+        availability,
+        series,
+      );
+
+      const updatedSeries = await this.updateRepeatsPreservingOffsets(
+        availability,
+        adjustedRepeatEnd,
+      );
+
+      return updatedSeries;
+    }
+
     // the repeat option changed: delete existing and rebuild all repeats
     if (repeatChanged) {
       return await this.rebuildRepeats(parent, availability, series);
@@ -626,6 +642,7 @@ export class AvailabilityService {
       });
 
     const result = await Promise.all(updates);
+
     return result;
   }
 
