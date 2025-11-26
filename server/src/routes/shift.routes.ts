@@ -22,8 +22,7 @@ import {
   createShiftNoRoster,
   patchRosterToShifts,
   updateShift,
-  cancelShift,
-  deleteShiftFromRoster,
+  deleteShift,
 } from '../controllers/shift.controller';
 import { requireAuth } from '../middleware/auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
@@ -62,12 +61,6 @@ router.get(
   getTradeRequestsByCompany,
 );
 router.delete('/cancel-post', requireAuth, cancelPostShift);
-router.delete(
-  '/delete-shift',
-  requireAuth,
-  requireRole(Role.Manager, Role.Admin),
-  deleteShiftFromRoster,
-);
 router.post('/owner-respond-offer', requireAuth, ownerRespondToOffer);
 router.post(
   '/manager-action',
@@ -119,11 +112,12 @@ router.patch(
   updateShift,
 );
 
+// Consolidated delete endpoint - supports both query params and body
 router.delete(
-  '/cancel',
+  '/delete',
   requireAuth,
   requireRole(Role.Manager, Role.Admin),
-  cancelShift,
+  deleteShift,
 );
 
 export default router;

@@ -1,0 +1,32 @@
+{
+  "testUsers": [
+    {
+      "firstName": "John",
+      "lastName": "Doe",
+      "email": "john.doe@test.com",
+      "password": "TestPassword123!",
+      "companyName": "Test Company"
+    },
+    {
+      "firstName": "Jane",
+      "lastName": "Smith",
+      "email": "jane.smith@test.com",
+      "password": "TestPassword123!",
+      "companyName": "Test Company"
+    },
+    {
+      "firstName": "Bob",
+      "lastName": "Manager",
+      "email": "bob.manager@test.com",
+      "password": "TestPassword123!",
+      "companyName": "Manager Corp"
+    }
+  ],
+  "testAdmin": {
+    "firstName": "Admin",
+    "lastName": "User",
+    "email": "admin@test.com",
+    "password": "AdminPassword123!",
+    "companyName": "Admin Corp"
+  }
+}
