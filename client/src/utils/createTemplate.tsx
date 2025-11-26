@@ -103,7 +103,7 @@ export const generateTemplatesFrontend = async (data: TemplateData[]) => {
       id: temp.id,
       company_id: temp.company_id,
       name: temp.template_name,
-      status: temp.template_status,
+      status: temp.status,
       roster: rosters,
       created_by: temp.created_by,
     };
