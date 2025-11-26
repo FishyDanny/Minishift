@@ -9,25 +9,20 @@ export default defineConfig({
     screenshotsFolder: 'cypress/screenshots',
     videosFolder: 'cypress/videos',
     
-    // Network settings
     defaultCommandTimeout: 10000,
     requestTimeout: 10000,
     responseTimeout: 10000,
     
-    // Browser settings
     viewportWidth: 1280,
     viewportHeight: 720,
     
-    // Video and screenshot settings
-    video: true,
-    screenshotOnRunFailure: true,
+    video: false,
+    screenshotOnRunFailure: false,
     
     setupNodeEvents(on, config) {
-      // implement node event listeners here
       return config;
     },
     
-    // Environment variables (can be overridden by cypress.env.json)
     env: {
       apiUrl: 'http://localhost:3080',
     },

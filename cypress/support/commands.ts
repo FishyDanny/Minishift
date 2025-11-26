@@ -26,7 +26,7 @@ Cypress.Commands.add('loginByApi', (email: string, password: string) => {
     },
   }).then((response) => {
     expect(response.status).to.eq(200);
-    
+
     const user = {
       id: response.body.user.id,
       email: response.body.user.email,
@@ -38,7 +38,7 @@ Cypress.Commands.add('loginByApi', (email: string, password: string) => {
       body: { userId: user.id },
     }).then((profileRes) => {
       const fullUser = { ...user, ...profileRes.body };
-      
+
       cy.window().then((win) => {
         win.localStorage.setItem('user', JSON.stringify(fullUser));
       });
