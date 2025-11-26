@@ -222,6 +222,8 @@ export const createEmployeeTemplateShift = (): TemplateShift => {
 
   mockData.template_shifts.set(String(templateShift.id), templateShift);
   return templateShift;
+};
+
 export const createTestTrade = (overrides: Partial<Trade> = {}): Trade => {
   const timestamp = Date.now();
   const random = Math.random().toString(36).substring(7);
