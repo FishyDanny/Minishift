@@ -13,6 +13,7 @@ docker-compose.override.yml
 # Build outputs
 dist/
 build/
+coverage/
 *.tgz
 *.tar.gz
 *.log
