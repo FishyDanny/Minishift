@@ -1,8 +1,6 @@
 import axios from 'axios';
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
-import ShiftTrading from 'src/pages/ShiftTrading/ShiftTrading';
-import userEvent from '@testing-library/user-event';
 
 export const getRoster = async (
   date: string,
@@ -99,7 +97,7 @@ export const patchRosterToShifts = async (
 ) => {
   const user = getUser();
 
-  axios.patch(
+  await axios.patch(
     `${BACKEND_URL}/shifts/patchRosterToShifts`,
     { shiftId, rosterId },
     { headers: { 'x-employee-id': user?.id } },
