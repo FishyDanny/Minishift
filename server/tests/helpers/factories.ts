@@ -91,7 +91,7 @@ export const createTestAvailability = (
     parent_id: null,
   };
   const availability = { ...baseAvailability, ...overrides };
-  mockData.availability.set(availability.id, availability);
+  mockData.availabilities.set(availability.id, availability);
   return availability;
 };
 
