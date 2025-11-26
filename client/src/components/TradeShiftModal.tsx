@@ -67,7 +67,7 @@ interface TradeShiftModalProps {
   onClose: () => void;
   originalShift: Shift | null;
   onTradeSuccess: () => void;
-  onNotification?: (message: string, severity: 'success' | 'error') => void;
+  onNotification?: (_message: string, _severity: 'success' | 'error') => void;
 }
 
 export default function TradeShiftModal({

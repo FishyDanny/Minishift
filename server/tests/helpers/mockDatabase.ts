@@ -7,7 +7,6 @@ import {
   Template,
   TemplateRoster,
   TemplateShift,
-  enumStatus,
 } from '../../../shared/types/template.types';
 
 // Define a mapping for all mock tables

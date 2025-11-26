@@ -43,7 +43,7 @@ export default function AvailableShiftsView({
     }
     setLoadingTrade(true);
     try {
-      const data = await shiftService.offerTrade(
+      await shiftService.offerTrade(
         userId,
         selectedAvailableShift,
         selectedShiftForSwap,

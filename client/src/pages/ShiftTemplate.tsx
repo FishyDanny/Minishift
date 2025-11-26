@@ -29,7 +29,6 @@ import {
   deleteTemplateRoster,
   deleteTemplateShifts,
   deleteTemplate,
-  getShift,
   getTemplate,
   getTemplateFromStatus,
   getTemplateRoster,
