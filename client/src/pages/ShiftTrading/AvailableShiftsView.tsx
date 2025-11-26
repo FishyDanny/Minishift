@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { AxiosError } from 'axios';
 import { Shift } from '@shared/types/shift.types';
-import * as shiftService from '../../api/ShiftTradingApi';
+import * as shiftService from '../../api/ShiftTrading.api';
 import { colors } from '../../theme/colors';
 
 interface AvailableShiftsViewProps {
@@ -43,7 +43,7 @@ export default function AvailableShiftsView({
     }
     setLoadingTrade(true);
     try {
-      const data = await shiftService.offerTrade(
+      await shiftService.offerTrade(
         userId,
         selectedAvailableShift,
         selectedShiftForSwap,
