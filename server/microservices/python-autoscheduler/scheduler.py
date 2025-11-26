@@ -8,7 +8,6 @@ Assigns workers to shifts for the month based on constraints:
 - (4) Minimum rest periods between shifts on consecutive days
 - (5) No overlapping shifts for the same worker
 - (6) Workers must have appropriate role level for the shift
-- (7) Admin role is excluded from shift assignments
 """
 
 import calendar
@@ -27,17 +26,30 @@ class ShiftAutoScheduler:
 
     This class provides optimal shift assignment for employees based on multiple
     constraints including availability, labour laws, role requirements, and rest
-    periods. Finds feasible schedules that maximize the number of assigned
-    shifts while respecting all business rules.
+    periods. Uses constraint programming to find feasible schedules that maximize
+    the number of assigned shifts while respecting all business rules.
 
     Attributes:
+        LABOUR_LAW_CONFIG: Australian labour law limits (12h daily, 152h monthly, 10h rest)
+        ROLE_HIERARCHY: Role privilege levels (employee < team_leader < manager < admin)
         company_id: Company identifier for multi-tenant support
         month: Target month for scheduling (1-12)
         year: Target year for scheduling
         timezone_offset_hours: Timezone correction for timestamp storage issues
         existing_shifts: Previously assigned shifts for rest period validation
+
+    Constraints Applied:
+        1. Each shift assigned to at most one worker
+        2. Workers only assigned to shifts they're available for
+        3. Daily hour limit: 12 hours maximum per day
+        4. Monthly hour limit: 152 hours maximum per month
+        5. Minimum rest period: 10 hours between consecutive day shifts
+        6. No overlapping shifts for the same worker
+        7. Role hierarchy: workers must meet or exceed shift role requirements
+        8. Admin role excluded from shift assignments
     """
 
+    # Import labour law configuration from constraints module
     MAX_DAILY_MINS = LABOUR_LAW_CONFIG["maxDailyHours"] * 60
     MAX_MONTHLY_MINS = LABOUR_LAW_CONFIG["maxMonthlyHours"] * 60
     MIN_REST_MINS = LABOUR_LAW_CONFIG["minRestHours"] * 60
@@ -217,17 +229,10 @@ class ShiftAutoScheduler:
                     # Worker not available or not qualified - force to 0
                     assign[(w, s)] = model.NewConstant(0)
 
-        # Apply all constraints
+        # Create constraints handler and apply all constraints
         constraints = SchedulingConstraints(
-            max_daily_mins=self.MAX_DAILY_MINS,
-            max_monthly_mins=self.MAX_MONTHLY_MINS,
-            min_rest_mins=self.MIN_REST_MINS,
+            self.MAX_DAILY_MINS, self.MAX_MONTHLY_MINS, self.MIN_REST_MINS
         )
-
-        # This applies all the constraints. To those reading this code later,
-        # such as my team members, the reason why this still changes the model
-        # even though we don't return anything is because the model are
-        # mutable objects passed by reference. Basically, its pointers.
         constraints.apply_all_constraints(
             model=model,
             assign=assign,
@@ -236,8 +241,9 @@ class ShiftAutoScheduler:
             shifts=shifts,
             existing_shifts=self.existing_shifts,
             employee_ids=employee_ids,
-            timezone_offset_func=self._apply_timezone_offset,
-            make_naive_func=self._make_naive,
+            apply_timezone_offset=self._apply_timezone_offset,
+            make_naive=self._make_naive,
+            is_in_month=self._is_in_month,
         )
 
         return model, assign
@@ -375,13 +381,13 @@ class ShiftAutoScheduler:
             "year": self.year,
             "scheduled_shifts": scheduled_shifts,
             "unassigned_shifts": unassigned_shifts,
-            # "statistics": {
-            #     "total_shifts_requested": len(shifts),
-            #     "total_shifts_scheduled": len(scheduled_shifts),
-            #     "unassigned_shifts": len(unassigned_shifts),
-            #     "workers_used": len(worker_hours),
-            #     "worker_hours": {
-            #         emp_id: mins // 60 for emp_id, mins in worker_hours.items()
-            #     },
-            # }, # All these are unnessary at this point in time
+            "statistics": {
+                "total_shifts_requested": len(shifts),
+                "total_shifts_scheduled": len(scheduled_shifts),
+                "unassigned_shifts": len(unassigned_shifts),
+                "workers_used": len(worker_hours),
+                "worker_hours": {
+                    emp_id: mins // 60 for emp_id, mins in worker_hours.items()
+                },
+            },
         }

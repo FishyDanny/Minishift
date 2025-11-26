@@ -6,7 +6,8 @@ Modify this file to adjust scheduling rules and business logic.
 """
 
 import itertools
-from typing import Dict, List
+from datetime import datetime
+from typing import Callable, Dict, List
 
 from ortools.sat.python import cp_model
 
@@ -68,26 +69,77 @@ class SchedulingConstraints:
         assign: Dict,
         num_workers: int,
         shifts: List[Dict],
+        existing_shifts: List[Dict],
+        employee_ids: List[str],
+        apply_timezone_offset: Callable,
+        make_naive: Callable,
     ) -> None:
         """
         Constraint 2: Workers cannot exceed daily hour limits (default: 12 hours).
+        Includes hours from existing manually assigned shifts.
 
         Args:
             model: CP-SAT model
             assign: Assignment variables dict
             num_workers: Number of workers
             shifts: List of shift dictionaries with 'start' and 'duration_mins'
+            existing_shifts: List of previously assigned shifts
+            employee_ids: List of employee IDs (index = worker index)
+            apply_timezone_offset: Function to apply timezone offset
+            make_naive: Function to convert datetime to naive
         """
         for w in range(num_workers):
+            employee_id = employee_ids[w]
             days_in_shifts = set(s["start"].date() for s in shifts)
 
+            # Also include days from existing shifts for this employee
+            for existing_shift in existing_shifts:
+                if existing_shift.get("employee_id") == employee_id:
+                    existing_start = existing_shift["start"]
+                    if isinstance(existing_start, str):
+                        existing_start = datetime.fromisoformat(
+                            existing_start.replace("Z", "+00:00")
+                        )
+                    existing_start = make_naive(apply_timezone_offset(existing_start))
+                    days_in_shifts.add(existing_start.date())
+
             for day in days_in_shifts:
+                # Calculate hours from existing shifts on this day
+                existing_daily_minutes = 0
+                for existing_shift in existing_shifts:
+                    if existing_shift.get("employee_id") == employee_id:
+                        existing_start = existing_shift["start"]
+                        existing_end = existing_shift["end"]
+
+                        if isinstance(existing_start, str):
+                            existing_start = datetime.fromisoformat(
+                                existing_start.replace("Z", "+00:00")
+                            )
+                        if isinstance(existing_end, str):
+                            existing_end = datetime.fromisoformat(
+                                existing_end.replace("Z", "+00:00")
+                            )
+
+                        existing_start = make_naive(
+                            apply_timezone_offset(existing_start)
+                        )
+                        existing_end = make_naive(apply_timezone_offset(existing_end))
+
+                        if existing_start.date() == day:
+                            duration_mins = int(
+                                (existing_end - existing_start).total_seconds() / 60
+                            )
+                            existing_daily_minutes += duration_mins
+
+                # Calculate hours from new shifts being scheduled on this day
                 daily_minutes = sum(
                     assign[(w, s_idx)] * shifts[s_idx]["duration_mins"]
                     for s_idx, s in enumerate(shifts)
                     if s["start"].date() == day
                 )
-                model.Add(daily_minutes <= self.max_daily_mins)
+
+                # Total daily hours = existing + new scheduled shifts
+                model.Add(daily_minutes + existing_daily_minutes <= self.max_daily_mins)
 
     def add_monthly_hour_limits(
         self,
@@ -96,9 +148,15 @@ class SchedulingConstraints:
         num_workers: int,
         num_shifts: int,
         shifts: List[Dict],
+        existing_shifts: List[Dict],
+        employee_ids: List[str],
+        apply_timezone_offset: Callable,
+        make_naive: Callable,
+        is_in_month: Callable,
     ) -> None:
         """
         Constraint 3: Workers cannot exceed monthly hour limits (default: 152 hours).
+        Includes hours from existing manually assigned shifts.
 
         Args:
             model: CP-SAT model
@@ -106,13 +164,51 @@ class SchedulingConstraints:
             num_workers: Number of workers
             num_shifts: Number of shifts
             shifts: List of shift dictionaries with 'duration_mins'
+            existing_shifts: List of previously assigned shifts
+            employee_ids: List of employee IDs (index = worker index)
+            apply_timezone_offset: Function to apply timezone offset
+            make_naive: Function to convert datetime to naive
+            is_in_month: Function to check if datetime is in target month
         """
         for w in range(num_workers):
+            employee_id = employee_ids[w]
+
+            # Calculate hours from existing shifts for this employee
+            existing_monthly_minutes = 0
+            for existing_shift in existing_shifts:
+                if existing_shift.get("employee_id") == employee_id:
+                    existing_start = existing_shift["start"]
+                    existing_end = existing_shift["end"]
+
+                    if isinstance(existing_start, str):
+                        existing_start = datetime.fromisoformat(
+                            existing_start.replace("Z", "+00:00")
+                        )
+                    if isinstance(existing_end, str):
+                        existing_end = datetime.fromisoformat(
+                            existing_end.replace("Z", "+00:00")
+                        )
+
+                    existing_start = make_naive(apply_timezone_offset(existing_start))
+                    existing_end = make_naive(apply_timezone_offset(existing_end))
+
+                    # Only count if the existing shift is in the target month
+                    if is_in_month(existing_start):
+                        duration_mins = int(
+                            (existing_end - existing_start).total_seconds() / 60
+                        )
+                        existing_monthly_minutes += duration_mins
+
+            # Calculate hours from new shifts being scheduled
             monthly_minutes = sum(
                 assign[(w, s_idx)] * shifts[s_idx]["duration_mins"]
                 for s_idx in range(num_shifts)
             )
-            model.Add(monthly_minutes <= self.max_monthly_mins)
+
+            # Total monthly hours = existing + new scheduled shifts
+            model.Add(
+                monthly_minutes + existing_monthly_minutes <= self.max_monthly_mins
+            )
 
     def add_rest_period_between_shifts(
         self,
@@ -190,8 +286,8 @@ class SchedulingConstraints:
         shifts: List[Dict],
         existing_shifts: List[Dict],
         employee_ids: List[str],
-        timezone_offset_func,
-        make_naive_func,
+        apply_timezone_offset: Callable,
+        make_naive: Callable,
     ) -> None:
         """
         Constraint 6: Rest period and overlap checks with existing shifts from adjacent months.
@@ -207,11 +303,9 @@ class SchedulingConstraints:
             shifts: List of shift dictionaries with 'start' and 'end'
             existing_shifts: List of previously assigned shifts
             employee_ids: List of employee IDs (index = worker index)
-            timezone_offset_func: Function to apply timezone offset
-            make_naive_func: Function to convert datetime to naive
+            apply_timezone_offset: Function to apply timezone offset
+            make_naive: Function to convert datetime to naive
         """
-        from datetime import datetime
-
         for existing_shift in existing_shifts:
             employee_id = existing_shift.get("employee_id")
             try:
@@ -233,8 +327,8 @@ class SchedulingConstraints:
                 )
 
             # Apply timezone correction and make naive
-            existing_start = make_naive_func(timezone_offset_func(existing_start))
-            existing_end = make_naive_func(timezone_offset_func(existing_end))
+            existing_start = make_naive(apply_timezone_offset(existing_start))
+            existing_end = make_naive(apply_timezone_offset(existing_end))
 
             # Check against all new shifts
             for s_idx in range(num_shifts):
@@ -295,8 +389,9 @@ class SchedulingConstraints:
         shifts: List[Dict],
         existing_shifts: List[Dict],
         employee_ids: List[str],
-        timezone_offset_func,
-        make_naive_func,
+        apply_timezone_offset: Callable,
+        make_naive: Callable,
+        is_in_month: Callable,
     ) -> None:
         """
         Apply all constraints to the model in sequence.
@@ -313,13 +408,34 @@ class SchedulingConstraints:
             shifts: List of shift dictionaries
             existing_shifts: List of previously assigned shifts
             employee_ids: List of employee IDs
-            timezone_offset_func: Function to apply timezone offset
-            make_naive_func: Function to convert datetime to naive
+            apply_timezone_offset: Function to apply timezone offset
+            make_naive: Function to convert datetime to naive
+            is_in_month: Function to check if datetime is in target month
         """
         # Add all constraints
         self.add_one_worker_per_shift(model, assign, num_workers, num_shifts)
-        self.add_daily_hour_limits(model, assign, num_workers, shifts)
-        self.add_monthly_hour_limits(model, assign, num_workers, num_shifts, shifts)
+        self.add_daily_hour_limits(
+            model,
+            assign,
+            num_workers,
+            shifts,
+            existing_shifts,
+            employee_ids,
+            apply_timezone_offset,
+            make_naive,
+        )
+        self.add_monthly_hour_limits(
+            model,
+            assign,
+            num_workers,
+            num_shifts,
+            shifts,
+            existing_shifts,
+            employee_ids,
+            apply_timezone_offset,
+            make_naive,
+            is_in_month,
+        )
         self.add_rest_period_between_shifts(
             model, assign, num_workers, num_shifts, shifts
         )
@@ -331,8 +447,8 @@ class SchedulingConstraints:
             shifts,
             existing_shifts,
             employee_ids,
-            timezone_offset_func,
-            make_naive_func,
+            apply_timezone_offset,
+            make_naive,
         )
 
         # Set objective function
