@@ -609,8 +609,8 @@ Shiftopia/
 
 ### Python Scheduler API (Port 3081)
 
-| Method | Endpoint             | Auth Required | Description                                   |
-| ------ | -------------------- | ------------- | --------------------------------------------- |
+| Method | Endpoint             | Auth Required | Description                           |
+| ------ | -------------------- | ------------- | ------------------------------------- |
 | POST   | `/generate-schedule` | No            | Generate shift schedule with OR-Tools |
 
 ### Common Request/Response Formats
@@ -774,7 +774,9 @@ Run using:
 cd client
 npm test
 ```
+
 Runs all frontend tests
+
 #### Python Autoscheduler Tests
 
 Run using:
@@ -837,13 +839,16 @@ Tests:
 - **GET /shifts/search**: Employee name search with manager authorisation
 
 #### Bid Service Tests
+
 Run using:
+
 ```bash
 cd server
 npm test -- tests/unit/services/bid.service.test.ts
 ```
 
 Tests:
+
 - **Get Available Bids**: Retrieves shifts available for bidding with bid counts and user's bid status
 - **Get My Bids**: Fetches user's active bids with derived status (pending, accepted, lost)
 - **Place Single Bid**: Validates and places bid with compliance checking and role verification
@@ -856,13 +861,16 @@ Tests:
 - **Edge Cases**: Duplicate bids, partial bulk failures, empty datasets
 
 #### Bid Integration Tests
+
 Run using:
+
 ```bash
 cd server
 npm test -- tests/integration/bids.routes.test.ts
 ```
 
 Tests:
+
 - **GET /bids/available**:
   - Returns 401 without authentication
   - Returns available shifts for bidding
@@ -897,13 +905,16 @@ Tests:
   - Returns empty array when no bidders exist
 
 #### Shift Trading Service Tests
+
 Run using:
+
 ```bash
 cd server
 npm test -- tests/unit/services/trades.service.test.ts
 ```
 
 Tests:
+
 - **Create Trade Offer**: Validates trade creation between employees with compliance checks
 - **Owner Response**: Tests shift owner accepting/rejecting trade offers
 - **Manager Approval**: Validates manager approval/rejection workflow
@@ -913,13 +924,16 @@ Tests:
 - **Trade Lifecycle**: Tests full workflow from offer → acceptance → approval
 
 #### Shift Trading Integration Tests
+
 Run using:
+
 ```bash
 cd server
 npm test -- tests/integration/trades.routes.test.ts
 ```
 
 Tests:
+
 - **POST /shifts/post-shift**: Posts shift for trade with authentication
 - **GET /shifts/my-posted-shifts**: Retrieves user's posted shifts
 - **GET /shifts/available-shifts**: Lists available shifts for trading
@@ -931,12 +945,16 @@ Tests:
 - **GET /shifts/trade-requests**: Manager views all pending trades
 
 #### Compliance Utility Tests
+
 Run using:
+
 ```bash
 cd server
 npm test -- tests/unit/utils/compliance.utils.test.ts
 ```
+
 Tests:
+
 - **Date Utilities**: Tests `isSameDay` and `isSameMonth` with timezone handling
 - **Shift Length Calculation**: Validates `getShiftLength` for regular and overnight shifts
 - **Rest Period Calculation**: Tests `getRestLength` between consecutive shifts
@@ -944,12 +962,16 @@ Tests:
 - **Edge Cases**: Tests boundary conditions, overnight shifts, and month transitions
 
 #### Availability Integration Tests
+
 Run using:
+
 ```bash
 cd server
 npm test -- tests/integration/availability.routes.test.ts
 ```
+
 Tests:
+
 - **GET /availabilities/month**: Retrieves availabilities for specific month
 - **GET /availabilities**: Gets all user availabilities
 - **POST /availabilities**: Creates new availability with repeat options
@@ -960,7 +982,9 @@ Tests:
 - **Repeat Options**: Tests daily, weekly, fortnightly, monthly, weekday, weekend repeats
 
 #### Availability Service Tests
+
 Run using:
+
 ```bash
 cd server
 npm test -- tests/unit/services/availability/createAvailability.service.test.ts
