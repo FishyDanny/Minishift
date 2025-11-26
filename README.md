@@ -4,83 +4,89 @@
 
 ### Problem Statement
 
-Manual shift management in large organisations is:
+Manual shift management causes problems:
 
-- **Error-prone**: Spreadsheets lead to scheduling conflicts and compliance violations
-- **Time-consuming**: Managers spend hours on shift assignments and swap requests
-- **Opaque**: Employees lack visibility into available shifts and swap opportunities
-- **Non-compliant**: Risk of violating labour laws (12h daily cap, 152h monthly cap, 10h rest periods)
+- **Error-prone**: Spreadsheet-based scheduling frequently results in conflicts and compliance violations
+- **Time-consuming**: Managers spend hours on shift assignments and processing swap requests
+- **Limited visibility**: Employees cannot easily view available shifts or trading opportunities
+- **Compliance risk**: Manual processes increase the likelihood of violating labour regulations, including 12-hour daily limits, 152-hour monthly caps, and 10-hour rest period requirements
 
-**Impact**: Research shows 80% of workers would be more loyal to workplaces with flexible scheduling options (FlexJobs, 2019). Poor rostering contributes to employee stress, turnover, and productivity loss.
+Research indicates that 80% of workers would demonstrate greater workplace loyalty given access to flexible scheduling options [(FlexJobs, 2019)](https://www.flexjobs.com/blog/post/survey-flexible-work-job-choices). Poor rostering practices contribute directly to employee stress, increased turnover, and reduced productivity.
 
 ### Our Solution
 
-Shiftopia addresses these challenges through:
+We solve this with five core features:
 
-1. **Automated Scheduling**: OR-Tools constraint solver generates optimal, compliant rosters
-2. **Self-Service Trading**: Open marketplace for shift swaps with manager oversight
-3. **Transparent Bidding**: Fair system for distributing cancelled/extra shifts
-4. **Compliance Enforcement**: Real-time validation of all labour law rules
-5. **Role-Based Access**: Streamlined workflows for employees, managers, and admins
+1. **Automated Scheduling**: Uses Google OR-Tools CP-SAT Solver to generate compliant rosters
+2. **Self-Service Trading**: An open marketplace for shift swaps with manager supervision
+3. **Transparent Bidding**: Redistributes cancelled and extra shifts
+4. **Compliance Enforcement**: Validates all operations against labour law requirements
+5. **Role-Based Access**: Ensure proper access permissions
 
 ## ⭐️Features
 
 ### Shift Trading Marketplace (Novel Feature)
 
-- **Open Trading**: Employees can list their shifts for trade on an open marketplace
-- **Trade Offers**: Other eligible employees can propose trades with their own shifts
-- **Manager Approval**: All trades require manager approval for compliance
-- **Compliance Checks**: Automatic validation against rest gaps, daily/monthly hours, and role eligibility
-- **Status Tracking**: Track trade status from posting → offers → acceptance → approval
-- **Audit Trail**: Full logging of all trade actions for transparency
+- **Open Trading**: Employees can view and propose trades
+- **Trade Offers**: Employees propose trades using their own shifts in exchange
+- **Manager Approval**: All trades require manager approval
+- **Compliance Checks**: System validates trades for compliance and role eligibility
+- **Status Tracking**: Complete trade lifecycle tracking from initial posting through final approval
+- **Audit Trail**: Complete logging of all trade actions for transparency and accountability
+
+![Trading Dashboard](images/trade_dashboard.png)
 
 ### Shift Bidding System (Novel Feature)
 
-- **Open Shifts**: Cancelled or unassigned shifts appear on the bidboard
-- **Employee Bidding**: Eligible employees can bid on available shifts
-- **Bulk Bidding**: Place bids on multiple shifts at once (W18ADATE-25)
-- **Manager Selection**: Managers review bids and select the most suitable candidate
-- **Fair Distribution**: All eligible employees receive notifications for new opportunities
-- **Compliance Enforcement**: Only compliant bids are allowed
+- **Open Shifts**: Unassigned shifts appear on the bidboard
+- **Employee Bidding**: Employees submit bids on available shifts they wish to work
+- **Bulk Bidding**: Employees can place bids on multiple shifts simultaneously (W18ADATE-25)
+- **Manager Selection**: Managers review submitted bids and select the most suitable candidate
+- **Fair Distribution**: System notifies all eligible employees when new shifts become available
+- **Compliance Enforcement**: Only bids that maintain compliance with labour regulations are permitted
+
+![Bidding Dashboard Multi-Bid Display](images/bid_dashboard.png)
 
 ### **Smart Auto Rostering**
 
-- **AI-Powered Assignment**: Uses Google OR-Tools constraint programming solver for optimal shift allocation
+- **Constraint-Based Assignment**: Uses Google OR-Tools constraint programming solver to assign shifts
 - **Compliance Enforcement**:
   - 12-hour daily work cap per employee
   - 152-hour monthly work cap per employee
-  - 10-hour minimum rest period between shifts (when crossing days)
+  - 10-hour minimum rest period between shifts on consecutive days
   - Prevents overlapping shift assignments
   - Respects month boundary constraints
-- **Employee Availability**: Only assigns shifts when employees are available
-- **Conflict Prevention**: Automatically detects and prevents scheduling conflicts
+- **Availability Matching**: Assigns shifts only when employees have declared availability
+- **Conflict Prevention**: Detects and prevents scheduling conflicts before roster generation
 
 ### **Shift Calendar**
 
-- **Multiple Views**: Switch between 1-day, 3-day, 7-day, and 1-month calendar views
+- **Multiple Views**: Supports 1-day, 3-day, 7-day, and 1-month calendar views
 - **Role-Based Access**:
-  - Employees: View personal shifts
-  - Managers: View department-wide schedules
-  - Search shifts by employee name
-- **Real-Time Updates**: Changes reflect immediately across all views
-- **Status Tracking**: Monitor shift status (scheduled, active, completed, cancelled)
+  - Employees view their personal shifts
+  - Managers view department-wide schedules
+  - Search functionality for finding shifts by employee name
+- **Real-Time Updates**: Changes propagate immediately across all calendar views
+- **Status Tracking**: Displays shift status (scheduled, active, completed, cancelled)
+
+![Shift Calendar](images/shift_calendar.png)
 
 ### **Roster Management**
 
-- **Flexible Roster Creation**: Create and manage shift rosters by date
-- **Shift Assignment**: Assign shifts to team leaders and team members
-- **Role-Based Assignments**: Differentiate between Team Leader (TL) and Team Member (TM) roles
-- **Visual Status Indicators**: Color-coded shift cards (yellow for unassigned, green for assigned)
+- **Flexible Roster Creation**: Create and manage rosters organised by date
+- **Shift Assignment**: Assign shifts to team leaders and team members with role differentiation
+- **Role-Based Assignments**: System distinguishes between Team Leader (TL) and Team Member (TM) roles
+- **Visual Status Indicators**: Colour-coded shift cards provide immediate visual feedback (yellow for unassigned, green for assigned)
 
 ### **User Management**
 
-- **Multi-Tenancy**: Company-based separation of data
+- **Company Separation**: Each company's data is isolated
 - **Role-Based Access Control**:
-  - **Employee**: View own shifts, submit availability
-  - **Team Leader**: View team schedules, assist with coordination
-  - **Manager**: View department schedules, create rosters, assign shifts, use auto-scheduler
-  - **Admin**: Full system access, user management, generate invite codes
-- **Secure Registration**: Invite code system for controlled user onboarding
+  - **Employee**: View personal shifts and submit availability
+  - **Team Leader**: View team schedules and assist with coordination
+  - **Manager**: View department schedules, create rosters, assign shifts, and utilise auto-scheduler
+  - **Admin**: Full system access, including user management and invite code generation
+- **Secure Registration**: Invite code system controls user onboarding and company association
 
 ## Architecture
 
@@ -89,8 +95,65 @@ graph TD
     A[React Frontend<br/>Port: 3000] -->|API Calls| B[Node.js Backend<br/>Port: 3080]
     B -->|SQL Queries| C["Supabase<br/>PostgreSQL (Cloud)"]
     B -->|Scheduling Requests| D[Python Scheduler<br/>FastAPI<br/>Port: 3081]
+    B -->|Authentication| E[JWT Authentication]
+    C -->|User Data| B
+    C -->|Shifts & Rosters| B
+    C -->|Availabilities| B
+    C -->|Trades & Bids| B
 
 ```
+
+### System Components
+
+#### Frontend (React + TypeScript)
+
+- **Port**: 3000
+- **Purpose**: User interface for employees, managers, and administrators
+- **Key Features**: Calendar views, shift management, trading/bidding interfaces, and availability management
+- **State Management**: Uses React Context API for authentication and global state
+
+#### Backend (Node.js + Express)
+
+- **Port**: 3080
+- **Purpose**: REST API server managing business logic and data access
+- **Architecture Layers**:
+  - **Controllers**: Process HTTP requests and responses
+  - **Services**: Implement business logic and validation rules
+  - **Data Access**: Apply repository pattern for database operations
+  - **Middleware**: Handle authentication (JWT), authorisation (RBAC), and error processing
+- **Key Features**:
+  - Role-based access control across four user types (Employee, Team Leader, Manager, Admin)
+  - Compliance enforcement for daily/monthly hour limits and rest periods
+  - Shift trading and bidding workflow management
+  - Auto-scheduler integration
+
+#### Database (Supabase PostgreSQL)
+
+- **Purpose**: Cloud-hosted PostgreSQL database for persistent data storage
+- **Key Tables**:
+  - `profiles`: Stores user accounts and role assignments
+  - `shifts`: Contains shift definitions and employee assignments
+  - `rosters`: Groups shifts by date for organisational purposes
+  - `availabilities`: Records employee availability windows
+  - `trades`: Manages shift trade requests and offers
+  - `bids`: Tracks employee bids on open shifts
+  - `companies`: Maintains multi-tenant organisation data
+  - `invite_codes`: Handles secure registration system
+- **Features**: Includes row-level security, real-time subscriptions, and automatic backups
+
+#### Auto-Scheduler Microservice (Python + FastAPI)
+
+- **Port**: 3081
+- **Purpose**: Performs constraint-based shift scheduling using Google OR-Tools
+- **Algorithm**: CP-SAT (Constraint Programming - Satisfiability) solver
+- **Constraints**:
+  - Matches shifts to employee availability windows
+  - Enforces 12-hour daily work limit per employee
+  - Enforces 152-hour monthly work limit per employee
+  - Maintains 10-hour minimum rest period between shifts on consecutive days
+  - Only assigns employees to shifts matching their role or below
+  - Prevents overlapping shift assignments
+- **Communication**: Exposes REST API endpoints consumed by Node.js backend
 
 ### Tech Stack
 
@@ -132,7 +195,7 @@ graph TD
 #### 1. Clone the Repository
 
 ```bash
-git clone
+git clone git@github.com:unsw-cse-comp99-3900/capstone-project-25t3-3900-w18a-date.git
 cd w18adate
 ```
 
@@ -159,7 +222,7 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here
 
 ```bash
 # Build and start all services in detached mode
-docker-compose up --build -d
+docker compose up --build -d
 ```
 
 #### 5. Access the Application
@@ -172,18 +235,18 @@ docker-compose up --build -d
 
 ```bash
 # View all logs
-docker-compose logs -f
+docker compose logs -f
 
 # View specific service logs
-docker-compose logs -f backend
-docker-compose logs -f scheduler
-docker-compose logs -f frontend
+docker compose logs -f backend
+docker compose logs -f scheduler
+docker compose logs -f frontend
 ```
 
 #### 7. Stop Services
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 ### Local Development Setup
@@ -355,38 +418,38 @@ Shiftopia/
 
 ## Key Technology
 
-### Why These Technologies?
+### Technology Justification
 
 **Frontend: React + TypeScript + Material-UI**
 
-- Type-safe development prevents runtime errors
-- MUI provides production-ready, accessible components
-- Large ecosystem and community support
+- TypeScript ensures type safety leading safer development as we can use static analysis to catch bugs before they appear in production. Additionally, the large number of shared interfaces is managed fairly well by TypeScript alerting us of any issue with the huge codebase.
+- Material-UI offers production-ready, accessible components that accelerate development
+- React is the most popular so it would have the most extensive documentation and it would be fairly easy to Google search an issue. Also, the team is already familiar with React from previous coursework.
 
 **Backend: Node.js + Express + TypeScript**
 
-- Industry-standard with vast package ecosystem
-- Unified JavaScript/TypeScript across full stack
-- Excellent for I/O-heavy applications like scheduling systems
+- Standard Node.js stack with lots of packages available
+- Unified JavaScript/TypeScript across frontend and backend simplifies development
+- Well-suited for I/O-heavy applications like scheduling systems
 
 **Database: Supabase (PostgreSQL)**
 
-- Managed hosting reduces infrastructure complexity
-- Built-in auth, real-time subscriptions, and row-level security
-- PostgreSQL's ACID compliance ensures data integrity for compliance tracking
+- Managed hosting reduces infrastructure complexity and maintenance overhead
+- Includes built-in authentication, real-time subscriptions, and row-level security
+- PostgreSQL's ACID guarantees keep data consistent for compliance tracking
 
 **Scheduler: Python + OR-Tools**
 
-- OR-Tools is Google's premier optimisation library
-- CP-SAT solver excels at constraint satisfaction problems
-- Python's simplicity ideal for complex algorithmic logic
-- Microservice architecture isolates heavy computation
+- OR-Tools is Google's leading optimisation library for constraint programming
+- CP-SAT solver performs exceptionally well on constraint satisfaction problems
+- Python's simple syntax makes it easier to develop complex algorithms
+- Microservice architecture isolates computationally intensive operations
 
 **Containerisation: Docker**
 
-- Consistent environments across development and production
-- Easy onboarding for team members
-- Simplified deployment and scaling
+- Keeps environments consistent across development and production
+- Simplifies team member onboarding with standardised setup
+- Makes deployment and scaling easier
 
 ## Database Schema
 
@@ -396,7 +459,7 @@ Shiftopia/
 
 - User authentication and profile information
 - Role-based permissions (employee, team_leader, manager, admin)
-- Company association for multi-tenancy
+- Company association for data separation
 
 #### `shifts`
 
@@ -414,7 +477,7 @@ Shiftopia/
 #### `availabilities`
 
 - Employee availability windows
-- Used by auto-scheduler for optimal assignment
+- Used by auto-scheduler for shift assignment
 
 #### `companies`
 
@@ -548,7 +611,7 @@ Shiftopia/
 
 | Method | Endpoint             | Auth Required | Description                                   |
 | ------ | -------------------- | ------------- | --------------------------------------------- |
-| POST   | `/generate-schedule` | No            | Generate optimal shift schedule with OR-Tools |
+| POST   | `/generate-schedule` | No            | Generate shift schedule with OR-Tools |
 
 ### Common Request/Response Formats
 
@@ -620,47 +683,47 @@ divider: '#334155';
 
 ```bash
 # Build and start all services
-docker-compose up -d
+docker compose up -d
 
 # Build with no cache (clean build)
-docker-compose build --no-cache
+docker compose build --no-cache
 
 # Start services (already built)
-docker-compose up -d
+docker compose up -d
 
 # Stop all services
-docker-compose down
+docker compose down
 
 # Stop and remove volumes (WARNING: deletes data)
-docker-compose down -v
+docker compose down -v
 ```
 
 ### Development Workflow
 
 ```bash
 # Rebuild specific service after code changes
-docker-compose up -d --build backend
-docker-compose up -d --build scheduler
-docker-compose up -d --build frontend
+docker compose up -d --build backend
+docker compose up -d --build scheduler
+docker compose up -d --build frontend
 
 # Restart a service
-docker-compose restart backend
+docker compose restart backend
 
 # View logs (real-time)
-docker-compose logs -f
+docker compose logs -f
 
 # View logs for specific service
-docker-compose logs -f backend
+docker compose logs -f backend
 
 # View last 100 lines
-docker-compose logs --tail=100 backend
+docker compose logs --tail=100 backend
 ```
 
 ### Debugging
 
 ```bash
 # List running containers
-docker-compose ps
+docker compose ps
 
 # Check resource usage
 docker stats
@@ -679,7 +742,7 @@ docker exec w18adate-scheduler pip list
 
 ```bash
 # Remove stopped containers
-docker-compose rm
+docker compose rm
 
 # Remove all unused containers, networks, images
 docker system prune -f
@@ -694,26 +757,34 @@ docker system prune -a --volumes
 
 #### Backend Tests
 
+Run using:
+
 ```bash
 cd server
 npm test
 ```
 
+Runs all backend tests
+
 #### Frontend Tests
+
+Run using:
 
 ```bash
 cd client
 npm test
 ```
-
+Runs all frontend tests
 #### Python Autoscheduler Tests
+
+Run using:
 
 ```bash
 cd server/microservices/python-autoscheduler
 python3 test_scheduler.py
 ```
 
-The autoscheduler test suite includes 23 comprehensive tests covering:
+Tests:
 
 - **Timezone Offset Handling**: Verifies correct application of 11-hour offset for Sydney timezone
 - **Availability Constraints**: Tests shift assignment based on employee availability
@@ -727,12 +798,14 @@ The autoscheduler test suite includes 23 comprehensive tests covering:
 
 #### Shift Service Tests
 
+Run using:
+
 ```bash
 cd server
 npm test -- tests/unit/services/shift.service.test.ts
 ```
 
-The shift service test suite includes 20 comprehensive tests covering:
+Tests:
 
 - **Create Shift**: Creates shifts and correctly identifies overnight shifts
 - **Get Shifts by Employee**: Retrieves all shifts assigned to a specific employee
@@ -748,12 +821,14 @@ The shift service test suite includes 20 comprehensive tests covering:
 
 #### Shift Integration Tests
 
+Run using:
+
 ```bash
 cd server
 npm test -- tests/integration/shift.routes.test.ts
 ```
 
-The shift integration test suite includes 15 tests covering:
+Tests:
 
 - **POST /shifts/create**: Authorisation checks and time range validation
 - **PATCH /shifts/assignShift**: Manager-only access and successful assignment
@@ -762,34 +837,32 @@ The shift integration test suite includes 15 tests covering:
 - **GET /shifts/search**: Employee name search with manager authorisation
 
 #### Bid Service Tests
-
+Run using:
 ```bash
 cd server
 npm test -- tests/unit/services/bid.service.test.ts
 ```
 
-The bid service test suite includes 25 comprehensive tests covering:
-
+Tests:
 - **Get Available Bids**: Retrieves shifts available for bidding with bid counts and user's bid status
 - **Get My Bids**: Fetches user's active bids with derived status (pending, accepted, lost)
 - **Place Single Bid**: Validates and places bid with compliance checking and role verification
 - **Bulk Bidding**: Places multiple bids at once with independent error handling
 - **Withdraw Bid**: Removes bid from shift
 - **Get Bidders**: Retrieves list of employees who bid on a shift
-- **Compliance Validation**: Ensures bids respect labour laws (daily/monthly limits, rest periods)
+- **Compliance Validation**: Bids must follow labour laws (daily/monthly limits, rest periods)
 - **Role-Based Access**: Enforces role requirements for shift eligibility
 - **Error Handling**: Validates shift existence, company ownership, shift availability, and role matching
 - **Edge Cases**: Duplicate bids, partial bulk failures, empty datasets
 
 #### Bid Integration Tests
-
+Run using:
 ```bash
 cd server
 npm test -- tests/integration/bids.routes.test.ts
 ```
 
-The bid integration test suite includes 26 comprehensive tests covering all bidding routes:
-
+Tests:
 - **GET /bids/available**:
   - Returns 401 without authentication
   - Returns available shifts for bidding
@@ -812,7 +885,7 @@ The bid integration test suite includes 26 comprehensive tests covering all bidd
   - Returns 400 with empty ShiftIds array
   - Creates multiple bids successfully
   - Returns partial success when some bids fail
-  - Provides detailed results for each bid
+  - Returns detailed results for each bid
 - **DELETE /bids/:shiftId**:
   - Returns 401 without authentication
   - Deletes bid successfully (204 status)
@@ -823,8 +896,71 @@ The bid integration test suite includes 26 comprehensive tests covering all bidd
   - Returns bidder IDs for each bidder
   - Returns empty array when no bidders exist
 
-#### Availability Service Tests
+#### Shift Trading Service Tests
+Run using:
+```bash
+cd server
+npm test -- tests/unit/services/trades.service.test.ts
+```
 
+Tests:
+- **Create Trade Offer**: Validates trade creation between employees with compliance checks
+- **Owner Response**: Tests shift owner accepting/rejecting trade offers
+- **Manager Approval**: Validates manager approval/rejection workflow
+- **Compliance Validation**: Trades must respect rest gaps and daily/monthly hour limits
+- **Role Eligibility**: Verifies employees can only trade shifts matching their role
+- **Error Handling**: Validates shift existence, company matching, and invalid states
+- **Trade Lifecycle**: Tests full workflow from offer → acceptance → approval
+
+#### Shift Trading Integration Tests
+Run using:
+```bash
+cd server
+npm test -- tests/integration/trades.routes.test.ts
+```
+
+Tests:
+- **POST /shifts/post-shift**: Posts shift for trade with authentication
+- **GET /shifts/my-posted-shifts**: Retrieves user's posted shifts
+- **GET /shifts/available-shifts**: Lists available shifts for trading
+- **POST /shifts/offer-trade**: Creates trade offer with compliance validation
+- **GET /shifts/my-outgoing-trades**: Retrieves user's trade offers
+- **DELETE /shifts/cancel-post**: Cancels posted shift
+- **POST /shifts/owner-respond-offer**: Shift owner accepts/rejects offers
+- **POST /shifts/manager-action**: Manager approves/rejects trades
+- **GET /shifts/trade-requests**: Manager views all pending trades
+
+#### Compliance Utility Tests
+Run using:
+```bash
+cd server
+npm test -- tests/unit/utils/compliance.utils.test.ts
+```
+Tests:
+- **Date Utilities**: Tests `isSameDay` and `isSameMonth` with timezone handling
+- **Shift Length Calculation**: Validates `getShiftLength` for regular and overnight shifts
+- **Rest Period Calculation**: Tests `getRestLength` between consecutive shifts
+- **Timezone Handling**: Validates Sydney timezone (UTC+11) conversions
+- **Edge Cases**: Tests boundary conditions, overnight shifts, and month transitions
+
+#### Availability Integration Tests
+Run using:
+```bash
+cd server
+npm test -- tests/integration/availability.routes.test.ts
+```
+Tests:
+- **GET /availabilities/month**: Retrieves availabilities for specific month
+- **GET /availabilities**: Gets all user availabilities
+- **POST /availabilities**: Creates new availability with repeat options
+- **PATCH /availabilities/:id**: Updates availability with series support
+- **DELETE /availabilities**: Deletes availability with series deletion
+- **Authentication**: Validates authentication requirements
+- **Overlap Detection**: Prevents creating overlapping availabilities
+- **Repeat Options**: Tests daily, weekly, fortnightly, monthly, weekday, weekend repeats
+
+#### Availability Service Tests
+Run using:
 ```bash
 cd server
 npm test -- tests/unit/services/availability/createAvailability.service.test.ts
@@ -832,8 +968,7 @@ npm test -- tests/unit/services/availability/updateAvailability.service.test.ts
 npm test -- tests/unit/services/availability/deleteAvailability.service.test.ts
 ```
 
-The availability service test suite includes comprehensive tests covering:
-
+Tests:
 **Create Availability Tests (9 tests)**:
 
 - **Single Availability**: Creates a single availability when no repeat is set
@@ -871,22 +1006,75 @@ The availability service test suite includes comprehensive tests covering:
 
 ### Current Limitations
 
-- Auto-scheduler requires employee availabilities to be set up beforehand
-- Month view may be slow with 100+ shifts
-- Shift trades require both employees to have compatible shifts for swapping
-- Auto-scheduler is a "black box" - employees may not understand allocation decisions
+- Auto-scheduler requires employee availability data to be configured before roster generation
+- Calendar month view experiences performance degradation with datasets exceeding 100 shifts
+- Shift trading requires both parties to possess compatible shifts for exchange
+- Auto-scheduler is a black box system so users cannot see why some employees get the shifts
+- System lacks real-time notification capabilities, requiring manual checking for updates
+- No reporting dashboard for managers
+- Timecard management for payroll integration has not been implemented
+- Shift filtering and sorting capabilities remain limited to basic search functionality
 
 ### Design Considerations
 
-- **Trade Fairness**: More proactive employees may dominate trading. Mitigated by manager oversight and equal notifications to all eligible staff
-- **Bid Competition**: High-demand shifts may create competition. Mitigated by transparent bid review and audit trails
-- **Scheduler Trust**: Employees may distrust algorithmic assignments. Mitigated by manager override capability and transparent compliance rules
+- **Trade Fairness**: Proactive employees may gain disproportionate access to desirable shifts. Managers can review and override any assignments. The notification distribution system can also address this.
+- **Bid Competition**: Popular shifts get lots of bids. Managers review all bids fairly, and we log everything for transparency
+- **Scheduler Trust**: Employees may question algorithmic assignment decisions. This is mitigated through manager override capabilities and transparent enforcement of compliance rules
 
 ### Workarounds
 
-- **Performance**: Use weekly view for large datasets
-- **Availabilities**: Managers can set default availabilities for regular staff
-- **Scheduler Transparency**: Provide "why was I assigned" explanations in future releases
+- **Performance**: Weekly view is faster when you have lots of shifts
+- **Availabilities**: Managers can configure default availability patterns for employees with regular schedules
+- **Scheduler Transparency**: Managers retain full capability to review and manually adjust auto-generated schedules before finalisation
+
+## 🚀 Future Work
+
+Features we didn't get to (ran out of time):
+
+### Notifications System (W18ADATE-30)
+
+- Real-time push notifications for shift events
+- Email notifications for trade requests and bid acceptances
+- In-app notification centre
+- Customisable notification preferences
+
+### Analytics & Reporting Dashboard (W18ADATE-28)
+
+- Compliance metrics visualisation (daily/monthly hours, rest period violations)
+- Employee performance tracking (shift completion rates, availability patterns)
+- Staffing level analytics (coverage gaps, overtime trends)
+- Export reports to PDF/Excel formats
+
+### Advanced Shift Filtering & Sorting (W18ADATE-29)
+
+- Filter shifts by date range, time, department, role, status
+- Sort shifts by multiple criteria
+- Save custom filter presets
+- Quick filters for common queries
+
+### Audit Trail System (W18ADATE-31)
+
+- Complete logging of all shift lifecycle events
+- Track who created, modified, assigned, cancelled shifts
+- View trade and bid history with timestamps
+- Export audit logs for compliance purposes
+
+### Timecard Management (W18ADATE-32)
+
+- Clock in/out functionality for shift attendance
+- Manager review and approval of timecards
+- Integration with payroll systems
+- Overtime calculation and reporting
+
+### Additional Enhancements
+
+- **Dark Mode**: Complete dark theme implementation (partially defined in theme files)
+- **Mobile App**: Native iOS/Android applications
+- **Calendar Export**: Sync shifts to Google Calendar, iCal, Outlook
+- **Shift Templates**: More flexible template system with variations
+- **Multi-location Support**: Handle multiple office/branch locations
+- **Shift Preferences**: Allow employees to specify preferred shift types/times
+- **Auto-scheduler Improvements**: Machine learning for better assignments based on historical data
 
 ## User Stories Implemented
 
@@ -928,7 +1116,7 @@ The availability service test suite includes comprehensive tests covering:
 - Bug fixes and stability improvements
 - Production deployment preparation
 
-The following user stories were identified for future development:
+User stories for future work:
 
 - ❌**W18ADATE-28**: As a Manager, I want to view compliance and performance metrics so that I can monitor staffing and employee patterns.
 - ❌**W18ADATE-29**: As a Manager, I want to filter and sort shifts by date, time, department, and role so that I can manage rosters efficiently
