@@ -197,10 +197,6 @@ class MockQueryBuilder<K extends keyof MockTables> {
     return this;
   }
 
-  or(_condition: string): this {
-    return this;
-  }
-
   async single(): Promise<{
     data: MockTables[K] | null;
     error: { message: string } | null;
