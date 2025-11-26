@@ -3,6 +3,11 @@ import { Shift } from '../../../shared/types/shift.types';
 import { Roster } from '../../../shared/types/roster.types';
 import { AvailabilityEntry } from '../../../shared/types/availability.types';
 import { ShiftBid, ShiftBidCount } from '../../../shared/types/bid.types';
+import {
+  Template,
+  TemplateRoster,
+  TemplateShift,
+} from '../../../shared/types/template.types';
 
 // Add Trade type
 export interface Trade {
@@ -29,6 +34,9 @@ interface MockTables {
   availabilities: AvailabilityEntry;
   shift_bids: ShiftBid;
   shift_bid_counts: ShiftBidCount;
+  templates: Template;
+  template_roster: TemplateRoster;
+  template_shifts: TemplateShift;
   trades: Trade; // ADD THIS
 }
 
@@ -42,6 +50,9 @@ export const mockData: {
   availabilities: new Map<string, AvailabilityEntry>(),
   shift_bids: new Map<string, ShiftBid>(),
   shift_bid_counts: new Map<string, ShiftBidCount>(),
+  templates: new Map<string, Template>(),
+  template_roster: new Map<string, TemplateRoster>(),
+  template_shifts: new Map<string, TemplateShift>(),
   trades: new Map<string, Trade>(),
 };
 
