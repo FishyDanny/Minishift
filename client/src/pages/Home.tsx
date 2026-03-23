@@ -23,7 +23,7 @@ export default function Home() {
       }}
     >
       <Typography variant="h3" gutterBottom fontWeight="bold">
-        Welcome to Shiftopia
+        Welcome to Minishift
       </Typography>
 
       <Typography variant="h6" color="text.secondary" sx={{ mb: 4 }}>

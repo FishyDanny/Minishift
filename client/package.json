@@ -1,5 +1,5 @@
 {
-  "name": "shiftopia",
+  "name": "minishift",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
@@ -7,7 +7,7 @@
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^7.3.4",
     "@mui/material": "^7.3.4",
-    "@shiftopia/shared": "file:../shared",
+    "@minishift/shared": "file:../shared",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
