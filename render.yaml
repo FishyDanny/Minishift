@@ -1,10 +1,9 @@
 services:
   # React Frontend (Static Site - Always Free)
-  - type: web
+  - type: static
     name: minishift-frontend
-    runtime: static
     buildCommand: "cd client && npm install && npm run build"
-    staticPublishDir: "client/build"
+    staticPublishPath: "client/build"
     envVars:
       - key: REACT_APP_BACKEND_URL
         fromService:
@@ -20,7 +19,7 @@ services:
     dockerfilePath: server/Dockerfile
     envVars:
       - key: PORT
-        value: 3080
+        value: "3080"
       - key: NODE_ENV
         value: production
       - key: SUPABASE_URL
@@ -32,7 +31,7 @@ services:
       - key: CORS_ORIGIN
         fromService:
           name: minishift-frontend
-          type: web
+          type: static
           property: host
       - key: SCHEDULER_URL
         fromService:
@@ -48,6 +47,6 @@ services:
     dockerfilePath: Dockerfile
     envVars:
       - key: PORT
-        value: 3081
+        value: "3081"
       - key: PYTHONUNBUFFERED
         value: "1"
