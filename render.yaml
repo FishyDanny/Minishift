@@ -1,0 +1,53 @@
+services:
+  # React Frontend (Static Site - Always Free)
+  - type: web
+    name: minishift-frontend
+    runtime: static
+    buildCommand: "cd client && npm install && npm run build"
+    staticPublishDir: "client/build"
+    envVars:
+      - key: REACT_APP_BACKEND_URL
+        fromService:
+          name: minishift-backend
+          type: web
+          property: host
+
+  # Node.js Backend (Web Service)
+  - type: web
+    name: minishift-backend
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: server/Dockerfile
+    envVars:
+      - key: PORT
+        value: 3080
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        fromService:
+          name: minishift-frontend
+          type: web
+          property: host
+      - key: SCHEDULER_URL
+        fromService:
+          name: minishift-scheduler
+          type: web
+          property: host
+
+  # Python Auto-Scheduler (Web Service)
+  - type: web
+    name: minishift-scheduler
+    runtime: docker
+    dockerContext: server/microservices/python-autoscheduler
+    dockerfilePath: Dockerfile
+    envVars:
+      - key: PORT
+        value: 3081
+      - key: PYTHONUNBUFFERED
+        value: "1"

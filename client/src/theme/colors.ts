@@ -1,22 +1,19 @@
-// Color palette for app
+// Premium Color palette for modern web app aesthetic
 export const colors = {
-  // Universal colors
   success: '#10B981',
   warning: '#F59E0B',
   error: '#EF4444',
 
-  // Light mode
   light: {
-    background: '#eef5f1',
-    surface: '#eef5f1',
-    primary: '#589870',
-    primaryHover: '#76ab8a',
-    secondaryText: '#6B7280',
-    heading: '#1E293B',
-    divider: '#E5E7EB',
+    background: '#F8FAFC', // Slate 50
+    surface: '#FFFFFF',
+    primary: '#6366F1', // Indigo 500
+    primaryHover: '#4F46E5', // Indigo 600
+    secondaryText: '#64748B', // Slate 500
+    heading: '#0F172A', // Slate 900
+    divider: '#E2E8F0', // Slate 200
   },
 
-  // Dark mode
   dark: {
     background: '#0F172A',
     surface: '#1E293B',
@@ -28,46 +25,43 @@ export const colors = {
   },
 
   overnight: {
-    background: '#1c1c94ff',
-    primaryHover: '#4993e3',
+    background: '#312E81', // Indigo 900
+    primaryHover: '#4F46E5',
     primaryText: '#F8FAFC',
   },
 
-  // Shift status colors
   shift: {
     unassigned: {
-      bg: '#ffe2bd',
-      bgHover: '#fff1de',
-      border: '#ccb597',
-      text: '#b39e84',
+      bg: '#FEF3C7', // Amber 50
+      bgHover: '#FDE68A', // Amber 200
+      border: '#FCD34D', // Amber 300
+      text: '#92400E', // Amber 900
     },
     assigned: {
-      bg: '#d7eafe',
-      bgHover: '#e5f1ff',
-      border: '#bddcfe',
-      text: '#849ab2',
+      bg: '#E0E7FF', // Indigo 50
+      bgHover: '#C7D2FE', // Indigo 200
+      border: '#A5B4FC', // Indigo 300
+      text: '#3730A3', // Indigo 800
     },
   },
 
-  // Calendar colors
   calendar: {
-    headerBg: '#589870',
-    headerText: '#eef5f1',
-    todayBg: '#76ab8a',
-    todayText: '#eef5f1',
-    cellBg: '#eef5f1',
-    cellBorder: '#E5E7EB',
+    headerBg: '#6366F1',
+    headerText: '#FFFFFF',
+    todayBg: '#4F46E5',
+    todayText: '#FFFFFF',
+    cellBg: '#FFFFFF',
+    cellBorder: '#E2E8F0',
     otherMonthOpacity: 0.4,
-    shiftCardBg: '#d4e5dc',
-    shiftCardHover: '#c5dbd0',
-    pastShiftBg: '#9CA3AF',
-    futureShiftBg: '#a8d4bc',
+    shiftCardBg: '#F1F5F9',
+    shiftCardHover: '#E2E8F0',
+    pastShiftBg: '#CBD5E1',
+    futureShiftBg: '#EEF2FF',
   },
 
-  // Template colors
   template: {
-    bg: '#ECECEC',
-    border: '#1B5E20',
+    bg: '#F8FAFC',
+    border: '#CBD5E1',
   },
 };
 
