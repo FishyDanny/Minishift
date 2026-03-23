@@ -20,7 +20,7 @@ describe('ComplianceService', () => {
         id: '1',
         time_start: '2026-03-24T08:00:00',
         time_end: '2026-03-24T16:00:00', // 8 hours
-      } as Shift
+      } as Shift,
     ];
     const newShift = {
       id: '2',
@@ -28,7 +28,10 @@ describe('ComplianceService', () => {
       time_end: '2026-03-24T22:00:00', // 5 hours. Total: 13 > 12.
     } as Shift;
 
-    const result = ComplianceService.checkShiftCompliance(existingShifts, newShift);
+    const result = ComplianceService.checkShiftCompliance(
+      existingShifts,
+      newShift,
+    );
     expect(result.compliant).toBe(false);
     expect(result.warnings[0]).toContain('daily cap will exceed 12 hrs');
   });
@@ -39,7 +42,7 @@ describe('ComplianceService', () => {
         id: '1',
         time_start: '2026-03-23T14:00:00',
         time_end: '2026-03-23T23:00:00', // 9 hours
-      } as Shift
+      } as Shift,
     ];
     const newShift = {
       id: '2',
@@ -47,8 +50,13 @@ describe('ComplianceService', () => {
       time_end: '2026-03-24T15:00:00', // 8 hours (Only 8 hours rest between 23:00 and 07:00)
     } as Shift;
 
-    const result = ComplianceService.checkShiftCompliance(existingShifts, newShift);
+    const result = ComplianceService.checkShiftCompliance(
+      existingShifts,
+      newShift,
+    );
     expect(result.compliant).toBe(false);
-    expect(result.warnings).toContain('Non-compliant: less than 10 hrs between shift on previous day.');
+    expect(result.warnings).toContain(
+      'Non-compliant: less than 10 hrs between shift on previous day.',
+    );
   });
 });

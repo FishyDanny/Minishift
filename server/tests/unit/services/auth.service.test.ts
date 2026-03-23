@@ -12,8 +12,8 @@ jest.mock('../../../src/utils/database', () => ({
       single: jest.fn().mockReturnThis(),
       eq: jest.fn().mockReturnThis(),
       update: jest.fn().mockReturnThis(),
-    }))
-  }
+    })),
+  },
 }));
 
 describe('AuthService', () => {
@@ -23,13 +23,21 @@ describe('AuthService', () => {
 
   it('should validate password complexity on register', async () => {
     await expect(
-      AuthService.register('test@test.com', 'weakpass', 'John', 'Doe', 'MyCompany')
-    ).rejects.toThrow('Password must be at least 8 characters long and include uppercase, lowercase, and a number.');
+      AuthService.register(
+        'test@test.com',
+        'weakpass',
+        'John',
+        'Doe',
+        'MyCompany',
+      ),
+    ).rejects.toThrow(
+      'Password must be at least 8 characters long and include uppercase, lowercase, and a number.',
+    );
   });
 
   it('should validate the absence of both companyName and inviteCode', async () => {
     await expect(
-      AuthService.register('test@test.com', 'StrongPass123!', 'John', 'Doe')
+      AuthService.register('test@test.com', 'StrongPass123!', 'John', 'Doe'),
     ).rejects.toThrow('Must provide companyName or inviteCode');
   });
 });
