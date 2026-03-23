@@ -1,4 +1,4 @@
-# 🌱 Shiftopia - Roster Scheduling & Workplace Management
+# 🌱 Minishift - Roster Scheduling & Workplace Management
 
 ## 📋 Project Background
 
@@ -280,7 +280,7 @@ npm start
 ## Project Structure
 
 ```
-Shiftopia/
+Minishift/
 ├── client/                          # React frontend application
 │   ├── public/                      # Static assets
 │   ├── src/

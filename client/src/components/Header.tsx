@@ -93,7 +93,7 @@ export default function Header() {
                     sx={{ marginX: 2, color: colors.light.background }}
                     variant="h6"
                   >
-                    Shiftopia
+                    Minishift
                   </Typography>
                 </Stack>
                 {u &&
@@ -143,7 +143,7 @@ export default function Header() {
           to="/"
           sx={{ color: 'inherit', textDecoration: 'none', flexGrow: 1 }}
         >
-          Shiftopia
+          Minishift
         </Typography>
 
         {!user ? (
