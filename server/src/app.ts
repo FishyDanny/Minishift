@@ -33,6 +33,22 @@ app.use('/availabilities', availabilityRoutes);
 app.use('/templates', templatesRoutes);
 app.use('/bids', bidsRoutes);
 
-app.listen(port, () =>
-  console.log(`Server running on http://localhost:${port}`),
-);
+// Also mount under /api prefix for Vercel serverless deployment
+app.use('/api/auth', authRoutes);
+app.use('/api/shifts', shiftRoutes);
+app.use('/api/rosters', rosterRoutes);
+app.use('/api/user', userRoutes);
+app.use('/api/scheduler', schedulerRoutes);
+app.use('/api/availabilities', availabilityRoutes);
+app.use('/api/templates', templatesRoutes);
+app.use('/api/bids', bidsRoutes);
+
+// Only listen when running locally (not on Vercel)
+if (!process.env.VERCEL) {
+  app.listen(port, () =>
+    console.log(`Server running on http://localhost:${port}`),
+  );
+}
+
+export default app;
+
