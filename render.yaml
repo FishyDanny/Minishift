@@ -1,7 +1,6 @@
-services:
-  # React Frontend (Static Site - Always Free)
-  - type: static
-    name: minishift-frontend
+staticSites:
+  # React Frontend (Always Free on Render)
+  - name: minishift-frontend
     buildCommand: "cd client && npm install && npm run build"
     staticPublishPath: "client/build"
     envVars:
@@ -11,6 +10,7 @@ services:
           type: web
           property: host
 
+services:
   # Node.js Backend (Web Service)
   - type: web
     name: minishift-backend
@@ -29,10 +29,9 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGIN
-        fromService:
-          name: minishift-frontend
-          type: static
-          property: host
+        # Set this manually in Render dashboard to your frontend URL after first deploy
+        # e.g. https://minishift-frontend.onrender.com
+        sync: false
       - key: SCHEDULER_URL
         fromService:
           name: minishift-scheduler
