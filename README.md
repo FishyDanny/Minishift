@@ -1,4 +1,19 @@
-# 🌱 Minishift - Roster Scheduling & Workplace Management
+# 🌱 Minishift - Workforce Management (Rostering · HR · Monitoring)
+
+> A B2B SaaS for small businesses with shift workers. Starts as roster/shift management and grows into a full workforce platform — onboarding/offboarding + policy management (HR module) and consent-based activity monitoring for remote staff (Monitor module).
+
+## 🗺️ Roadmap & Modules
+
+| Module | Status | Description |
+|--------|--------|-------------|
+| **Rostering** | ✅ Built | Auto-scheduling (OR-Tools), shift trading, bidding, compliance, calendar |
+| **Billing / SaaS** | 🚧 Next | Stripe subscriptions, 14-day trial, paywall — see [`ROADMAP.md`](./ROADMAP.md) M1 |
+| **HR** | 📋 Planned | Onboarding/offboarding, policies, screenings — see [`docs/HR_MODULE.md`](./docs/HR_MODULE.md) |
+| **Monitor** | 📋 Planned | Consent-based screenshots + URL flagging for remote staff — see [`docs/MONITOR_MODULE.md`](./docs/MONITOR_MODULE.md) |
+
+Full phased plan: [`ROADMAP.md`](./ROADMAP.md). Live work is tracked in GitHub issues (milestones M1–M4).
+
+> **Note:** The HR and Monitor modules are clean-room equivalents built from functional requirements only. They do not copy code, schemas, or proprietary logic from any employer-internal system. The Monitor module is consent-first and retention-bounded to comply with the Privacy Act 1988 and state Surveillance Devices Acts.
 
 ## 📋 Project Background
 
