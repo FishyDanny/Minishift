@@ -1,0 +1,77 @@
+# Monitor Module — Spec
+
+> Minishift-native equivalent of an ActivTrak-style activity & compliance monitor (screenshots, URL/active-window tracking, inappropriate-site flagging) for remote employees.
+> Clean-room implementation — no code, schemas, or proprietary rules copied from any employer-internal system.
+
+## ⚠️ Compliance is blocking
+
+Employee screenshot + URL monitoring is regulated in Australia:
+- **Privacy Act 1988** — collection of personal data must be fair, with notice, for a legitimate purpose.
+- **State Surveillance Devices Acts** (NSW, Vic, etc.) — optical/computer surveillance of employees has notification and (in some cases) consent requirements.
+- **Fair Work** considerations — monitoring arrangements should be transparent.
+
+**Consent, notification, and data retention must ship before any capture.** This is tracked as a first-class, blocking issue in Milestone 4. The desktop agent must not capture until an employee has agreed, and must clearly show what is collected.
+
+## Goals
+
+- Give managers of remote/work-from-home staff visibility into activity during scheduled shifts only.
+- Flag company-defined inappropriate sites.
+- Pair with the existing `services/timecard.service.ts` so activity is correlated to shifts — not 24/7 surveillance.
+- Premium tier / Pro add-on.
+
+## Data model — `supabase/migrations/004_monitor.sql`
+
+All `company_id`-scoped:
+
+- `monitor_consents` — `profile_id`, `company_id`, `consented_at`, `policy_version`, `agent_id`, `revoked_at`.
+- `blocklists` — `company_id`, `pattern` (URL/glob), `category`, `severity`, `created_by`.
+- `activity_events` — `id`, `profile_id`, `company_id`, `shift_id?`, `ts`, `active_window_title`, `active_url`, `duration_ms`, `idle_ms`. Retention-shortened (e.g. 90 days).
+- `flagged_sites` — `id`, `profile_id`, `company_id`, `activity_event_id`, `blocklist_id`, `ts`, `severity`.
+- `screenshots` — `id`, `profile_id`, `company_id`, `activity_event_id`, `storage_path`, `ts`, `retention_until`. Supabase Storage private bucket; auto-purged at `retention_until`.
+- `productivity_scores` — `profile_id`, `company_id`, `shift_id`, `active_ms`, `idle_ms`, `flagged_count`, `score`.
+
+## Desktop agent — new repo `minishift-agent`
+
+Electron or Tauri (Tauri preferred — smaller, Rust core, less overhead).
+- First-run **consent flow**: shows exactly what's collected, requires explicit agree, records `monitor_consents` row.
+- Captures: periodic screenshots (configurable interval), active-window title + URL, idle detection.
+- **Shift-aware:** only captures during the employee's scheduled shift (queries backend for active shift) — default off-shift = no capture. This is the key fairness + compliance lever.
+- Blocklist sync from backend; flags matched URLs locally before upload.
+- Encrypted upload to backend ingest endpoints using an agent token (not the user's session).
+- Employee can open the agent UI to see what's been collected and pause within policy limits.
+
+## Backend — `server/src/`
+
+- `services/monitor-auth.service.ts` — agent token issuance + rotation tied to a consented profile.
+- `services/monitor-ingest.service.ts` — receive activity events / screenshots / flags; auth'd by agent token; rate-limited.
+- `services/blocklist.service.ts` — CRUD + matching.
+- `services/monitor-dashboard.service.ts` — activity timeline, flagged-site feed, productivity scores, screenshot gallery (time-boxed).
+- `services/retention.service.ts` — scheduled purge of expired `activity_events` / `screenshots`; employee data export + deletion.
+- `routes/monitor.routes.ts` — manager/dashboard routes under `requireAuth` + Pro/Premium + manager role; agent ingest routes under agent-token auth only, no session.
+
+## Frontend — `client/src/pages/Monitor/`
+
+- `MonitorDashboard.tsx` — activity timeline, flagged sites, productivity scores, screenshots (per shift).
+- `BlocklistManager.tsx` — manage inappropriate-site patterns + categories.
+- `ConsentRoster.tsx` — admin view of who has/hasn't consented; retention settings.
+- `EmployeeMonitorView.tsx` — employee can see their own captured data + consent status (transparency requirement).
+
+## Integration points
+
+- **Timecard/shifts** (`services/timecard.service.ts`, `services/shift.service.ts`) — drives shift-aware capture windows and productivity scoring.
+- **HR module (M3)** — `violation.service.ts` consumes `flagged_sites` + consent-breach events.
+- **Supabase Storage** — screenshots, private bucket, lifecycle purge.
+
+## Acceptance criteria
+
+- Agent does not capture before consent row exists; consent flow clearly lists data collected.
+- Capture is bounded to scheduled shift windows by default; off-shift = idle, no screenshots.
+- Manager dashboard shows activity + flagged sites + screenshots only for consented staff during shifts.
+- Data retention purge runs on schedule; employee can request export + deletion of their data.
+- Ingest endpoints reject unauthenticated/non-consented agents (401/403) and are rate-limited.
+- Jest tests for ingest/flagging/consent gating; Cypress e2e for consent → capture → dashboard flow (with agent mocked).
+
+## Out of scope (v1)
+
+- Keystroke logging, content scanning of screenshots (OCR), webcam capture — explicitly excluded; high legal risk, low ROI for the target market.
+- 24/7 off-shift monitoring — excluded by design.
