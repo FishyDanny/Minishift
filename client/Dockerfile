@@ -42,7 +42,7 @@ ENV REACT_APP_BACKEND_URL=$REACT_APP_BACKEND_URL
 RUN npm run build
 
 # ---- Production stage (nginx) ----
-FROM nginx:1.27-alpine AS production
+FROM nginx:1.31-alpine AS production
 
 # Replace default site config with SPA-aware config
 COPY client/nginx.conf /etc/nginx/conf.d/default.conf
