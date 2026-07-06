@@ -1,63 +1,62 @@
-# Development stage
-FROM node:18-alpine AS development
+# syntax=docker/dockerfile:1
+# Minishift frontend — Node 20 build, nginx serve.
+# Build from repo root: docker build -f ./client/Dockerfile -t minishift-client .
+
+# ---- Development stage (CRA hot reload) ----
+FROM node:20-alpine AS development
 
 WORKDIR /app
 
-# Copy shared types first
 COPY shared ./shared
-
-# Copy client package files
 COPY client/package*.json ./client/
 
-# Install dependencies
 WORKDIR /app/client
 RUN npm install
 
-# Copy client source code
 COPY client ./
 
-# Build argument for backend URL
 ARG REACT_APP_BACKEND_URL=http://localhost:3080
 ENV REACT_APP_BACKEND_URL=$REACT_APP_BACKEND_URL
-
-# Enable polling for file watching in Docker
 ENV CHOKIDAR_USEPOLLING=true
 ENV WATCHPACK_POLLING=true
 
-# Expose port
 EXPOSE 3000
-
-# Start the development server
 CMD ["npm", "start"]
 
-# Production stage
-FROM node:18-alpine AS production
+# ---- Builder stage (compile React app) ----
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Copy shared types first
 COPY shared ./shared
-
-# Copy client package files
 COPY client/package*.json ./client/
 
-# Install dependencies
 WORKDIR /app/client
 RUN npm ci
 
-# Copy client source code
 COPY client ./
 
-# Build argument for backend URL
 ARG REACT_APP_BACKEND_URL=http://localhost:3080
 ENV REACT_APP_BACKEND_URL=$REACT_APP_BACKEND_URL
 
-# Build the app
 RUN npm run build
 
-# Expose port
-EXPOSE 3000
+# ---- Production stage (nginx) ----
+FROM nginx:1.27-alpine AS production
 
-# Serve using a simple HTTP server
-RUN npm install -g serve
-CMD ["serve", "-s", "build", "-l", "3000"]
+# Replace default site config with SPA-aware config
+COPY client/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Built static assets
+COPY --from=builder /app/client/build /usr/share/nginx/html
+
+# nginx alpine image already runs as non-root by default for the worker;
+# keep master as root (port 80) but drop privileges for workers (in nginx.conf).
+# For port 80 binding in restricted runtimes, listen 8080 in nginx.conf is an option.
+
+EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1
+
+CMD ["nginx", "-g", "daemon off;"]

@@ -1,75 +1,100 @@
-version: '3.8'
+# Minishift local dev stack.
+# Usage: cp .env.example .env  (fill Supabase vars)  then  docker compose up
+# Or: make dev
 
 services:
-  # Node.js Backend
   backend:
     build:
       context: .
       dockerfile: ./server/Dockerfile
       target: development
-    container_name: w18adate-backend
+    container_name: minishift-backend
     environment:
-      - PORT=3080
       - NODE_ENV=development
+      - PORT=3080
       - SUPABASE_URL=${SUPABASE_URL}
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
       - CORS_ORIGIN=http://localhost:3000
       - SCHEDULER_URL=http://scheduler:3081
+      # Polling watchers — macOS/Docker bind mounts don't propagate inotify
+      # events from the host, so ts-node-dev must poll to hot-reload on save.
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
     ports:
       - '3080:3080'
     depends_on:
-      - scheduler
-    networks:
-      - w18adate-network
-    restart: unless-stopped
+      scheduler:
+        condition: service_healthy
     volumes:
       - ./server:/app/server
       - ./shared:/app/shared
       - /app/server/node_modules
+    networks:
+      - minishift
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3080/health']
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
-  # Python FastAPI Auto-Scheduler Microservice
   scheduler:
     build:
       context: ./server/microservices/python-autoscheduler
       dockerfile: Dockerfile
       target: development
-    container_name: w18adate-scheduler
+    container_name: minishift-scheduler
     environment:
-      - PORT=3081
       - PYTHONUNBUFFERED=1
+      # watchfiles (uvicorn --reload) polls instead of inotify so host edits
+      # on macOS bind mounts trigger a reload.
+      - WATCHFILES_FORCE_POLLING=true
+      - WATCHFILES_POLL_INTERVAL_MS=1000
     ports:
       - '3081:3081'
     networks:
-      - w18adate-network
+      - minishift
     restart: unless-stopped
     volumes:
       - ./server/microservices/python-autoscheduler:/app
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3081/health']
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
-  # React Frontend
   frontend:
     build:
       context: .
       dockerfile: ./client/Dockerfile
       target: development
-    container_name: w18adate-frontend
+      args:
+        - REACT_APP_BACKEND_URL=http://localhost:3080
+    container_name: minishift-frontend
     environment:
       - REACT_APP_BACKEND_URL=http://localhost:3080
+      # Bind CRA dev server to all interfaces so :3000 is reachable from the host
+      - HOST=0.0.0.0
+      - DANGEROUSLY_DISABLE_HOST_CHECK=true
       - CHOKIDAR_USEPOLLING=true
       - WATCHPACK_POLLING=true
     ports:
       - '3000:3000'
     depends_on:
-      - backend
-    networks:
-      - w18adate-network
-    restart: unless-stopped
-    stdin_open: true
-    tty: true
+      backend:
+        condition: service_healthy
     volumes:
       - ./client:/app/client
       - ./shared:/app/shared
       - /app/client/node_modules
+    networks:
+      - minishift
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
 
 networks:
-  w18adate-network:
+  minishift:
     driver: bridge

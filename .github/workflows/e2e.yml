@@ -1,0 +1,56 @@
+name: E2E (Cypress)
+
+# NOTE: This workflow is manual-only (workflow_dispatch) until the CI
+# environment has Supabase available (local stack or service container).
+# It is intentionally non-blocking and not triggered on push/PR.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cypress:
+    name: Cypress run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root deps
+        run: npm ci
+
+      - name: Install client deps
+        run: npm ci --prefix client
+
+      - name: Install server deps
+        run: npm ci --prefix server
+
+      - name: Build client
+        working-directory: client
+        run: npm run build
+
+      - name: Start server in background
+        working-directory: server
+        run: |
+          npm run build
+          npm run start &
+
+      - name: Wait for server
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3080/ > /dev/null 2>&1; then
+              echo "Server is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Server did not start in time"
+          exit 1
+
+      - name: Run Cypress
+        run: npm run cypress:run

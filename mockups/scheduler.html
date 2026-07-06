@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Minishift — Auto-Scheduler</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .role-grid {
+        display: grid;
+        grid-template-columns: 90px repeat(7, 1fr);
+        gap: 6px;
+        align-items: center;
+      }
+      .role-grid .rh {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--tertiary);
+        text-transform: uppercase;
+        text-align: center;
+        letter-spacing: 0.05em;
+      }
+      .role-grid .rl {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--heading);
+      }
+      .role-grid input {
+        width: 100%;
+        padding: 6px 8px;
+        font-size: 12.5px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r-sm);
+        text-align: center;
+        font-family: var(--font-mono);
+        background: var(--surface);
+        color: var(--text);
+      }
+      .role-grid input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+      }
+      .constraint-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: var(--hairline);
+      }
+      .constraint-row:last-child {
+        border-bottom: 0;
+      }
+      .constraint-row .meta {
+        flex: 1;
+      }
+      .constraint-row .meta .t {
+        font-weight: 600;
+        color: var(--heading);
+        font-size: 13px;
+      }
+      .constraint-row .meta .s {
+        font-size: 12px;
+        color: var(--secondary);
+      }
+      .loading-block {
+        background: var(--primary-soft);
+        border: 1px dashed var(--primary-soft-2);
+        border-radius: var(--r);
+        padding: 18px;
+        text-align: center;
+        color: var(--primary-hover);
+        font-weight: 600;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .loading-block .pulse {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--primary);
+        animation: pulse 1.2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      .cal.compact .day {
+        min-height: 70px;
+      }
+      .cal.compact .shift {
+        font-size: 10px;
+        padding: 2px 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="icons.js"></script>
+    <div class="app">
+      <!-- ============ SIDEBAR (shared shell) ============ -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-mark"
+            ><svg class="ic"><use href="#i-brand" /></svg
+          ></span>
+          <div>
+            <div class="name">Minishift<span class="reg">®</span></div>
+            <div class="company">Brew &amp; Co Café</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="label">Workforce</div>
+            <a class="nav-item" href="app.html"
+              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
+              <span class="kbd">⌘1</span></a
+            >
+            <a class="nav-item" href="roster.html"
+              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
+              <span class="kbd">⌘2</span></a
+            >
+            <a class="nav-item active" href="scheduler.html"
+              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
+            >
+            <a class="nav-item" href="trading.html"
+              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
+              <span class="tag">3</span></a
+            >
+            <a class="nav-item" href="bidding.html"
+              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
+              <span class="tag">5</span></a
+            >
+            <a class="nav-item" href="availability.html"
+              ><svg class="ic"><use href="#i-calendar-check" /></svg>
+              Availability</a
+            >
+            <a class="nav-item" href="templates.html"
+              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">People</div>
+            <a class="nav-item" href="employees.html"
+              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
+            >
+            <a class="nav-item" href="hr.html"
+              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="onboarding-portal.html"
+              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
+            >
+            <a class="nav-item" href="policies.html"
+              ><svg class="ic"><use href="#i-doc" /></svg> Policies
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="profile.html"
+              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Monitor</div>
+            <a class="nav-item" href="monitor.html"
+              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
+              <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="blocklist.html"
+              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
+              Consent <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="monitor-self.html"
+              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Account</div>
+            <a class="nav-item" href="billing.html"
+              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
+            >
+            <a class="nav-item" href="settings.html"
+              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
+            >
+            <a class="nav-item" href="modals.html"
+              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
+              Elements</a
+            >
+            <a class="nav-item" href="index.html"
+              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
+            >
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="dot"></span> Trial · 11 days left ·
+          <a href="billing.html">Upgrade</a>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN ============ -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-title">Auto-Scheduler</div>
+          <div class="spacer"></div>
+          <div class="search" onclick="openCmd()">
+            <svg class="ic"><use href="#i-search" /></svg>
+            <input placeholder="Search or type a command…" readonly />
+            <span class="kbd">⌘K</span>
+          </div>
+          <button class="icon-btn">
+            <svg class="ic"><use href="#i-bell" /></svg
+            ><span class="dot"></span>
+          </button>
+          <div class="user-chip">
+            <span class="avatar tone-a">DM</span>
+            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="page-head">
+            <div class="titles">
+              <h1>Generate a compliant roster</h1>
+              <p>
+                Powered by OR-Tools CP-SAT — solves shift assignments under
+                availability, rest-period and hour-cap constraints.
+              </p>
+            </div>
+            <div class="actions">
+              <span class="badge pro"
+                ><svg class="ic sm"><use href="#i-zap" /></svg> Pro
+                feature</span
+              >
+            </div>
+          </div>
+
+          <div class="grid cols-1-2">
+            <!-- Config -->
+            <div class="card">
+              <div class="card-head">
+                <h3>Configuration</h3>
+                <div class="spacer"></div>
+                <span class="badge mono">Week 29</span>
+              </div>
+              <div class="card-body">
+                <div class="field">
+                  <label>Date range</label>
+                  <select>
+                    <option>Next week — 13–19 Jul 2026</option>
+                    <option>This week — 6–12 Jul 2026</option>
+                    <option>Custom range…</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Include staff</label>
+                  <div class="col gap-sm">
+                    <label class="checkbox"
+                      ><input type="checkbox" checked /> Sara K. —
+                      Barista</label
+                    >
+                    <label class="checkbox"
+                      ><input type="checkbox" checked /> Jordan T. — Chef</label
+                    >
+                    <label class="checkbox"
+                      ><input type="checkbox" checked /> Mia R. — Barista</label
+                    >
+                    <label class="checkbox"
+                      ><input type="checkbox" checked /> Alex B. —
+                      All-rounder</label
+                    >
+                    <label class="checkbox"
+                      ><input type="checkbox" checked /> Lisa P. —
+                      Barista</label
+                    >
+                    <label class="checkbox"
+                      ><input type="checkbox" checked /> Sam W. —
+                      All-rounder</label
+                    >
+                    <label class="checkbox"
+                      ><input type="checkbox" checked /> Dani C. — Team
+                      Leader</label
+                    >
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Roles needed per day</label>
+                  <div class="role-grid">
+                    <div></div>
+                    <div class="rh">Mon</div>
+                    <div class="rh">Tue</div>
+                    <div class="rh">Wed</div>
+                    <div class="rh">Thu</div>
+                    <div class="rh">Fri</div>
+                    <div class="rh">Sat</div>
+                    <div class="rh">Sun</div>
+
+                    <div class="rl">Barista</div>
+                    <input type="text" value="2" />
+                    <input type="text" value="2" />
+                    <input type="text" value="2" />
+                    <input type="text" value="2" />
+                    <input type="text" value="3" />
+                    <input type="text" value="3" />
+                    <input type="text" value="2" />
+
+                    <div class="rl">Chef</div>
+                    <input type="text" value="1" />
+                    <input type="text" value="1" />
+                    <input type="text" value="1" />
+                    <input type="text" value="1" />
+                    <input type="text" value="2" />
+                    <input type="text" value="2" />
+                    <input type="text" value="1" />
+
+                    <div class="rl">All-rounder</div>
+                    <input type="text" value="1" />
+                    <input type="text" value="1" />
+                    <input type="text" value="1" />
+                    <input type="text" value="1" />
+                    <input type="text" value="1" />
+                    <input type="text" value="2" />
+                    <input type="text" value="1" />
+                  </div>
+                </div>
+
+                <h4 class="mt-2 mb-2">Constraints</h4>
+                <div class="constraint-row">
+                  <span class="toggle on"></span>
+                  <div class="meta">
+                    <div class="t">Respect availability</div>
+                    <div class="s">
+                      Only assign staff to times they marked available.
+                    </div>
+                  </div>
+                </div>
+                <div class="constraint-row">
+                  <span class="toggle on"></span>
+                  <div class="meta">
+                    <div class="t">12h daily max</div>
+                    <div class="s">
+                      No employee works more than 12h in a day.
+                    </div>
+                  </div>
+                </div>
+                <div class="constraint-row">
+                  <span class="toggle on"></span>
+                  <div class="meta">
+                    <div class="t">152h monthly cap</div>
+                    <div class="s">
+                      Full-time equivalent hour limit per calendar month.
+                    </div>
+                  </div>
+                </div>
+                <div class="constraint-row">
+                  <span class="toggle on"></span>
+                  <div class="meta">
+                    <div class="t">10h rest period</div>
+                    <div class="s">
+                      Minimum 10h rest between consecutive shifts.
+                    </div>
+                  </div>
+                </div>
+                <div class="constraint-row">
+                  <span class="toggle on"></span>
+                  <div class="meta">
+                    <div class="t">Max 5 consecutive days</div>
+                    <div class="s">
+                      No more than 5 shifts in a row before a rest day.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field mt-2">
+                  <label>Optimization objective</label>
+                  <select>
+                    <option>Balance hours across staff</option>
+                    <option>Minimize gaps between shifts</option>
+                    <option>Fairness (equal weekend distribution)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-foot">
+                <button
+                  class="btn primary lg block"
+                  onclick="
+                    document.getElementById('genModal').style.display = 'grid'
+                  "
+                >
+                  <svg class="ic"><use href="#i-zap" /></svg> Generate roster
+                  <span class="kbd">⌘G</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Results -->
+            <div class="col">
+              <!-- Loading state -->
+              <div class="card card-pad mb-2">
+                <div class="loading-block">
+                  <span class="pulse"></span>
+                  <span class="mono">Optimizing… 0:04</span> · 12,480 candidates
+                  evaluated
+                </div>
+                <div class="progress mt-2">
+                  <span style="width: 68%"></span>
+                </div>
+                <div class="note mt-1">
+                  Solving CP-SAT model · 68% of search tree pruned
+                </div>
+              </div>
+
+              <!-- Summary KPIs -->
+              <div class="card mb-2">
+                <div class="card-head">
+                  <h3>Optimization summary</h3>
+                  <div class="spacer"></div>
+                  <span class="badge success"
+                    ><svg class="ic sm"><use href="#i-check" /></svg> Solved in
+                    <span class="mono">6.2s</span></span
+                  >
+                </div>
+                <div class="card-body">
+                  <div class="grid cols-4">
+                    <div class="kpi">
+                      <span class="label">Coverage</span>
+                      <span class="value">92%</span>
+                      <span class="delta up">35/38 shifts</span>
+                    </div>
+                    <div class="kpi">
+                      <span class="label">Total hours</span>
+                      <span class="value">214</span>
+                      <span class="delta">across 7 staff</span>
+                    </div>
+                    <div class="kpi">
+                      <span class="label">Fairness</span>
+                      <span class="value">0.86</span>
+                      <span class="delta">Gini index</span>
+                    </div>
+                    <div class="kpi">
+                      <span class="label">Violations</span>
+                      <span class="value">0</span>
+                      <span class="delta up">Hard constraints OK</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compliance -->
+              <div class="card mb-2">
+                <div class="card-head">
+                  <h3>Compliance check</h3>
+                  <div class="spacer"></div>
+                  <span class="badge success">Passed</span>
+                </div>
+                <div class="card-body">
+                  <div class="callout success mb-2">
+                    <svg class="ic"><use href="#i-check" /></svg>
+                    <div>
+                      <b>All constraints satisfied.</b> No rest breaches, no
+                      hour-cap exceedances, all within availability windows.
+                    </div>
+                  </div>
+                  <div class="callout warn">
+                    <svg class="ic"><use href="#i-alert" /></svg>
+                    <div>
+                      <b>1 soft constraint relaxed.</b> Sam W. has a 9.5h gap
+                      between Tue mid (<span class="mono">11:00–16:00</span>)
+                      and Tue close (<span class="mono">16:00–21:00</span>) —
+                      used to maintain coverage. No action required.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Preview -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Generated roster preview</h3>
+                  <div class="spacer"></div>
+                  <a class="btn ghost sm" href="roster.html"
+                    >Open in roster →</a
+                  >
+                </div>
+                <div class="card-body">
+                  <div class="cal compact">
+                    <div class="dh">Mon</div>
+                    <div class="dh">Tue</div>
+                    <div class="dh">Wed</div>
+                    <div class="dh">Thu</div>
+                    <div class="dh">Fri</div>
+                    <div class="dh">Sat</div>
+                    <div class="dh">Sun</div>
+                    <div class="day">
+                      <div class="num">13</div>
+                      <div class="shift assigned">Sara K · 06–11</div>
+                      <div class="shift assigned">Jordan · 06–11</div>
+                      <div class="shift assigned">Alex · 11–16</div>
+                      <div class="shift assigned">Mia · 16–21</div>
+                    </div>
+                    <div class="day">
+                      <div class="num">14</div>
+                      <div class="shift assigned">Lisa · 06–11</div>
+                      <div class="shift assigned">Jordan · 06–11</div>
+                      <div class="shift assigned">Sam · 11–16</div>
+                      <div class="shift assigned">Dani · 16–21</div>
+                    </div>
+                    <div class="day">
+                      <div class="num">15</div>
+                      <div class="shift assigned">Sara · 06–11</div>
+                      <div class="shift assigned">Alex · 11–16</div>
+                      <div class="shift assigned">Mia · 16–21</div>
+                    </div>
+                    <div class="day">
+                      <div class="num">16</div>
+                      <div class="shift assigned">Lisa · 06–11</div>
+                      <div class="shift assigned">Jordan · 11–16</div>
+                      <div class="shift assigned">Dani · 16–21</div>
+                    </div>
+                    <div class="day">
+                      <div class="num">17</div>
+                      <div class="shift assigned">Sara · 06–11</div>
+                      <div class="shift assigned">Sam · 11–16</div>
+                      <div class="shift unassigned">Barista · 16–21</div>
+                      <div class="shift assigned">Jordan · 16–21</div>
+                    </div>
+                    <div class="day">
+                      <div class="num">18</div>
+                      <div class="shift assigned">Lisa · 06–11</div>
+                      <div class="shift assigned">Mia · 06–11</div>
+                      <div class="shift assigned">Alex · 11–16</div>
+                      <div class="shift assigned">Dani · 16–21</div>
+                    </div>
+                    <div class="day">
+                      <div class="num">19</div>
+                      <div class="shift unassigned">Barista · 06–11</div>
+                      <div class="shift assigned">Sam · 11–16</div>
+                      <div class="shift assigned">Mia · 16–21</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-foot">
+                  <div class="row between">
+                    <span class="note"
+                      >3 shifts could not be filled automatically.</span
+                    >
+                    <div class="row gap-sm">
+                      <button class="btn ghost sm">Discard</button>
+                      <button class="btn sm">Re-run</button>
+                      <a class="btn primary sm" href="roster.html"
+                        >Adjust &amp; publish</a
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unsolvable scenario -->
+          <div class="card mt-3">
+            <div class="card-head">
+              <h3>When constraints can't be satisfied</h3>
+              <div class="spacer"></div>
+              <span class="badge error">Example scenario</span>
+            </div>
+            <div class="card-body">
+              <div class="callout err">
+                <svg class="ic"><use href="#i-x" /></svg>
+                <div>
+                  <b>No feasible solution found.</b> The solver could not assign
+                  all shifts without violating hard constraints. Offending
+                  shifts:
+                  <ul style="margin: 8px 0 0 18px">
+                    <li>
+                      Sun 19 Jul, <span class="mono">06:00–11:00</span> Barista
+                      — no available staff with &lt;12h daily max
+                    </li>
+                    <li>
+                      Fri 17 Jul, <span class="mono">16:00–21:00</span> Barista
+                      — would breach 10h rest for 3 candidates
+                    </li>
+                    <li>
+                      Fri 17 Jul, <span class="mono">16:00–21:00</span> Chef —
+                      Jordan T. exceeds 5 consecutive days
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div class="row gap-sm mt-2">
+                <button class="btn sm">Relax 10h rest to 8h</button>
+                <button class="btn sm">Allow 6 consecutive days</button>
+                <button class="btn sm">Add casual staff</button>
+                <button class="btn sm">Open unfilled for bidding</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ Command palette (⌘K) ============ -->
+    <div class="cmd-overlay" id="cmd" style="display: none">
+      <div class="cmd" onclick="event.stopPropagation()">
+        <div class="cmd-input">
+          <svg class="ic"><use href="#i-search" /></svg
+          ><input
+            id="cmdq"
+            placeholder="Search pages or run a command…"
+            oninput="filterCmd()"
+          /><span class="kbd">Esc</span>
+        </div>
+        <div class="cmd-list" id="cmdlist">
+          <div class="cmd-group">Navigate</div>
+          <a class="cmd-item" href="app.html"
+            ><svg class="ic"><use href="#i-home" /></svg
+            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
+          >
+          <a class="cmd-item" href="roster.html"
+            ><svg class="ic"><use href="#i-calendar" /></svg
+            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
+          >
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Auto-Scheduler</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="trading.html"
+            ><svg class="ic"><use href="#i-repeat" /></svg
+            ><span class="label">Shift Trading</span></a
+          >
+          <a class="cmd-item" href="bidding.html"
+            ><svg class="ic"><use href="#i-target" /></svg
+            ><span class="label">Shift Bidding</span></a
+          >
+          <a class="cmd-item" href="hr.html"
+            ><svg class="ic"><use href="#i-briefcase" /></svg
+            ><span class="label">HR Center</span
+            ><span class="hint">Pro</span></a
+          >
+          <a class="cmd-item" href="monitor.html"
+            ><svg class="ic"><use href="#i-activity" /></svg
+            ><span class="label">Monitor Dashboard</span
+            ><span class="hint">Premium</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Billing</span></a
+          >
+          <div class="cmd-group">Actions</div>
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Generate next week's roster</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="roster.html"
+            ><svg class="ic"><use href="#i-calendar" /></svg
+            ><span class="label">Open roster</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-plus" /></svg
+            ><span class="label">Invite employee</span
+            ><span class="kbd">⌘I</span></a
+          >
+          <a class="cmd-item" href="policies.html"
+            ><svg class="ic"><use href="#i-doc" /></svg
+            ><span class="label">Publish a policy</span></a
+          >
+        </div>
+        <div class="cmd-foot">
+          <span class="row gap-sm"
+            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
+          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
+          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Generate confirmation modal ============ -->
+    <div class="overlay" id="genModal" style="display: none">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Generate roster — <span class="mono">Week 29</span></h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="document.getElementById('genModal').style.display = 'none'"
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="muted mb-2">
+            The solver will assign shifts to the 7 selected staff under the
+            constraints above. This usually takes 4–8 seconds.
+          </p>
+          <div class="callout info mb-2">
+            <svg class="ic"><use href="#i-shield" /></svg>
+            <div>
+              <b>Compliance-first.</b> Hard constraints (rest, hours,
+              availability) are never violated — unfilled shifts stay open for
+              bidding.
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="document.getElementById('genModal').style.display = 'none'"
+          >
+            Cancel
+          </button>
+          <button
+            class="btn primary"
+            onclick="document.getElementById('genModal').style.display = 'none'"
+          >
+            <svg class="ic"><use href="#i-zap" /></svg> Run solver
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function openCmd() {
+        var c = document.getElementById('cmd');
+        c.style.display = 'grid';
+        setTimeout(function () {
+          document.getElementById('cmdq').focus();
+        }, 10);
+      }
+      function closeCmd() {
+        document.getElementById('cmd').style.display = 'none';
+      }
+      function filterCmd() {
+        var q = document.getElementById('cmdq').value.toLowerCase();
+        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
+          it.style.display =
+            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmd();
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'g') {
+          e.preventDefault();
+          document.getElementById('genModal').style.display = 'grid';
+        }
+        if (e.key === 'Escape') {
+          closeCmd();
+          document.getElementById('genModal').style.display = 'none';
+        }
+      });
+      document.getElementById('cmd').addEventListener('click', closeCmd);
+    </script>
+  </body>
+</html>

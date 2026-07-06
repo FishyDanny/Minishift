@@ -1,0 +1,73 @@
+name: Bug report
+description: Report something that is broken or behaving incorrectly
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A short description of the bug.
+      placeholder: 'What happened, in one or two sentences?'
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Minimal steps to reproduce the issue.
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: What actually happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser / OS / app version, and any relevant context.
+      placeholder: 'e.g. Chrome 124 on macOS 14, logged in as Manager'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: How badly does this impact users?
+      options:
+        - Blocker (cannot use the feature at all)
+        - Major (feature broken, workaround exists)
+        - Minor (cosmetic / annoying)
+        - Low (nit)
+      default: 1
+    validations:
+      required: true
+
+  - type: input
+    id: assignee
+    attributes:
+      label: Suggested assignee (optional)
+      description: GitHub username of the person who should look at this, if known.
+      placeholder: '@username'
+    validations:
+      required: false

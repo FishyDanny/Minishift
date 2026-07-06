@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Minishift — Billing</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <script src="icons.js"></script>
+    <div class="app">
+      <!-- ============ SIDEBAR (shared shell) ============ -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-mark"
+            ><svg class="ic"><use href="#i-brand" /></svg
+          ></span>
+          <div>
+            <div class="name">Minishift<span class="reg">®</span></div>
+            <div class="company">Brew &amp; Co Café</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="label">Workforce</div>
+            <a class="nav-item" href="app.html"
+              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
+              <span class="kbd">⌘1</span></a
+            >
+            <a class="nav-item" href="roster.html"
+              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
+              <span class="kbd">⌘2</span></a
+            >
+            <a class="nav-item" href="scheduler.html"
+              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
+            >
+            <a class="nav-item" href="trading.html"
+              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
+              <span class="tag">3</span></a
+            >
+            <a class="nav-item" href="bidding.html"
+              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
+              <span class="tag">5</span></a
+            >
+            <a class="nav-item" href="availability.html"
+              ><svg class="ic"><use href="#i-calendar-check" /></svg>
+              Availability</a
+            >
+            <a class="nav-item" href="templates.html"
+              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">People</div>
+            <a class="nav-item" href="employees.html"
+              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
+            >
+            <a class="nav-item" href="hr.html"
+              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="onboarding-portal.html"
+              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
+            >
+            <a class="nav-item" href="policies.html"
+              ><svg class="ic"><use href="#i-doc" /></svg> Policies
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="profile.html"
+              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Monitor</div>
+            <a class="nav-item" href="monitor.html"
+              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
+              <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="blocklist.html"
+              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
+              Consent <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="monitor-self.html"
+              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Account</div>
+            <a class="nav-item active" href="billing.html"
+              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
+            >
+            <a class="nav-item" href="settings.html"
+              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
+            >
+            <a class="nav-item" href="modals.html"
+              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
+              Elements</a
+            >
+            <a class="nav-item" href="index.html"
+              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
+            >
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="dot"></span> Trial · 11 days left ·
+          <a href="billing.html">Upgrade</a>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN ============ -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-title">Billing</div>
+          <div class="spacer"></div>
+          <div class="search" onclick="openCmd()">
+            <svg class="ic"><use href="#i-search" /></svg>
+            <input placeholder="Search or type a command…" readonly />
+            <span class="kbd">⌘K</span>
+          </div>
+          <button class="icon-btn">
+            <svg class="ic"><use href="#i-bell" /></svg
+            ><span class="dot"></span>
+          </button>
+          <div class="user-chip">
+            <span class="avatar tone-a">DM</span>
+            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
+          </div>
+        </header>
+
+        <div class="content">
+          <!-- Trial banner -->
+          <div class="trial-banner mb-3">
+            <span class="pill">TRIAL</span>
+            <span
+              ><b>11 days left</b> on your free trial — keep your rosters
+              running by upgrading to Pro.</span
+            >
+            <div style="flex: 1"></div>
+            <a class="btn primary sm" href="#plans"
+              >Upgrade to Pro <span class="kbd">⌘U</span></a
+            >
+          </div>
+
+          <div class="page-head">
+            <div class="titles">
+              <h1>Billing &amp; plans</h1>
+              <p>Manage your Minishift subscription.</p>
+            </div>
+            <div class="actions">
+              <button
+                class="btn"
+                onclick="
+                  document.getElementById('portalModal').style.display = 'grid'
+                "
+              >
+                <svg class="ic"><use href="#i-arrow-right" /></svg>
+                Open customer portal
+              </button>
+            </div>
+          </div>
+
+          <!-- Current plan + Payment method -->
+          <div class="grid cols-3-2 mb-3">
+            <div class="card">
+              <div class="card-head">
+                <h3>Current plan</h3>
+                <div class="spacer"></div>
+                <span class="badge primary">Trial</span>
+              </div>
+              <div class="card-body">
+                <div class="row between mb-2">
+                  <div>
+                    <div class="muted small">Status</div>
+                    <div class="row gap-sm">
+                      <span class="status ok"
+                        ><span class="d"></span> Active</span
+                      >
+                      <span class="badge warning">11 days left</span>
+                    </div>
+                  </div>
+                  <div class="kpi" style="text-align: right">
+                    <span class="label">Days used</span>
+                    <span class="value mono">3 / 14</span>
+                  </div>
+                </div>
+                <div class="progress mb-2">
+                  <span style="width: 21%"></span>
+                </div>
+                <p class="note mb-2 mono">
+                  Trial ends 16 Jul 2026 · No card on file.
+                </p>
+                <div class="row gap-sm">
+                  <button
+                    class="btn primary sm"
+                    onclick="
+                      document.getElementById('checkoutModal').style.display =
+                        'grid';
+                      document.getElementById('checkoutPlan').textContent =
+                        'Pro · $69/mo AUD';
+                      document.getElementById('checkoutHead').textContent =
+                        'Upgrade to Pro';
+                    "
+                  >
+                    <svg class="ic"><use href="#i-card" /></svg>
+                    Add payment method
+                  </button>
+                  <a class="btn sm" href="#plans">Compare plans</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment method -->
+            <div class="card">
+              <div class="card-head">
+                <h3>Payment method</h3>
+                <div class="spacer"></div>
+                <span class="badge">Stripe</span>
+              </div>
+              <div class="card-body">
+                <div class="empty" style="padding: 22px 10px">
+                  <svg class="ic"><use href="#i-card" /></svg>
+                  <h4>No payment method added</h4>
+                  <p class="small mt-1">
+                    Add a card to keep your subscription running after trial.
+                  </p>
+                  <button
+                    class="btn primary sm mt-2"
+                    onclick="
+                      document.getElementById('checkoutModal').style.display =
+                        'grid';
+                      document.getElementById('checkoutPlan').textContent =
+                        'Pro · $69/mo AUD';
+                      document.getElementById('checkoutHead').textContent =
+                        'Upgrade to Pro';
+                    "
+                  >
+                    Add card
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Plans comparison -->
+          <h2 id="plans" class="mb-2">Plans</h2>
+          <p class="muted mb-3">
+            Your trial includes every Pro feature. Pick a plan to continue.
+          </p>
+
+          <div class="pricing-wrap" style="max-width: 920px">
+            <div style="text-align: center">
+              <div class="pricing-toggle">
+                <button class="on">Monthly</button
+                ><button>
+                  Annual <span style="color: var(--success-text)">−2mo</span>
+                </button>
+              </div>
+            </div>
+            <div class="pricing-grid">
+              <div class="price-card">
+                <div class="tier">Small</div>
+                <div class="amt">$29<span> /mo · ≤25 staff</span></div>
+                <div class="desc">
+                  For a single venue running weekly rosters.
+                </div>
+                <ul class="feats">
+                  <li>
+                    <svg class="ic"><use href="#i-check" /></svg> Auto-scheduler
+                    &amp; compliance engine
+                  </li>
+                  <li>
+                    <svg class="ic"><use href="#i-check" /></svg> Shift trading
+                    &amp; bidding marketplace
+                  </li>
+                  <li>
+                    <svg class="ic"><use href="#i-check" /></svg> Availability
+                    &amp; time-off
+                  </li>
+                  <li>
+                    <svg class="ic"><use href="#i-check" /></svg> Roster
+                    templates
+                  </li>
+                  <li>
+                    <svg class="ic"><use href="#i-check" /></svg> Email &amp;
+                    push notifications
+                  </li>
+                </ul>
+                <button
+                  class="btn block"
+                  onclick="
+                    document.getElementById('checkoutModal').style.display =
+                      'grid';
+                    document.getElementById('checkoutPlan').textContent =
+                      'Small · $29/mo AUD';
+                    document.getElementById('checkoutHead').textContent =
+                      'Upgrade to Small';
+                  "
+                >
+                  Upgrade to Small
+                </button>
+              </div>
+
+              <div class="price-card recommended">
+                <span class="rec">Recommended for most</span>
+                <div class="tier">Pro</div>
+                <div class="amt">$69<span> /mo · ≤100 staff</span></div>
+                <div class="desc">
+                  For growing teams that need HR on top of rosters.
+                </div>
+                <ul class="feats">
+                  <li>
+                    <svg class="ic"><use href="#i-check" /></svg> Everything in
+                    Small
+                  </li>
+                  <li>
+                    <svg class="ic"><use href="#i-check" /></svg> HR Center +
+                    onboarding pipeline
+                  </li>
+                  <li>
+                    <svg class="ic"><use href="#i-check" /></svg> Versioned
+                    policies &amp; e-sign
+                  </li>
+                  <li>
+                    <svg class="ic"><use href="#i-check" /></svg> Screenings
+                    &amp; enriched profiles
+                  </li>
+                  <li>
+                    <svg class="ic"><use href="#i-check" /></svg> Reporting
+                    &amp; multi-site
+                  </li>
+                </ul>
+                <button
+                  class="btn primary block"
+                  onclick="
+                    document.getElementById('checkoutModal').style.display =
+                      'grid';
+                    document.getElementById('checkoutPlan').textContent =
+                      'Pro · $69/mo AUD';
+                    document.getElementById('checkoutHead').textContent =
+                      'Upgrade to Pro';
+                  "
+                >
+                  Upgrade to Pro <span class="kbd">⌘U</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Monitor add-on -->
+            <div
+              style="max-width: 760px; margin: 14px auto 0"
+              class="price-card"
+            >
+              <div class="row between wrap gap-sm">
+                <div class="row gap-sm">
+                  <svg class="ic lg"><use href="#i-activity" /></svg>
+                  <div>
+                    <b style="color: var(--heading)">Monitor add-on</b>
+                    <span class="muted"
+                      >— consent-first activity monitoring for remote
+                      staff</span
+                    >
+                  </div>
+                </div>
+                <div class="row gap-sm">
+                  <span
+                    class="mono"
+                    style="font-weight: 600; color: var(--heading)"
+                    >+$60/mo</span
+                  ><button
+                    class="btn sm"
+                    onclick="
+                      document.getElementById('checkoutModal').style.display =
+                        'grid';
+                      document.getElementById('checkoutPlan').textContent =
+                        'Premium · $129/mo AUD';
+                      document.getElementById('checkoutHead').textContent =
+                        'Upgrade to Premium';
+                    "
+                  >
+                    Add to Pro
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="compare-link">
+              <a href="#">See full feature comparison →</a>
+            </div>
+          </div>
+
+          <!-- Invoices + manage subscription -->
+          <div class="grid cols-2 mt-3">
+            <div class="card">
+              <div class="card-head">
+                <h3>Invoices</h3>
+                <div class="spacer"></div>
+                <a class="btn ghost sm" href="#"
+                  ><svg class="ic"><use href="#i-download" /></svg> Download
+                  all</a
+                >
+              </div>
+              <div class="card-body" style="padding: 0">
+                <div class="empty">
+                  <svg class="ic"><use href="#i-doc" /></svg>
+                  <h4>No invoices yet</h4>
+                  <p class="small mt-1">
+                    Your first invoice appears after your trial ends on
+                    <span class="mono">16 Jul 2026</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Manage subscription</h3>
+                <div class="spacer"></div>
+                <span class="badge">Stripe</span>
+              </div>
+              <div class="card-body">
+                <div class="callout info mb-2">
+                  <svg class="ic"><use href="#i-shield" /></svg>
+                  <span
+                    >Cancel or change your plan in the Stripe customer portal.
+                    You'll be redirected to Stripe to confirm.</span
+                  >
+                </div>
+                <div class="col gap-sm">
+                  <button
+                    class="btn block"
+                    onclick="
+                      document.getElementById('portalModal').style.display =
+                        'grid'
+                    "
+                  >
+                    Open customer portal
+                  </button>
+                  <button
+                    class="btn danger block"
+                    onclick="
+                      document.getElementById('cancelModal').style.display =
+                        'grid'
+                    "
+                  >
+                    <svg class="ic"><use href="#i-x" /></svg>
+                    Cancel subscription
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paywall demo -->
+          <div class="card mt-3">
+            <div class="card-head">
+              <h3>Paywall demo</h3>
+              <div class="spacer"></div>
+              <span class="badge warning">Simulation</span>
+            </div>
+            <div class="card-body">
+              <div class="callout warn mb-2">
+                <svg class="ic"><use href="#i-alert" /></svg>
+                <span
+                  >Preview what your staff see when the trial expires and a paid
+                  endpoint returns <b>402 Payment Required</b>.</span
+                >
+                <button
+                  class="btn sm"
+                  style="margin-left: auto"
+                  onclick="
+                    var e = document.getElementById('expiredState');
+                    e.style.display = 'block';
+                    e.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  "
+                >
+                  Simulate expired trial
+                </button>
+              </div>
+
+              <div id="expiredState" style="display: none">
+                <div class="callout err">
+                  <svg class="ic"><use href="#i-ban" /></svg>
+                  <span>
+                    <b>Your trial has ended.</b> This feature is now gated. The
+                    API returned <span class="kbd">402</span> and redirected you
+                    to <span class="kbd">/billing</span>. Add a payment method
+                    and upgrade to restore access.
+                  </span>
+                </div>
+                <div class="row gap-sm mt-2">
+                  <button
+                    class="btn primary sm"
+                    onclick="
+                      document.getElementById('checkoutModal').style.display =
+                        'grid';
+                      document.getElementById('checkoutPlan').textContent =
+                        'Pro · $69/mo AUD';
+                      document.getElementById('checkoutHead').textContent =
+                        'Upgrade to Pro';
+                    "
+                  >
+                    Upgrade to Pro
+                  </button>
+                  <button
+                    class="btn sm"
+                    onclick="
+                      document.getElementById('expiredState').style.display =
+                        'none'
+                    "
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ Command palette (⌘K) ============ -->
+    <div class="cmd-overlay" id="cmd" style="display: none">
+      <div class="cmd" onclick="event.stopPropagation()">
+        <div class="cmd-input">
+          <svg class="ic"><use href="#i-search" /></svg
+          ><input
+            id="cmdq"
+            placeholder="Search pages or run a command…"
+            oninput="filterCmd()"
+          /><span class="kbd">Esc</span>
+        </div>
+        <div class="cmd-list" id="cmdlist">
+          <div class="cmd-group">Navigate</div>
+          <a class="cmd-item" href="app.html"
+            ><svg class="ic"><use href="#i-home" /></svg
+            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
+          >
+          <a class="cmd-item" href="roster.html"
+            ><svg class="ic"><use href="#i-calendar" /></svg
+            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
+          >
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Auto-Scheduler</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="trading.html"
+            ><svg class="ic"><use href="#i-repeat" /></svg
+            ><span class="label">Shift Trading</span></a
+          >
+          <a class="cmd-item" href="bidding.html"
+            ><svg class="ic"><use href="#i-target" /></svg
+            ><span class="label">Shift Bidding</span></a
+          >
+          <a class="cmd-item" href="hr.html"
+            ><svg class="ic"><use href="#i-briefcase" /></svg
+            ><span class="label">HR Center</span
+            ><span class="hint">Pro</span></a
+          >
+          <a class="cmd-item" href="monitor.html"
+            ><svg class="ic"><use href="#i-activity" /></svg
+            ><span class="label">Monitor Dashboard</span
+            ><span class="hint">Premium</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Billing</span></a
+          >
+          <div class="cmd-group">Actions</div>
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Generate next week's roster</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-plus" /></svg
+            ><span class="label">Invite employee</span
+            ><span class="kbd">⌘I</span></a
+          >
+          <a class="cmd-item" href="policies.html"
+            ><svg class="ic"><use href="#i-doc" /></svg
+            ><span class="label">Publish a policy</span></a
+          >
+          <a class="cmd-item" href="#plans"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Upgrade to Pro</span
+            ><span class="kbd">⌘U</span></a
+          >
+        </div>
+        <div class="cmd-foot">
+          <span class="row gap-sm"
+            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
+          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
+          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CHECKOUT MODAL ============ -->
+    <div class="overlay" id="checkoutModal" style="display: none">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="checkoutHead">Upgrade to Pro</h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('checkoutModal').style.display = 'none';
+              document.getElementById('checkoutBody').style.display = 'block';
+              document.getElementById('checkoutSuccess').style.display = 'none';
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+
+        <!-- Card entry state -->
+        <div class="modal-body" id="checkoutBody">
+          <div class="card card-pad mb-2" style="background: var(--surface-2)">
+            <div class="row between">
+              <div>
+                <div class="muted small">Plan</div>
+                <b class="mono" id="checkoutPlan">Pro · $69/mo AUD</b>
+              </div>
+              <div class="badge primary">14-day trial prorated</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Card number</label>
+            <input
+              class="input mono"
+              placeholder="4242 4242 4242 4242"
+              inputmode="numeric"
+            />
+          </div>
+          <div class="grid cols-2" style="gap: 12px">
+            <div class="field">
+              <label>Expiry</label>
+              <input class="input mono" placeholder="MM / YY" />
+            </div>
+            <div class="field">
+              <label>CVC</label>
+              <input class="input mono" placeholder="123" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Name on card</label>
+            <input class="input" placeholder="Danny M." />
+          </div>
+          <div class="row gap-sm mt-1">
+            <span class="row gap-sm note">
+              <svg class="ic sm"><use href="#i-lock" /></svg>
+              Secured by Stripe</span
+            >
+            <span class="note"
+              >Test card: <span class="mono">4242 4242 4242 4242</span></span
+            >
+          </div>
+        </div>
+
+        <!-- Success state -->
+        <div class="modal-body" id="checkoutSuccess" style="display: none">
+          <div class="empty" style="padding: 24px 10px">
+            <svg
+              class="ic"
+              style="width: 32px; height: 32px; color: var(--success-text)"
+            >
+              <use href="#i-check" />
+            </svg>
+            <h3>You're on Pro!</h3>
+            <p class="small mt-1">
+              Payment confirmed. Your subscription is active and your trial
+              benefits continue until <span class="mono">16 Jul 2026</span>,
+              then billing starts.
+            </p>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('checkoutModal').style.display = 'none';
+              document.getElementById('checkoutBody').style.display = 'block';
+              document.getElementById('checkoutSuccess').style.display = 'none';
+            "
+          >
+            Cancel
+          </button>
+          <button
+            class="btn primary"
+            onclick="
+              document.getElementById('checkoutBody').style.display = 'none';
+              document.getElementById('checkoutSuccess').style.display =
+                'block';
+            "
+          >
+            Pay &amp; start subscription
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PORTAL INFO MODAL ============ -->
+    <div class="overlay" id="portalModal" style="display: none">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Stripe customer portal</h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('portalModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="callout info mb-2">
+            <svg class="ic"><use href="#i-lock" /></svg>
+            <span
+              >You'll be redirected to Stripe's hosted portal to manage
+              invoices, update cards, and change or cancel your plan. Minishift
+              never stores your card details.</span
+            >
+          </div>
+          <ul class="list">
+            <li class="row">
+              <svg class="ic"><use href="#i-doc" /></svg>
+              <div class="meta">
+                <div class="t">View &amp; download invoices</div>
+                <div class="s">All past billing history</div>
+              </div>
+            </li>
+            <li class="row">
+              <svg class="ic"><use href="#i-card" /></svg>
+              <div class="meta">
+                <div class="t">Update payment method</div>
+                <div class="s">Add or replace cards</div>
+              </div>
+            </li>
+            <li class="row">
+              <svg class="ic"><use href="#i-repeat" /></svg>
+              <div class="meta">
+                <div class="t">Change plan</div>
+                <div class="s">Upgrade or downgrade anytime</div>
+              </div>
+            </li>
+            <li class="row">
+              <svg class="ic"><use href="#i-ban" /></svg>
+              <div class="meta">
+                <div class="t">Cancel subscription</div>
+                <div class="s">Effective at period end</div>
+              </div>
+              <button
+                class="btn danger sm"
+                onclick="
+                  document.getElementById('portalModal').style.display = 'none';
+                  document.getElementById('cancelModal').style.display = 'grid';
+                "
+              >
+                Cancel
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('portalModal').style.display = 'none'
+            "
+          >
+            Close
+          </button>
+          <button
+            class="btn primary"
+            onclick="
+              alert('Demo: would open https://billing.stripe.com/p/session/...')
+            "
+          >
+            Open portal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CANCEL CONFIRMATION MODAL ============ -->
+    <div class="overlay" id="cancelModal" style="display: none">
+      <div class="modal" style="max-width: 440px">
+        <div class="modal-head">
+          <h3>Cancel subscription?</h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('cancelModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="callout err mb-2">
+            <svg class="ic"><use href="#i-alert" /></svg>
+            <span
+              >You'll lose access to paid features at the end of your current
+              billing period. Your rosters, staff and history stay intact.</span
+            >
+          </div>
+          <p class="muted small">
+            We hate to see you go — let us know if there's anything we can fix.
+          </p>
+        </div>
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('cancelModal').style.display = 'none'
+            "
+          >
+            Keep subscription
+          </button>
+          <button
+            class="btn danger"
+            onclick="
+              document.getElementById('cancelModal').style.display = 'none';
+              alert('Demo: subscription cancelled at period end.');
+            "
+          >
+            Confirm cancellation
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function openCmd() {
+        var c = document.getElementById('cmd');
+        c.style.display = 'grid';
+        setTimeout(function () {
+          document.getElementById('cmdq').focus();
+        }, 10);
+      }
+      function closeCmd() {
+        document.getElementById('cmd').style.display = 'none';
+      }
+      function filterCmd() {
+        var q = document.getElementById('cmdq').value.toLowerCase();
+        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
+          it.style.display =
+            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmd();
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'u') {
+          e.preventDefault();
+          document.getElementById('checkoutModal').style.display = 'grid';
+          document.getElementById('checkoutPlan').textContent =
+            'Pro · $69/mo AUD';
+          document.getElementById('checkoutHead').textContent =
+            'Upgrade to Pro';
+        }
+        if (e.key === 'Escape') {
+          closeCmd();
+        }
+      });
+      document.getElementById('cmd').addEventListener('click', closeCmd);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Minishift — Settings</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .savebar {
+        position: sticky;
+        bottom: 0;
+        background: var(--surface);
+        border-top: var(--hairline);
+        box-shadow: 0 -4px 12px rgba(24, 24, 27, 0.06);
+        padding: 12px 24px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: flex-end;
+        z-index: 10;
+      }
+      .matrix th,
+      .matrix td {
+        text-align: center;
+      }
+      .matrix th:first-child,
+      .matrix td:first-child {
+        text-align: left;
+      }
+      .perm-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .integ-ic {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--r-sm);
+        background: var(--surface-2);
+        display: grid;
+        place-items: center;
+        color: var(--heading);
+      }
+    </style>
+  </head>
+  <body>
+    <script src="icons.js"></script>
+    <div class="app">
+      <!-- ============ SIDEBAR (shared shell) ============ -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-mark"
+            ><svg class="ic"><use href="#i-brand" /></svg
+          ></span>
+          <div>
+            <div class="name">Minishift<span class="reg">®</span></div>
+            <div class="company">Brew &amp; Co Café</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="label">Workforce</div>
+            <a class="nav-item" href="app.html"
+              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
+              <span class="kbd">⌘1</span></a
+            >
+            <a class="nav-item" href="roster.html"
+              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
+              <span class="kbd">⌘2</span></a
+            >
+            <a class="nav-item" href="scheduler.html"
+              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
+            >
+            <a class="nav-item" href="trading.html"
+              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
+              <span class="tag">3</span></a
+            >
+            <a class="nav-item" href="bidding.html"
+              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
+              <span class="tag">5</span></a
+            >
+            <a class="nav-item" href="availability.html"
+              ><svg class="ic"><use href="#i-calendar-check" /></svg>
+              Availability</a
+            >
+            <a class="nav-item" href="templates.html"
+              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">People</div>
+            <a class="nav-item" href="employees.html"
+              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
+            >
+            <a class="nav-item" href="hr.html"
+              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="onboarding-portal.html"
+              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
+            >
+            <a class="nav-item" href="policies.html"
+              ><svg class="ic"><use href="#i-doc" /></svg> Policies
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="profile.html"
+              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Monitor</div>
+            <a class="nav-item" href="monitor.html"
+              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
+              <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="blocklist.html"
+              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
+              Consent <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="monitor-self.html"
+              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Account</div>
+            <a class="nav-item" href="billing.html"
+              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
+            >
+            <a class="nav-item active" href="settings.html"
+              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
+            >
+            <a class="nav-item" href="modals.html"
+              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
+              Elements</a
+            >
+            <a class="nav-item" href="index.html"
+              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
+            >
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="dot"></span> Trial · 11 days left ·
+          <a href="billing.html">Upgrade</a>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN ============ -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-title">Settings</div>
+          <div class="spacer"></div>
+          <div class="search" onclick="openCmd()">
+            <svg class="ic"><use href="#i-search" /></svg>
+            <input placeholder="Search or type a command…" readonly />
+            <span class="kbd">⌘K</span>
+          </div>
+          <button class="icon-btn">
+            <svg class="ic"><use href="#i-bell" /></svg
+            ><span class="dot"></span>
+          </button>
+          <div class="user-chip">
+            <span class="avatar tone-a">DM</span>
+            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="page-head">
+            <div class="titles">
+              <h1>Settings</h1>
+              <p>Company, roles, compliance, notifications and integrations.</p>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <div class="tab active" onclick="switchTab(this, 'tab-company')">
+              Company
+            </div>
+            <div class="tab" onclick="switchTab(this, 'tab-roles')">
+              Roles &amp; permissions
+            </div>
+            <div class="tab" onclick="switchTab(this, 'tab-compliance')">
+              Compliance rules
+            </div>
+            <div class="tab" onclick="switchTab(this, 'tab-notify')">
+              Notifications
+            </div>
+            <div class="tab" onclick="switchTab(this, 'tab-integ')">
+              Integrations
+            </div>
+          </div>
+
+          <!-- ============ TAB: Company ============ -->
+          <section id="tab-company" class="tab-pane">
+            <div class="grid cols-2">
+              <div class="card">
+                <div class="card-head"><h3>Company details</h3></div>
+                <div class="card-body">
+                  <div class="field">
+                    <label>Company name</label>
+                    <input class="input" value="Brew &amp; Co Café" />
+                  </div>
+                  <div class="field">
+                    <label>Logo</label>
+                    <div class="row gap-sm">
+                      <span class="avatar lg tone-b"
+                        ><svg class="ic"><use href="#i-coffee" /></svg
+                      ></span>
+                      <input class="input" type="file" />
+                    </div>
+                    <span class="hint">PNG or SVG, square, up to 1MB.</span>
+                  </div>
+                  <div class="field">
+                    <label>Timezone</label>
+                    <select class="select">
+                      <option selected>Australia/Sydney (AEST)</option>
+                      <option>Australia/Melbourne</option>
+                      <option>Australia/Brisbane</option>
+                      <option>Pacific/Auckland</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Default shift length (hours)</label>
+                    <input
+                      class="input mono"
+                      type="number"
+                      value="8"
+                      min="1"
+                      max="12"
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Week starts on</label>
+                    <select class="select">
+                      <option selected>Monday</option>
+                      <option>Sunday</option>
+                      <option>Saturday</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>Locations</h3>
+                  <div class="spacer"></div>
+                  <button class="btn subtle sm">
+                    <svg class="ic sm"><use href="#i-plus" /></svg> Add location
+                  </button>
+                </div>
+                <div class="card-body" style="padding: 0">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Address</th>
+                        <th>Staff</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="strong">Surry Hills HQ</td>
+                        <td class="small muted">
+                          412 Crown St, Surry Hills NSW
+                        </td>
+                        <td class="mono num">6</td>
+                        <td><button class="btn ghost sm">Remove</button></td>
+                      </tr>
+                      <tr>
+                        <td class="strong">Newtown</td>
+                        <td class="small muted">280 King St, Newtown NSW</td>
+                        <td class="mono num">1</td>
+                        <td><button class="btn ghost sm">Remove</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ TAB: Roles & permissions ============ -->
+          <section id="tab-roles" class="tab-pane" style="display: none">
+            <div class="card">
+              <div class="card-head">
+                <h3>Permissions matrix</h3>
+                <div class="spacer"></div>
+                <span class="small muted">Admin is always fully enabled.</span>
+              </div>
+              <div class="card-body" style="padding: 0">
+                <table class="table matrix">
+                  <thead>
+                    <tr>
+                      <th>Capability</th>
+                      <th>Employee</th>
+                      <th>Team Leader</th>
+                      <th>Manager</th>
+                      <th>Admin</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="strong">Manage roster</td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox"
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked disabled
+                        /></span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Approve trades</td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox"
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked disabled
+                        /></span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">View HR center</td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox"
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox"
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked disabled
+                        /></span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Manage billing</td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox"
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox"
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox"
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked disabled
+                        /></span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">View monitor</td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox"
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox"
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked
+                        /></span>
+                      </td>
+                      <td>
+                        <span class="perm-toggle"
+                          ><input type="checkbox" checked disabled
+                        /></span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ TAB: Compliance rules ============ -->
+          <section id="tab-compliance" class="tab-pane" style="display: none">
+            <div class="card">
+              <div class="card-head">
+                <h3>Compliance rules</h3>
+                <div class="spacer"></div>
+                <span class="badge info">Australia · Hospitality</span>
+              </div>
+              <div class="card-body">
+                <div class="callout info mb-2">
+                  <svg class="ic"><use href="#i-shield" /></svg>
+                  <div>
+                    These thresholds run on every roster. The scheduler will
+                    refuse to publish a week that breaches an enabled rule.
+                  </div>
+                </div>
+                <ul class="list">
+                  <li class="row">
+                    <div class="meta">
+                      <div class="t">12-hour daily max</div>
+                      <div class="s">No shift may exceed this length.</div>
+                    </div>
+                    <div
+                      class="toggle on"
+                      onclick="this.classList.toggle('on')"
+                    ></div>
+                    <input
+                      class="input mono"
+                      type="number"
+                      value="12"
+                      style="width: 90px"
+                    />
+                    <span class="small muted">hrs</span>
+                  </li>
+                  <li class="row">
+                    <div class="meta">
+                      <div class="t">152-hour monthly cap</div>
+                      <div class="s">
+                        Total scheduled hours per staff member per month.
+                      </div>
+                    </div>
+                    <div
+                      class="toggle on"
+                      onclick="this.classList.toggle('on')"
+                    ></div>
+                    <input
+                      class="input mono"
+                      type="number"
+                      value="152"
+                      style="width: 90px"
+                    />
+                    <span class="small muted">hrs</span>
+                  </li>
+                  <li class="row">
+                    <div class="meta">
+                      <div class="t">10-hour rest period</div>
+                      <div class="s">
+                        Minimum gap between two shifts for the same person.
+                      </div>
+                    </div>
+                    <div
+                      class="toggle on"
+                      onclick="this.classList.toggle('on')"
+                    ></div>
+                    <input
+                      class="input mono"
+                      type="number"
+                      value="10"
+                      style="width: 90px"
+                    />
+                    <span class="small muted">hrs</span>
+                  </li>
+                  <li class="row">
+                    <div class="meta">
+                      <div class="t">Max 5 consecutive days</div>
+                      <div class="s">Days in a row without a rest day.</div>
+                    </div>
+                    <div
+                      class="toggle on"
+                      onclick="this.classList.toggle('on')"
+                    ></div>
+                    <input
+                      class="input mono"
+                      type="number"
+                      value="5"
+                      style="width: 90px"
+                    />
+                    <span class="small muted">days</span>
+                  </li>
+                  <li class="row">
+                    <div class="meta">
+                      <div class="t">Enforce availability</div>
+                      <div class="s">
+                        Only assign shifts within each staff member's available
+                        windows.
+                      </div>
+                    </div>
+                    <div
+                      class="toggle on"
+                      onclick="this.classList.toggle('on')"
+                    ></div>
+                    <span style="width: 90px"></span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ TAB: Notifications ============ -->
+          <section id="tab-notify" class="tab-pane" style="display: none">
+            <div class="card">
+              <div class="card-head"><h3>Notification events</h3></div>
+              <div class="card-body" style="padding: 0">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Event</th>
+                      <th style="width: 120px">Email</th>
+                      <th style="width: 120px">Push</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="strong">Shift assigned</td>
+                      <td>
+                        <div
+                          class="toggle on"
+                          onclick="this.classList.toggle('on')"
+                        ></div>
+                      </td>
+                      <td>
+                        <div
+                          class="toggle on"
+                          onclick="this.classList.toggle('on')"
+                        ></div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Trade needs approval</td>
+                      <td>
+                        <div
+                          class="toggle on"
+                          onclick="this.classList.toggle('on')"
+                        ></div>
+                      </td>
+                      <td>
+                        <div
+                          class="toggle on"
+                          onclick="this.classList.toggle('on')"
+                        ></div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Bid received</td>
+                      <td>
+                        <div
+                          class="toggle on"
+                          onclick="this.classList.toggle('on')"
+                        ></div>
+                      </td>
+                      <td>
+                        <div
+                          class="toggle"
+                          onclick="this.classList.toggle('on')"
+                        ></div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Compliance breach</td>
+                      <td>
+                        <div
+                          class="toggle on"
+                          onclick="this.classList.toggle('on')"
+                        ></div>
+                      </td>
+                      <td>
+                        <div
+                          class="toggle on"
+                          onclick="this.classList.toggle('on')"
+                        ></div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Trial ending</td>
+                      <td>
+                        <div
+                          class="toggle on"
+                          onclick="this.classList.toggle('on')"
+                        ></div>
+                      </td>
+                      <td>
+                        <div
+                          class="toggle"
+                          onclick="this.classList.toggle('on')"
+                        ></div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ TAB: Integrations ============ -->
+          <section id="tab-integ" class="tab-pane" style="display: none">
+            <div class="grid cols-2">
+              <div class="card card-pad">
+                <div class="row between mb-2">
+                  <div class="row gap-sm">
+                    <span class="integ-ic"
+                      ><svg class="ic"><use href="#i-card" /></svg
+                    ></span>
+                    <h3 style="margin: 0">Stripe</h3>
+                  </div>
+                  <span class="badge success"
+                    ><span class="d"></span> Connected</span
+                  >
+                </div>
+                <p class="small muted mb-2">Billing &amp; subscriptions.</p>
+                <button class="btn sm" disabled>Manage</button>
+              </div>
+              <div class="card card-pad">
+                <div class="row between mb-2">
+                  <div class="row gap-sm">
+                    <span class="integ-ic"
+                      ><svg class="ic"><use href="#i-zap" /></svg
+                    ></span>
+                    <h3 style="margin: 0">Supabase</h3>
+                  </div>
+                  <span class="badge success"
+                    ><span class="d"></span> Connected</span
+                  >
+                </div>
+                <p class="small muted mb-2">Auth &amp; data backend.</p>
+                <button class="btn sm" disabled>Manage</button>
+              </div>
+              <div class="card card-pad">
+                <div class="row between mb-2">
+                  <div class="row gap-sm">
+                    <span class="integ-ic"
+                      ><svg class="ic"><use href="#i-more" /></svg
+                    ></span>
+                    <h3 style="margin: 0">Slack</h3>
+                  </div>
+                  <span class="badge">Not connected</span>
+                </div>
+                <p class="small muted mb-2">
+                  Send shift &amp; approval notifications to a Slack channel.
+                </p>
+                <button
+                  class="btn primary sm"
+                  onclick="
+                    document.getElementById('slackModal').style.display = 'grid'
+                  "
+                >
+                  Connect
+                </button>
+              </div>
+              <div class="card card-pad" style="opacity: 0.6">
+                <div class="row between mb-2">
+                  <div class="row gap-sm">
+                    <span class="integ-ic"
+                      ><svg class="ic"><use href="#i-doc" /></svg
+                    ></span>
+                    <h3 style="margin: 0">Xero Payroll</h3>
+                  </div>
+                  <span class="badge warning">Coming soon</span>
+                </div>
+                <p class="small muted mb-2">
+                  Export approved timesheets to Xero payroll.
+                </p>
+                <button class="btn sm" disabled>Connect</button>
+              </div>
+              <div class="card card-pad">
+                <div class="row between mb-2">
+                  <div class="row gap-sm">
+                    <span class="integ-ic"
+                      ><svg class="ic"><use href="#i-globe" /></svg
+                    ></span>
+                    <h3 style="margin: 0">Google Calendar</h3>
+                  </div>
+                  <span class="badge">Not connected</span>
+                </div>
+                <p class="small muted mb-2">
+                  Sync each staff member's shifts to their Google Calendar.
+                </p>
+                <button
+                  class="btn primary sm"
+                  onclick="
+                    document.getElementById('slackModal').style.display = 'grid'
+                  "
+                >
+                  Connect
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Sticky save bar -->
+        <div class="savebar">
+          <span class="small muted" style="margin-right: auto"
+            >Unsaved changes will be discarded on navigation.</span
+          >
+          <button class="btn">Discard</button>
+          <button class="btn primary">
+            Save changes <span class="kbd">⌘S</span>
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ Command palette (⌘K) ============ -->
+    <div class="cmd-overlay" id="cmd" style="display: none">
+      <div class="cmd" onclick="event.stopPropagation()">
+        <div class="cmd-input">
+          <svg class="ic"><use href="#i-search" /></svg
+          ><input
+            id="cmdq"
+            placeholder="Search pages or run a command…"
+            oninput="filterCmd()"
+          /><span class="kbd">Esc</span>
+        </div>
+        <div class="cmd-list" id="cmdlist">
+          <div class="cmd-group">Navigate</div>
+          <a class="cmd-item" href="app.html"
+            ><svg class="ic"><use href="#i-home" /></svg
+            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
+          >
+          <a class="cmd-item" href="roster.html"
+            ><svg class="ic"><use href="#i-calendar" /></svg
+            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
+          >
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Auto-Scheduler</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="trading.html"
+            ><svg class="ic"><use href="#i-repeat" /></svg
+            ><span class="label">Shift Trading</span></a
+          >
+          <a class="cmd-item" href="bidding.html"
+            ><svg class="ic"><use href="#i-target" /></svg
+            ><span class="label">Shift Bidding</span></a
+          >
+          <a class="cmd-item" href="availability.html"
+            ><svg class="ic"><use href="#i-calendar-check" /></svg
+            ><span class="label">Availability</span></a
+          >
+          <a class="cmd-item" href="templates.html"
+            ><svg class="ic"><use href="#i-list" /></svg
+            ><span class="label">Templates</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-users" /></svg
+            ><span class="label">Employees</span></a
+          >
+          <a class="cmd-item" href="settings.html"
+            ><svg class="ic"><use href="#i-gear" /></svg
+            ><span class="label">Settings</span></a
+          >
+          <a class="cmd-item" href="modals.html"
+            ><svg class="ic"><use href="#i-blocks" /></svg
+            ><span class="label">Modals &amp; Elements</span></a
+          >
+          <a class="cmd-item" href="hr.html"
+            ><svg class="ic"><use href="#i-briefcase" /></svg
+            ><span class="label">HR Center</span
+            ><span class="hint">Pro</span></a
+          >
+          <a class="cmd-item" href="monitor.html"
+            ><svg class="ic"><use href="#i-activity" /></svg
+            ><span class="label">Monitor Dashboard</span
+            ><span class="hint">Premium</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Billing</span></a
+          >
+          <div class="cmd-group">Actions</div>
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Generate next week's roster</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-plus" /></svg
+            ><span class="label">Invite employee</span
+            ><span class="kbd">⌘I</span></a
+          >
+          <a class="cmd-item" href="policies.html"
+            ><svg class="ic"><use href="#i-doc" /></svg
+            ><span class="label">Publish a policy</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Upgrade to Pro</span></a
+          >
+        </div>
+        <div class="cmd-foot">
+          <span class="row gap-sm"
+            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
+          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
+          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MODAL: Slack connect ============ -->
+    <div class="overlay" id="slackModal" style="display: none">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Connect Slack</h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('slackModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="callout info mb-2">
+            <svg class="ic"><use href="#i-mail" /></svg>
+            <div>
+              Minishift will post shift assignments, trade approvals and
+              compliance alerts to the channel you choose.
+            </div>
+          </div>
+          <div class="field">
+            <label>Slack workspace</label>
+            <input class="input mono" value="brewandco.slack.com" />
+          </div>
+          <div class="field">
+            <label>Channel</label>
+            <select class="select">
+              <option>#roster</option>
+              <option>#general</option>
+              <option>#managers</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('slackModal').style.display = 'none'
+            "
+          >
+            Cancel
+          </button>
+          <button
+            class="btn primary"
+            onclick="
+              document.getElementById('slackModal').style.display = 'none'
+            "
+          >
+            Authorize with Slack
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function switchTab(el, paneId) {
+        document
+          .querySelectorAll('.tabs .tab')
+          .forEach((t) => t.classList.remove('active'));
+        el.classList.add('active');
+        document
+          .querySelectorAll('.tab-pane')
+          .forEach((p) => (p.style.display = 'none'));
+        document.getElementById(paneId).style.display = '';
+      }
+      function openCmd() {
+        var c = document.getElementById('cmd');
+        c.style.display = 'grid';
+        setTimeout(function () {
+          document.getElementById('cmdq').focus();
+        }, 10);
+      }
+      function closeCmd() {
+        document.getElementById('cmd').style.display = 'none';
+      }
+      function filterCmd() {
+        var q = document.getElementById('cmdq').value.toLowerCase();
+        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
+          it.style.display =
+            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmd();
+        }
+        if (e.key === 'Escape') {
+          closeCmd();
+          document.getElementById('slackModal').style.display = 'none';
+        }
+      });
+      document.getElementById('cmd').addEventListener('click', closeCmd);
+    </script>
+  </body>
+</html>

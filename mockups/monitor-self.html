@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Minishift — My Monitoring Data</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <script src="icons.js"></script>
+    <div class="app">
+      <!-- ============ SIDEBAR (shared shell) ============ -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-mark"
+            ><svg class="ic"><use href="#i-brand" /></svg
+          ></span>
+          <div>
+            <div class="name">Minishift<span class="reg">®</span></div>
+            <div class="company">Brew &amp; Co Café</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="label">Workforce</div>
+            <a class="nav-item" href="app.html"
+              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
+              <span class="kbd">⌘1</span></a
+            >
+            <a class="nav-item" href="roster.html"
+              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
+              <span class="kbd">⌘2</span></a
+            >
+            <a class="nav-item" href="scheduler.html"
+              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
+            >
+            <a class="nav-item" href="trading.html"
+              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
+              <span class="tag">3</span></a
+            >
+            <a class="nav-item" href="bidding.html"
+              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
+              <span class="tag">5</span></a
+            >
+            <a class="nav-item" href="availability.html"
+              ><svg class="ic"><use href="#i-calendar-check" /></svg>
+              Availability</a
+            >
+            <a class="nav-item" href="templates.html"
+              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">People</div>
+            <a class="nav-item" href="employees.html"
+              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
+            >
+            <a class="nav-item" href="hr.html"
+              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="onboarding-portal.html"
+              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
+            >
+            <a class="nav-item" href="policies.html"
+              ><svg class="ic"><use href="#i-doc" /></svg> Policies
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="profile.html"
+              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Monitor</div>
+            <a class="nav-item" href="monitor.html"
+              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
+              <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="blocklist.html"
+              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
+              Consent <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item active" href="monitor-self.html"
+              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Account</div>
+            <a class="nav-item" href="billing.html"
+              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
+            >
+            <a class="nav-item" href="settings.html"
+              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
+            >
+            <a class="nav-item" href="modals.html"
+              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
+              Elements</a
+            >
+            <a class="nav-item" href="index.html"
+              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
+            >
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="dot"></span> Trial · 11 days left ·
+          <a href="billing.html">Upgrade</a>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN ============ -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-title">My Monitoring Data</div>
+          <div class="spacer"></div>
+          <div class="search" onclick="openCmd()">
+            <svg class="ic"><use href="#i-search" /></svg>
+            <input placeholder="Search or type a command…" readonly />
+            <span class="kbd">⌘K</span>
+          </div>
+          <button class="icon-btn">
+            <svg class="ic"><use href="#i-bell" /></svg
+            ><span class="dot"></span>
+          </button>
+          <div class="user-chip">
+            <span class="avatar tone-a">AB</span>
+            <div class="who"><b>Alex B.</b><span>Remote admin</span></div>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="page-head">
+            <div class="titles">
+              <h1>My monitoring data</h1>
+              <p>
+                Transparency-first: see everything collected during your
+                scheduled shifts, and control your consent.
+              </p>
+            </div>
+            <div class="actions">
+              <button
+                class="btn"
+                onclick="
+                  document.getElementById('exportModal').style.display = 'grid'
+                "
+              >
+                <svg class="ic"><use href="#i-download" /></svg> Export my data
+              </button>
+              <button
+                class="btn danger"
+                onclick="
+                  document.getElementById('withdrawModal').style.display =
+                    'grid'
+                "
+              >
+                <svg class="ic"><use href="#i-x" /></svg> Withdraw consent
+              </button>
+            </div>
+          </div>
+
+          <!-- Consent header card -->
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="row between wrap gap-lg">
+                <div class="row gap-lg">
+                  <span class="avatar lg tone-a">AB</span>
+                  <div>
+                    <h3>Alex B.</h3>
+                    <div class="muted small">
+                      Remote admin · Brew &amp; Co Café
+                    </div>
+                    <div class="consented mt-1">
+                      <svg class="ic sm" style="color: var(--success-text)">
+                        <use href="#i-check" />
+                      </svg>
+                      You've consented to activity monitoring — since
+                      <b class="mono">1 Jun 2026</b> (policy v1.2)
+                    </div>
+                  </div>
+                </div>
+                <div class="col gap-sm">
+                  <span class="status ok"
+                    ><span class="d"></span> Active shift now</span
+                  >
+                  <span class="badge primary mono">Mon 09:00–15:00</span>
+                  <span class="note mono">Agent v1.2.0 · running</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Big compliance callout -->
+          <div class="callout info mb-3">
+            <svg class="ic"><use href="#i-shield" /></svg>
+            <div>
+              Monitoring happens <b>only during your scheduled shifts</b>.
+              Nothing is captured outside your shifts, and you can see
+              everything collected. <b>Privacy Act 1988</b> &amp; state
+              <b>Surveillance Devices Acts</b> apply.
+            </div>
+          </div>
+
+          <!-- What we collect -->
+          <div class="card mb-3">
+            <div class="card-head">
+              <h3>What we collect during your shifts</h3>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="row">
+                  <span class="ic lg" style="color: var(--heading)"
+                    ><svg class="ic"><use href="#i-eye" /></svg
+                  ></span>
+                  <div class="meta">
+                    <div class="t">Periodic screenshots</div>
+                    <div class="s">
+                      A screenshot of your active window every few minutes,
+                      during shifts only.
+                    </div>
+                  </div>
+                </li>
+                <li class="row">
+                  <span class="ic lg" style="color: var(--heading)"
+                    ><svg class="ic"><use href="#i-activity" /></svg
+                  ></span>
+                  <div class="meta">
+                    <div class="t">Active window &amp; website</div>
+                    <div class="s">
+                      The title of the window you're using and the current URL,
+                      if a browser.
+                    </div>
+                  </div>
+                </li>
+                <li class="row">
+                  <span class="ic lg" style="color: var(--heading)"
+                    ><svg class="ic"><use href="#i-clock" /></svg
+                  ></span>
+                  <div class="meta">
+                    <div class="t">Idle time</div>
+                    <div class="s">
+                      Periods with no keyboard/mouse input, used to compute
+                      productivity scores.
+                    </div>
+                  </div>
+                </li>
+                <li class="row">
+                  <span class="ic lg" style="color: var(--heading)"
+                    ><svg class="ic"><use href="#i-alert" /></svg
+                  ></span>
+                  <div class="meta">
+                    <div class="t">Flagged inappropriate sites</div>
+                    <div class="s">
+                      URLs matching your employer's blocklist (e.g. social,
+                      gambling) are flagged for your manager.
+                    </div>
+                  </div>
+                </li>
+              </ul>
+              <div class="note mt-2">
+                We do <b>not</b> collect keystrokes, webcam footage, or scan
+                screenshot content (OCR). Off-shift, the agent is idle.
+              </div>
+            </div>
+          </div>
+
+          <!-- My recent activity -->
+          <div class="grid cols-3-2 mb-3">
+            <div class="card">
+              <div class="card-head">
+                <h3>Your activity today</h3>
+                <div class="spacer"></div>
+                <span class="badge primary mono">Mon 09:00–15:00</span>
+              </div>
+              <div class="card-body">
+                <div class="timeline">
+                  <div class="ev">
+                    <div class="t mono">09:12</div>
+                    <div class="b">Active: POS — Till</div>
+                    <div class="s muted mono">15m</div>
+                  </div>
+                  <div class="ev">
+                    <div class="t mono">09:27</div>
+                    <div class="b">Active: browser — shop.brewco.au</div>
+                    <div class="s muted mono">8m</div>
+                  </div>
+                  <div class="ev warn">
+                    <div class="t mono">09:35</div>
+                    <div class="b">
+                      <svg class="ic sm" style="color: var(--warning-text)">
+                        <use href="#i-alert" />
+                      </svg>
+                      Flagged: social.instagram.com
+                    </div>
+                    <div class="s muted mono">4m · Social · medium</div>
+                  </div>
+                  <div class="ev warn">
+                    <div class="t mono">10:02</div>
+                    <div class="b">Idle 6m</div>
+                    <div class="s muted">No input detected</div>
+                  </div>
+                  <div class="ev">
+                    <div class="t mono">10:10</div>
+                    <div class="b">Active: POS — Till</div>
+                    <div class="s muted mono">22m</div>
+                  </div>
+                  <div class="ev warn">
+                    <div class="t mono">10:32</div>
+                    <div class="b">
+                      <svg class="ic sm" style="color: var(--warning-text)">
+                        <use href="#i-alert" />
+                      </svg>
+                      Flagged: video.youtube.com
+                    </div>
+                    <div class="s muted mono">7m · Streaming · low</div>
+                  </div>
+                  <div class="ev">
+                    <div class="t mono">10:41</div>
+                    <div class="b">Active: browser — shop.brewco.au</div>
+                    <div class="s muted mono">18m</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="card">
+                <div class="card-head">
+                  <h3>Your flagged sites — today</h3>
+                </div>
+                <div class="card-body" style="padding: 0">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>Site</th>
+                        <th>Sev.</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="mono">09:35</td>
+                        <td class="strong mono">social.instagram.com</td>
+                        <td><span class="badge warning">Med</span></td>
+                      </tr>
+                      <tr>
+                        <td class="mono">10:32</td>
+                        <td class="strong mono">video.youtube.com</td>
+                        <td><span class="badge success">Low</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Today's score</h3></div>
+                <div class="card-body">
+                  <div class="kpi">
+                    <div class="value">78</div>
+                    <div class="label">Productivity score</div>
+                  </div>
+                  <div class="bar-pair mt-2">
+                    <span class="a" style="width: 72%"></span>
+                    <span class="i" style="width: 18%"></span>
+                    <span class="f" style="width: 10%"></span>
+                  </div>
+                  <div class="row gap-lg mt-2 small muted">
+                    <span
+                      ><span class="status ok"><span class="d"></span></span>
+                      Active <span class="mono">72%</span></span
+                    >
+                    <span
+                      ><span class="status warn"><span class="d"></span></span>
+                      Idle <span class="mono">18%</span></span
+                    >
+                    <span
+                      ><span class="status err"><span class="d"></span></span>
+                      Flagged <span class="mono">10%</span></span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- My screenshots -->
+          <div class="card mb-3">
+            <div class="card-head">
+              <h3>Your screenshots — today</h3>
+              <div class="spacer"></div>
+              <span class="badge mono">6 retained</span>
+            </div>
+            <div class="card-body">
+              <div class="shot-grid">
+                <div
+                  class="shot"
+                  onclick="
+                    document.getElementById('shotModal').style.display = 'grid'
+                  "
+                >
+                  <span class="ts">09:12 · POS — Till</span>
+                </div>
+                <div
+                  class="shot"
+                  onclick="
+                    document.getElementById('shotModal').style.display = 'grid'
+                  "
+                >
+                  <span class="ts">09:27 · shop.brewco.au</span>
+                </div>
+                <div
+                  class="shot flag"
+                  onclick="
+                    document.getElementById('shotModal').style.display = 'grid'
+                  "
+                >
+                  <svg
+                    class="ic"
+                    style="
+                      position: absolute;
+                      top: 6px;
+                      right: 6px;
+                      color: var(--error);
+                      background: var(--surface);
+                      padding: 2px;
+                      border-radius: 4px;
+                    "
+                  >
+                    <use href="#i-alert" />
+                  </svg>
+                  <span class="ts" style="color: var(--error-text)"
+                    >09:35 · instagram.com</span
+                  >
+                </div>
+                <div
+                  class="shot"
+                  onclick="
+                    document.getElementById('shotModal').style.display = 'grid'
+                  "
+                >
+                  <span class="ts">10:10 · POS — Till</span>
+                </div>
+                <div
+                  class="shot"
+                  onclick="
+                    document.getElementById('shotModal').style.display = 'grid'
+                  "
+                >
+                  <span class="ts">10:41 · shop.brewco.au</span>
+                </div>
+                <div
+                  class="shot"
+                  onclick="
+                    document.getElementById('shotModal').style.display = 'grid'
+                  "
+                >
+                  <span class="ts">11:05 · POS — Till</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pause + retention -->
+          <div class="grid cols-2 mb-3">
+            <div class="card">
+              <div class="card-head"><h3>Pause within policy</h3></div>
+              <div class="card-body">
+                <div class="row between">
+                  <div>
+                    <div class="strong">
+                      Pause capture for the rest of this shift
+                    </div>
+                    <div class="note mt-1">
+                      Pauses capture for the rest of this shift — your manager
+                      is notified.
+                    </div>
+                  </div>
+                  <span class="toggle"></span>
+                </div>
+                <div class="callout warn mt-2">
+                  <svg class="ic"><use href="#i-alert" /></svg>
+                  <div>
+                    Your manager will see that capture was paused from
+                    <b class="mono">now until 15:00</b>. Frequent use may be
+                    queried.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Data retention</h3></div>
+              <div class="card-body">
+                <ul class="list">
+                  <li class="row">
+                    <svg class="ic"><use href="#i-eye" /></svg>
+                    <div class="meta">
+                      <div class="t">
+                        Screenshots retained <span class="mono">30d</span>
+                      </div>
+                      <div class="s mono">Auto-deleted on 5 Aug 2026</div>
+                    </div>
+                  </li>
+                  <li class="row">
+                    <svg class="ic"><use href="#i-activity" /></svg>
+                    <div class="meta">
+                      <div class="t">
+                        Activity retained <span class="mono">90d</span>
+                      </div>
+                      <div class="s mono">Auto-deleted on 4 Oct 2026</div>
+                    </div>
+                  </li>
+                  <li class="row">
+                    <svg class="ic"><use href="#i-clock" /></svg>
+                    <div class="meta">
+                      <div class="t">Earlier deletion on request</div>
+                      <div class="s">
+                        Email your manager or use Export + Withdraw.
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+                <div class="callout info mt-2">
+                  <svg class="ic"><use href="#i-shield-check" /></svg>
+                  <div>
+                    Screenshots retained <span class="mono">30d</span> ·
+                    activity <span class="mono">90d</span> · then auto-deleted.
+                    You can request earlier deletion anytime.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compliance callout -->
+          <div class="callout warn mb-3">
+            <svg class="ic"><use href="#i-shield" /></svg>
+            <div>
+              Your employer must follow the <b>Privacy Act 1988</b> and state
+              <b>Surveillance Devices Acts</b> when monitoring staff. If you
+              believe monitoring is occurring outside your shifts or without
+              consent, contact your manager or the <a href="#">OAIC</a>.
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ Command palette (⌘K) ============ -->
+    <div class="cmd-overlay" id="cmd" style="display: none">
+      <div class="cmd" onclick="event.stopPropagation()">
+        <div class="cmd-input">
+          <svg class="ic"><use href="#i-search" /></svg
+          ><input
+            id="cmdq"
+            placeholder="Search pages or run a command…"
+            oninput="filterCmd()"
+          /><span class="kbd">Esc</span>
+        </div>
+        <div class="cmd-list" id="cmdlist">
+          <div class="cmd-group">Navigate</div>
+          <a class="cmd-item" href="app.html"
+            ><svg class="ic"><use href="#i-home" /></svg
+            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
+          >
+          <a class="cmd-item" href="roster.html"
+            ><svg class="ic"><use href="#i-calendar" /></svg
+            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
+          >
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Auto-Scheduler</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="trading.html"
+            ><svg class="ic"><use href="#i-repeat" /></svg
+            ><span class="label">Shift Trading</span></a
+          >
+          <a class="cmd-item" href="bidding.html"
+            ><svg class="ic"><use href="#i-target" /></svg
+            ><span class="label">Shift Bidding</span></a
+          >
+          <a class="cmd-item" href="hr.html"
+            ><svg class="ic"><use href="#i-briefcase" /></svg
+            ><span class="label">HR Center</span
+            ><span class="hint">Pro</span></a
+          >
+          <a class="cmd-item" href="monitor.html"
+            ><svg class="ic"><use href="#i-activity" /></svg
+            ><span class="label">Monitor Dashboard</span
+            ><span class="hint">Premium</span></a
+          >
+          <a class="cmd-item" href="blocklist.html"
+            ><svg class="ic"><use href="#i-ban" /></svg
+            ><span class="label">Blocklist &amp; Consent</span
+            ><span class="hint">Premium</span></a
+          >
+          <a class="cmd-item" href="monitor-self.html"
+            ><svg class="ic"><use href="#i-eye" /></svg
+            ><span class="label">My Monitoring Data</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Billing</span></a
+          >
+          <div class="cmd-group">Actions</div>
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Generate next week's roster</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-plus" /></svg
+            ><span class="label">Invite employee</span
+            ><span class="kbd">⌘I</span></a
+          >
+          <a class="cmd-item" href="policies.html"
+            ><svg class="ic"><use href="#i-doc" /></svg
+            ><span class="label">Publish a policy</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Upgrade to Premium</span></a
+          >
+        </div>
+        <div class="cmd-foot">
+          <span class="row gap-sm"
+            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
+          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
+          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Screenshot lightbox ============ -->
+    <div class="overlay" id="shotModal" style="display: none">
+      <div class="modal lg">
+        <div class="modal-head">
+          <h3>Your screenshot — <span class="mono">09:35</span> · Mon 6 Jul</h3>
+          <div class="spacer"></div>
+          <span class="badge error">Flagged: Social</span>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('shotModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div
+            style="
+              aspect-ratio: 16/10;
+              border-radius: var(--r-lg);
+              border: 1px solid var(--border);
+              background: linear-gradient(135deg, #fee2e2, #fef2f2);
+              display: grid;
+              place-items: center;
+              color: var(--error-text);
+              margin-bottom: 16px;
+            "
+          >
+            <div style="text-align: center">
+              <svg
+                class="ic xl"
+                style="width: 32px; height: 32px; margin-bottom: 4px"
+              >
+                <use href="#i-eye" />
+              </svg>
+              <div class="mono" style="font-size: 13px; margin-top: 6px">
+                Screenshot placeholder
+              </div>
+            </div>
+          </div>
+          <div class="grid cols-2">
+            <div class="field" style="margin: 0">
+              <label>Time</label>
+              <div class="mono">Mon 6 Jul 2026, 09:35:22 AEST</div>
+            </div>
+            <div class="field" style="margin: 0">
+              <label>Active window</label>
+              <div>social.instagram.com — Google Chrome</div>
+            </div>
+            <div class="field" style="margin: 0">
+              <label>URL</label>
+              <div class="mono">https://social.instagram.com/feed</div>
+            </div>
+            <div class="field" style="margin: 0">
+              <label>Shift</label>
+              <div class="mono">Mon 09:00–15:00</div>
+            </div>
+            <div class="field" style="margin: 0">
+              <label>Retention</label>
+              <div>
+                Auto-deleted on <span class="mono">5 Aug 2026</span> (30d)
+              </div>
+            </div>
+            <div class="field" style="margin: 0">
+              <label>Who can see this</label>
+              <div>You · Danny M. (manager)</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn">Request deletion</button>
+          <button
+            class="btn primary"
+            onclick="
+              document.getElementById('shotModal').style.display = 'none'
+            "
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Export data modal ============ -->
+    <div class="overlay" id="exportModal" style="display: none">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Export your data</h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('exportModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label>Format</label>
+            <select class="select">
+              <option>CSV + ZIP (screenshots)</option>
+              <option>CSV only</option>
+              <option>JSON</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Date range</label>
+            <select class="select">
+              <option>Last 30 days</option>
+              <option selected>Last 90 days</option>
+              <option>All retained data</option>
+            </select>
+          </div>
+          <div class="callout info">
+            <svg class="ic"><use href="#i-mail" /></svg>
+            <div>
+              We'll email you a download link at
+              <b class="mono">alex.b@brewco.au</b> when the export is ready
+              (usually within 10 minutes).
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('exportModal').style.display = 'none'
+            "
+          >
+            Cancel
+          </button>
+          <button
+            class="btn primary"
+            onclick="
+              document.getElementById('exportModal').style.display = 'none'
+            "
+          >
+            Request export
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Withdraw consent modal ============ -->
+    <div class="overlay" id="withdrawModal" style="display: none">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Withdraw consent?</h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('withdrawModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="callout warn mb-2">
+            <svg class="ic"><use href="#i-alert" /></svg>
+            <div>
+              Withdrawing consent has consequences. Please read carefully.
+            </div>
+          </div>
+          <ul class="list">
+            <li class="row">
+              <svg class="ic"><use href="#i-ban" /></svg>
+              <div class="meta">
+                <div class="t">Monitoring stops</div>
+                <div class="s">
+                  The agent will stop capturing immediately. Your manager is
+                  notified.
+                </div>
+              </div>
+            </li>
+            <li class="row">
+              <svg class="ic"><use href="#i-folder" /></svg>
+              <div class="meta">
+                <div class="t">Historical data is retained per policy</div>
+                <div class="s">
+                  Activity (<span class="mono">90d</span>) and screenshots
+                  (<span class="mono">30d</span>) are kept, then auto-purged.
+                </div>
+              </div>
+            </li>
+            <li class="row">
+              <svg class="ic"><use href="#i-doc" /></svg>
+              <div class="meta">
+                <div class="t">May affect remote-work arrangements</div>
+                <div class="s">
+                  Your employer's policy may require monitoring for remote
+                  shifts. Discuss with your manager first if unsure.
+                </div>
+              </div>
+            </li>
+          </ul>
+          <label class="checkbox mt-2">
+            <input type="checkbox" /> I understand and want to withdraw consent
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('withdrawModal').style.display = 'none'
+            "
+          >
+            Cancel
+          </button>
+          <button
+            class="btn danger"
+            onclick="
+              document.getElementById('withdrawModal').style.display = 'none'
+            "
+          >
+            Withdraw consent
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function openCmd() {
+        var c = document.getElementById('cmd');
+        c.style.display = 'grid';
+        setTimeout(function () {
+          document.getElementById('cmdq').focus();
+        }, 10);
+      }
+      function closeCmd() {
+        document.getElementById('cmd').style.display = 'none';
+      }
+      function filterCmd() {
+        var q = document.getElementById('cmdq').value.toLowerCase();
+        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
+          it.style.display =
+            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmd();
+        }
+        if (e.key === 'Escape') {
+          closeCmd();
+          document.getElementById('shotModal').style.display = 'none';
+          document.getElementById('exportModal').style.display = 'none';
+          document.getElementById('withdrawModal').style.display = 'none';
+        }
+      });
+      document.getElementById('cmd').addEventListener('click', closeCmd);
+    </script>
+  </body>
+</html>

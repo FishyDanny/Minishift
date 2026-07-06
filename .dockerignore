@@ -3,6 +3,7 @@
 **/.gitignore
 **/.env
 **/.env.*
+!**/.env.example
 **/npm-debug.log
 **/coverage
 **/.DS_Store
@@ -12,3 +13,14 @@
 **/build
 **/__pycache__
 **/*.pyc
+# Don't ship HTML mockups or tooling into production images
+**/mockups
+**/.husky
+**/cypress
+**/cypress.config.mjs
+**/CYPRESS_README.md
+**/docs
+**/images
+**/*.md
+!server/README.md
+!client/README.md
