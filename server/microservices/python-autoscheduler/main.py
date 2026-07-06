@@ -23,6 +23,12 @@ load_dotenv()
 
 app = FastAPI(title="Python Auto Scheduler Microservice")
 
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok", "service": "scheduler"}
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

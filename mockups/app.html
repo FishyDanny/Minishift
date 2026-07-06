@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Minishift — Dashboard</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <script src="icons.js"></script>
+    <div class="app">
+      <!-- ============ SIDEBAR (shared shell) ============ -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-mark"
+            ><svg class="ic"><use href="#i-brand" /></svg
+          ></span>
+          <div>
+            <div class="name">Minishift<span class="reg">®</span></div>
+            <div class="company">Brew &amp; Co Café</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="label">Workforce</div>
+            <a class="nav-item active" href="app.html"
+              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
+              <span class="kbd">⌘1</span></a
+            >
+            <a class="nav-item" href="roster.html"
+              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
+              <span class="kbd">⌘2</span></a
+            >
+            <a class="nav-item" href="scheduler.html"
+              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
+            >
+            <a class="nav-item" href="trading.html"
+              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
+              <span class="tag">3</span></a
+            >
+            <a class="nav-item" href="bidding.html"
+              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
+              <span class="tag">5</span></a
+            >
+            <a class="nav-item" href="availability.html"
+              ><svg class="ic"><use href="#i-calendar-check" /></svg>
+              Availability</a
+            >
+            <a class="nav-item" href="templates.html"
+              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">People</div>
+            <a class="nav-item" href="employees.html"
+              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
+            >
+            <a class="nav-item" href="hr.html"
+              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="onboarding-portal.html"
+              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
+            >
+            <a class="nav-item" href="policies.html"
+              ><svg class="ic"><use href="#i-doc" /></svg> Policies
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="profile.html"
+              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Monitor</div>
+            <a class="nav-item" href="monitor.html"
+              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
+              <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="blocklist.html"
+              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
+              Consent <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="monitor-self.html"
+              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Account</div>
+            <a class="nav-item" href="billing.html"
+              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
+            >
+            <a class="nav-item" href="settings.html"
+              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
+            >
+            <a class="nav-item" href="modals.html"
+              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
+              Elements</a
+            >
+            <a class="nav-item" href="index.html"
+              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
+            >
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="dot"></span> Trial · 11 days left ·
+          <a href="billing.html">Upgrade</a>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN ============ -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-title">Dashboard</div>
+          <div class="spacer"></div>
+          <div class="search" onclick="openCmd()">
+            <svg class="ic"><use href="#i-search" /></svg>
+            <input placeholder="Search or type a command…" readonly />
+            <span class="kbd">⌘K</span>
+          </div>
+          <button class="icon-btn">
+            <svg class="ic"><use href="#i-bell" /></svg
+            ><span class="dot"></span>
+          </button>
+          <div class="user-chip">
+            <span class="avatar tone-a">DM</span>
+            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="trial-banner mb-3">
+            <span class="pill">TRIAL</span>
+            <span
+              ><b>11 days left</b> — upgrade to keep rosters publishing after
+              the trial ends.</span
+            >
+            <div style="flex: 1"></div>
+            <a class="btn primary sm" href="billing.html">Upgrade to Pro</a>
+          </div>
+
+          <div class="page-head">
+            <div class="titles">
+              <h1>Today, Mon 6 Jul</h1>
+              <p>
+                4 of 5 shifts filled · 8 approvals waiting · 1 compliance breach
+                to fix.
+              </p>
+            </div>
+            <div class="actions">
+              <a class="btn" href="roster.html">View roster</a>
+              <a class="btn primary" href="scheduler.html"
+                >Generate roster <span class="kbd">⌘G</span></a
+              >
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid cols-4 mb-3">
+            <div class="card card-pad kpi">
+              <div class="top">
+                <span class="label">Shifts this week</span
+                ><svg class="ic"><use href="#i-calendar" /></svg>
+              </div>
+              <div class="value">38</div>
+              <div class="delta up">+4 vs last week</div>
+            </div>
+            <div class="card card-pad kpi">
+              <div class="top">
+                <span class="label">Unfilled shifts</span
+                ><svg class="ic"><use href="#i-clock" /></svg>
+              </div>
+              <div class="value">5</div>
+              <div class="delta down">−2 vs last week</div>
+            </div>
+            <div class="card card-pad kpi">
+              <div class="top">
+                <span class="label">Pending approvals</span
+                ><svg class="ic"><use href="#i-bell" /></svg>
+              </div>
+              <div class="value">8</div>
+              <div class="delta">3 trades · 5 bids</div>
+            </div>
+            <div class="card card-pad kpi">
+              <div class="top">
+                <span class="label">Compliance alerts</span
+                ><svg class="ic"><use href="#i-alert" /></svg>
+              </div>
+              <div class="value">1</div>
+              <div class="delta down">10h rest breach</div>
+            </div>
+          </div>
+
+          <div class="grid cols-3-2">
+            <!-- Today's shifts -->
+            <div class="card">
+              <div class="card-head">
+                <h3>Today's shifts</h3>
+                <div class="spacer"></div>
+                <a class="btn ghost sm" href="roster.html">Open roster →</a>
+              </div>
+              <div class="card-body" style="padding: 0">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Shift</th>
+                      <th>Role</th>
+                      <th>Assigned</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="num">06:00–11:00</td>
+                      <td>Barista</td>
+                      <td>
+                        <span class="row gap-sm"
+                          ><span
+                            class="avatar tone-a"
+                            style="width: 22px; height: 22px; font-size: 9px"
+                            >SK</span
+                          >
+                          Sara K.</span
+                        >
+                      </td>
+                      <td>
+                        <span class="status ok"
+                          ><span class="d"></span>Assigned</span
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="num">06:00–11:00</td>
+                      <td>Chef</td>
+                      <td>
+                        <span class="row gap-sm"
+                          ><span
+                            class="avatar tone-b"
+                            style="width: 22px; height: 22px; font-size: 9px"
+                            >JT</span
+                          >
+                          Jordan T.</span
+                        >
+                      </td>
+                      <td>
+                        <span class="status ok"
+                          ><span class="d"></span>Assigned</span
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="num">11:00–16:00</td>
+                      <td>All-rounder</td>
+                      <td><span class="badge warning">Unassigned</span></td>
+                      <td>
+                        <a class="btn subtle sm" href="bidding.html"
+                          >Find cover</a
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="num">16:00–21:00</td>
+                      <td>Barista</td>
+                      <td>
+                        <span class="row gap-sm"
+                          ><span
+                            class="avatar tone-c"
+                            style="width: 22px; height: 22px; font-size: 9px"
+                            >MR</span
+                          >
+                          Mia R.</span
+                        >
+                      </td>
+                      <td>
+                        <span class="status ok"
+                          ><span class="d"></span>Assigned</span
+                        >
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="card">
+                <div class="card-head">
+                  <h3>Pending approvals</h3>
+                  <div class="spacer"></div>
+                  <span class="badge mono">8</span>
+                </div>
+                <div class="card-body">
+                  <ul class="list">
+                    <li class="row">
+                      <span
+                        class="avatar tone-d"
+                        style="width: 30px; height: 30px; font-size: 11px"
+                        >LP</span
+                      >
+                      <div class="meta">
+                        <div class="t">Trade: Lisa ↔ Sara</div>
+                        <div class="s mono">Tue close · manager review</div>
+                      </div>
+                      <a class="btn subtle sm" href="trading.html">Review</a>
+                    </li>
+                    <li class="row">
+                      <span
+                        class="avatar tone-a"
+                        style="width: 30px; height: 30px; font-size: 11px"
+                        >AB</span
+                      >
+                      <div class="meta">
+                        <div class="t">Bid: Alex B. → Sat open</div>
+                        <div class="s">1 of 3 bidders</div>
+                      </div>
+                      <a class="btn subtle sm" href="bidding.html">Review</a>
+                    </li>
+                    <li class="row">
+                      <span
+                        class="avatar tone-b"
+                        style="width: 30px; height: 30px; font-size: 11px"
+                        >JT</span
+                      >
+                      <div class="meta">
+                        <div class="t">Offboarding: Jordan T.</div>
+                        <div class="s">3 of 5 tasks done</div>
+                      </div>
+                      <a class="btn subtle sm" href="hr.html">Review</a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <h3>Compliance</h3>
+                  <div class="spacer"></div>
+                  <span class="badge error">1</span>
+                </div>
+                <div class="card-body">
+                  <div class="compliance-flag">
+                    <b>10-hour rest breach</b> — Jordan T. closes Mon 21:00 and
+                    opens Tue 06:00 (9h gap). Publishing will violate the
+                    rest-period rule.
+                  </div>
+                  <div class="row mt-2">
+                    <a class="btn primary sm" href="scheduler.html"
+                      >Re-run scheduler</a
+                    ><a class="btn sm" href="roster.html">Fix manually</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid cols-3 mt-3">
+            <div class="card card-pad">
+              <h3 class="mb-2">Quick actions</h3>
+              <div class="col gap-sm">
+                <a class="btn block subtle" href="scheduler.html"
+                  >Auto-generate next week</a
+                >
+                <a class="btn block subtle" href="trading.html"
+                  >Review shift trades</a
+                >
+                <a class="btn block subtle" href="bidding.html"
+                  >Assign open bids</a
+                >
+                <a class="btn block subtle" href="employees.html"
+                  >Invite employee</a
+                >
+                <a class="btn block subtle" href="policies.html"
+                  >Publish a policy</a
+                >
+              </div>
+            </div>
+
+            <!-- Coverage chart with real axes (replaces random heatmap) -->
+            <div class="card card-pad">
+              <div class="row between mb-2">
+                <h3 style="margin: 0">Coverage this week</h3>
+                <span class="badge mono">13–19 Jul</span>
+              </div>
+              <div class="coverage">
+                <span></span>
+                <span class="day-label">M</span><span class="day-label">T</span
+                ><span class="day-label">W</span><span class="day-label">T</span
+                ><span class="day-label">F</span><span class="day-label">S</span
+                ><span class="day-label">S</span>
+                <span class="hr-label">06</span><span class="cell l3"></span
+                ><span class="cell l3"></span><span class="cell l2"></span
+                ><span class="cell l3"></span><span class="cell l2"></span
+                ><span class="cell l1"></span><span class="cell none"></span>
+                <span class="hr-label">09</span><span class="cell l4"></span
+                ><span class="cell l4"></span><span class="cell l3"></span
+                ><span class="cell l4"></span><span class="cell l3"></span
+                ><span class="cell l2"></span><span class="cell none"></span>
+                <span class="hr-label">12</span><span class="cell l3"></span
+                ><span class="cell l3"></span><span class="cell l3"></span
+                ><span class="cell l3"></span><span class="cell l2"></span
+                ><span class="cell l3"></span><span class="cell l2"></span>
+                <span class="hr-label">15</span><span class="cell l2"></span
+                ><span class="cell l3"></span><span class="cell l2"></span
+                ><span class="cell l3"></span><span class="cell l1"></span
+                ><span class="cell l4"></span><span class="cell l3"></span>
+                <span class="hr-label">18</span><span class="cell l1"></span
+                ><span class="cell l2"></span><span class="cell l1"></span
+                ><span class="cell l2"></span><span class="cell l1"></span
+                ><span class="cell l4"></span><span class="cell l3"></span>
+                <span class="hr-label">21</span><span class="cell none"></span
+                ><span class="cell none"></span><span class="cell none"></span
+                ><span class="cell none"></span><span class="cell none"></span
+                ><span class="cell l3"></span><span class="cell l2"></span>
+              </div>
+              <div class="row gap-sm mt-2">
+                <span class="note">Staffed</span
+                ><span class="cell" style="width: 10px; height: 10px"></span
+                ><span class="cell l1" style="width: 10px; height: 10px"></span
+                ><span class="cell l2" style="width: 10px; height: 10px"></span
+                ><span class="cell l3" style="width: 10px; height: 10px"></span
+                ><span class="cell l4" style="width: 10px; height: 10px"></span
+                ><span class="note">Peak</span>
+              </div>
+            </div>
+
+            <div class="card card-pad">
+              <h3 class="mb-2">Recent activity</h3>
+              <div class="timeline">
+                <div class="ev">
+                  <div class="t">09:02</div>
+                  <div class="b">
+                    Sara K. posted a shift trade for Tue close
+                  </div>
+                </div>
+                <div class="ev">
+                  <div class="t">08:41</div>
+                  <div class="b">Alex B. bid on Sat open shift</div>
+                </div>
+                <div class="ev warn">
+                  <div class="t">08:30</div>
+                  <div class="b">Compliance engine flagged a rest breach</div>
+                </div>
+                <div class="ev">
+                  <div class="t">Yesterday</div>
+                  <div class="b">Auto-scheduler published Week 28</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ Command palette (⌘K) ============ -->
+    <div class="cmd-overlay" id="cmd" style="display: none">
+      <div class="cmd" onclick="event.stopPropagation()">
+        <div class="cmd-input">
+          <svg class="ic"><use href="#i-search" /></svg
+          ><input
+            id="cmdq"
+            placeholder="Search pages or run a command…"
+            oninput="filterCmd()"
+          /><span class="kbd">Esc</span>
+        </div>
+        <div class="cmd-list" id="cmdlist">
+          <div class="cmd-group">Navigate</div>
+          <a class="cmd-item" href="app.html"
+            ><svg class="ic"><use href="#i-home" /></svg
+            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
+          >
+          <a class="cmd-item" href="roster.html"
+            ><svg class="ic"><use href="#i-calendar" /></svg
+            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
+          >
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Auto-Scheduler</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="trading.html"
+            ><svg class="ic"><use href="#i-repeat" /></svg
+            ><span class="label">Shift Trading</span></a
+          >
+          <a class="cmd-item" href="bidding.html"
+            ><svg class="ic"><use href="#i-target" /></svg
+            ><span class="label">Shift Bidding</span></a
+          >
+          <a class="cmd-item" href="hr.html"
+            ><svg class="ic"><use href="#i-briefcase" /></svg
+            ><span class="label">HR Center</span
+            ><span class="hint">Pro</span></a
+          >
+          <a class="cmd-item" href="monitor.html"
+            ><svg class="ic"><use href="#i-activity" /></svg
+            ><span class="label">Monitor Dashboard</span
+            ><span class="hint">Premium</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Billing</span></a
+          >
+          <div class="cmd-group">Actions</div>
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Generate next week's roster</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-plus" /></svg
+            ><span class="label">Invite employee</span
+            ><span class="kbd">⌘I</span></a
+          >
+          <a class="cmd-item" href="policies.html"
+            ><svg class="ic"><use href="#i-doc" /></svg
+            ><span class="label">Publish a policy</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Upgrade to Pro</span></a
+          >
+        </div>
+        <div class="cmd-foot">
+          <span class="row gap-sm"
+            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
+          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
+          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Shift detail modal ============ -->
+    <div class="overlay" id="shiftModal" style="display: none">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Shift — Mon 6 Jul · <span class="mono">11:00–16:00</span></h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('shiftModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="row gap-lg mb-2">
+            <span class="shift-chip unassigned">UNASSIGNED</span>
+            <span class="badge warning">Needs cover</span>
+          </div>
+          <div class="field">
+            <label>Role</label>
+            <div>All-rounder · Front of house</div>
+          </div>
+          <div class="field">
+            <label>Location</label>
+            <div>Brew &amp; Co — Surry Hills</div>
+          </div>
+          <div class="field">
+            <label>Eligible staff</label>
+            <div class="tag-row">
+              <span class="badge outline">Mia R.</span
+              ><span class="badge outline">Alex B.</span
+              ><span class="badge outline">Lisa P.</span
+              ><span class="badge outline">Sam W.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('shiftModal').style.display = 'none'
+            "
+          >
+            Cancel
+          </button>
+          <a class="btn primary" href="bidding.html">Open for bidding</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function openCmd() {
+        var c = document.getElementById('cmd');
+        c.style.display = 'grid';
+        setTimeout(function () {
+          document.getElementById('cmdq').focus();
+        }, 10);
+      }
+      function closeCmd() {
+        document.getElementById('cmd').style.display = 'none';
+      }
+      function filterCmd() {
+        var q = document.getElementById('cmdq').value.toLowerCase();
+        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
+          it.style.display =
+            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmd();
+        }
+        if (e.key === 'Escape') {
+          closeCmd();
+          document.getElementById('shiftModal').style.display = 'none';
+        }
+      });
+      document.getElementById('cmd').addEventListener('click', closeCmd);
+      document.querySelectorAll('tr').forEach(function (tr) {
+        if (tr.querySelector('.badge.warning')) {
+          tr.querySelector('td:last-child').addEventListener(
+            'click',
+            function (e) {
+              if (e.target.closest('a')) return;
+              document.getElementById('shiftModal').style.display = 'grid';
+            },
+          );
+        }
+      });
+    </script>
+  </body>
+</html>

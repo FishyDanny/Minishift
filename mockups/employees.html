@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Minishift — Employees</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <script src="icons.js"></script>
+    <div class="app">
+      <!-- ============ SIDEBAR (shared shell) ============ -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-mark"
+            ><svg class="ic"><use href="#i-brand" /></svg
+          ></span>
+          <div>
+            <div class="name">Minishift<span class="reg">®</span></div>
+            <div class="company">Brew &amp; Co Café</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="label">Workforce</div>
+            <a class="nav-item" href="app.html"
+              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
+              <span class="kbd">⌘1</span></a
+            >
+            <a class="nav-item" href="roster.html"
+              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
+              <span class="kbd">⌘2</span></a
+            >
+            <a class="nav-item" href="scheduler.html"
+              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
+            >
+            <a class="nav-item" href="trading.html"
+              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
+              <span class="tag">3</span></a
+            >
+            <a class="nav-item" href="bidding.html"
+              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
+              <span class="tag">5</span></a
+            >
+            <a class="nav-item" href="availability.html"
+              ><svg class="ic"><use href="#i-calendar-check" /></svg>
+              Availability</a
+            >
+            <a class="nav-item" href="templates.html"
+              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">People</div>
+            <a class="nav-item active" href="employees.html"
+              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
+            >
+            <a class="nav-item" href="hr.html"
+              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="onboarding-portal.html"
+              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
+            >
+            <a class="nav-item" href="policies.html"
+              ><svg class="ic"><use href="#i-doc" /></svg> Policies
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="profile.html"
+              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Monitor</div>
+            <a class="nav-item" href="monitor.html"
+              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
+              <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="blocklist.html"
+              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
+              Consent <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="monitor-self.html"
+              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Account</div>
+            <a class="nav-item" href="billing.html"
+              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
+            >
+            <a class="nav-item" href="settings.html"
+              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
+            >
+            <a class="nav-item" href="modals.html"
+              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
+              Elements</a
+            >
+            <a class="nav-item" href="index.html"
+              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
+            >
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="dot"></span> Trial · 11 days left ·
+          <a href="billing.html">Upgrade</a>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN ============ -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-title">Employees</div>
+          <div class="spacer"></div>
+          <div class="search" onclick="openCmd()">
+            <svg class="ic"><use href="#i-search" /></svg>
+            <input placeholder="Search or type a command…" readonly />
+            <span class="kbd">⌘K</span>
+          </div>
+          <button class="icon-btn">
+            <svg class="ic"><use href="#i-bell" /></svg
+            ><span class="dot"></span>
+          </button>
+          <div class="user-chip">
+            <span class="avatar tone-a">DM</span>
+            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="page-head">
+            <div class="titles">
+              <h1>Employees</h1>
+              <p>
+                <span class="mono">7</span> team members at Brew &amp; Co Café —
+                Surry Hills HQ &amp; Newtown.
+              </p>
+            </div>
+            <div class="actions">
+              <button class="btn" id="bulkHint" disabled>Bulk: offboard</button>
+              <button
+                class="btn primary"
+                onclick="
+                  document.getElementById('inviteModal').style.display = 'grid'
+                "
+              >
+                <svg class="ic"><use href="#i-plus" /></svg> Invite employee
+                <span class="kbd">⌘I</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="card card-pad mb-3">
+            <div class="row wrap gap-lg">
+              <div class="field" style="margin: 0; flex: 1; min-width: 200px">
+                <label>Search</label>
+                <div class="search" style="width: 100%">
+                  <svg class="ic"><use href="#i-search" /></svg>
+                  <input placeholder="Name or email…" />
+                </div>
+              </div>
+              <div class="field" style="margin: 0; min-width: 160px">
+                <label>Role</label>
+                <select class="select">
+                  <option>All roles</option>
+                  <option>Barista</option>
+                  <option>Chef</option>
+                  <option>All-rounder</option>
+                  <option>Team Leader</option>
+                  <option>Manager</option>
+                </select>
+              </div>
+              <div class="field" style="margin: 0; min-width: 160px">
+                <label>Status</label>
+                <select class="select">
+                  <option>All statuses</option>
+                  <option>Active</option>
+                  <option>Onboarding</option>
+                  <option>Offboarding</option>
+                </select>
+              </div>
+              <div class="field" style="margin: 0; min-width: 160px">
+                <label>Location</label>
+                <select class="select">
+                  <option>All locations</option>
+                  <option>Surry Hills HQ</option>
+                  <option>Newtown</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Directory -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Directory</h3>
+              <div class="spacer"></div>
+              <span class="badge mono">7 staff</span>
+            </div>
+            <div class="card-body" style="padding: 0">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 30px"><input type="checkbox" /></th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Shifts this week</th>
+                    <th>Last active</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="strong">
+                      <div class="row gap-sm">
+                        <span
+                          class="avatar tone-a"
+                          style="width: 30px; height: 30px; font-size: 11px"
+                          >SK</span
+                        >
+                        Sara K.
+                      </div>
+                    </td>
+                    <td><span class="badge">Barista</span></td>
+                    <td>Part-time</td>
+                    <td>
+                      <span class="status ok"
+                        ><span class="d"></span> Active</span
+                      >
+                    </td>
+                    <td class="mono num">5</td>
+                    <td class="small muted mono">2 hrs ago</td>
+                    <td>
+                      <button
+                        class="btn ghost sm"
+                        onclick="
+                          document.getElementById('quickModal').style.display =
+                            'grid'
+                        "
+                      >
+                        <svg class="ic sm"><use href="#i-more" /></svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="strong">
+                      <div class="row gap-sm">
+                        <span
+                          class="avatar tone-b"
+                          style="width: 30px; height: 30px; font-size: 11px"
+                          >JT</span
+                        >
+                        Jordan T.
+                      </div>
+                    </td>
+                    <td><span class="badge">Chef</span></td>
+                    <td>Full-time</td>
+                    <td>
+                      <span class="status warn"
+                        ><span class="d"></span> Offboarding</span
+                      >
+                    </td>
+                    <td class="mono num">4</td>
+                    <td class="small muted mono">Yesterday</td>
+                    <td>
+                      <button
+                        class="btn ghost sm"
+                        onclick="
+                          document.getElementById('quickModal').style.display =
+                            'grid'
+                        "
+                      >
+                        <svg class="ic sm"><use href="#i-more" /></svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="strong">
+                      <div class="row gap-sm">
+                        <span
+                          class="avatar tone-c"
+                          style="width: 30px; height: 30px; font-size: 11px"
+                          >MR</span
+                        >
+                        Mia R.
+                      </div>
+                    </td>
+                    <td><span class="badge">Barista</span></td>
+                    <td>Casual</td>
+                    <td>
+                      <span class="status ok"
+                        ><span class="d"></span> Active</span
+                      >
+                    </td>
+                    <td class="mono num">5</td>
+                    <td class="small muted mono">3 hrs ago</td>
+                    <td>
+                      <button
+                        class="btn ghost sm"
+                        onclick="
+                          document.getElementById('quickModal').style.display =
+                            'grid'
+                        "
+                      >
+                        <svg class="ic sm"><use href="#i-more" /></svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="strong">
+                      <div class="row gap-sm">
+                        <span
+                          class="avatar tone-d"
+                          style="width: 30px; height: 30px; font-size: 11px"
+                          >AB</span
+                        >
+                        Alex B.
+                      </div>
+                    </td>
+                    <td><span class="badge">All-rounder</span></td>
+                    <td>Casual</td>
+                    <td>
+                      <span class="status ok"
+                        ><span class="d"></span> Active</span
+                      >
+                    </td>
+                    <td class="mono num">6</td>
+                    <td class="small muted mono">1 hr ago</td>
+                    <td>
+                      <button
+                        class="btn ghost sm"
+                        onclick="
+                          document.getElementById('quickModal').style.display =
+                            'grid'
+                        "
+                      >
+                        <svg class="ic sm"><use href="#i-more" /></svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="strong">
+                      <div class="row gap-sm">
+                        <span
+                          class="avatar tone-a"
+                          style="width: 30px; height: 30px; font-size: 11px"
+                          >LP</span
+                        >
+                        Lisa P.
+                      </div>
+                    </td>
+                    <td><span class="badge">Barista</span></td>
+                    <td>Part-time</td>
+                    <td>
+                      <span class="status ok"
+                        ><span class="d"></span> Active</span
+                      >
+                    </td>
+                    <td class="mono num">4</td>
+                    <td class="small muted mono">5 hrs ago</td>
+                    <td>
+                      <button
+                        class="btn ghost sm"
+                        onclick="
+                          document.getElementById('quickModal').style.display =
+                            'grid'
+                        "
+                      >
+                        <svg class="ic sm"><use href="#i-more" /></svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="strong">
+                      <div class="row gap-sm">
+                        <span
+                          class="avatar tone-b"
+                          style="width: 30px; height: 30px; font-size: 11px"
+                          >SW</span
+                        >
+                        Sam W.
+                      </div>
+                    </td>
+                    <td><span class="badge">All-rounder</span></td>
+                    <td>Casual</td>
+                    <td>
+                      <span class="status warn"
+                        ><span class="d"></span> Onboarding</span
+                      >
+                    </td>
+                    <td class="mono num">3</td>
+                    <td class="small muted mono">Just now</td>
+                    <td>
+                      <button
+                        class="btn ghost sm"
+                        onclick="
+                          document.getElementById('quickModal').style.display =
+                            'grid'
+                        "
+                      >
+                        <svg class="ic sm"><use href="#i-more" /></svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="strong">
+                      <div class="row gap-sm">
+                        <span
+                          class="avatar tone-c"
+                          style="width: 30px; height: 30px; font-size: 11px"
+                          >DC</span
+                        >
+                        Dani C.
+                      </div>
+                    </td>
+                    <td><span class="badge primary">Team Leader</span></td>
+                    <td>Full-time</td>
+                    <td>
+                      <span class="status ok"
+                        ><span class="d"></span> Active</span
+                      >
+                    </td>
+                    <td class="mono num">6</td>
+                    <td class="small muted mono">30 min ago</td>
+                    <td>
+                      <button
+                        class="btn ghost sm"
+                        onclick="
+                          document.getElementById('quickModal').style.display =
+                            'grid'
+                        "
+                      >
+                        <svg class="ic sm"><use href="#i-more" /></svg>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card-foot row between">
+              <span class="small muted"
+                >Select rows to enable bulk actions (e.g. Bulk: offboard).</span
+              >
+              <span class="small muted mono">Showing 7 of 7</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ Command palette (⌘K) ============ -->
+    <div class="cmd-overlay" id="cmd" style="display: none">
+      <div class="cmd" onclick="event.stopPropagation()">
+        <div class="cmd-input">
+          <svg class="ic"><use href="#i-search" /></svg
+          ><input
+            id="cmdq"
+            placeholder="Search pages or run a command…"
+            oninput="filterCmd()"
+          /><span class="kbd">Esc</span>
+        </div>
+        <div class="cmd-list" id="cmdlist">
+          <div class="cmd-group">Navigate</div>
+          <a class="cmd-item" href="app.html"
+            ><svg class="ic"><use href="#i-home" /></svg
+            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
+          >
+          <a class="cmd-item" href="roster.html"
+            ><svg class="ic"><use href="#i-calendar" /></svg
+            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
+          >
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Auto-Scheduler</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="trading.html"
+            ><svg class="ic"><use href="#i-repeat" /></svg
+            ><span class="label">Shift Trading</span></a
+          >
+          <a class="cmd-item" href="bidding.html"
+            ><svg class="ic"><use href="#i-target" /></svg
+            ><span class="label">Shift Bidding</span></a
+          >
+          <a class="cmd-item" href="availability.html"
+            ><svg class="ic"><use href="#i-calendar-check" /></svg
+            ><span class="label">Availability</span></a
+          >
+          <a class="cmd-item" href="templates.html"
+            ><svg class="ic"><use href="#i-list" /></svg
+            ><span class="label">Templates</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-users" /></svg
+            ><span class="label">Employees</span></a
+          >
+          <a class="cmd-item" href="settings.html"
+            ><svg class="ic"><use href="#i-gear" /></svg
+            ><span class="label">Settings</span></a
+          >
+          <a class="cmd-item" href="modals.html"
+            ><svg class="ic"><use href="#i-blocks" /></svg
+            ><span class="label">Modals &amp; Elements</span></a
+          >
+          <a class="cmd-item" href="hr.html"
+            ><svg class="ic"><use href="#i-briefcase" /></svg
+            ><span class="label">HR Center</span
+            ><span class="hint">Pro</span></a
+          >
+          <a class="cmd-item" href="monitor.html"
+            ><svg class="ic"><use href="#i-activity" /></svg
+            ><span class="label">Monitor Dashboard</span
+            ><span class="hint">Premium</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Billing</span></a
+          >
+          <div class="cmd-group">Actions</div>
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Generate next week's roster</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-plus" /></svg
+            ><span class="label">Invite employee</span
+            ><span class="kbd">⌘I</span></a
+          >
+          <a class="cmd-item" href="policies.html"
+            ><svg class="ic"><use href="#i-doc" /></svg
+            ><span class="label">Publish a policy</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Upgrade to Pro</span></a
+          >
+        </div>
+        <div class="cmd-foot">
+          <span class="row gap-sm"
+            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
+          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
+          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MODAL: Invite employee ============ -->
+    <div class="overlay" id="inviteModal" style="display: none">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Invite employee</h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('inviteModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="callout info mb-2">
+            <svg class="ic"><use href="#i-mail" /></svg>
+            <div>
+              Share this code — the employee joins with this role. The code
+              expires after 7 days.
+            </div>
+          </div>
+          <div class="field">
+            <label>Role</label>
+            <select class="select">
+              <option>Employee</option>
+              <option>Team Leader</option>
+              <option>Manager</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Employment type (optional)</label>
+            <select class="select">
+              <option>—</option>
+              <option>Casual</option>
+              <option>Part-time</option>
+              <option>Full-time</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Expires in</label>
+            <select class="select">
+              <option selected>7 days</option>
+              <option>14 days</option>
+              <option>30 days</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Invite code</label>
+            <div class="row gap-sm">
+              <input class="input mono" value="BREW-7K2A-9FQX" readonly />
+              <button
+                class="btn"
+                onclick="
+                  navigator.clipboard &&
+                    navigator.clipboard.writeText('BREW-7K2A-9FQX')
+                "
+              >
+                <svg class="ic sm"><use href="#i-check" /></svg> Copy
+              </button>
+            </div>
+            <span class="hint"
+              >Or share the join link:
+              <span class="mono">minishift.app/join/BREW-7K2A-9FQX</span></span
+            >
+          </div>
+        </div>
+        <div class="modal-foot">
+          <a href="#" class="small muted" style="margin-right: auto">Revoke</a>
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('inviteModal').style.display = 'none'
+            "
+          >
+            Close
+          </button>
+          <button
+            class="btn primary"
+            onclick="
+              document.getElementById('inviteModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-plus" /></svg> Generate new code
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MODAL: Employee quick-view (lg) ============ -->
+    <div class="overlay" id="quickModal" style="display: none">
+      <div class="modal lg">
+        <div class="modal-head">
+          <h3>Sara K. — quick view</h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('quickModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="grid cols-3-2 mb-2">
+            <div class="row gap-lg">
+              <span class="avatar lg tone-a">SK</span>
+              <div class="col gap-sm">
+                <h3 style="margin: 0">Sara K.</h3>
+                <span class="badge">Barista · Part-time</span>
+                <span class="small muted mono"
+                  >sara.k@brewandco.cafe · 0412 555 014</span
+                >
+                <span class="status ok"
+                  ><span class="d"></span> Active · Surry Hills HQ</span
+                >
+              </div>
+            </div>
+            <div class="col gap-sm">
+              <div>
+                <span class="small muted">Started</span><br /><b class="mono"
+                  >3 Mar 2024</b
+                >
+              </div>
+              <div>
+                <span class="small muted">Last active</span><br /><b
+                  >2 hours ago</b
+                >
+              </div>
+            </div>
+          </div>
+
+          <hr class="hr" />
+
+          <h4 class="mb-2">This week's shifts</h4>
+          <div class="row wrap gap-sm mb-2">
+            <span class="shift-chip assigned mono">Mon 6–16</span>
+            <span class="shift-chip assigned mono">Tue 6–14</span>
+            <span class="shift-chip assigned mono">Thu 6–16</span>
+            <span class="shift-chip assigned mono">Fri 6–16</span>
+            <span class="shift-chip assigned mono">Sat 7–15</span>
+          </div>
+
+          <hr class="hr" />
+
+          <h4 class="mb-2">Certifications</h4>
+          <ul class="list">
+            <li class="row">
+              <svg class="ic"><use href="#i-shield-check" /></svg>
+              <div class="meta">
+                <div class="t">RSA — Responsible Service of Alcohol</div>
+                <div class="s mono">Issued Jan 2024</div>
+              </div>
+              <span class="badge success"
+                ><span class="d"></span> Valid · expires 2027</span
+              >
+            </li>
+            <li class="row">
+              <svg class="ic"><use href="#i-shield-check" /></svg>
+              <div class="meta">
+                <div class="t">Food Safety Supervisor</div>
+                <div class="s mono">Issued Feb 2024</div>
+              </div>
+              <span class="badge warning"
+                ><span class="d"></span> Expires 12 Sep 2026</span
+              >
+            </li>
+            <li class="row">
+              <svg class="ic"><use href="#i-shield-check" /></svg>
+              <div class="meta">
+                <div class="t">Barista Foundations</div>
+                <div class="s mono">Issued Mar 2024</div>
+              </div>
+              <span class="badge success"><span class="d"></span> Valid</span>
+            </li>
+          </ul>
+        </div>
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('quickModal').style.display = 'none'
+            "
+          >
+            Close
+          </button>
+          <a class="btn primary" href="profile.html"
+            >Open full profile
+            <svg class="ic sm"><use href="#i-arrow-right" /></svg
+          ></a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function openCmd() {
+        var c = document.getElementById('cmd');
+        c.style.display = 'grid';
+        setTimeout(function () {
+          document.getElementById('cmdq').focus();
+        }, 10);
+      }
+      function closeCmd() {
+        document.getElementById('cmd').style.display = 'none';
+      }
+      function filterCmd() {
+        var q = document.getElementById('cmdq').value.toLowerCase();
+        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
+          it.style.display =
+            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmd();
+        }
+        if (e.key === 'Escape') {
+          closeCmd();
+          document.getElementById('inviteModal').style.display = 'none';
+          document.getElementById('quickModal').style.display = 'none';
+        }
+      });
+      document.getElementById('cmd').addEventListener('click', closeCmd);
+    </script>
+  </body>
+</html>

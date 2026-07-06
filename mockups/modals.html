@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Minishift — Modals &amp; Elements</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .sec-title {
+        font-size: 18px;
+        margin: 32px 0 12px;
+        color: var(--heading);
+      }
+      .stack > * + * {
+        margin-top: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="icons.js"></script>
+    <div class="app">
+      <!-- ============ SIDEBAR (shared shell) ============ -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-mark"
+            ><svg class="ic"><use href="#i-brand" /></svg
+          ></span>
+          <div>
+            <div class="name">Minishift<span class="reg">®</span></div>
+            <div class="company">Brew &amp; Co Café</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="label">Workforce</div>
+            <a class="nav-item" href="app.html"
+              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
+              <span class="kbd">⌘1</span></a
+            >
+            <a class="nav-item" href="roster.html"
+              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
+              <span class="kbd">⌘2</span></a
+            >
+            <a class="nav-item" href="scheduler.html"
+              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
+            >
+            <a class="nav-item" href="trading.html"
+              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
+              <span class="tag">3</span></a
+            >
+            <a class="nav-item" href="bidding.html"
+              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
+              <span class="tag">5</span></a
+            >
+            <a class="nav-item" href="availability.html"
+              ><svg class="ic"><use href="#i-calendar-check" /></svg>
+              Availability</a
+            >
+            <a class="nav-item" href="templates.html"
+              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">People</div>
+            <a class="nav-item" href="employees.html"
+              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
+            >
+            <a class="nav-item" href="hr.html"
+              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="onboarding-portal.html"
+              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
+            >
+            <a class="nav-item" href="policies.html"
+              ><svg class="ic"><use href="#i-doc" /></svg> Policies
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="profile.html"
+              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Monitor</div>
+            <a class="nav-item" href="monitor.html"
+              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
+              <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="blocklist.html"
+              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
+              Consent <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="monitor-self.html"
+              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Account</div>
+            <a class="nav-item" href="billing.html"
+              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
+            >
+            <a class="nav-item" href="settings.html"
+              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
+            >
+            <a class="nav-item active" href="modals.html"
+              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
+              Elements</a
+            >
+            <a class="nav-item" href="index.html"
+              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
+            >
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="dot"></span> Trial · 11 days left ·
+          <a href="billing.html">Upgrade</a>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN ============ -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-title">Modals &amp; Elements</div>
+          <div class="spacer"></div>
+          <div class="search" onclick="openCmd()">
+            <svg class="ic"><use href="#i-search" /></svg>
+            <input placeholder="Search or type a command…" readonly />
+            <span class="kbd">⌘K</span>
+          </div>
+          <button class="icon-btn">
+            <svg class="ic"><use href="#i-bell" /></svg
+            ><span class="dot"></span>
+          </button>
+          <div class="user-chip">
+            <span class="avatar tone-a">DM</span>
+            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="page-head">
+            <div class="titles">
+              <h1>Modals &amp; Elements</h1>
+              <p>
+                The reference showcase — every component and every modal in the
+                design system.
+              </p>
+            </div>
+            <div class="actions">
+              <a class="btn" href="index.html">Mockup index</a>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- PART A — COMPONENT LIBRARY                                    -->
+          <!-- ============================================================ -->
+          <h2 class="sec-title">Part A — Component library</h2>
+
+          <!-- Buttons -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Buttons</h3></div>
+            <div class="card-body stack">
+              <div class="row wrap gap-sm">
+                <button class="btn primary">Primary</button>
+                <button class="btn">Default</button>
+                <button class="btn ghost">Ghost</button>
+                <button class="btn danger">Danger</button>
+                <button class="btn subtle">Subtle</button>
+                <button class="btn" disabled>Disabled</button>
+              </div>
+              <div class="row wrap gap-sm">
+                <button class="btn primary sm">Primary sm</button>
+                <button class="btn sm">Default sm</button>
+                <button class="btn primary lg">Primary lg</button>
+                <button class="btn lg">Default lg</button>
+              </div>
+              <div class="row wrap gap-sm">
+                <button class="btn primary block" style="max-width: 240px">
+                  Block primary
+                </button>
+                <button class="btn block" style="max-width: 240px">
+                  Block default
+                </button>
+              </div>
+              <div class="row wrap gap-sm">
+                <button class="btn primary">
+                  <svg class="ic"><use href="#i-plus" /></svg> With icon
+                  <span class="kbd">⌘N</span>
+                </button>
+                <button class="btn">
+                  <svg class="ic"><use href="#i-download" /></svg> Download
+                </button>
+                <button class="btn subtle">
+                  <svg class="ic"><use href="#i-filter" /></svg> Filter
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Badges -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Badges</h3></div>
+            <div class="card-body">
+              <div class="row wrap gap-sm mb-2">
+                <span class="badge">Default</span>
+                <span class="badge success">Success</span>
+                <span class="badge warning">Warning</span>
+                <span class="badge error">Error</span>
+                <span class="badge info">Info</span>
+                <span class="badge primary">Primary</span>
+                <span class="badge pro">Pro</span>
+                <span class="badge premium">Premium</span>
+                <span class="badge mono">42</span>
+              </div>
+              <div class="row wrap gap-sm">
+                <span class="badge success"
+                  ><span class="d"></span> Success dot</span
+                >
+                <span class="badge warning"
+                  ><span class="d"></span> Warning dot</span
+                >
+                <span class="badge error"
+                  ><span class="d"></span> Error dot</span
+                >
+                <span class="badge info"><span class="d"></span> Info dot</span>
+                <span class="badge primary"
+                  ><span class="d"></span> Primary dot</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Status</h3></div>
+            <div class="card-body row wrap gap-lg">
+              <span class="status ok"><span class="d"></span> OK</span>
+              <span class="status warn"><span class="d"></span> Warning</span>
+              <span class="status err"><span class="d"></span> Error</span>
+            </div>
+          </div>
+
+          <!-- Shift chips -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Shift chips</h3></div>
+            <div class="card-body row wrap gap-sm">
+              <span class="shift-chip assigned mono"
+                >Assigned · 06:00–16:00</span
+              >
+              <span class="shift-chip unassigned mono"
+                >Unassigned · 11:00–16:00</span
+              >
+              <span class="shift-chip past mono">Past · 06:00–11:00</span>
+            </div>
+          </div>
+
+          <!-- Form controls -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Form controls</h3></div>
+            <div class="card-body">
+              <div class="grid cols-2">
+                <div class="field">
+                  <label>Input</label>
+                  <input class="input" placeholder="Type something…" />
+                  <span class="hint">Hint text.</span>
+                </div>
+                <div class="field">
+                  <label>Select</label>
+                  <select class="select">
+                    <option>Choose…</option>
+                    <option>Barista</option>
+                    <option>Chef</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Textarea</label>
+                  <textarea rows="3" placeholder="Long form text"></textarea>
+                </div>
+                <div class="field">
+                  <label>Toggles</label>
+                  <div class="row gap-lg">
+                    <div class="row gap-sm">
+                      <div
+                        class="toggle on"
+                        onclick="this.classList.toggle('on')"
+                      ></div>
+                      <span>On</span>
+                    </div>
+                    <div class="row gap-sm">
+                      <div
+                        class="toggle"
+                        onclick="this.classList.toggle('on')"
+                      ></div>
+                      <span>Off</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Checkbox</label>
+                  <label class="checkbox"
+                    ><input type="checkbox" checked /> I agree to the
+                    policy</label
+                  >
+                </div>
+                <div class="field">
+                  <label>Mono input</label>
+                  <input class="input mono" value="BREW-7K2A-9FQX" />
+                  <span class="hint">Codes &amp; ids render in mono.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Tabs</h3></div>
+            <div class="card-body">
+              <div class="tabs" style="margin-bottom: 8px">
+                <div class="tab active">
+                  Inbox <span class="count">12</span>
+                </div>
+                <div class="tab">Sent <span class="count">3</span></div>
+                <div class="tab">Archive</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Table</h3></div>
+            <div class="card-body" style="padding: 0">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Shift</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="strong mono">06:00–11:00</td>
+                    <td>Barista</td>
+                    <td>
+                      <span class="badge success"
+                        ><span class="d"></span> Assigned</span
+                      >
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="strong mono">11:00–16:00</td>
+                    <td>All-rounder</td>
+                    <td>
+                      <span class="badge warning"
+                        ><span class="d"></span> Unassigned</span
+                      >
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- KPI tile -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>KPI tile</h3></div>
+            <div class="card-body">
+              <div class="kpi" style="max-width: 220px">
+                <div class="top">
+                  <span class="label">Shifts this week</span
+                  ><svg class="ic"><use href="#i-calendar" /></svg>
+                </div>
+                <div class="value">38</div>
+                <div class="delta up">
+                  <svg class="ic sm"><use href="#i-arrow-right" /></svg> 4 vs
+                  last week
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress bars -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Progress bars</h3></div>
+            <div class="card-body stack" style="max-width: 420px">
+              <div>
+                <div class="small muted mb-1">Default · 60%</div>
+                <div class="progress"><span style="width: 60%"></span></div>
+              </div>
+              <div>
+                <div class="small muted mb-1">Success · 80%</div>
+                <div class="progress success">
+                  <span style="width: 80%"></span>
+                </div>
+              </div>
+              <div>
+                <div class="small muted mb-1">Warn · 35%</div>
+                <div class="progress warn">
+                  <span style="width: 35%"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Avatars -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Avatars</h3></div>
+            <div class="card-body row wrap gap-lg">
+              <div class="row gap-sm">
+                <span
+                  class="avatar"
+                  style="width: 24px; height: 24px; font-size: 10px"
+                  >SM</span
+                ><span class="small muted">sm</span>
+              </div>
+              <div class="row gap-sm">
+                <span class="avatar lg">LG</span
+                ><span class="small muted">lg</span>
+              </div>
+              <div class="row gap-sm">
+                <span class="avatar xl">XL</span
+                ><span class="small muted">xl</span>
+              </div>
+              <div class="row gap-sm">
+                <span class="avatar tone-a">A</span>
+                <span class="avatar tone-b">B</span>
+                <span class="avatar tone-c">C</span>
+                <span class="avatar tone-d">D</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Callouts -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Callouts</h3></div>
+            <div class="card-body stack">
+              <div class="callout info">
+                <svg class="ic"><use href="#i-shield" /></svg>
+                <div><b>Info.</b> A neutral, informational message.</div>
+              </div>
+              <div class="callout warn">
+                <svg class="ic"><use href="#i-alert" /></svg>
+                <div><b>Warning.</b> Something needs your attention.</div>
+              </div>
+              <div class="callout err">
+                <svg class="ic"><use href="#i-ban" /></svg>
+                <div><b>Error.</b> Something went wrong.</div>
+              </div>
+              <div class="callout success">
+                <svg class="ic"><use href="#i-check" /></svg>
+                <div><b>Success.</b> Everything worked.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty state -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Empty state</h3></div>
+            <div class="card-body">
+              <div class="empty">
+                <svg class="ic"><use href="#i-folder" /></svg>
+                <h4>Nothing here yet</h4>
+                <p class="small muted mt-1">
+                  Create your first item to get started.
+                </p>
+                <div class="mt-2">
+                  <button class="btn primary">
+                    <svg class="ic"><use href="#i-plus" /></svg> New item
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Timeline</h3></div>
+            <div class="card-body">
+              <div class="timeline">
+                <div class="ev">
+                  <div class="t mono">09:02</div>
+                  <div class="b">Sara K. posted a shift trade</div>
+                </div>
+                <div class="ev warn">
+                  <div class="t mono">08:30</div>
+                  <div class="b">Compliance engine flagged a rest breach</div>
+                </div>
+                <div class="ev err">
+                  <div class="t mono">08:12</div>
+                  <div class="b">Auto-scheduler failed to fill 2 shifts</div>
+                </div>
+                <div class="ev">
+                  <div class="t">Yesterday</div>
+                  <div class="b">Week 28 roster published</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calendar mini -->
+          <div class="card mb-3">
+            <div class="card-head"><h3>Calendar mini</h3></div>
+            <div class="card-body">
+              <div class="cal">
+                <div class="dh">M</div>
+                <div class="dh">T</div>
+                <div class="dh">W</div>
+                <div class="dh">T</div>
+                <div class="dh">F</div>
+                <div class="dh">S</div>
+                <div class="dh">S</div>
+                <div class="day other"><div class="num">29</div></div>
+                <div class="day other"><div class="num">30</div></div>
+                <div class="day">
+                  <div class="num">1</div>
+                  <div class="shift assigned mono">6–16</div>
+                </div>
+                <div class="day">
+                  <div class="num">2</div>
+                  <div class="shift assigned mono">6–16</div>
+                </div>
+                <div class="day">
+                  <div class="num">3</div>
+                  <div class="shift assigned mono">6–16</div>
+                </div>
+                <div class="day">
+                  <div class="num">4</div>
+                  <div class="shift unassigned mono">7–15</div>
+                </div>
+                <div class="day"><div class="num">5</div></div>
+                <div class="day today">
+                  <div class="num">6</div>
+                  <div class="shift assigned mono">6–11</div>
+                  <div class="shift unassigned mono">11–16</div>
+                </div>
+                <div class="day">
+                  <div class="num">7</div>
+                  <div class="shift assigned mono">6–14</div>
+                </div>
+                <div class="day">
+                  <div class="num">8</div>
+                  <div class="shift assigned mono">6–16</div>
+                </div>
+                <div class="day">
+                  <div class="num">9</div>
+                  <div class="shift assigned mono">6–16</div>
+                </div>
+                <div class="day">
+                  <div class="num">10</div>
+                  <div class="shift assigned mono">6–16</div>
+                </div>
+                <div class="day">
+                  <div class="num">11</div>
+                  <div class="shift assigned mono">7–15</div>
+                </div>
+                <div class="day"><div class="num">12</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- PART B — EVERY MODAL (static, inline)                         -->
+          <!-- ============================================================ -->
+          <h2 class="sec-title">Part B — Every modal</h2>
+          <p class="small muted mb-2">
+            Each modal below is rendered inline as a static block so you can see
+            the layout without triggering it.
+          </p>
+
+          <!-- 1. Trade approval -->
+          <h4>1 · Trade approval</h4>
+          <div class="inline-host">
+            <div class="overlay" style="display: grid">
+              <div class="modal">
+                <div class="modal-head">
+                  <h3>Trade approval — Lisa ↔ Sara</h3>
+                  <div class="spacer"></div>
+                  <button class="close-x">
+                    <svg class="ic"><use href="#i-x" /></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <p class="small muted mb-2">
+                    Lisa P. wants to give Tue close (<span class="mono"
+                      >16:00–21:00</span
+                    >) to Sara K.
+                  </p>
+                  <h4 class="mb-1">Offer list</h4>
+                  <ul class="list mb-2">
+                    <li class="row">
+                      <div class="meta">
+                        <div class="t">
+                          Tue 7 Jul · <span class="mono">16:00–21:00</span> ·
+                          Barista
+                        </div>
+                        <div class="s">From Lisa P. → Sara K.</div>
+                      </div>
+                      <span class="badge warning"
+                        ><span class="d"></span> Pending</span
+                      >
+                    </li>
+                  </ul>
+                  <div class="callout success mb-2">
+                    <svg class="ic"><use href="#i-shield-check" /></svg>
+                    <div>
+                      <b>Compliance: PASS</b> — Sara has 11h rest before the
+                      next shift.
+                    </div>
+                  </div>
+                  <div class="callout warn">
+                    <svg class="ic"><use href="#i-alert" /></svg>
+                    <div>
+                      <b>Compliance: WARN</b> — Lisa drops below minimum weekly
+                      hours (10/12).
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn">Deny</button
+                  ><button class="btn primary">Approve trade</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Compliance warning -->
+          <h4>2 · Compliance warning</h4>
+          <div class="inline-host">
+            <div class="overlay" style="display: grid">
+              <div class="modal">
+                <div class="modal-head">
+                  <h3>Compliance warning</h3>
+                  <div class="spacer"></div>
+                  <button class="close-x">
+                    <svg class="ic"><use href="#i-x" /></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <div class="compliance-flag mb-2">
+                    <svg class="ic"><use href="#i-alert" /></svg>
+                    <b>10-hour rest breach</b>
+                  </div>
+                  <p class="mb-2">
+                    Jordan T. closes <b class="mono">Mon 6 Jul at 21:00</b> and
+                    opens <b class="mono">Tue 7 Jul at 06:00</b> — only 9h gap.
+                    The 10-hour rest rule will be violated if this roster is
+                    published.
+                  </p>
+                  <div class="callout warn">
+                    <svg class="ic"><use href="#i-alert" /></svg>
+                    <div>
+                      Suggested fix: move Tue open to 07:00 (10h rest) or assign
+                      a different opener.
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn">Ignore</button
+                  ><button class="btn primary">Re-run scheduler</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Policy acknowledgement -->
+          <h4>3 · Policy acknowledgement</h4>
+          <div class="inline-host">
+            <div class="overlay" style="display: grid">
+              <div class="modal">
+                <div class="modal-head">
+                  <h3>Acknowledge policy</h3>
+                  <div class="spacer"></div>
+                  <button class="close-x">
+                    <svg class="ic"><use href="#i-x" /></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <div class="row gap-sm mb-2">
+                    <svg class="ic lg"><use href="#i-doc" /></svg>
+                    <h4 class="mb-1" style="margin: 0">Code of Conduct v3.2</h4>
+                  </div>
+                  <p class="small muted mb-2">
+                    Please read the policy below and confirm you understand it.
+                  </p>
+                  <div
+                    class="card card-pad mb-2"
+                    style="
+                      background: var(--surface-2);
+                      max-height: 160px;
+                      overflow: auto;
+                    "
+                  >
+                    <p class="small">
+                      1. Treat all team members and customers with respect.<br />2.
+                      Arrive 10 minutes before your shift.<br />3. Notify your
+                      manager of any absence at least 4 hours in advance.<br />4.
+                      Follow food safety and hygiene standards at all times.<br />5.
+                      Keep personal phone use to break times only.
+                    </p>
+                  </div>
+                  <label class="checkbox"
+                    ><input type="checkbox" /> I have read and I agree to the
+                    Code of Conduct v3.2</label
+                  >
+                </div>
+                <div class="modal-foot">
+                  <button class="btn">Later</button
+                  ><button class="btn primary" disabled>Acknowledge</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Document upload -->
+          <h4>4 · Document upload</h4>
+          <div class="inline-host">
+            <div class="overlay" style="display: grid">
+              <div class="modal">
+                <div class="modal-head">
+                  <h3>Upload document</h3>
+                  <div class="spacer"></div>
+                  <button class="close-x">
+                    <svg class="ic"><use href="#i-x" /></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <div class="field">
+                    <label>Document type</label
+                    ><select class="select">
+                      <option>RSA certificate</option>
+                      <option>Food Safety Supervisor</option>
+                      <option>Passport / ID</option>
+                      <option>Superannuation form</option>
+                    </select>
+                  </div>
+                  <div
+                    class="card card-pad mb-2"
+                    style="
+                      border: 2px dashed var(--border-strong);
+                      text-align: center;
+                      background: var(--surface-2);
+                    "
+                  >
+                    <svg
+                      class="ic xl"
+                      style="margin-bottom: 6px; color: var(--secondary)"
+                    >
+                      <use href="#i-upload" />
+                    </svg>
+                    <b>Drop files here</b>
+                    <p class="small muted">
+                      or <a href="#">browse</a> · PDF, JPG, PNG up to 10MB
+                    </p>
+                  </div>
+                  <h4 class="mb-1">Files</h4>
+                  <ul class="list">
+                    <li class="row">
+                      <svg class="ic"><use href="#i-doc" /></svg>
+                      <div class="meta">
+                        <div class="t mono">RSA_SaraK.pdf</div>
+                        <div class="s mono">240 KB · uploaded</div>
+                      </div>
+                      <span class="badge success"
+                        ><span class="d"></span> Done</span
+                      >
+                    </li>
+                    <li class="row">
+                      <svg class="ic"><use href="#i-doc" /></svg>
+                      <div class="meta">
+                        <div class="t mono">FSS_SaraK.pdf</div>
+                        <div class="s mono">180 KB · uploading…</div>
+                      </div>
+                      <span class="badge warning mono">60%</span>
+                    </li>
+                  </ul>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn">Cancel</button
+                  ><button class="btn primary">Save documents</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Monitor consent flow -->
+          <h4>5 · Monitor consent flow</h4>
+          <div class="inline-host">
+            <div class="overlay" style="display: grid">
+              <div class="modal">
+                <div class="modal-head">
+                  <h3>Monitor consent</h3>
+                  <div class="spacer"></div>
+                  <button class="close-x">
+                    <svg class="ic"><use href="#i-x" /></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <p class="small muted mb-2">
+                    Brew &amp; Co Café would like to enable workplace
+                    monitoring. Here's what would be collected during work
+                    hours:
+                  </p>
+                  <ul class="list mb-2">
+                    <li class="row">
+                      <svg class="ic"><use href="#i-eye" /></svg>
+                      <div class="meta">
+                        <div class="t">Active app &amp; window titles</div>
+                        <div class="s">Sampled every 30s while on a shift.</div>
+                      </div>
+                    </li>
+                    <li class="row">
+                      <svg class="ic"><use href="#i-globe" /></svg>
+                      <div class="meta">
+                        <div class="t">Browser URLs</div>
+                        <div class="s">
+                          Top-level domain only, not full pages.
+                        </div>
+                      </div>
+                    </li>
+                    <li class="row">
+                      <svg class="ic"><use href="#i-clock" /></svg>
+                      <div class="meta">
+                        <div class="t">Idle vs active time</div>
+                        <div class="s">Keyboard/mouse activity indicator.</div>
+                      </div>
+                    </li>
+                    <li class="row">
+                      <svg class="ic"><use href="#i-ban" /></svg>
+                      <div class="meta">
+                        <div class="t">Optional screenshots</div>
+                        <div class="s">
+                          Off by default. Requires separate opt-in.
+                        </div>
+                      </div>
+                    </li>
+                  </ul>
+                  <div class="callout info">
+                    <svg class="ic"><use href="#i-shield" /></svg>
+                    <div>
+                      You can withdraw consent at any time in My Monitoring
+                      Data.
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn">Decline</button
+                  ><button class="btn primary">
+                    I agree — enable monitoring
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Upgrade / paywall -->
+          <h4>6 · Upgrade / paywall</h4>
+          <div class="inline-host">
+            <div class="overlay" style="display: grid">
+              <div class="modal">
+                <div class="modal-head">
+                  <h3>Your trial has expired</h3>
+                  <div class="spacer"></div>
+                  <button class="close-x">
+                    <svg class="ic"><use href="#i-x" /></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <div class="callout warn mb-2">
+                    <svg class="ic"><use href="#i-clock" /></svg>
+                    <div>
+                      <b>Trial ended 4 Jul 2026.</b> Rosters are read-only until
+                      you upgrade.
+                    </div>
+                  </div>
+                  <h4 class="mb-1">Pick a plan</h4>
+                  <div class="grid cols-3" style="gap: 10px">
+                    <div class="card card-pad">
+                      <div class="tier">Starter</div>
+                      <div class="amt">$29<span>/mo</span></div>
+                      <button class="btn block sm mt-1">Choose</button>
+                    </div>
+                    <div
+                      class="card card-pad"
+                      style="border: 1.5px solid var(--primary)"
+                    >
+                      <div class="tier">Pro</div>
+                      <div class="amt">$79<span>/mo</span></div>
+                      <div class="small muted">Most popular</div>
+                      <button class="btn primary block sm mt-1">
+                        Choose Pro
+                      </button>
+                    </div>
+                    <div class="card card-pad">
+                      <div class="tier">Premium</div>
+                      <div class="amt">$149<span>/mo</span></div>
+                      <button class="btn block sm mt-1">Choose</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn">Maybe later</button
+                  ><button class="btn primary">Upgrade to Pro</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. Screenshot lightbox -->
+          <h4>7 · Screenshot lightbox</h4>
+          <div class="inline-host">
+            <div class="overlay" style="display: grid">
+              <div class="modal lg">
+                <div class="modal-head">
+                  <h3>Screenshot — Jordan T.</h3>
+                  <div class="spacer"></div>
+                  <button class="close-x">
+                    <svg class="ic"><use href="#i-x" /></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <div
+                    class="shot"
+                    style="aspect-ratio: 16/9; margin-bottom: 12px"
+                  >
+                    Screenshot
+                  </div>
+                  <div class="grid cols-3" style="gap: 10px">
+                    <div class="card card-pad">
+                      <span class="small muted">Time</span><br /><b class="mono"
+                        >Tue 7 Jul · 09:42</b
+                      >
+                    </div>
+                    <div class="card card-pad">
+                      <span class="small muted">Active window</span><br /><b
+                        >Google Chrome — pos.brewandco.app</b
+                      >
+                    </div>
+                    <div class="card card-pad">
+                      <span class="small muted">URL</span><br /><b class="mono"
+                        >pos.brewandco.app/orders</b
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn">Close</button
+                  ><a class="btn" href="monitor.html"
+                    >Open monitor
+                    <svg class="ic sm"><use href="#i-arrow-right" /></svg
+                  ></a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. Offboarding checklist -->
+          <h4>8 · Offboarding checklist</h4>
+          <div class="inline-host">
+            <div class="overlay" style="display: grid">
+              <div class="modal">
+                <div class="modal-head">
+                  <h3>Offboarding — Jordan T.</h3>
+                  <div class="spacer"></div>
+                  <button class="close-x">
+                    <svg class="ic"><use href="#i-x" /></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <div class="progress mb-2">
+                    <span style="width: 50%"></span>
+                  </div>
+                  <span class="small muted mono">2 of 4 tasks complete</span>
+                  <ul class="list mt-2">
+                    <li class="row">
+                      <label class="checkbox"
+                        ><input type="checkbox" checked /> Reclaim keys &amp;
+                        uniform</label
+                      >
+                      <div class="spacer"></div>
+                      <span class="badge success"
+                        ><span class="d"></span> Done</span
+                      >
+                    </li>
+                    <li class="row">
+                      <label class="checkbox"
+                        ><input type="checkbox" checked /> Final timesheet
+                        approved</label
+                      >
+                      <div class="spacer"></div>
+                      <span class="badge success"
+                        ><span class="d"></span> Done</span
+                      >
+                    </li>
+                    <li class="row">
+                      <label class="checkbox"
+                        ><input type="checkbox" /> Exit interview
+                        scheduled</label
+                      >
+                      <div class="spacer"></div>
+                      <span class="badge warning"
+                        ><span class="d"></span> Pending</span
+                      >
+                    </li>
+                    <li class="row">
+                      <label class="checkbox"
+                        ><input type="checkbox" /> Revoke system access</label
+                      >
+                      <div class="spacer"></div>
+                      <span class="badge warning"
+                        ><span class="d"></span> Pending</span
+                      >
+                    </li>
+                  </ul>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn">Save</button
+                  ><button class="btn primary">Complete offboarding</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. Invite-code generate -->
+          <h4>9 · Invite-code generate</h4>
+          <div class="inline-host">
+            <div class="overlay" style="display: grid">
+              <div class="modal">
+                <div class="modal-head">
+                  <h3>Generate invite code</h3>
+                  <div class="spacer"></div>
+                  <button class="close-x">
+                    <svg class="ic"><use href="#i-x" /></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <div class="field">
+                    <label>Role</label
+                    ><select class="select">
+                      <option>Employee</option>
+                      <option>Team Leader</option>
+                      <option>Manager</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Expires in</label
+                    ><select class="select">
+                      <option selected>7 days</option>
+                      <option>14 days</option>
+                      <option>30 days</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Invite code</label>
+                    <div class="row gap-sm">
+                      <input
+                        class="input mono"
+                        value="BREW-7K2A-9FQX"
+                        readonly
+                      />
+                      <button class="btn">
+                        <svg class="ic sm"><use href="#i-check" /></svg> Copy
+                      </button>
+                    </div>
+                    <span class="hint"
+                      >Share this code — the employee joins with this
+                      role.</span
+                    >
+                  </div>
+                </div>
+                <div class="modal-foot">
+                  <a href="#" class="small muted" style="margin-right: auto"
+                    >Revoke</a
+                  ><button class="btn">Close</button
+                  ><button class="btn primary">
+                    <svg class="ic"><use href="#i-plus" /></svg> Generate new
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10. Confirm delete -->
+          <h4>10 · Confirm delete</h4>
+          <div class="inline-host">
+            <div class="overlay" style="display: grid">
+              <div class="modal">
+                <div class="modal-head">
+                  <h3>Delete template?</h3>
+                  <div class="spacer"></div>
+                  <button class="close-x">
+                    <svg class="ic"><use href="#i-x" /></svg>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <div class="callout err mb-2">
+                    <svg class="ic"><use href="#i-ban" /></svg>
+                    <div>
+                      <b>This cannot be undone.</b> The "Festival mode" template
+                      and its shift patterns will be permanently removed. Past
+                      rosters are not affected.
+                    </div>
+                  </div>
+                  <p>Type the template name to confirm:</p>
+                  <input class="input mono" placeholder="Festival mode" />
+                </div>
+                <div class="modal-foot">
+                  <button class="btn">Cancel</button
+                  ><button class="btn danger" disabled>Delete forever</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ Command palette (⌘K) ============ -->
+    <div class="cmd-overlay" id="cmd" style="display: none">
+      <div class="cmd" onclick="event.stopPropagation()">
+        <div class="cmd-input">
+          <svg class="ic"><use href="#i-search" /></svg
+          ><input
+            id="cmdq"
+            placeholder="Search pages or run a command…"
+            oninput="filterCmd()"
+          /><span class="kbd">Esc</span>
+        </div>
+        <div class="cmd-list" id="cmdlist">
+          <div class="cmd-group">Navigate</div>
+          <a class="cmd-item" href="app.html"
+            ><svg class="ic"><use href="#i-home" /></svg
+            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
+          >
+          <a class="cmd-item" href="roster.html"
+            ><svg class="ic"><use href="#i-calendar" /></svg
+            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
+          >
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Auto-Scheduler</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="trading.html"
+            ><svg class="ic"><use href="#i-repeat" /></svg
+            ><span class="label">Shift Trading</span></a
+          >
+          <a class="cmd-item" href="bidding.html"
+            ><svg class="ic"><use href="#i-target" /></svg
+            ><span class="label">Shift Bidding</span></a
+          >
+          <a class="cmd-item" href="availability.html"
+            ><svg class="ic"><use href="#i-calendar-check" /></svg
+            ><span class="label">Availability</span></a
+          >
+          <a class="cmd-item" href="templates.html"
+            ><svg class="ic"><use href="#i-list" /></svg
+            ><span class="label">Templates</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-users" /></svg
+            ><span class="label">Employees</span></a
+          >
+          <a class="cmd-item" href="settings.html"
+            ><svg class="ic"><use href="#i-gear" /></svg
+            ><span class="label">Settings</span></a
+          >
+          <a class="cmd-item" href="modals.html"
+            ><svg class="ic"><use href="#i-blocks" /></svg
+            ><span class="label">Modals &amp; Elements</span></a
+          >
+          <a class="cmd-item" href="hr.html"
+            ><svg class="ic"><use href="#i-briefcase" /></svg
+            ><span class="label">HR Center</span
+            ><span class="hint">Pro</span></a
+          >
+          <a class="cmd-item" href="monitor.html"
+            ><svg class="ic"><use href="#i-activity" /></svg
+            ><span class="label">Monitor Dashboard</span
+            ><span class="hint">Premium</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Billing</span></a
+          >
+          <div class="cmd-group">Actions</div>
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Generate next week's roster</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-plus" /></svg
+            ><span class="label">Invite employee</span
+            ><span class="kbd">⌘I</span></a
+          >
+          <a class="cmd-item" href="policies.html"
+            ><svg class="ic"><use href="#i-doc" /></svg
+            ><span class="label">Publish a policy</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Upgrade to Pro</span></a
+          >
+        </div>
+        <div class="cmd-foot">
+          <span class="row gap-sm"
+            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
+          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
+          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function openCmd() {
+        var c = document.getElementById('cmd');
+        c.style.display = 'grid';
+        setTimeout(function () {
+          document.getElementById('cmdq').focus();
+        }, 10);
+      }
+      function closeCmd() {
+        document.getElementById('cmd').style.display = 'none';
+      }
+      function filterCmd() {
+        var q = document.getElementById('cmdq').value.toLowerCase();
+        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
+          it.style.display =
+            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmd();
+        }
+        if (e.key === 'Escape') {
+          closeCmd();
+        }
+      });
+      document.getElementById('cmd').addEventListener('click', closeCmd);
+    </script>
+  </body>
+</html>

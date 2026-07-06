@@ -4,16 +4,63 @@
 
 ## 🗺️ Roadmap & Modules
 
-| Module | Status | Description |
-|--------|--------|-------------|
-| **Rostering** | ✅ Built | Auto-scheduling (OR-Tools), shift trading, bidding, compliance, calendar |
-| **Billing / SaaS** | 🚧 Next | Stripe subscriptions, 14-day trial, paywall — see [`ROADMAP.md`](./ROADMAP.md) M1 |
-| **HR** | 📋 Planned | Onboarding/offboarding, policies, screenings — see [`docs/HR_MODULE.md`](./docs/HR_MODULE.md) |
-| **Monitor** | 📋 Planned | Consent-based screenshots + URL flagging for remote staff — see [`docs/MONITOR_MODULE.md`](./docs/MONITOR_MODULE.md) |
+| Module             | Status     | Description                                                                                                          |
+| ------------------ | ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Rostering**      | ✅ Built   | Auto-scheduling (OR-Tools), shift trading, bidding, compliance, calendar                                             |
+| **Billing / SaaS** | 🚧 Next    | Stripe subscriptions, 14-day trial, paywall — see [`ROADMAP.md`](./ROADMAP.md) M1                                    |
+| **HR**             | 📋 Planned | Onboarding/offboarding, policies, screenings — see [`docs/HR_MODULE.md`](./docs/HR_MODULE.md)                        |
+| **Monitor**        | 📋 Planned | Consent-based screenshots + URL flagging for remote staff — see [`docs/MONITOR_MODULE.md`](./docs/MONITOR_MODULE.md) |
 
 Full phased plan: [`ROADMAP.md`](./ROADMAP.md). Live work is tracked in GitHub issues (milestones M1–M4).
 
 > **Note:** The HR and Monitor modules are clean-room equivalents built from functional requirements only. They do not copy code, schemas, or proprietary logic from any employer-internal system. The Monitor module is consent-first and retention-bounded to comply with the Privacy Act 1988 and state Surveillance Devices Acts.
+
+## DevOps
+
+### Prerequisites
+
+- **Node.js 20 LTS** (pinned via `.nvmrc` — run `nvm use`)
+- **Docker Desktop** (for local image builds and `docker compose`)
+- **Supabase CLI** (for local Supabase stack)
+
+### Quick start
+
+```bash
+cp .env.example .env        # fill in SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
+supabase start              # local Postgres + Auth + Storage
+supabase db push            # apply migrations
+make dev                    # backend + client + scheduler in dev mode
+```
+
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the full `make` command table and branch/PR conventions.
+
+### CI overview
+
+CI lives in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) and runs on every PR and push to `main`:
+
+- **lint & format** — `npm run lint`, `npm run check-format`
+- **typecheck** — `npx tsc --noEmit` in `server/` and `client/`
+- **server tests** — `npm --prefix server test` (jest). Root jest is intentionally **not** run; the root `jest.config.ts` is stale.
+- **python scheduler** — black, isort, flake8, and `python -m unittest test_scheduler.py -v`
+- **docker build** — all three images build (no push) to catch Dockerfile regressions
+
+Non-blocking: [`codeql.yml`](./.github/workflows/codeql.yml) (weekly + PR security scan) and [`e2e.yml`](./.github/workflows/e2e.yml) (manual Cypress — gated on Supabase being available in CI).
+
+### Image registry
+
+Images are published to GitHub Container Registry (GHCR) on push to `main` and on `v*` tags by [`docker-publish.yml`](./.github/workflows/docker-publish.yml):
+
+| Image     | Pull command                                                |
+| --------- | ----------------------------------------------------------- |
+| Backend   | `docker pull ghcr.io/fishydanny/minishift-backend:latest`   |
+| Client    | `docker pull ghcr.io/fishydanny/minishift-client:latest`    |
+| Scheduler | `docker pull ghcr.io/fishydanny/minishift-scheduler:latest` |
+
+Tag scheme: `latest` on `main`, `sha-<short>` on every push, and semver tags (`v1.2.3`, `v1.2`, `v1`) on releases. Multi-arch: `linux/amd64` + `linux/arm64`.
+
+### Deploy
+
+Production deploy pointers are deferred to issue #8 and milestone M1 (Billing). See [`ROADMAP.md`](./ROADMAP.md).
 
 ## 📋 Project Background
 

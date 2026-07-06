@@ -1,0 +1,49 @@
+name: Feature request
+description: Propose a new feature or improvement
+title: '[feature] '
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem does this feature solve? Who is affected?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the solution you would like to see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any other ways to solve this, and why they are worse.
+
+  - type: textarea
+    id: affected-users
+    attributes:
+      label: Affected users
+      description: Which roles / user types benefit? (employee, team_leader, manager, admin)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Suggested milestone
+      description: Which milestone does this belong to? See ROADMAP.md.
+      options:
+        - M1 Billing
+        - M2 Roster hardening
+        - M3 HR
+        - M4 Monitor
+        - Unmilestoned
+      default: 4
+    validations:
+      required: true

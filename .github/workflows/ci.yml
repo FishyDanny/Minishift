@@ -1,0 +1,167 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint & Format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root deps
+        run: npm ci
+
+      - name: Install client deps
+        run: npm ci --prefix client
+
+      - name: Install server deps
+        run: npm ci --prefix server
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run Prettier check
+        run: npm run check-format
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root deps
+        run: npm ci
+
+      - name: Install client deps
+        run: npm ci --prefix client
+
+      - name: Install server deps
+        run: npm ci --prefix server
+
+      - name: Typecheck server
+        working-directory: server
+        run: npx tsc --noEmit
+
+      - name: Typecheck client
+        working-directory: client
+        run: npx tsc --noEmit
+
+  test:
+    name: Server tests (jest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root deps
+        run: npm ci
+
+      - name: Install server deps
+        run: npm ci --prefix server
+
+      - name: Run server jest
+        working-directory: server
+        run: npm test
+
+  python:
+    name: Python scheduler lint & test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server/microservices/python-autoscheduler
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: server/microservices/python-autoscheduler/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install black isort flake8
+
+      - name: Black check
+        run: black --check --diff *.py
+
+      - name: isort check
+        run: isort --check-only --diff *.py
+
+      - name: Flake8
+        run: flake8 *.py --max-line-length=120 --extend-ignore=E203,W503
+
+      - name: Unittest
+        run: python -m unittest test_scheduler.py -v
+
+  docker-build:
+    name: Docker build (no push)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./server/Dockerfile
+          target: production
+          push: false
+          tags: minishift-backend:ci
+          load: true
+
+      - name: Build client image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./client/Dockerfile
+          target: production
+          push: false
+          tags: minishift-client:ci
+          load: true
+
+      - name: Build scheduler image
+        uses: docker/build-push-action@v6
+        with:
+          context: server/microservices/python-autoscheduler
+          file: server/microservices/python-autoscheduler/Dockerfile
+          target: production
+          push: false
+          tags: minishift-scheduler:ci
+          load: true

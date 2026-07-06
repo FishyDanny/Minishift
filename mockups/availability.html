@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Minishift — Availability</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <script src="icons.js"></script>
+    <div class="app">
+      <!-- ============ SIDEBAR (shared shell) ============ -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-mark"
+            ><svg class="ic"><use href="#i-brand" /></svg
+          ></span>
+          <div>
+            <div class="name">Minishift<span class="reg">®</span></div>
+            <div class="company">Brew &amp; Co Café</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="label">Workforce</div>
+            <a class="nav-item" href="app.html"
+              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
+              <span class="kbd">⌘1</span></a
+            >
+            <a class="nav-item" href="roster.html"
+              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
+              <span class="kbd">⌘2</span></a
+            >
+            <a class="nav-item" href="scheduler.html"
+              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
+            >
+            <a class="nav-item" href="trading.html"
+              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
+              <span class="tag">3</span></a
+            >
+            <a class="nav-item" href="bidding.html"
+              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
+              <span class="tag">5</span></a
+            >
+            <a class="nav-item active" href="availability.html"
+              ><svg class="ic"><use href="#i-calendar-check" /></svg>
+              Availability</a
+            >
+            <a class="nav-item" href="templates.html"
+              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">People</div>
+            <a class="nav-item" href="employees.html"
+              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
+            >
+            <a class="nav-item" href="hr.html"
+              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="onboarding-portal.html"
+              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
+            >
+            <a class="nav-item" href="policies.html"
+              ><svg class="ic"><use href="#i-doc" /></svg> Policies
+              <span class="tag pro">Pro</span></a
+            >
+            <a class="nav-item" href="profile.html"
+              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Monitor</div>
+            <a class="nav-item" href="monitor.html"
+              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
+              <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="blocklist.html"
+              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
+              Consent <span class="tag pro">Premium</span></a
+            >
+            <a class="nav-item" href="monitor-self.html"
+              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
+            >
+          </div>
+          <div class="nav-group">
+            <div class="label">Account</div>
+            <a class="nav-item" href="billing.html"
+              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
+            >
+            <a class="nav-item" href="settings.html"
+              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
+            >
+            <a class="nav-item" href="modals.html"
+              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
+              Elements</a
+            >
+            <a class="nav-item" href="index.html"
+              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
+            >
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="dot"></span> Trial · 11 days left ·
+          <a href="billing.html">Upgrade</a>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN ============ -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-title">Availability</div>
+          <div class="spacer"></div>
+          <div class="search" onclick="openCmd()">
+            <svg class="ic"><use href="#i-search" /></svg>
+            <input placeholder="Search or type a command…" readonly />
+            <span class="kbd">⌘K</span>
+          </div>
+          <button class="icon-btn">
+            <svg class="ic"><use href="#i-bell" /></svg
+            ><span class="dot"></span>
+          </button>
+          <div class="user-chip">
+            <span class="avatar tone-a">DM</span>
+            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="page-head">
+            <div class="titles">
+              <h1>Availability</h1>
+              <p>
+                Set when you can work, manage time-off, and review the team's
+                weekly availability.
+              </p>
+            </div>
+            <div class="actions">
+              <a class="btn" href="roster.html">Open roster</a>
+              <button
+                class="btn primary"
+                onclick="
+                  document.getElementById('timeoffModal').style.display = 'grid'
+                "
+              >
+                <svg class="ic"><use href="#i-plus" /></svg> New time-off
+                request <span class="kbd">⌘N</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <div class="tab active" onclick="switchTab(this, 'tab-mine')">
+              My availability
+            </div>
+            <div class="tab" onclick="switchTab(this, 'tab-team')">
+              Team availability <span class="count">7</span>
+            </div>
+            <div class="tab" onclick="switchTab(this, 'tab-timeoff')">
+              Time-off requests <span class="count">3</span>
+            </div>
+          </div>
+
+          <!-- ============ TAB: My availability ============ -->
+          <section id="tab-mine" class="tab-pane">
+            <div class="card">
+              <div class="card-head">
+                <h3>Weekly recurring availability</h3>
+                <div class="spacer"></div>
+                <span class="badge primary">Danny M.</span>
+              </div>
+              <div class="card-body">
+                <div class="callout info mb-2">
+                  <svg class="ic"><use href="#i-shield" /></svg>
+                  <div>
+                    Mark each day Available or Unavailable. Add one or more time
+                    blocks for available days. The scheduler will only assign
+                    shifts within these windows.
+                  </div>
+                </div>
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th style="width: 120px">Day</th>
+                      <th style="width: 170px">Status</th>
+                      <th>Time blocks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="strong">Monday</td>
+                      <td>
+                        <label class="checkbox"
+                          ><input type="checkbox" checked /> Available</label
+                        >
+                      </td>
+                      <td>
+                        <div class="row wrap gap-sm">
+                          <span class="shift-chip assigned mono"
+                            >06:00 – 16:00</span
+                          >
+                          <button class="btn ghost sm">
+                            <svg class="ic sm"><use href="#i-plus" /></svg> Add
+                            block
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Tuesday</td>
+                      <td>
+                        <label class="checkbox"
+                          ><input type="checkbox" checked /> Available</label
+                        >
+                      </td>
+                      <td>
+                        <div class="row wrap gap-sm">
+                          <span class="shift-chip assigned mono"
+                            >06:00 – 14:00</span
+                          >
+                          <span class="shift-chip assigned mono"
+                            >16:00 – 21:00</span
+                          >
+                          <button class="btn ghost sm">
+                            <svg class="ic sm"><use href="#i-plus" /></svg> Add
+                            block
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Wednesday</td>
+                      <td>
+                        <label class="checkbox"
+                          ><input type="checkbox" /> Available</label
+                        >
+                      </td>
+                      <td><span class="badge">Unavailable</span></td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Thursday</td>
+                      <td>
+                        <label class="checkbox"
+                          ><input type="checkbox" checked /> Available</label
+                        >
+                      </td>
+                      <td>
+                        <div class="row wrap gap-sm">
+                          <span class="shift-chip assigned mono"
+                            >06:00 – 16:00</span
+                          >
+                          <button class="btn ghost sm">
+                            <svg class="ic sm"><use href="#i-plus" /></svg> Add
+                            block
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Friday</td>
+                      <td>
+                        <label class="checkbox"
+                          ><input type="checkbox" checked /> Available</label
+                        >
+                      </td>
+                      <td>
+                        <div class="row wrap gap-sm">
+                          <span class="shift-chip assigned mono"
+                            >06:00 – 16:00</span
+                          >
+                          <button class="btn ghost sm">
+                            <svg class="ic sm"><use href="#i-plus" /></svg> Add
+                            block
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Saturday</td>
+                      <td>
+                        <label class="checkbox"
+                          ><input type="checkbox" checked /> Available</label
+                        >
+                      </td>
+                      <td>
+                        <div class="row wrap gap-sm">
+                          <span class="shift-chip assigned mono"
+                            >07:00 – 15:00</span
+                          >
+                          <button class="btn ghost sm">
+                            <svg class="ic sm"><use href="#i-plus" /></svg> Add
+                            block
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">Sunday</td>
+                      <td>
+                        <label class="checkbox"
+                          ><input type="checkbox" /> Available</label
+                        >
+                      </td>
+                      <td><span class="badge">Unavailable</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-foot row between">
+                <span class="note mono">Last updated 4 Jul 2026</span>
+                <div class="row gap-sm">
+                  <button class="btn">Discard</button>
+                  <button class="btn primary">
+                    Save availability <span class="kbd">⌘S</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mt-3">
+              <div class="card-head"><h3>Legend</h3></div>
+              <div class="card-body row wrap gap-lg">
+                <div class="row gap-sm">
+                  <span class="shift-chip assigned mono">06:00 – 16:00</span
+                  ><span class="small muted">Available block</span>
+                </div>
+                <div class="row gap-sm">
+                  <span class="badge">Unavailable</span
+                  ><span class="small muted">Not available</span>
+                </div>
+                <div class="row gap-sm">
+                  <span class="badge warning"
+                    ><span class="d"></span> Pending</span
+                  ><span class="small muted">Time-off awaiting decision</span>
+                </div>
+                <div class="row gap-sm">
+                  <span class="badge success"
+                    ><span class="d"></span> Approved</span
+                  ><span class="small muted">Time-off granted</span>
+                </div>
+                <div class="row gap-sm">
+                  <span class="badge error"><span class="d"></span> Denied</span
+                  ><span class="small muted">Time-off refused</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ TAB: Team availability ============ -->
+          <section id="tab-team" class="tab-pane" style="display: none">
+            <div class="card mb-3">
+              <div class="card-head">
+                <h3>Team availability — Week of Mon 6 Jul</h3>
+                <div class="spacer"></div>
+                <button class="btn sm">
+                  <svg class="ic sm"><use href="#i-chevron-left" /></svg> Prev
+                </button>
+                <button class="btn sm">
+                  Next <svg class="ic sm"><use href="#i-chevron-right" /></svg>
+                </button>
+              </div>
+              <div class="card-body" style="padding: 0">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Staff</th>
+                      <th>Role</th>
+                      <th>Mon</th>
+                      <th>Tue</th>
+                      <th>Wed</th>
+                      <th>Thu</th>
+                      <th>Fri</th>
+                      <th>Sat</th>
+                      <th>Sun</th>
+                      <th>Pending time-off</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="strong">
+                        <div class="row gap-sm">
+                          <span
+                            class="avatar tone-a"
+                            style="width: 26px; height: 26px; font-size: 10px"
+                            >SK</span
+                          >
+                          Sara K.
+                        </div>
+                      </td>
+                      <td>Barista</td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–16</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–14</span>
+                      </td>
+                      <td><span class="badge">—</span></td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–16</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–16</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">7–15</span>
+                      </td>
+                      <td><span class="badge">—</span></td>
+                      <td><span class="small muted">None</span></td>
+                    </tr>
+                    <tr>
+                      <td class="strong">
+                        <div class="row gap-sm">
+                          <span
+                            class="avatar tone-b"
+                            style="width: 26px; height: 26px; font-size: 10px"
+                            >JT</span
+                          >
+                          Jordan T.
+                        </div>
+                      </td>
+                      <td>Chef</td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–11</span>
+                      </td>
+                      <td><span class="badge">—</span></td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–16</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–16</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–16</span>
+                      </td>
+                      <td><span class="badge warning">Requested</span></td>
+                      <td><span class="badge">—</span></td>
+                      <td>
+                        <span class="badge warning mono">8–10 Jul</span>
+                        <button
+                          class="btn subtle sm"
+                          onclick="
+                            document.getElementById(
+                              'decisionModal',
+                            ).style.display = 'grid'
+                          "
+                        >
+                          Review
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">
+                        <div class="row gap-sm">
+                          <span
+                            class="avatar tone-c"
+                            style="width: 26px; height: 26px; font-size: 10px"
+                            >MR</span
+                          >
+                          Mia R.
+                        </div>
+                      </td>
+                      <td>Barista</td>
+                      <td>
+                        <span class="shift-chip assigned mono">16–21</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">16–21</span>
+                      </td>
+                      <td><span class="badge">—</span></td>
+                      <td>
+                        <span class="shift-chip assigned mono">16–21</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">16–21</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–20</span>
+                      </td>
+                      <td><span class="badge">—</span></td>
+                      <td><span class="small muted">None</span></td>
+                    </tr>
+                    <tr>
+                      <td class="strong">
+                        <div class="row gap-sm">
+                          <span
+                            class="avatar tone-d"
+                            style="width: 26px; height: 26px; font-size: 10px"
+                            >AB</span
+                          >
+                          Alex B.
+                        </div>
+                      </td>
+                      <td>All-rounder</td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–16</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–16</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–16</span>
+                      </td>
+                      <td><span class="badge">—</span></td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–16</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">7–15</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">9–17</span>
+                      </td>
+                      <td><span class="small muted">None</span></td>
+                    </tr>
+                    <tr>
+                      <td class="strong">
+                        <div class="row gap-sm">
+                          <span
+                            class="avatar tone-a"
+                            style="width: 26px; height: 26px; font-size: 10px"
+                            >LP</span
+                          >
+                          Lisa P.
+                        </div>
+                      </td>
+                      <td>Barista</td>
+                      <td><span class="badge">—</span></td>
+                      <td>
+                        <span class="shift-chip assigned mono">16–21</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">16–21</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">16–21</span>
+                      </td>
+                      <td><span class="badge">—</span></td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–20</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–20</span>
+                      </td>
+                      <td>
+                        <span class="badge warning mono">12 Jul</span>
+                        <button
+                          class="btn subtle sm"
+                          onclick="
+                            document.getElementById(
+                              'decisionModal',
+                            ).style.display = 'grid'
+                          "
+                        >
+                          Review
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="strong">
+                        <div class="row gap-sm">
+                          <span
+                            class="avatar tone-b"
+                            style="width: 26px; height: 26px; font-size: 10px"
+                            >SW</span
+                          >
+                          Sam W.
+                        </div>
+                      </td>
+                      <td>All-rounder</td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–16</span>
+                      </td>
+                      <td><span class="badge">—</span></td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–16</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–16</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">11–16</span>
+                      </td>
+                      <td><span class="badge">—</span></td>
+                      <td><span class="badge">—</span></td>
+                      <td><span class="small muted">None</span></td>
+                    </tr>
+                    <tr>
+                      <td class="strong">
+                        <div class="row gap-sm">
+                          <span
+                            class="avatar tone-c"
+                            style="width: 26px; height: 26px; font-size: 10px"
+                            >DC</span
+                          >
+                          Dani C.
+                        </div>
+                      </td>
+                      <td>Team Leader</td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–14</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–14</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–14</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–14</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">6–14</span>
+                      </td>
+                      <td>
+                        <span class="shift-chip assigned mono">7–15</span>
+                      </td>
+                      <td><span class="badge">—</span></td>
+                      <td>
+                        <span class="badge warning mono">5 Jul</span>
+                        <button
+                          class="btn subtle sm"
+                          onclick="
+                            document.getElementById(
+                              'decisionModal',
+                            ).style.display = 'grid'
+                          "
+                        >
+                          Review
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Legend</h3></div>
+              <div class="card-body row wrap gap-lg">
+                <div class="row gap-sm">
+                  <span class="shift-chip assigned mono">6–16</span
+                  ><span class="small muted">Available (hours)</span>
+                </div>
+                <div class="row gap-sm">
+                  <span class="badge">—</span
+                  ><span class="small muted">Unavailable</span>
+                </div>
+                <div class="row gap-sm">
+                  <span class="badge warning"
+                    ><span class="d"></span> Requested</span
+                  ><span class="small muted">Time-off pending</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ TAB: Time-off requests ============ -->
+          <section id="tab-timeoff" class="tab-pane" style="display: none">
+            <div class="grid cols-1-2">
+              <div class="card">
+                <div class="card-head"><h3>Submit a new request</h3></div>
+                <div class="card-body">
+                  <div class="field">
+                    <label>From</label>
+                    <input class="input mono" type="date" value="2026-07-08" />
+                  </div>
+                  <div class="field">
+                    <label>To</label>
+                    <input class="input mono" type="date" value="2026-07-10" />
+                  </div>
+                  <div class="field">
+                    <label>Reason</label>
+                    <select class="select">
+                      <option>Sick</option>
+                      <option selected>Annual</option>
+                      <option>Personal</option>
+                      <option>Unpaid</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Notes</label>
+                    <textarea
+                      rows="3"
+                      placeholder="Optional — add context for the manager"
+                    >
+Family wedding in Melbourne.</textarea
+                    >
+                  </div>
+                  <div class="row gap-sm">
+                    <button
+                      class="btn primary"
+                      onclick="
+                        document.getElementById('timeoffModal').style.display =
+                          'none'
+                      "
+                    >
+                      Submit request <span class="kbd">⌘↵</span>
+                    </button>
+                    <button class="btn">Cancel</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>Past requests</h3>
+                  <div class="spacer"></div>
+                  <span class="badge mono">6</span>
+                </div>
+                <div class="card-body" style="padding: 0">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Dates</th>
+                        <th>Reason</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="strong mono">8–10 Jul 2026</td>
+                        <td>Annual</td>
+                        <td class="small muted mono">2 Jul</td>
+                        <td>
+                          <span class="badge warning"
+                            ><span class="d"></span> Pending</span
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="strong mono">12 Jun 2026</td>
+                        <td>Sick</td>
+                        <td class="small muted mono">11 Jun</td>
+                        <td>
+                          <span class="badge success"
+                            ><span class="d"></span> Approved</span
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="strong mono">3–4 May 2026</td>
+                        <td>Personal</td>
+                        <td class="small muted mono">28 Apr</td>
+                        <td>
+                          <span class="badge success"
+                            ><span class="d"></span> Approved</span
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="strong mono">22 Apr 2026</td>
+                        <td>Unpaid</td>
+                        <td class="small muted mono">15 Apr</td>
+                        <td>
+                          <span class="badge error"
+                            ><span class="d"></span> Denied</span
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="strong mono">14 Mar 2026</td>
+                        <td>Annual</td>
+                        <td class="small muted mono">2 Mar</td>
+                        <td>
+                          <span class="badge success"
+                            ><span class="d"></span> Approved</span
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="strong mono">8 Feb 2026</td>
+                        <td>Sick</td>
+                        <td class="small muted mono">8 Feb</td>
+                        <td>
+                          <span class="badge success"
+                            ><span class="d"></span> Approved</span
+                          >
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ Command palette (⌘K) ============ -->
+    <div class="cmd-overlay" id="cmd" style="display: none">
+      <div class="cmd" onclick="event.stopPropagation()">
+        <div class="cmd-input">
+          <svg class="ic"><use href="#i-search" /></svg
+          ><input
+            id="cmdq"
+            placeholder="Search pages or run a command…"
+            oninput="filterCmd()"
+          /><span class="kbd">Esc</span>
+        </div>
+        <div class="cmd-list" id="cmdlist">
+          <div class="cmd-group">Navigate</div>
+          <a class="cmd-item" href="app.html"
+            ><svg class="ic"><use href="#i-home" /></svg
+            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
+          >
+          <a class="cmd-item" href="roster.html"
+            ><svg class="ic"><use href="#i-calendar" /></svg
+            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
+          >
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Auto-Scheduler</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="trading.html"
+            ><svg class="ic"><use href="#i-repeat" /></svg
+            ><span class="label">Shift Trading</span></a
+          >
+          <a class="cmd-item" href="bidding.html"
+            ><svg class="ic"><use href="#i-target" /></svg
+            ><span class="label">Shift Bidding</span></a
+          >
+          <a class="cmd-item" href="availability.html"
+            ><svg class="ic"><use href="#i-calendar-check" /></svg
+            ><span class="label">Availability</span></a
+          >
+          <a class="cmd-item" href="templates.html"
+            ><svg class="ic"><use href="#i-list" /></svg
+            ><span class="label">Templates</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-users" /></svg
+            ><span class="label">Employees</span></a
+          >
+          <a class="cmd-item" href="settings.html"
+            ><svg class="ic"><use href="#i-gear" /></svg
+            ><span class="label">Settings</span></a
+          >
+          <a class="cmd-item" href="modals.html"
+            ><svg class="ic"><use href="#i-blocks" /></svg
+            ><span class="label">Modals &amp; Elements</span></a
+          >
+          <a class="cmd-item" href="hr.html"
+            ><svg class="ic"><use href="#i-briefcase" /></svg
+            ><span class="label">HR Center</span
+            ><span class="hint">Pro</span></a
+          >
+          <a class="cmd-item" href="monitor.html"
+            ><svg class="ic"><use href="#i-activity" /></svg
+            ><span class="label">Monitor Dashboard</span
+            ><span class="hint">Premium</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Billing</span></a
+          >
+          <div class="cmd-group">Actions</div>
+          <a class="cmd-item" href="scheduler.html"
+            ><svg class="ic"><use href="#i-zap" /></svg
+            ><span class="label">Generate next week's roster</span
+            ><span class="kbd">⌘G</span></a
+          >
+          <a class="cmd-item" href="employees.html"
+            ><svg class="ic"><use href="#i-plus" /></svg
+            ><span class="label">Invite employee</span
+            ><span class="kbd">⌘I</span></a
+          >
+          <a class="cmd-item" href="policies.html"
+            ><svg class="ic"><use href="#i-doc" /></svg
+            ><span class="label">Publish a policy</span></a
+          >
+          <a class="cmd-item" href="billing.html"
+            ><svg class="ic"><use href="#i-card" /></svg
+            ><span class="label">Upgrade to Pro</span></a
+          >
+        </div>
+        <div class="cmd-foot">
+          <span class="row gap-sm"
+            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
+          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
+          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MODAL: Time-off decision (manager) ============ -->
+    <div class="overlay" id="decisionModal" style="display: none">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Time-off request — Jordan T.</h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('decisionModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="row gap-sm mb-2">
+            <span class="badge primary">Annual</span>
+            <span class="badge warning"><span class="d"></span> Pending</span>
+          </div>
+          <div class="field">
+            <label>Dates</label>
+            <div class="strong mono">Wed 8 Jul – Fri 10 Jul 2026 (3 days)</div>
+          </div>
+          <div class="field">
+            <label>Notes from Jordan</label>
+            <div>Family wedding in Melbourne.</div>
+          </div>
+          <div class="callout warn">
+            <svg class="ic"><use href="#i-alert" /></svg>
+            <div>
+              <b>Impact: Jordan T. off 8–10 Jul affects 4 shifts.</b> The
+              scheduler will need to find cover for 2 chef opens and 2 mid
+              shifts. Mia R. and Sam W. are available to backfill.
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('decisionModal').style.display = 'none'
+            "
+          >
+            Close
+          </button>
+          <button
+            class="btn danger"
+            onclick="
+              document.getElementById('decisionModal').style.display = 'none'
+            "
+          >
+            Deny
+          </button>
+          <button
+            class="btn primary"
+            onclick="
+              document.getElementById('decisionModal').style.display = 'none'
+            "
+          >
+            Approve <span class="kbd">⌘↵</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MODAL: New time-off (from header) ============ -->
+    <div class="overlay" id="timeoffModal" style="display: none">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>New time-off request</h3>
+          <div class="spacer"></div>
+          <button
+            class="close-x"
+            onclick="
+              document.getElementById('timeoffModal').style.display = 'none'
+            "
+          >
+            <svg class="ic"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label>From</label
+            ><input class="input mono" type="date" value="2026-07-08" />
+          </div>
+          <div class="field">
+            <label>To</label
+            ><input class="input mono" type="date" value="2026-07-10" />
+          </div>
+          <div class="field">
+            <label>Reason</label>
+            <select class="select">
+              <option>Sick</option>
+              <option selected>Annual</option>
+              <option>Personal</option>
+              <option>Unpaid</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Notes</label
+            ><textarea rows="3" placeholder="Optional"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button
+            class="btn"
+            onclick="
+              document.getElementById('timeoffModal').style.display = 'none'
+            "
+          >
+            Cancel
+          </button>
+          <button
+            class="btn primary"
+            onclick="
+              document.getElementById('timeoffModal').style.display = 'none'
+            "
+          >
+            Submit request <span class="kbd">⌘↵</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function switchTab(el, paneId) {
+        document
+          .querySelectorAll('.tabs .tab')
+          .forEach((t) => t.classList.remove('active'));
+        el.classList.add('active');
+        document
+          .querySelectorAll('.tab-pane')
+          .forEach((p) => (p.style.display = 'none'));
+        document.getElementById(paneId).style.display = '';
+      }
+      function openCmd() {
+        var c = document.getElementById('cmd');
+        c.style.display = 'grid';
+        setTimeout(function () {
+          document.getElementById('cmdq').focus();
+        }, 10);
+      }
+      function closeCmd() {
+        document.getElementById('cmd').style.display = 'none';
+      }
+      function filterCmd() {
+        var q = document.getElementById('cmdq').value.toLowerCase();
+        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
+          it.style.display =
+            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmd();
+        }
+        if (e.key === 'Escape') {
+          closeCmd();
+          document.getElementById('decisionModal').style.display = 'none';
+          document.getElementById('timeoffModal').style.display = 'none';
+        }
+      });
+      document.getElementById('cmd').addEventListener('click', closeCmd);
+    </script>
+  </body>
+</html>
