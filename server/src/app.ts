@@ -10,6 +10,7 @@ import availabilityRoutes from './routes/availability.routes';
 import templatesRoutes from './routes/templates.routes';
 import bidsRoutes from './routes/bids.routes';
 import { loadRequiredEnv } from './utils/env';
+import { pool, redis } from './utils/database';
 
 const app = express();
 const port = process.env.PORT || 3080;
@@ -30,24 +31,24 @@ app.get('/health', (_req, res) => {
 });
 
 app.get('/readyz', async (_req, res) => {
-  // Lightweight reachability check for the configured Supabase project.
-  const supabaseUrl = process.env.SUPABASE_URL;
-  if (!supabaseUrl) {
-    res.status(503).json({ status: 'not ready', reason: 'SUPABASE_URL unset' });
-    return;
-  }
+  // Lightweight reachability check for Postgres + Redis (replaces the
+  // old Supabase GoTrue health ping). Both must be reachable for the
+  // backend to serve authenticated requests.
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
-    await fetch(`${supabaseUrl}/auth/v1/health`, {
-      signal: controller.signal,
+    await Promise.all([
+      pool.query('SELECT 1'),
+      redis.ping(),
+    ]);
+    res.json({
+      status: 'ready',
+      service: 'backend',
+      postgres: 'reachable',
+      redis: 'reachable',
     });
-    clearTimeout(timeout);
-    res.json({ status: 'ready', service: 'backend', supabase: 'reachable' });
   } catch (err) {
     res.status(503).json({
       status: 'not ready',
-      reason: 'supabase unreachable',
+      reason: 'database or redis unreachable',
       detail: err instanceof Error ? err.message : String(err),
     });
   }

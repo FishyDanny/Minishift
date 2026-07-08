@@ -1,5 +1,11 @@
+import { pool } from '../utils/database';
+import {
+  hashPassword,
+  verifyPassword,
+  issueAccessToken,
+  createSession,
+} from '../utils/auth';
 import { getAssignableUsers } from '../data-access/auth.repository';
-import { supabase } from '../utils/database';
 import { randomBytes } from 'crypto';
 
 export class AuthService {
@@ -21,73 +27,95 @@ export class AuthService {
     let companyId: string | null = null;
     let role: string = '';
 
-    if (companyName) {
-      // creating new company
-      const { data: company, error: companyErr } = await supabase
-        .from('companies')
-        .insert({ name: companyName })
-        .select()
-        .single();
-      if (companyErr) throw companyErr;
-      companyId = company.id;
-      role = 'admin';
-    } else if (inviteCode) {
-      const { data: codeRow, error: codeErr } = await supabase
-        .from('codes')
-        .select('company_id, is_valid, expires_at, role')
-        .eq('code', inviteCode)
-        .single();
-      if (codeErr || !codeRow || !codeRow.is_valid) {
-        throw new Error('Invalid or expired code');
+    const client = await pool.connect();
+    try {
+      if (companyName) {
+        // creating new company
+        const company = await client.query(
+          `INSERT INTO companies (name) VALUES ($1) RETURNING *`,
+          [companyName],
+        );
+        companyId = company.rows[0].id;
+        role = 'admin';
+      } else if (inviteCode) {
+        const codeRow = await client.query(
+          `SELECT company_id, is_valid, expires_at, role
+           FROM codes WHERE code = $1`,
+          [inviteCode],
+        );
+        const code = codeRow.rows[0];
+        if (
+          codeRow.rows.length === 0 ||
+          !code ||
+          !code.is_valid ||
+          (code.expires_at && new Date(code.expires_at) < new Date())
+        ) {
+          throw new Error('Invalid or expired code');
+        }
+        if (!code.role) throw new Error('Invite code missing role');
+
+        companyId = code.company_id;
+        role = code.role;
+      } else {
+        throw new Error('Must provide companyName or inviteCode');
       }
-      if (!codeRow.role) throw new Error('Invite code missing role');
 
-      companyId = codeRow.company_id;
-      role = codeRow.role;
-    } else {
-      throw new Error('Must provide companyName or inviteCode');
+      const passwordHash = await hashPassword(password);
+
+      // Create the profile (single identity table — supersedes the old
+      // auth.users + handle_new_user() trigger flow).
+      const profile = await client.query(
+        `INSERT INTO profiles
+           (email, password_hash, first_name, last_name, role, company_id)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id`,
+        [email, passwordHash, firstName, lastName, role, companyId],
+      );
+      const userId = profile.rows[0].id;
+
+      // Invalidate invite code
+      if (inviteCode) {
+        await client.query(
+          `UPDATE codes SET is_valid = false, used_by = $1, used_at = NOW()
+           WHERE code = $2`,
+          [userId, inviteCode],
+        );
+      }
+
+      return { userId, companyId, role };
+    } finally {
+      client.release();
     }
-
-    const { data: signUpData, error: signUpError } =
-      await supabase.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-      });
-    if (signUpError || !signUpData.user) throw signUpError;
-
-    const userId = signUpData.user.id;
-
-    // Update profile info
-    const { error: profileErr } = await supabase
-      .from('profiles')
-      .update({
-        first_name: firstName,
-        last_name: lastName,
-        role,
-        company_id: companyId,
-      })
-      .eq('id', userId);
-    if (profileErr) throw profileErr;
-
-    // Invalidate invite code
-    if (inviteCode) {
-      await supabase
-        .from('codes')
-        .update({ is_valid: false, used_by: userId, used_at: new Date() })
-        .eq('code', inviteCode);
-    }
-
-    return { userId, companyId, role };
   }
 
   static async login(email: string, password: string) {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+    const { rows } = await pool.query(
+      `SELECT id, email, password_hash, role FROM profiles WHERE email = $1`,
+      [email],
+    );
+
+    if (rows.length === 0) {
+      throw new Error('Invalid email or password');
+    }
+
+    const profile = rows[0];
+    const ok = await verifyPassword(password, profile.password_hash);
+    if (!ok) {
+      throw new Error('Invalid email or password');
+    }
+
+    // Issue a JWT and record a Redis session keyed by its jti.
+    const { token, jti } = issueAccessToken({
+      id: profile.id,
+      email: profile.email,
+      role: profile.role,
     });
-    if (error) throw error;
-    return { user: data.user, session: data.session };
+    await createSession(profile.id, jti);
+
+    return {
+      user: { id: profile.id, email: profile.email },
+      session: { access_token: token },
+    };
   }
 
   static async getAssignableUsers(
@@ -105,55 +133,46 @@ export class AuthService {
   }
 
   static async generateInviteCode(userId: string, role: string) {
-    const { data: profile, error: profileErr } = await supabase
-      .from('profiles')
-      .select('id, role, company_id')
-      .eq('id', userId)
-      .single();
+    const profile = await pool.query(
+      `SELECT id, role, company_id FROM profiles WHERE id = $1`,
+      [userId],
+    );
 
-    if (profileErr || !profile) throw new Error('User not found');
-    if (profile.role !== 'admin')
+    if (profile.rows.length === 0) throw new Error('User not found');
+    if (profile.rows[0].role !== 'admin')
       throw new Error('Only admins can generate codes');
 
     const code = randomBytes(4).toString('hex').toUpperCase();
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + 24);
 
-    const { data, error } = await supabase
-      .from('codes')
-      .insert({
-        code,
-        company_id: profile.company_id,
-        expires_at: expiresAt.toISOString(),
-        role,
-      })
-      .select()
-      .single();
+    const inserted = await pool.query(
+      `INSERT INTO codes (code, company_id, expires_at, role)
+       VALUES ($1, $2, $3, $4) RETURNING *`,
+      [code, profile.rows[0].company_id, expiresAt.toISOString(), role],
+    );
 
-    if (error) throw error;
-    return { code: data.code, expiresAt };
+    return { code: inserted.rows[0].code, expiresAt };
   }
 
   static async getProfile(userId: string) {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select(
-        `
-        *,
-        company:companies!profiles_company_id_fkey(name)
-      `,
-      )
-      .eq('id', userId)
-      .single();
+    // Joins companies for the company_name field (replaces the old
+    // PostgREST FK-embedded select 'company:companies!...'). Exclude
+    // password_hash — it lives on profiles now (was in auth.users before)
+    // and must never reach the client.
+    const { rows } = await pool.query(
+      `SELECT p.id, p.email, p.first_name, p.last_name, p.role,
+              p.employment_type, p.company_id, p.created_at,
+              c.name AS company_name
+       FROM profiles p
+       LEFT JOIN companies c ON p.company_id = c.id
+       WHERE p.id = $1`,
+      [userId],
+    );
 
-    if (error || !data) throw error || new Error('Profile not found');
+    if (rows.length === 0) throw new Error('Profile not found');
 
-    const profile = {
-      ...data,
-      company_name: data.company?.name ?? null,
-    };
-    delete profile.company;
-
-    return profile;
+    // Match the old shape: flat profile + company_name, no nested company.
+    return rows[0];
   }
 }

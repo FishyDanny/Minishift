@@ -1,8 +1,53 @@
 # Minishift local dev stack.
-# Usage: cp .env.example .env  (fill Supabase vars)  then  docker compose up
+# Usage: cp .env.example .env  then  docker compose up
 # Or: make dev
+#
+# Hot reloading:
+#   - backend:   ts-node-dev (bind-mounted ./server, ./shared); polls
+#   - frontend:  CRA dev server (bind-mounted ./client, ./shared); polls
+#   - scheduler: uvicorn --reload (bind-mounted ./server/microservices/...)
+# Data lives in named volumes (postgres) so it survives `docker compose down`.
 
 services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: minishift-postgres
+    environment:
+      - POSTGRES_USER=minishift
+      - POSTGRES_PASSWORD=minishift
+      - POSTGRES_DB=minishift
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks:
+      - minishift
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U minishift -d minishift']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: minishift-redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    networks:
+      - minishift
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
   backend:
     build:
       context: .
@@ -12,17 +57,22 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=3080
-      - SUPABASE_URL=${SUPABASE_URL}
-      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - DATABASE_URL=postgresql://minishift:minishift@postgres:5432/minishift
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET:-dev-jwt-secret-change-me}
       - CORS_ORIGIN=http://localhost:3000
       - SCHEDULER_URL=http://scheduler:3081
-      # Polling watchers — macOS/Docker bind mounts don't propagate inotify
-      # events from the host, so ts-node-dev must poll to hot-reload on save.
+      # Polling watchers — bind mounts don't propagate inotify events from
+      # the host on Windows/macOS, so ts-node-dev must poll to hot-reload.
       - CHOKIDAR_USEPOLLING=true
       - WATCHPACK_POLLING=true
     ports:
       - '3080:3080'
     depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
       scheduler:
         condition: service_healthy
     volumes:
@@ -33,7 +83,7 @@ services:
       - minishift
     restart: unless-stopped
     healthcheck:
-      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3080/health']
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3080/health']
       interval: 30s
       timeout: 5s
       retries: 5
@@ -59,7 +109,10 @@ services:
     volumes:
       - ./server/microservices/python-autoscheduler:/app
     healthcheck:
-      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3081/health']
+      # python is guaranteed in the python:3.11-slim dev image (curl is not,
+      # it's only installed in the production stage).
+      test:
+        ['CMD', 'python', '-c', "import urllib.request as u; u.urlopen('http://127.0.0.1:3081/health').read()"]
       interval: 30s
       timeout: 5s
       retries: 5
@@ -98,3 +151,7 @@ services:
 networks:
   minishift:
     driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
