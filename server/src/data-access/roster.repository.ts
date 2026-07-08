@@ -1,4 +1,4 @@
-import { supabase } from '../utils/database';
+import { pool } from '../utils/database';
 
 export const insertRoster = async (
   date: string,
@@ -8,67 +8,54 @@ export const insertRoster = async (
   createdBy: string,
   assigned?: number,
 ) => {
-  const { data, error } = await supabase
-    .from('rosters')
-    .insert([
-      {
-        date: date,
-        roster_name: rosterName,
-        shifts: shifts,
-        assigned: assigned,
-        company_id: companyId,
-        created_by: createdBy,
-      },
-    ])
-    .select();
-  if (error) throw new Error(error.message);
-  return data[0];
+  const { rows } = await pool.query(
+    `INSERT INTO rosters
+       (date, roster_name, shifts, assigned, company_id, created_by)
+     VALUES ($1, $2, $3::jsonb, $4, $5, $6)
+     RETURNING *`,
+    [
+      date,
+      rosterName,
+      JSON.stringify(shifts),
+      assigned ?? 0,
+      companyId,
+      createdBy,
+    ],
+  );
+  return rows[0];
 };
 
 export const getRoster = async (date: string, companyId: string) => {
-  const { data, error } = await supabase
-    .from('rosters')
-    .select('*')
-    .eq('date', date as string)
-    .eq('company_id', companyId)
-    .order('created_at', { ascending: true });
-
-  if (error) throw new Error(error.message);
-  return data;
+  const { rows } = await pool.query(
+    `SELECT * FROM rosters
+     WHERE date = $1 AND company_id = $2
+     ORDER BY created_at ASC`,
+    [date, companyId],
+  );
+  return rows;
 };
 
 export const getRosterFromId = async (id: string) => {
-  const { data, error } = await supabase
-    .from('rosters')
-    .select('*')
-    .eq('id', id)
-    .order('created_at', { ascending: true });
-
-  if (error) throw new Error(error.message);
-  return data;
+  const { rows } = await pool.query(
+    `SELECT * FROM rosters WHERE id = $1 ORDER BY created_at ASC`,
+    [id],
+  );
+  return rows;
 };
 
 export const updateRoster = async (shiftId: number, rosterId: number) => {
-  const { data: roster, error } = await supabase
-    .from('rosters')
-    .select('shifts')
-    .eq('id', rosterId as number)
-    .single();
-
-  if (error) throw new Error(error.message);
-
-  const updatedShifts = [...(roster.shifts || []), shiftId];
-  const { data, error: updateError } = await supabase
-    .from('rosters')
-    .update({ shifts: updatedShifts })
-    .eq('id', rosterId as number)
-    .select();
-
-  if (updateError) throw new Error(updateError.message);
-  return data[0];
+  // Atomic JSONB array append (replaces the non-atomic read-modify-write).
+  // shifts is a JSON array of ids; concatenate the single-element array.
+  const { rows } = await pool.query(
+    `UPDATE rosters
+     SET shifts = shifts || $2::jsonb
+     WHERE id = $1
+     RETURNING *`,
+    [rosterId, JSON.stringify([shiftId])],
+  );
+  return rows[0];
 };
 
 export const deleteRoster = async (id: string) => {
-  const { error } = await supabase.from('rosters').delete().eq('id', id);
-  if (error) throw new Error(error.message);
+  await pool.query(`DELETE FROM rosters WHERE id = $1`, [id]);
 };

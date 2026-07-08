@@ -1,26 +1,20 @@
-import { supabase } from '../utils/database';
+import { pool } from '../utils/database';
 import { Shift } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
 
 export const getShiftById = async (shiftId: number): Promise<Shift> => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .select(
-      `
-      *,
-      employee:profiles!shifts_employee_id_fkey (
-        first_name,
-        last_name
-      )
-    `,
-    )
-    .eq('id', shiftId)
-    .single();
+  // Reproduces the PostgREST embed 'employee:profiles!shifts_employee_id_fkey
+  // (first_name, last_name)' as a LATERAL json subquery (null when unassigned).
+  const { rows } = await pool.query(
+    `SELECT s.*,
+       (SELECT json_build_object('first_name', p.first_name, 'last_name', p.last_name)
+        FROM profiles p WHERE p.id = s.employee_id) AS employee
+     FROM shifts s
+     WHERE s.id = $1::bigint`,
+    [shiftId],
+  );
 
-  if (error) {
-    console.error('Supabase error:', error);
-    throw new Error(error.message);
-  }
+  const data = rows[0];
   if (!data) throw new Error(`Shift with id ${shiftId} not found`);
 
   if (!data.employee) {
@@ -69,20 +63,14 @@ export const createShift = async (
   companyId: string,
   isOvernight: boolean,
 ) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .insert({
-      time_start: shiftStart,
-      time_end: shiftEnd,
-      role_tag: role,
-      roster_id: roster,
-      created_by: userId,
-      company_id: companyId,
-      is_overnight: isOvernight,
-    })
-    .select();
-  if (error) throw new Error(error.message);
-  return data[0];
+  const { rows } = await pool.query(
+    `INSERT INTO shifts
+       (time_start, time_end, role_tag, roster_id, created_by, company_id, is_overnight)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     RETURNING *`,
+    [shiftStart, shiftEnd, role, roster, userId, companyId, isOvernight],
+  );
+  return rows[0];
 };
 
 export const createShiftNoRoster = async (
@@ -93,164 +81,115 @@ export const createShiftNoRoster = async (
   companyId: string,
   isOvernight: boolean,
 ) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .insert({
-      time_start: shiftStart,
-      time_end: shiftEnd,
-      role_tag: role,
-      created_by: userId,
-      company_id: companyId,
-      is_overnight: isOvernight,
-    })
-    .select();
-
-  if (error) throw new Error(error.message);
-  return data[0];
+  const { rows } = await pool.query(
+    `INSERT INTO shifts
+       (time_start, time_end, role_tag, created_by, company_id, is_overnight)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING *`,
+    [shiftStart, shiftEnd, role, userId, companyId, isOvernight],
+  );
+  return rows[0];
 };
 
 export const patchRosterToShifts = async (
   shiftId: string,
   rosterId: string,
 ) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .update({ roster_id: rosterId })
-    .eq('id', shiftId);
-
-  if (error) throw new Error(error.message);
-  return data;
+  const { rows } = await pool.query(
+    `UPDATE shifts SET roster_id = $2::bigint WHERE id = $1::bigint RETURNING *`,
+    [shiftId, rosterId],
+  );
+  return rows[0];
 };
 
 export const assignShift = async (newShift: Shift, employeeId: string) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .update({ employee_id: employeeId })
-    .eq('id', newShift.id)
-    .select();
+  const { rows } = await pool.query(
+    `UPDATE shifts SET employee_id = $2 WHERE id = $1::bigint RETURNING *`,
+    [newShift.id, employeeId],
+  );
 
-  if (error || !data)
+  if (rows.length === 0)
     throw new Error(
-      `Failed to assign shift ${newShift.id} to employee ${employeeId}: ${error?.message}`,
+      `Failed to assign shift ${newShift.id} to employee ${employeeId}`,
     );
 
-  return data[0];
+  return rows[0];
 };
 
 export const getShiftsByEmployee = async (employeeId: string) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .select('*')
-    .eq('employee_id', employeeId)
-    .eq('status', 'scheduled')
-    .order('time_start', { ascending: true });
-
-  if (error) {
-    throw new Error(
-      `Error fetching shifts for employee ${employeeId}: ${error.message}`,
-    );
-  }
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT * FROM shifts
+     WHERE employee_id = $1 AND status = 'scheduled'
+     ORDER BY time_start ASC`,
+    [employeeId],
+  );
+  return rows;
 };
 
 export const getScheduledShiftsByEmployee = async (employeeId: string) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .select(
-      `
-      *,
-      employee:profiles!shifts_employee_id_fkey (
-        first_name,
-        last_name
-      )
-    `,
-    )
-    .eq('employee_id', employeeId)
-    .eq('status', 'scheduled')
-    .order('time_start', { ascending: true });
-
-  if (error) {
-    throw new Error(
-      `Error fetching shifts for employee ${employeeId}: ${error.message}`,
-    );
-  }
-
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT s.*,
+       (SELECT json_build_object('first_name', p.first_name, 'last_name', p.last_name)
+        FROM profiles p WHERE p.id = s.employee_id) AS employee
+     FROM shifts s
+     WHERE s.employee_id = $1 AND s.status = 'scheduled'
+     ORDER BY s.time_start ASC`,
+    [employeeId],
+  );
+  return rows;
 };
 
 export const getUserCompanyId = async (employeeId: string) => {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('company_id')
-    .eq('id', employeeId)
-    .single();
+  const { rows } = await pool.query(
+    `SELECT company_id FROM profiles WHERE id = $1`,
+    [employeeId],
+  );
 
-  if (error || !data) {
+  if (rows.length === 0) {
     throw new Error('Failed to fetch user company information');
   }
 
-  return data.company_id;
+  return rows[0].company_id;
 };
 
 export const getShiftsByCompany = async (companyId: string) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .select(
-      `
-      *,
-      employee:profiles!shifts_employee_id_fkey (
-        first_name,
-        last_name
-      )
-    `,
-    )
-    .eq('company_id', companyId)
-    .order('time_start', { ascending: true });
-
-  if (error) {
-    throw new Error(`Failed to fetch department shifts: ${error.message}`);
-  }
-
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT s.*,
+       (SELECT json_build_object('first_name', p.first_name, 'last_name', p.last_name)
+        FROM profiles p WHERE p.id = s.employee_id) AS employee
+     FROM shifts s
+     WHERE s.company_id = $1
+     ORDER BY s.time_start ASC`,
+    [companyId],
+  );
+  return rows;
 };
 
 export const searchEmployeesByFirstName = async (
   companyId: string,
   searchName: string,
 ) => {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('company_id', companyId)
-    .ilike('first_name', `%${searchName}%`);
-
-  if (error) {
-    throw new Error(`Failed to search employees: ${error.message}`);
-  }
-
-  return data || [];
+  // Parameterised ILIKE — the original interpolated searchName into the
+  // pattern, which let %/_ wildcards through.
+  const { rows } = await pool.query(
+    `SELECT id FROM profiles
+     WHERE company_id = $1 AND first_name ILIKE $2`,
+    [companyId, `%${searchName}%`],
+  );
+  return rows;
 };
 
 export const getShiftsByEmployeeIds = async (employeeIds: string[]) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .select(
-      `
-    *,
-    employee:profiles!shifts_employee_id_fkey (
-      first_name,
-      last_name
-    )
-  `,
-    )
-    .in('employee_id', employeeIds)
-    .order('time_start', { ascending: true });
-
-  if (error) {
-    throw new Error(`Failed to fetch shifts: ${error.message}`);
-  }
-
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT s.*,
+       (SELECT json_build_object('first_name', p.first_name, 'last_name', p.last_name)
+        FROM profiles p WHERE p.id = s.employee_id) AS employee
+     FROM shifts s
+     WHERE s.employee_id = ANY($1::uuid[])
+     ORDER BY s.time_start ASC`,
+    [employeeIds],
+  );
+  return rows;
 };
 
 export async function getUnassignedShiftsByCompanyAndDateRange(
@@ -258,87 +197,77 @@ export async function getUnassignedShiftsByCompanyAndDateRange(
   startISO: string,
   endISO: string,
 ) {
-  const { data, error } = await supabase
-    .from('shifts')
-    .select('id, time_start, time_end, role_tag')
-    .eq('company_id', company_id)
-    .is('employee_id', null)
-    .gte('time_start', startISO)
-    .lte('time_start', endISO)
-    .order('time_start', { ascending: true });
-
-  if (error) {
-    throw new Error(`Failed to fetch unassigned shifts: ${error.message}`);
-  }
-
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT id, time_start, time_end, role_tag
+     FROM shifts
+     WHERE company_id = $1
+       AND employee_id IS NULL
+       AND time_start >= $2::timestamptz
+       AND time_start <= $3::timestamptz
+     ORDER BY time_start ASC`,
+    [company_id, startISO, endISO],
+  );
+  return rows;
 }
 
 export const updateShiftEmployee = async (
   shiftId: number,
   employeeId: string,
 ) => {
-  const { error } = await supabase
-    .from('shifts')
-    .update({ employee_id: employeeId })
-    .eq('id', shiftId);
-
-  if (error) {
-    console.error(`Failed to assign shift ${shiftId}:`, error);
-    throw error;
-  }
+  await pool.query(
+    `UPDATE shifts SET employee_id = $2 WHERE id = $1::bigint`,
+    [shiftId, employeeId],
+  );
 };
 
 export const getAssignedShiftsByCompany = async (companyId: string) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .select('id, employee_id, time_start, time_end')
-    .eq('company_id', companyId)
-    .not('employee_id', 'is', null);
-
-  if (error) {
-    console.error('Supabase error fetching shifts:', error);
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, employee_id, time_start, time_end
+       FROM shifts
+       WHERE company_id = $1 AND employee_id IS NOT NULL`,
+      [companyId],
+    );
+    return rows;
+  } catch (error) {
+    console.error('Error fetching assigned shifts:', error);
     return [];
   }
-
-  return data || [];
 };
 
 export const updateShiftTradingStatus = async (
   shiftId: string,
   isTrading: boolean,
 ) => {
-  const { error } = await supabase
-    .from('shifts')
-    .update({ is_trading: isTrading })
-    .eq('id', shiftId);
-
-  if (error) throw new Error('Failed to update shift trading status');
+  await pool.query(
+    `UPDATE shifts SET is_trading = $2 WHERE id = $1::bigint`,
+    [shiftId, isTrading],
+  );
 };
 
 export const getShiftWithTradingStatus = async (shiftId: string) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .select('id, is_trading, company_id')
-    .eq('id', shiftId)
-    .single();
-
-  if (error) throw new Error('Shift not found');
-  return data;
+  const { rows } = await pool.query(
+    `SELECT id, is_trading, company_id FROM shifts WHERE id = $1::bigint`,
+    [shiftId],
+  );
+  if (rows.length === 0) throw new Error('Shift not found');
+  return rows[0];
 };
 
 export const cancelShiftPost = async (shiftId: string, userId: string) => {
-  const { data: shifts, error: fetchError } = await supabase
-    .from('shifts')
-    .select('is_trading, previous_shift_owner')
-    .eq('id', shiftId)
-    .or(`employee_id.eq.${userId},previous_shift_owner.eq.${userId}`);
+  const { rows } = await pool.query(
+    `SELECT is_trading, previous_shift_owner
+     FROM shifts
+     WHERE id = $1::bigint
+       AND (employee_id = $2::uuid OR previous_shift_owner = $2::uuid)`,
+    [shiftId, userId],
+  );
 
-  if (fetchError || !shifts?.length) {
+  if (rows.length === 0) {
     throw new Error('Shift not found or not yours to cancel');
   }
 
-  const shift = shifts[0];
+  const shift = rows[0];
   const updates: { is_trading?: boolean; previous_shift_owner?: null } = {};
 
   if (shift.is_trading) {
@@ -349,52 +278,42 @@ export const cancelShiftPost = async (shiftId: string, userId: string) => {
 
   if (!Object.keys(updates).length) return shift;
 
-  const { data, error } = await supabase
-    .from('shifts')
-    .update(updates)
-    .eq('id', shiftId)
-    .select()
-    .single();
-
-  if (error) throw new Error('Failed to cancel shift post');
-  return data;
+  const { rows: updated } = await pool.query(
+    `UPDATE shifts
+     SET is_trading = $2, previous_shift_owner = $3
+     WHERE id = $1::bigint
+     RETURNING *`,
+    [shiftId, updates.is_trading ?? null, updates.previous_shift_owner ?? null],
+  );
+  return updated[0];
 };
 
 export const cancelRelatedTrades = async (shiftId: string) => {
-  const { error } = await supabase
-    .from('trades')
-    .update({
-      owner_review_status: 'rejected',
-      manager_review_status: 'cancelled',
-    })
-    .or(`posted_shift_id.eq.${shiftId},offered_shift_id.eq.${shiftId}`)
-    .neq('manager_review_status', 'approved')
-    .neq('manager_review_status', 'rejected');
-
-  if (error) throw new Error('Failed to cancel related trades');
+  await pool.query(
+    `UPDATE trades
+     SET owner_review_status = 'rejected', manager_review_status = 'cancelled'
+     WHERE (posted_shift_id = $1::bigint OR offered_shift_id = $1::bigint)
+       AND manager_review_status NOT IN ('approved', 'rejected')`,
+    [shiftId],
+  );
 };
 
 export const getPostedShiftsByEmployee = async (employeeId: string) => {
-  const { data: currentlyPosted, error: err1 } = await supabase
-    .from('shifts')
-    .select('*')
-    .eq('employee_id', employeeId)
-    .eq('status', 'scheduled')
-    .eq('is_trading', true)
-    .order('time_start', { ascending: true });
+  const { rows: currentlyPosted } = await pool.query(
+    `SELECT * FROM shifts
+     WHERE employee_id = $1 AND status = 'scheduled' AND is_trading = true
+     ORDER BY time_start ASC`,
+    [employeeId],
+  );
 
-  if (err1) throw new Error('Failed to fetch posted shifts');
+  const { rows: previouslyOwned } = await pool.query(
+    `SELECT * FROM shifts
+     WHERE previous_shift_owner = $1 AND status = 'scheduled'
+     ORDER BY time_start ASC`,
+    [employeeId],
+  );
 
-  const { data: previouslyOwned, error: err2 } = await supabase
-    .from('shifts')
-    .select('*')
-    .eq('previous_shift_owner', employeeId)
-    .eq('status', 'scheduled')
-    .order('time_start', { ascending: true });
-
-  if (err2) throw new Error('Failed to fetch traded shifts');
-
-  const combined = [...(currentlyPosted || []), ...(previouslyOwned || [])];
+  const combined = [...currentlyPosted, ...previouslyOwned];
   const unique = new Map(combined.map((s) => [s.id, s]));
 
   return Array.from(unique.values()).sort(
@@ -404,30 +323,29 @@ export const getPostedShiftsByEmployee = async (employeeId: string) => {
 };
 
 export const getAcceptedTradesByShift = async (shiftId: number) => {
-  const { data } = await supabase
-    .from('trades')
-    .select('owner_review_status, manager_review_status')
-    .eq('posted_shift_id', shiftId)
-    .eq('owner_review_status', 'accepted');
-
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT owner_review_status, manager_review_status
+     FROM trades
+     WHERE posted_shift_id = $1::bigint AND owner_review_status = 'accepted'`,
+    [shiftId],
+  );
+  return rows;
 };
 
 export const getAvailableShiftsForEmployee = async (
   employeeId: string,
   companyId: string,
 ) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .select('id')
-    .neq('employee_id', employeeId)
-    .eq('company_id', companyId)
-    .eq('status', 'scheduled')
-    .eq('is_trading', true)
-    .order('time_start', { ascending: true });
-
-  if (error) throw new Error('Failed to fetch available shifts');
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT id FROM shifts
+     WHERE employee_id <> $1::uuid
+       AND company_id = $2
+       AND status = 'scheduled'
+       AND is_trading = true
+     ORDER BY time_start ASC`,
+    [employeeId, companyId],
+  );
+  return rows;
 };
 
 export const checkExistingTradeOffer = async (
@@ -435,17 +353,16 @@ export const checkExistingTradeOffer = async (
   offeredShiftId: number,
   offeringEmployeeId: string,
 ) => {
-  const { data, error } = await supabase
-    .from('trades')
-    .select('id')
-    .eq('posted_shift_id', postedShiftId)
-    .eq('offered_shift_id', offeredShiftId)
-    .eq('offering_employee_id', offeringEmployeeId)
-    .eq('owner_review_status', 'pending')
-    .maybeSingle();
-
-  if (error) throw new Error('Failed to check for existing trade');
-  return data;
+  const { rows } = await pool.query(
+    `SELECT id FROM trades
+     WHERE posted_shift_id = $1::bigint
+       AND offered_shift_id = $2::bigint
+       AND offering_employee_id = $3::uuid
+       AND owner_review_status = 'pending'`,
+    [postedShiftId, offeredShiftId, offeringEmployeeId],
+  );
+  // maybeSingle semantics: null when no row, not an error.
+  return rows[0] ?? null;
 };
 
 export const insertTradeOffer = async (
@@ -457,157 +374,141 @@ export const insertTradeOffer = async (
   notes: string,
   shiftStartDate: Date,
 ) => {
-  const { data, error } = await supabase
-    .from('trades')
-    .insert({
-      posted_shift_id: postedShiftId,
-      offered_shift_id: offeredShiftId,
-      company_id: companyId,
-      shift_owner_id: shiftOwnerId,
-      offering_employee_id: offeringEmployeeId,
+  const { rows } = await pool.query(
+    `INSERT INTO trades
+       (posted_shift_id, offered_shift_id, company_id, shift_owner_id,
+        offering_employee_id, notes, reviewed_by, owner_review_status,
+        shift_start_date)
+     VALUES ($1, $2, $3, $4, $5, $6, NULL, 'pending', $7)
+     RETURNING *`,
+    [
+      postedShiftId,
+      offeredShiftId,
+      companyId,
+      shiftOwnerId,
+      offeringEmployeeId,
       notes,
-      reviewed_by: null,
-      owner_review_status: 'pending',
-      shift_start_date: shiftStartDate,
-    })
-    .select()
-    .single();
-
-  if (error) throw new Error('Failed to create trade offer');
-  return data;
+      shiftStartDate,
+    ],
+  );
+  return rows[0];
 };
 
 export const getTradeRequestsByCompany = async (companyId: string) => {
-  const { data, error } = await supabase
-    .from('trades')
-    .select('*')
-    .eq('company_id', companyId)
-    .eq('owner_review_status', 'accepted')
-    .eq('manager_review_status', 'pending')
-    .order('shift_start_date', { ascending: true });
-
-  if (error) throw new Error('Failed to fetch trade requests');
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT * FROM trades
+     WHERE company_id = $1
+       AND owner_review_status = 'accepted'
+       AND manager_review_status = 'pending'
+     ORDER BY shift_start_date ASC`,
+    [companyId],
+  );
+  return rows;
 };
 
 export const getEmployeeProfile = async (employeeId: string) => {
-  const { data } = await supabase
-    .from('profiles')
-    .select('first_name, last_name')
-    .eq('id', employeeId)
-    .single();
-
-  return data;
+  const { rows } = await pool.query(
+    `SELECT first_name, last_name FROM profiles WHERE id = $1`,
+    [employeeId],
+  );
+  return rows[0];
 };
 
 export const getPendingTradeOffersByShift = async (shiftId: string) => {
-  const { data, error } = await supabase
-    .from('trades')
-    .select('*')
-    .eq('posted_shift_id', shiftId)
-    .or('owner_review_status.eq.pending,owner_review_status.eq.accepted')
-    .order('shift_start_date', { ascending: true });
-
-  if (error) throw new Error('Failed to fetch trade offers');
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT * FROM trades
+     WHERE posted_shift_id = $1::bigint
+       AND owner_review_status IN ('pending', 'accepted')
+     ORDER BY shift_start_date ASC`,
+    [shiftId],
+  );
+  return rows;
 };
 
 export const getTradeOfferWithShiftOwner = async (tradeOfferId: string) => {
-  const { data, error } = await supabase
-    .from('trades')
-    .select('*, posted_shift:shifts!posted_shift_id(employee_id)')
-    .eq('id', tradeOfferId)
-    .single();
-
-  if (error || !data) throw new Error('Trade offer not found');
-  return data;
+  const { rows } = await pool.query(
+    `SELECT t.*,
+       (SELECT json_build_object('employee_id', s.employee_id)
+        FROM shifts s WHERE s.id = t.posted_shift_id) AS posted_shift
+     FROM trades t
+     WHERE t.id = $1::uuid`,
+    [tradeOfferId],
+  );
+  if (rows.length === 0) throw new Error('Trade offer not found');
+  return rows[0];
 };
 
 export const cancelPreviousAcceptedTrades = async (
   postedShiftId: number,
   currentTradeId: string,
 ) => {
-  const { error } = await supabase
-    .from('trades')
-    .update({
-      owner_review_status: 'rejected',
-      manager_review_status: 'cancelled',
-    })
-    .eq('posted_shift_id', postedShiftId)
-    .eq('owner_review_status', 'accepted')
-    .neq('id', currentTradeId);
-
-  if (error) console.error('Failed to cancel previous trades:', error);
+  try {
+    await pool.query(
+      `UPDATE trades
+       SET owner_review_status = 'rejected', manager_review_status = 'cancelled'
+       WHERE posted_shift_id = $1::bigint
+         AND owner_review_status = 'accepted'
+         AND id <> $2::uuid`,
+      [postedShiftId, currentTradeId],
+    );
+  } catch (error) {
+    console.error('Failed to cancel previous trades:', error);
+  }
 };
 
 export const updateTradeOwnerResponse = async (
   tradeOfferId: string,
   action: 'accepted' | 'rejected',
 ) => {
-  const { data, error } = await supabase
-    .from('trades')
-    .update({
-      owner_review_status: action,
-      manager_review_status: 'pending',
-    })
-    .eq('id', tradeOfferId)
-    .select()
-    .single();
-
-  if (error) throw new Error('Failed to respond to offer');
-  return data;
+  const { rows } = await pool.query(
+    `UPDATE trades
+     SET owner_review_status = $2, manager_review_status = 'pending'
+     WHERE id = $1::uuid
+     RETURNING *`,
+    [tradeOfferId, action],
+  );
+  return rows[0];
 };
 
 export const getTradeRequestById = async (requestId: string) => {
-  const { data, error } = await supabase
-    .from('trades')
-    .select('*')
-    .eq('id', requestId)
-    .single();
-
-  if (error || !data) throw new Error('Trade request not found');
-  return data;
+  const { rows } = await pool.query(
+    `SELECT * FROM trades WHERE id = $1::uuid`,
+    [requestId],
+  );
+  if (rows.length === 0) throw new Error('Trade request not found');
+  return rows[0];
 };
 
 export const approveTradeRequest = async (
   requestId: string,
   managerId: string,
 ) => {
-  const { data: trade, error: tradeError } = await supabase
-    .from('trades')
-    .select('*')
-    .eq('id', requestId)
-    .single();
+  const { rows: tradeRows } = await pool.query(
+    `SELECT * FROM trades WHERE id = $1::uuid`,
+    [requestId],
+  );
+  if (tradeRows.length === 0) throw new Error('Failed to fetch trade');
+  const trade = tradeRows[0];
 
-  if (tradeError) throw new Error('Failed to fetch trade');
+  await pool.query(
+    `UPDATE trades
+     SET manager_review_status = 'approved', reviewed_by = $2::uuid
+     WHERE id = $1::uuid`,
+    [requestId, managerId],
+  );
 
-  const { error: approveError } = await supabase
-    .from('trades')
-    .update({
-      manager_review_status: 'approved',
-      reviewed_by: managerId,
-    })
-    .eq('id', requestId);
+  await pool.query(
+    `UPDATE shifts
+     SET is_trading = false, previous_shift_owner = $2::uuid
+     WHERE id = $1::bigint`,
+    [trade.posted_shift_id, trade.shift_owner_id],
+  );
 
-  if (approveError) throw new Error('Failed to approve trade');
-
-  const { error: shiftError } = await supabase
-    .from('shifts')
-    .update({
-      is_trading: false,
-      previous_shift_owner: trade.shift_owner_id,
-    })
-    .eq('id', trade.posted_shift_id);
-
-  if (shiftError) throw new Error('Failed to update shift');
-
-  const { error: rejectError } = await supabase
-    .from('trades')
-    .update({ owner_review_status: 'rejected' })
-    .eq('posted_shift_id', trade.posted_shift_id)
-    .neq('id', requestId);
-
-  if (rejectError) throw new Error('Failed to reject other offers');
+  await pool.query(
+    `UPDATE trades SET owner_review_status = 'rejected'
+     WHERE posted_shift_id = $1::bigint AND id <> $2::uuid`,
+    [trade.posted_shift_id, requestId],
+  );
 };
 
 export const swapShiftEmployees = async (
@@ -616,19 +517,14 @@ export const swapShiftEmployees = async (
   offeringEmployeeId: string,
   shiftOwnerId: string,
 ) => {
-  const { error: err1 } = await supabase
-    .from('shifts')
-    .update({ employee_id: offeringEmployeeId })
-    .eq('id', postedShiftId);
-
-  if (err1) throw new Error('Failed to update posted shift');
-
-  const { error: err2 } = await supabase
-    .from('shifts')
-    .update({ employee_id: shiftOwnerId })
-    .eq('id', offeredShiftId);
-
-  if (err2) throw new Error('Failed to update offered shift');
+  await pool.query(
+    `UPDATE shifts SET employee_id = $2 WHERE id = $1::bigint`,
+    [postedShiftId, offeringEmployeeId],
+  );
+  await pool.query(
+    `UPDATE shifts SET employee_id = $2 WHERE id = $1::bigint`,
+    [offeredShiftId, shiftOwnerId],
+  );
 };
 
 export const rejectTradeRequest = async (
@@ -636,60 +532,49 @@ export const rejectTradeRequest = async (
   managerId: string,
   reason?: string,
 ) => {
-  const { data, error } = await supabase
-    .from('trades')
-    .update({
-      manager_review_status: 'rejected',
-      reviewed_by: managerId,
-      rejection_reason: reason,
-    })
-    .eq('id', requestId)
-    .select()
-    .single();
-
-  if (error) throw new Error('Failed to reject trade');
-  return data;
+  const { rows } = await pool.query(
+    `UPDATE trades
+     SET manager_review_status = 'rejected', reviewed_by = $2::uuid,
+         rejection_reason = $3
+     WHERE id = $1::uuid
+     RETURNING *`,
+    [requestId, managerId, reason ?? null],
+  );
+  return rows[0];
 };
 
 export const getOutgoingTradesByEmployee = async (employeeId: string) => {
-  const { data, error } = await supabase
-    .from('trades')
-    .select(
-      `
-    *,
-    posted_shift:shifts!trades_posted_shift_id_fkey(*),
-    offered_shift:shifts!trades_offered_shift_id_fkey(*),
-    shift_owner:profiles!trades_shift_owner_id_fkey(first_name, last_name)
-  `,
-    )
-    .eq('offering_employee_id', employeeId)
-    .order('shift_start_date', { ascending: true });
-
-  if (error) throw new Error('Failed to fetch outgoing trades');
-  return data || [];
+  // Reproduces the triple PostgREST embed (posted_shift, offered_shift,
+  // shift_owner) via row_to_json / json_build_object subqueries.
+  const { rows } = await pool.query(
+    `SELECT t.*,
+       (SELECT row_to_json(ps) FROM shifts ps WHERE ps.id = t.posted_shift_id) AS posted_shift,
+       (SELECT row_to_json(os) FROM shifts os WHERE os.id = t.offered_shift_id) AS offered_shift,
+       (SELECT json_build_object('first_name', p.first_name, 'last_name', p.last_name)
+        FROM profiles p WHERE p.id = t.shift_owner_id) AS shift_owner
+     FROM trades t
+     WHERE t.offering_employee_id = $1::uuid
+     ORDER BY t.shift_start_date ASC`,
+    [employeeId],
+  );
+  return rows;
 };
 
 export const cancelTradeOffer = async (
   tradeRequestId: string,
   userId: string,
 ) => {
-  const { data, error } = await supabase
-    .from('trades')
-    .delete()
-    .eq('id', tradeRequestId)
-    .eq('offering_employee_id', userId)
-    .select()
-    .single();
+  const { rows } = await pool.query(
+    `DELETE FROM trades
+     WHERE id = $1::uuid AND offering_employee_id = $2::uuid
+     RETURNING *`,
+    [tradeRequestId, userId],
+  );
 
-  if (error) {
-    if (error.code === 'PGRST116') {
-      throw new Error('Trade not found or not yours to cancel');
-    }
-    throw new Error('Failed to cancel trade offer');
+  if (rows.length === 0) {
+    throw new Error('Trade not found or not yours to cancel');
   }
-
-  if (!data) throw new Error('Trade not found');
-  return data;
+  return rows[0];
 };
 
 export const updateShift = async (
@@ -703,18 +588,56 @@ export const updateShift = async (
     employee_id?: string | null;
   },
 ) => {
-  const { data, error } = await supabase
-    .from('shifts')
-    .update(updates)
-    .eq('id', shiftId)
-    .select()
-    .single();
+  const sets: string[] = [];
+  const params: Array<string | number | Date | null> = [];
+  let i = 1;
 
-  if (error) {
-    throw new Error(`Failed to update shift: ${error.message}`);
+  if (updates.time_start !== undefined) {
+    sets.push(`time_start = $${i}::timestamptz`);
+    params.push(updates.time_start);
+    i++;
+  }
+  if (updates.time_end !== undefined) {
+    sets.push(`time_end = $${i}::timestamptz`);
+    params.push(updates.time_end);
+    i++;
+  }
+  if (updates.location !== undefined) {
+    sets.push(`location = $${i}`);
+    params.push(updates.location);
+    i++;
+  }
+  if (updates.role_tag !== undefined) {
+    sets.push(`role_tag = $${i}`);
+    params.push(updates.role_tag);
+    i++;
+  }
+  if (updates.status !== undefined) {
+    sets.push(`status = $${i}`);
+    params.push(updates.status);
+    i++;
+  }
+  if (updates.employee_id !== undefined) {
+    sets.push(`employee_id = $${i}::uuid`);
+    params.push(updates.employee_id);
+    i++;
   }
 
-  return data;
+  params.push(shiftId);
+
+  if (sets.length === 0) {
+    const { rows } = await pool.query(
+      `SELECT * FROM shifts WHERE id = $1::bigint`,
+      params,
+    );
+    return rows[0];
+  }
+
+  const { rows } = await pool.query(
+    `UPDATE shifts SET ${sets.join(', ')} WHERE id = $${i}::bigint RETURNING *`,
+    params,
+  );
+  return rows[0];
 };
 
 // Deletes a shift with automatic cleanup of roster references and trades
@@ -725,76 +648,47 @@ export const deleteShift = async (
 ) => {
   const shiftIdNum = Number(shiftId);
 
-  // Determine the roster ID - either provided explicitly or fetch it
   let rosterId = options?.rosterId;
 
   if (!rosterId) {
-    const { data: shiftData, error: shiftError } = await supabase
-      .from('shifts')
-      .select('roster_id')
-      .eq('id', shiftIdNum)
-      .single();
-
-    if (shiftError) {
-      throw new Error(`Failed to fetch shift: ${shiftError.message}`);
-    }
-
-    rosterId = shiftData?.roster_id;
-  }
-
-  // If the shift belongs to a roster, remove it from the roster's shifts array
-  if (rosterId) {
-    const { data: rosterData, error: rosterError } = await supabase
-      .from('rosters')
-      .select('shifts')
-      .eq('id', rosterId)
-      .single();
-
-    if (rosterError) {
-      throw new Error(`Failed to fetch roster: ${rosterError.message}`);
-    }
-
-    // Remove this shift ID from the roster's shifts array
-    const updatedShifts = rosterData.shifts.filter(
-      (id: number) => id !== shiftIdNum,
+    const { rows: shiftRows } = await pool.query(
+      `SELECT roster_id FROM shifts WHERE id = $1::bigint`,
+      [shiftIdNum],
     );
-
-    const { error: updateError } = await supabase
-      .from('rosters')
-      .update({ shifts: updatedShifts })
-      .eq('id', rosterId);
-
-    if (updateError) {
-      throw new Error(`Failed to update roster: ${updateError.message}`);
+    if (shiftRows.length === 0) {
+      throw new Error(`Failed to fetch shift: shift not found`);
     }
+    rosterId = shiftRows[0].roster_id;
   }
 
-  // Cancel any related trades if requested
+  if (rosterId) {
+    const { rows: rosterRows } = await pool.query(
+      `SELECT shifts FROM rosters WHERE id = $1::bigint`,
+      [rosterId],
+    );
+    if (rosterRows.length === 0) {
+      throw new Error(`Failed to fetch roster: roster not found`);
+    }
+
+    const currentShifts: number[] = rosterRows[0].shifts || [];
+    const updatedShifts = currentShifts.filter((id) => id !== shiftIdNum);
+
+    await pool.query(
+      `UPDATE rosters SET shifts = $2::jsonb WHERE id = $1::bigint`,
+      [rosterId, JSON.stringify(updatedShifts)],
+    );
+  }
+
   if (options?.cancelTrades) {
-    const { data: tradeData, error: tradeError } = await supabase
-      .from('trades')
-      .select('id')
-      .eq('posted_shift_id', shiftIdNum);
-
-    if (!tradeError && tradeData) {
-      await Promise.all(
-        tradeData.map(async (trade) => {
-          await supabase
-            .from('trades')
-            .update({
-              manager_review_status: 'rejected',
-              owner_review_status: 'rejected',
-            })
-            .eq('id', trade.id);
-        }),
-      );
-    }
+    // Bulk-cancel all trades for this posted shift (replaces the N+1
+    // per-trade update loop).
+    await pool.query(
+      `UPDATE trades
+       SET manager_review_status = 'rejected', owner_review_status = 'rejected'
+       WHERE posted_shift_id = $1::bigint`,
+      [shiftIdNum],
+    );
   }
 
-  // Now delete the shift
-  const { error } = await supabase.from('shifts').delete().eq('id', shiftIdNum);
-
-  if (error) {
-    throw new Error(`Failed to delete shift: ${error.message}`);
-  }
+  await pool.query(`DELETE FROM shifts WHERE id = $1::bigint`, [shiftIdNum]);
 };

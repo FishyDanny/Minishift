@@ -1,4 +1,4 @@
-import { supabase } from '../utils/database';
+import { pool } from '../utils/database';
 import { EmployeeSubset } from '../../../shared/types';
 import { AvailabilitySubset } from '../../../shared/types/availability.types';
 import {
@@ -12,76 +12,57 @@ import {
 export async function getEmployeesByCompany(
   company_id: string,
 ): Promise<EmployeeSubset[]> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('id, role, first_name, last_name')
-    .eq('company_id', company_id);
-
-  if (error) {
-    throw new Error(`Failed to fetch employees: ${error.message}`);
-  }
-
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT id, role, first_name, last_name
+     FROM profiles WHERE company_id = $1`,
+    [company_id],
+  );
+  return rows;
 }
 
 /**
- * Get availabilities for specific employees within a date range
- * This function assumes your database already stores expanded availabilities
- * (i.e., repeating availabilities are pre-generated as individual records)
+ * Get availabilities for specific employees within a date range.
+ * Filter is on the start column only (start in [startISO, endISO]),
+ * matching the original Supabase query.
  */
 export async function getAvailabilitiesByEmployeesAndDateRange(
   employee_ids: string[],
   startISO: string,
   endISO: string,
 ): Promise<AvailabilitySubset[]> {
-  const { data, error } = await supabase
-    .from('availabilities')
-    .select('id, employee_id, start, end')
-    .in('employee_id', employee_ids)
-    .gte('start', startISO)
-    .lte('start', endISO)
-    .order('start', { ascending: true });
-
-  if (error) {
-    throw new Error(`Failed to fetch availabilities: ${error.message}`);
-  }
-
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT id, employee_id, start, "end"
+     FROM availabilities
+     WHERE employee_id = ANY($1::uuid[])
+       AND start >= $2::timestamptz
+       AND start <= $3::timestamptz
+     ORDER BY start ASC`,
+    [employee_ids, startISO, endISO],
+  );
+  return rows;
 }
 
-/**
- * Choles func
- */
 export const getAvailabilities = async (
   employeeIds: string[],
   startDate: string,
   endDate: string,
 ) => {
-  const { data, error } = await supabase
-    .from('availabilities')
-    .select('*')
-    .in('employee_id', employeeIds)
-    .gte('start', startDate)
-    .lte('start', endDate);
-
-  if (error) {
-    throw new Error(`Failed to fetch availabilities: ${error.message}`);
-  }
-
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT * FROM availabilities
+     WHERE employee_id = ANY($1::uuid[])
+       AND start >= $2::timestamptz
+       AND start <= $3::timestamptz`,
+    [employeeIds, startDate, endDate],
+  );
+  return rows;
 };
 
 export const getAvailabilitiesByEmployee = async (employeeId: string) => {
-  const { data, error } = await supabase
-    .from('availabilities')
-    .select('*')
-    .eq('employee_id', employeeId);
-
-  if (error) {
-    throw new Error(`Failed to fetch availabilities: ${error.message}`);
-  }
-
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT * FROM availabilities WHERE employee_id = $1`,
+    [employeeId],
+  );
+  return rows;
 };
 
 type CreateAvailabilityPayload = Partial<AvailabilityEntry> & {
@@ -94,40 +75,30 @@ type CreateAvailabilityPayload = Partial<AvailabilityEntry> & {
 export const createAvailability = async (
   availability: CreateAvailabilityPayload,
 ) => {
-  const { data, error } = await supabase
-    .from('availabilities')
-    .insert([
-      {
-        employee_id: availability.employee_id,
-        start: availability.start,
-        end: availability.end,
-        repeat: availability.repeat,
-        repeat_end: availability.repeat_end || undefined,
-        parent_id: availability.parent_id || undefined,
-        company_id: availability.company_id,
-      },
-    ])
-    .select();
-
-  if (error) {
-    throw new Error(`Failed to create avail: ${error.message}`);
-  }
-
-  return data[0];
+  const { rows } = await pool.query(
+    `INSERT INTO availabilities
+       (employee_id, start, "end", repeat, repeat_end, parent_id, company_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     RETURNING *`,
+    [
+      availability.employee_id,
+      availability.start,
+      availability.end,
+      availability.repeat,
+      availability.repeat_end || null,
+      availability.parent_id || null,
+      availability.company_id,
+    ],
+  );
+  return rows[0];
 };
 
 export const deleteAvailabilities = async (ids: string[]) => {
-  const { data, error } = await supabase
-    .from('availabilities')
-    .delete()
-    .in('id', ids)
-    .select();
-
-  if (error) {
-    throw new Error(`Failed to delete availabilities: ${error.message}`);
-  }
-
-  return data;
+  const { rows } = await pool.query(
+    `DELETE FROM availabilities WHERE id = ANY($1::uuid[]) RETURNING *`,
+    [ids],
+  );
+  return rows;
 };
 
 export const updateAvailability = async (
@@ -143,26 +114,24 @@ export const updateAvailability = async (
     full_day,
     company_id,
   } = availability;
-  const { data, error } = await supabase
-    .from('availabilities')
-    .update({
+  const { rows } = await pool.query(
+    `UPDATE availabilities
+     SET start = $1, "end" = $2, repeat = $3, repeat_end = $4,
+         parent_id = $5, full_day = $6, company_id = $7
+     WHERE id = $8 AND company_id = $7
+     RETURNING *`,
+    [
       start,
       end,
       repeat,
-      repeat_end: repeat_end || undefined,
-      parent_id: parent_id,
-      full_day,
+      repeat_end || null,
+      parent_id ?? null,
+      full_day ?? false,
       company_id,
-    })
-    .eq('id', id)
-    .eq('company_id', company_id)
-    .select();
-
-  if (error) {
-    throw new Error(`Failed to update availability: ${error.message}`);
-  }
-
-  return data[0];
+      id,
+    ],
+  );
+  return rows[0];
 };
 
 export async function getAvailabilitySeries(
@@ -170,14 +139,11 @@ export async function getAvailabilitySeries(
 ): Promise<AvailabilityEntry[]> {
   if (!id) return [];
 
-  const { data, error } = await supabase
-    .from('availabilities')
-    .select('*')
-    .or(`id.eq.${id},parent_id.eq.${id}`)
-    .order('created_at', { ascending: true });
-
-  if (error) {
-    throw new Error(error.message);
-  }
-  return data || [];
+  const { rows } = await pool.query(
+    `SELECT * FROM availabilities
+     WHERE id = $1::uuid OR parent_id = $1::uuid
+     ORDER BY created_at ASC`,
+    [id],
+  );
+  return rows;
 }

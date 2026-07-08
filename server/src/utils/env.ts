@@ -6,22 +6,23 @@
  */
 
 export interface RequiredEnv {
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  DATABASE_URL: string;
+  REDIS_URL: string;
+  JWT_SECRET: string;
   PORT: string;
   CORS_ORIGIN: string;
 }
 
 const REQUIRED_VARS: ReadonlyArray<keyof RequiredEnv> = [
-  'SUPABASE_URL',
-  'SUPABASE_SERVICE_ROLE_KEY',
+  'DATABASE_URL',
+  'REDIS_URL',
+  'JWT_SECRET',
   'PORT',
   'CORS_ORIGIN',
 ];
 
 /**
- * Returns the validated environment, or throws if any required var is missing
- * or (for URL fields) obviously malformed.
+ * Returns the validated environment, or throws if any required var is missing.
  */
 export function loadRequiredEnv(
   env: NodeJS.ProcessEnv = process.env,
@@ -39,17 +40,10 @@ export function loadRequiredEnv(
     );
   }
 
-  const url = env.SUPABASE_URL as string;
-  try {
-    // eslint-disable-next-line no-new
-    new URL(url);
-  } catch {
-    throw new Error(`SUPABASE_URL is not a valid URL: "${url}"`);
-  }
-
   return {
-    SUPABASE_URL: url,
-    SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY as string,
+    DATABASE_URL: env.DATABASE_URL as string,
+    REDIS_URL: env.REDIS_URL as string,
+    JWT_SECRET: env.JWT_SECRET as string,
     PORT: env.PORT as string,
     CORS_ORIGIN: env.CORS_ORIGIN as string,
   };

@@ -1,4 +1,4 @@
-import { supabase } from '../utils/database';
+import { pool } from '../utils/database';
 import { findUser } from '../utils/find';
 
 export class UserService {
@@ -9,27 +9,26 @@ export class UserService {
     } else if (user.role === 'admin') {
       throw new Error(`Error: Admins can not be demoted`);
     }
-    const { error } = await supabase
-      .from('profiles')
-      .update({ role: newRole })
-      .eq('id', userId);
+    const result = await pool.query(
+      `UPDATE profiles SET role = $1 WHERE id = $2`,
+      [newRole, userId],
+    );
 
-    if (error) {
+    if (result.rowCount === 0) {
       throw new Error(`Error: User could not be updated`);
     }
   }
 
   static async getEmployees(companyId: string, userId: string) {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('company_id', companyId)
-      .neq('id', userId);
+    // Exclude password_hash — it lives on profiles now and must not be
+    // returned to the client (this endpoint returns a raw array).
+    const { rows } = await pool.query(
+      `SELECT id, email, first_name, last_name, role, employment_type,
+              company_id, created_at
+       FROM profiles WHERE company_id = $1 AND id <> $2`,
+      [companyId, userId],
+    );
 
-    if (error) {
-      throw new Error(`Error: Employees can not be found`);
-    }
-
-    return data;
+    return rows;
   }
 }

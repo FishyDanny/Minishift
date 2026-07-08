@@ -1,7 +1,11 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../types/auth-request';
-import { supabase } from '../utils/database';
 import { Employee } from '../../../shared/types/user.types';
+import { pool } from '../utils/database';
+import {
+  verifyAccessToken,
+  sessionExists,
+} from '../utils/auth';
 
 export async function requireAuth(
   req: AuthRequest,
@@ -20,29 +24,41 @@ export async function requireAuth(
   }
 
   try {
-    // validate access token and get auth user
-    const { data: authData, error: authErr } =
-      await supabase.auth.getUser(token);
-    if (authErr || !authData?.user) {
+    // Verify the access token locally (no GoTrue round-trip).
+    const payload = verifyAccessToken(token);
+    if (!payload?.sub) {
       return res.status(401).json({ error: 'Unauthorized: Invalid token' });
     }
 
-    // fetch full profile
-    const { data: profile, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', authData.user.id)
-      .single();
-
-    if (error || !profile) {
-      return res.status(401).json({ error: 'Unauthorized: Profile not found' });
+    // Confirm the session is still alive in Redis (not revoked).
+    const valid = await sessionExists(payload.jti);
+    if (!valid) {
+      return res
+        .status(401)
+        .json({ error: 'Unauthorized: Session expired or revoked' });
     }
 
-    req.user = profile as Employee;
+    // Fetch full profile row (password_hash excluded).
+    const { rows } = await pool.query(
+      `SELECT id, email, first_name, last_name, role, employment_type,
+              company_id, created_at
+       FROM profiles WHERE id = $1`,
+      [payload.sub],
+    );
+
+    if (rows.length === 0) {
+      return res
+        .status(401)
+        .json({ error: 'Unauthorized: Profile not found' });
+    }
+
+    req.user = rows[0] as Employee;
     next();
   } catch (error) {
-    return res
-      .status(500)
-      .json({ success: false, error: (error as Error).message });
+    // jwt.verify throws on malformed/expired tokens — treat as 401.
+    return res.status(401).json({
+      success: false,
+      error: 'Unauthorized: Invalid token',
+    });
   }
 }
