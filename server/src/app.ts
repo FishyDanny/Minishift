@@ -9,8 +9,12 @@ import schedulerRoutes from './routes/scheduler.routes';
 import availabilityRoutes from './routes/availability.routes';
 import templatesRoutes from './routes/templates.routes';
 import bidsRoutes from './routes/bids.routes';
+import billingRoutes from './routes/billing.routes';
+import hrRoutes from './routes/hr.routes';
+import monitorRoutes from './routes/monitor.routes';
 import { loadRequiredEnv } from './utils/env';
 import { pool, redis } from './utils/database';
+import { WebhookRequest } from './types/webhook-request';
 
 const app = express();
 const port = process.env.PORT || 3080;
@@ -21,7 +25,18 @@ app.use(
     credentials: true,
   }),
 );
-app.use(express.json());
+// Capture the raw body for Stripe webhook signature verification. Only the
+// webhook path needs it, so we stash the buffer there and let everything
+// else parse normally. See docs/ARCHITECTURE.md §6 (billing wiring).
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      if (typeof req.url === 'string' && req.url.includes('/billing/webhook')) {
+        (req as WebhookRequest).rawBody = buf;
+      }
+    },
+  }),
+);
 // eslint-disable-next-line
 app.use(cookieParser() as any);
 
@@ -35,10 +50,7 @@ app.get('/readyz', async (_req, res) => {
   // old Supabase GoTrue health ping). Both must be reachable for the
   // backend to serve authenticated requests.
   try {
-    await Promise.all([
-      pool.query('SELECT 1'),
-      redis.ping(),
-    ]);
+    await Promise.all([pool.query('SELECT 1'), redis.ping()]);
     res.json({
       status: 'ready',
       service: 'backend',
@@ -63,6 +75,9 @@ app.use('/scheduler', schedulerRoutes);
 app.use('/availabilities', availabilityRoutes);
 app.use('/templates', templatesRoutes);
 app.use('/bids', bidsRoutes);
+app.use('/billing', billingRoutes);
+app.use('/hr', hrRoutes);
+app.use('/monitor', monitorRoutes);
 
 // Also mount under /api prefix for Vercel serverless deployment
 app.use('/api/auth', authRoutes);
@@ -73,6 +88,9 @@ app.use('/api/scheduler', schedulerRoutes);
 app.use('/api/availabilities', availabilityRoutes);
 app.use('/api/templates', templatesRoutes);
 app.use('/api/bids', bidsRoutes);
+app.use('/api/billing', billingRoutes);
+app.use('/api/hr', hrRoutes);
+app.use('/api/monitor', monitorRoutes);
 
 // Only listen when running locally (not on Vercel)
 if (!process.env.VERCEL) {

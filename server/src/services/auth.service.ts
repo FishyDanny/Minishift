@@ -6,6 +6,7 @@ import {
   createSession,
 } from '../utils/auth';
 import { getAssignableUsers } from '../data-access/auth.repository';
+import { OnboardingService } from './hr.service';
 import { randomBytes } from 'crypto';
 
 export class AuthService {
@@ -30,9 +31,13 @@ export class AuthService {
     const client = await pool.connect();
     try {
       if (companyName) {
-        // creating new company
+        // creating new company — start a 14-day no-card trial (M1 billing).
+        // plan/trial_ends_at are set inline so the trial is committed with the
+        // company in the same transaction. See docs/PRICING.md §3.
         const company = await client.query(
-          `INSERT INTO companies (name) VALUES ($1) RETURNING *`,
+          `INSERT INTO companies (name, plan, trial_ends_at, subscription_status)
+           VALUES ($1, 'trial', NOW() + INTERVAL '14 days', 'trialing')
+           RETURNING *`,
           [companyName],
         );
         companyId = company.rows[0].id;
@@ -80,6 +85,16 @@ export class AuthService {
            WHERE code = $2`,
           [userId, inviteCode],
         );
+        // M3: seed the onboarding checklist for a new join. Idempotent —
+        // re-running for an existing profile returns the same tasks. See
+        // docs/HR_MODULE.md (integration points). Fire-and-forget: a failure
+        // here must not block signup; the checklist is regenerated on first
+        // GET /hr/onboarding/:profileId anyway.
+        try {
+          await OnboardingService.generate(userId, companyId as string);
+        } catch (err) {
+          console.error('Onboarding seed failed (non-blocking):', err);
+        }
       }
 
       return { userId, companyId, role };

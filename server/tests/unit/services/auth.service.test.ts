@@ -14,6 +14,13 @@ jest.mock('../../../src/utils/database', () => ({
       update: jest.fn().mockReturnThis(),
     })),
   },
+  pool: {
+    connect: jest.fn().mockResolvedValue({
+      query: jest.fn(),
+      release: jest.fn(),
+    }),
+    query: jest.fn(),
+  },
 }));
 
 describe('AuthService', () => {

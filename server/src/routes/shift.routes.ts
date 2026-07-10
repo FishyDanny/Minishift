@@ -26,60 +26,113 @@ import {
 } from '../controllers/shift.controller';
 import { requireAuth } from '../middleware/auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
+import { requireActiveSubscription } from '../middleware/subscription.middleware';
 import { Role } from '../../../shared/types/user.types';
 
 const router = Router();
 
-router.get('/my-shifts', requireAuth, getMyShifts);
+router.get('/my-shifts', requireAuth, requireActiveSubscription, getMyShifts);
 router.get(
   '/department',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   getDepartmentShifts,
 );
 router.get(
   '/search',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   getShiftsByEmployeeName,
 );
 router.get(
   '/employee/:employee_id',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   getShiftsByEmployee,
 );
-router.get('/shift-id/:shift_id', requireAuth, getShiftById);
-router.post('/post-shift', requireAuth, postShift);
-router.get('/my-posted-shifts', requireAuth, getPostedShifts);
-router.get('/available-shifts', requireAuth, getAvailableShifts);
-router.post('/offer-trade', requireAuth, createTradeOffer);
+router.get(
+  '/shift-id/:shift_id',
+  requireAuth,
+  requireActiveSubscription,
+  getShiftById,
+);
+router.post('/post-shift', requireAuth, requireActiveSubscription, postShift);
+router.get(
+  '/my-posted-shifts',
+  requireAuth,
+  requireActiveSubscription,
+  getPostedShifts,
+);
+router.get(
+  '/available-shifts',
+  requireAuth,
+  requireActiveSubscription,
+  getAvailableShifts,
+);
+router.post(
+  '/offer-trade',
+  requireAuth,
+  requireActiveSubscription,
+  createTradeOffer,
+);
 router.get(
   '/trade-requests',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   getTradeRequestsByCompany,
 );
-router.delete('/cancel-post', requireAuth, cancelPostShift);
-router.post('/owner-respond-offer', requireAuth, ownerRespondToOffer);
+router.delete(
+  '/cancel-post',
+  requireAuth,
+  requireActiveSubscription,
+  cancelPostShift,
+);
+router.post(
+  '/owner-respond-offer',
+  requireAuth,
+  requireActiveSubscription,
+  ownerRespondToOffer,
+);
 router.post(
   '/manager-action',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   managerRespondToTrade,
 );
-router.get('/my-outgoing-trades', requireAuth, getMyOutgoingTrades);
-router.delete('/cancel-trade-offer', requireAuth, cancelTradeOffer);
-router.get('/unassigned', requireAuth, getUnassignedShiftsForMonth);
+router.get(
+  '/my-outgoing-trades',
+  requireAuth,
+  requireActiveSubscription,
+  getMyOutgoingTrades,
+);
+router.delete(
+  '/cancel-trade-offer',
+  requireAuth,
+  requireActiveSubscription,
+  cancelTradeOffer,
+);
+router.get(
+  '/unassigned',
+  requireAuth,
+  requireActiveSubscription,
+  getUnassignedShiftsForMonth,
+);
 router.patch(
   '/bulk-assign',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   bulkAssignShifts,
 );
 router.post(
   '/create',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   createShift,
 );
@@ -87,6 +140,7 @@ router.post(
 router.post(
   '/createShiftNoRoster',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   createShiftNoRoster,
 );
@@ -94,6 +148,7 @@ router.post(
 router.patch(
   '/patchRosterToShifts',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   patchRosterToShifts,
 );
@@ -101,6 +156,7 @@ router.patch(
 router.patch(
   '/assignShift',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   assignShift,
 );
@@ -108,6 +164,7 @@ router.patch(
 router.patch(
   '/update',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   updateShift,
 );
@@ -116,6 +173,7 @@ router.patch(
 router.delete(
   '/delete',
   requireAuth,
+  requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   deleteShift,
 );

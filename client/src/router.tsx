@@ -13,6 +13,11 @@ import ShiftTemplate from './pages/ShiftTemplate';
 import Availability from './pages/Sidebar/Availability';
 import { getUser } from './utils/sessionUtils';
 import Bids from './pages/Bids';
+import Billing from './pages/Billing';
+import HRDashboard from './pages/HR/HRDashboard';
+import OnboardingPortal from './pages/HR/OnboardingPortal';
+import MonitorDashboard from './pages/Monitor/MonitorDashboard';
+import EmployeeMonitorView from './pages/Monitor/EmployeeMonitorView';
 
 // not logged in users get redirected to home
 // - for routes we only want logged in users to be able to reach
@@ -105,6 +110,46 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Bids />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/billing',
+        element: (
+          <ProtectedRoute>
+            <Billing />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/hr',
+        element: (
+          <ProtectedRoute>
+            <HRDashboard />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/onboarding',
+        element: (
+          <ProtectedRoute>
+            <OnboardingPortal />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/monitor',
+        element: (
+          <ProtectedRoute>
+            <MonitorDashboard />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/my-monitor',
+        element: (
+          <ProtectedRoute>
+            <EmployeeMonitorView />
           </ProtectedRoute>
         ),
       },

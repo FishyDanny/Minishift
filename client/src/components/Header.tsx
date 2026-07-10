@@ -26,6 +26,8 @@ export default function Header() {
     'Availability',
     'Bidding',
     'Shift Trading',
+    'Onboarding',
+    'My Monitor',
   ];
   const sidebarManagerOptions = [
     'Availability',
@@ -34,6 +36,10 @@ export default function Header() {
     'Assign Shifts',
     // 'Data',
     'Shift Templates',
+    'Onboarding',
+    'HR',
+    'Monitor',
+    'My Monitor',
   ];
   const sideBarAdminOptions = [
     'Dashboard',
@@ -44,6 +50,11 @@ export default function Header() {
     // 'Data',
     'Shift Templates',
     'Manage Users',
+    'Billing',
+    'Onboarding',
+    'HR',
+    'Monitor',
+    'My Monitor',
   ];
   const u = getUser();
 

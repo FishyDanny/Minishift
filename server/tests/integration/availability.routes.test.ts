@@ -28,6 +28,126 @@ jest.mock('../../src/middleware/auth.middleware.ts', () => ({
   },
 }));
 
+// Mock the availability repository (backed by in-memory mockData) so the
+// availability service does not hit the undefined Postgres pool in tests.
+jest.mock('../../src/data-access/availability.repository', () => {
+  const { mockData } = jest.requireActual(
+    '../helpers/mockDatabase',
+  ) as typeof import('../helpers/mockDatabase');
+
+  type AvailabilityEntry =
+    import('../../../shared/types/availability.types').AvailabilityEntry;
+
+  const genId = () =>
+    `avail-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+
+  return {
+    getEmployeesByCompany: jest.fn(async (company_id: string) => {
+      return Array.from(mockData.profiles.values())
+        .filter((p) => p.company_id === company_id)
+        .map((p) => ({
+          id: p.id,
+          role: p.role,
+          first_name: p.first_name,
+          last_name: p.last_name,
+        }));
+    }),
+
+    getAvailabilitiesByEmployeesAndDateRange: jest.fn(
+      async (employee_ids: string[], startISO: string, endISO: string) => {
+        const start = new Date(startISO).getTime();
+        const end = new Date(endISO).getTime();
+        return Array.from(mockData.availabilities.values())
+          .filter(
+            (a) =>
+              employee_ids.includes(a.employee_id) &&
+              new Date(a.start).getTime() >= start &&
+              new Date(a.start).getTime() <= end,
+          )
+          .map((a) => ({
+            id: a.id,
+            employee_id: a.employee_id,
+            start: a.start,
+            end: a.end,
+          }));
+      },
+    ),
+
+    getAvailabilities: jest.fn(
+      async (employeeIds: string[], startDate: string, endDate: string) => {
+        const start = new Date(startDate).getTime();
+        const end = new Date(endDate).getTime();
+        return Array.from(mockData.availabilities.values()).filter(
+          (a) =>
+            employeeIds.includes(a.employee_id) &&
+            new Date(a.start).getTime() >= start &&
+            new Date(a.start).getTime() <= end,
+        );
+      },
+    ),
+
+    getAvailabilitiesByEmployee: jest.fn(async (employeeId: string) => {
+      return Array.from(mockData.availabilities.values()).filter(
+        (a) => a.employee_id === employeeId,
+      );
+    }),
+
+    createAvailability: jest.fn(
+      async (
+        availability: Partial<AvailabilityEntry> & {
+          employee_id: string;
+          start: string;
+          end: string;
+          repeat: import('../../../shared/types/availability.types').RepeatOptions;
+        },
+      ) => {
+        const id = availability.id || genId();
+        const entry: AvailabilityEntry = {
+          id,
+          employee_id: availability.employee_id,
+          start: availability.start,
+          end: availability.end,
+          full_day: availability.full_day ?? false,
+          repeat: availability.repeat,
+          repeat_end: availability.repeat_end,
+          parent_id: availability.parent_id ?? null,
+          company_id: availability.company_id as string,
+        };
+        mockData.availabilities.set(id, entry);
+        return entry;
+      },
+    ),
+
+    deleteAvailabilities: jest.fn(async (ids: string[]) => {
+      const deleted: AvailabilityEntry[] = [];
+      ids.forEach((id) => {
+        const entry = mockData.availabilities.get(id);
+        if (entry) {
+          deleted.push(entry);
+          mockData.availabilities.delete(id);
+        }
+      });
+      return deleted;
+    }),
+
+    updateAvailability: jest.fn(
+      async (availability: Partial<AvailabilityEntry> & { id: string }) => {
+        const existing = mockData.availabilities.get(availability.id);
+        if (!existing) return null;
+        const updated = { ...existing, ...availability };
+        mockData.availabilities.set(availability.id, updated);
+        return updated;
+      },
+    ),
+
+    getAvailabilitySeries: jest.fn(async (id: string) => {
+      return Array.from(mockData.availabilities.values()).filter(
+        (a) => a.id === id || a.parent_id === id,
+      );
+    }),
+  };
+});
+
 import availRoutes from '../../src/routes/availability.routes';
 
 const app = express();

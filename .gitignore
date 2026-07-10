@@ -42,3 +42,6 @@ venv/
 cypress/screenshots/
 cypress/videos/
 cypress/downloads/
+
+# Playwright MCP tool artifacts (snapshots, downloads)
+.playwright-mcp/

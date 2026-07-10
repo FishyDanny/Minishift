@@ -20,10 +20,29 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- 1. COMPANIES
 -- =====================
 CREATE TABLE IF NOT EXISTS companies (
+  id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name                 TEXT NOT NULL,
+  -- Billing / SaaS (M1). plan is NULL for companies created before billing
+  -- shipped — requireActiveSubscription treats NULL as active (grandfathered).
+  stripe_customer_id   TEXT,
+  plan                 TEXT CHECK (plan IN ('trial', 'small', 'pro', 'premium', 'canceled')),
+  trial_ends_at        TIMESTAMPTZ,
+  subscription_status  TEXT,
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- =====================
+-- 1b. SUBSCRIPTION EVENTS (Stripe webhook idempotency log, M1)
+-- =====================
+CREATE TABLE IF NOT EXISTS subscription_events (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name        TEXT NOT NULL,
+  event_id    TEXT NOT NULL UNIQUE, -- Stripe event id; replays are no-ops
+  company_id  UUID REFERENCES companies(id) ON DELETE CASCADE,
+  event_type  TEXT,
+  payload     JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE INDEX IF NOT EXISTS idx_subscription_events_company ON subscription_events(company_id);
 
 -- =====================
 -- 2. PROFILES (identity + display fields)
