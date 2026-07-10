@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.middleware';
+import { requireActiveSubscription } from '../middleware/subscription.middleware';
 import {
   deleteBid,
   getAvailable,
@@ -11,11 +12,16 @@ import {
 
 const router = Router();
 
-router.get('/available', requireAuth, getAvailable);
-router.get('/mine', requireAuth, getMine);
-router.get('/shift/:shiftId/bidders', requireAuth, getBiddersForShift);
-router.post('/', requireAuth, postBid);
-router.post('/bulk', requireAuth, postBulkBids);
-router.delete('/:shiftId', requireAuth, deleteBid);
+router.get('/available', requireAuth, requireActiveSubscription, getAvailable);
+router.get('/mine', requireAuth, requireActiveSubscription, getMine);
+router.get(
+  '/shift/:shiftId/bidders',
+  requireAuth,
+  requireActiveSubscription,
+  getBiddersForShift,
+);
+router.post('/', requireAuth, requireActiveSubscription, postBid);
+router.post('/bulk', requireAuth, requireActiveSubscription, postBulkBids);
+router.delete('/:shiftId', requireAuth, requireActiveSubscription, deleteBid);
 
 export default router;

@@ -33,6 +33,8 @@ export interface Employee {
   id: string;
   last_name: string;
   role: Role;
+  /** Email is selected by the auth layer and used for Stripe customer records. */
+  email?: string;
 }
 
 export interface EmployeeSubset {

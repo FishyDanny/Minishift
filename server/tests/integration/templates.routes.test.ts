@@ -46,6 +46,135 @@ jest.mock('../../src/middleware/rbac.middleware', () => ({
   },
 }));
 
+// Mock the template repository (backed by in-memory mockData) so the template
+// service does not hit the undefined Postgres pool in tests.
+jest.mock('../../src/data-access/template.repository', () => {
+  const { mockData } = jest.requireActual(
+    '../helpers/mockDatabase',
+  ) as typeof import('../helpers/mockDatabase');
+
+  return {
+    getTemplateFromStatus: jest.fn(
+      async (companyId: string, status: string, created_by: string) => {
+        return Array.from(mockData.templates.values()).filter(
+          (t) =>
+            t.company_id === companyId &&
+            t.template_status === status &&
+            t.created_by === created_by,
+        );
+      },
+    ),
+
+    getPublishFromStatus: jest.fn(async (companyId: string, status: string) => {
+      return Array.from(mockData.templates.values()).filter(
+        (t) => t.company_id === companyId && t.template_status === status,
+      );
+    }),
+
+    getRoster: jest.fn(async (id: string) => {
+      return Array.from(mockData.template_roster.values()).filter(
+        (r) => String(r.id) === String(id),
+      );
+    }),
+
+    getShift: jest.fn(async (id: string) => {
+      return Array.from(mockData.template_shifts.values()).filter(
+        (s) => String(s.id) === String(id),
+      );
+    }),
+
+    getTemplate: jest.fn(async (id: string) => {
+      return Array.from(mockData.templates.values()).filter(
+        (t) => String(t.id) === String(id),
+      );
+    }),
+
+    patchRoster: jest.fn(async (id: string, templateId: string) => {
+      const template = mockData.templates.get(String(templateId));
+      if (!template) throw new Error('Template not found');
+      const rosters = template.rosters ? [...template.rosters] : [];
+      if (!rosters.includes(id)) rosters.push(id);
+      template.rosters = rosters;
+      mockData.templates.set(String(templateId), template);
+      return [template];
+    }),
+
+    patchShift: jest.fn(async (id: string, rosterId: string) => {
+      const roster = mockData.template_roster.get(String(rosterId));
+      if (!roster) throw new Error('Roster not found');
+      const shifts = roster.shifts ? [...roster.shifts] : [];
+      if (!shifts.includes(id)) shifts.push(id);
+      roster.shifts = shifts;
+      mockData.template_roster.set(String(rosterId), roster);
+      return [roster];
+    }),
+
+    publishDraft: jest.fn(async (id: string, role: string) => {
+      const template = mockData.templates.get(String(id));
+      if (!template) return [];
+      template.template_status = role;
+      mockData.templates.set(String(id), template);
+      return [template];
+    }),
+
+    archiveTemplate: jest.fn(async (id: string, role: string) => {
+      const template = mockData.templates.get(String(id));
+      if (!template) return [];
+      template.template_status = role;
+      mockData.templates.set(String(id), template);
+      return [template];
+    }),
+
+    postShiftTemplate: jest.fn(async () => []),
+    postRosterTemplate: jest.fn(async () => []),
+    postTemplate: jest.fn(async () => []),
+
+    deleteShift: jest.fn(async (id: string, rosterId: string) => {
+      const roster = mockData.template_roster.get(String(rosterId));
+      if (roster) {
+        roster.shifts = (roster.shifts || []).filter(
+          (s) => String(s) !== String(id),
+        );
+        mockData.template_roster.set(String(rosterId), roster);
+      }
+      const shiftId = String(id);
+      const deleted: unknown[] = [];
+      if (mockData.template_shifts.has(shiftId)) {
+        deleted.push(mockData.template_shifts.get(shiftId));
+        mockData.template_shifts.delete(shiftId);
+      }
+      return deleted;
+    }),
+
+    deleteRoster: jest.fn(async (id: string, templateId: string) => {
+      const template = mockData.templates.get(String(templateId));
+      if (template) {
+        template.rosters = (template.rosters || []).filter(
+          (r) => String(r) !== String(id),
+        );
+        mockData.templates.set(String(templateId), template);
+      }
+      const rosterId = String(id);
+      const deleted: unknown[] = [];
+      if (mockData.template_roster.has(rosterId)) {
+        deleted.push(mockData.template_roster.get(rosterId));
+        mockData.template_roster.delete(rosterId);
+      }
+      return deleted;
+    }),
+
+    deleteTemplate: jest.fn(async (id: string) => {
+      const templateId = String(id);
+      const deleted: unknown[] = [];
+      if (mockData.templates.has(templateId)) {
+        deleted.push(mockData.templates.get(templateId));
+        mockData.templates.delete(templateId);
+      }
+      return deleted;
+    }),
+  };
+});
+
 // NOW import routes after mocking
 import templateRoutes from '../../src/routes/templates.routes';
 

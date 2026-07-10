@@ -30,6 +30,134 @@ jest.mock('../../src/middleware/auth.middleware', () => ({
   },
 }));
 
+// Mock the bid repository (backed by in-memory mockData) so the bid service
+// does not hit the undefined Postgres pool in tests.
+jest.mock('../../src/data-access/bid.repository', () => {
+  const { mockData } = jest.requireActual(
+    '../helpers/mockDatabase',
+  ) as typeof import('../helpers/mockDatabase');
+
+  const toListItem = (
+    shift: import('../../../shared/types/shift.types').Shift,
+  ) => ({
+    id: Number(shift.id),
+    company_id: shift.company_id,
+    employee_id: shift.employee_id,
+    role_tag: shift.role_tag,
+    location: shift.location ?? null,
+    status: shift.status,
+    date: null,
+    time_start: shift.time_start,
+    time_end: shift.time_end,
+  });
+
+  return {
+    fetchAvailableShifts: jest.fn(async (companyId: string, role: string) => {
+      return Array.from(mockData.shifts.values())
+        .filter(
+          (shift) =>
+            shift.company_id === companyId &&
+            shift.employee_id === null &&
+            shift.status === 'scheduled' &&
+            String(shift.role_tag) === String(role),
+        )
+        .map(toListItem);
+    }),
+
+    fetchBidCountsForShiftIds: jest.fn(async (shiftIds: number[]) => {
+      const map: Record<number, number> = {};
+      Array.from(mockData.shift_bids.values()).forEach((bid) => {
+        if (shiftIds.includes(Number(bid.shift_id))) {
+          map[Number(bid.shift_id)] = (map[Number(bid.shift_id)] ?? 0) + 1;
+        }
+      });
+      return map;
+    }),
+
+    fetchMyBidShiftIds: jest.fn(async (companyId: string, bidderId: string) => {
+      return Array.from(mockData.shift_bids.values())
+        .filter(
+          (bid) => bid.company_id === companyId && bid.bidder_id === bidderId,
+        )
+        .map((bid) => Number(bid.shift_id));
+    }),
+
+    fetchShiftsByIds: jest.fn(async (companyId: string, shiftIds: number[]) => {
+      return Array.from(mockData.shifts.values())
+        .filter(
+          (shift) =>
+            shift.company_id === companyId &&
+            shiftIds.includes(Number(shift.id)),
+        )
+        .map(toListItem);
+    }),
+
+    insertBidIfNotExists: jest.fn(
+      async (companyId: string, shiftId: number, bidderId: string) => {
+        const exists = Array.from(mockData.shift_bids.values()).some(
+          (bid) =>
+            Number(bid.shift_id) === Number(shiftId) &&
+            bid.bidder_id === bidderId,
+        );
+        if (exists) return { created: false };
+        const id = `bid-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+        const bid: import('../../../shared/types/bid.types').ShiftBid = {
+          id,
+          shift_id: Number(shiftId),
+          bidder_id: bidderId,
+          company_id: companyId,
+          created_at: new Date().toISOString(),
+        };
+        mockData.shift_bids.set(id, bid);
+        return { created: true };
+      },
+    ),
+
+    deleteBid: jest.fn(async (shiftId: number, bidderId: string) => {
+      const toRemove = Array.from(mockData.shift_bids.entries())
+        .filter(
+          ([, bid]) =>
+            Number(bid.shift_id) === Number(shiftId) &&
+            bid.bidder_id === bidderId,
+        )
+        .map(([id]) => id);
+      toRemove.forEach((id) => mockData.shift_bids.delete(id));
+    }),
+
+    fetchBidderIdsForShift: jest.fn(
+      async (companyId: string, shiftId: number) => {
+        return Array.from(mockData.shift_bids.values())
+          .filter(
+            (bid) =>
+              bid.company_id === companyId &&
+              Number(bid.shift_id) === Number(shiftId),
+          )
+          .map((bid) => String(bid.bidder_id));
+      },
+    ),
+  };
+});
+
+// The bid service also calls getShiftById and getShiftsByEmployee from the
+// shift repository — mock that module too.
+jest.mock('../../src/data-access/shift.repository', () => {
+  const { mockData } = jest.requireActual(
+    '../helpers/mockDatabase',
+  ) as typeof import('../helpers/mockDatabase');
+
+  return {
+    getShiftById: jest.fn(async (shiftId: number) => {
+      const shift = mockData.shifts.get(String(shiftId));
+      return shift ?? null;
+    }),
+    getShiftsByEmployee: jest.fn(async (employeeId: string) => {
+      return Array.from(mockData.shifts.values()).filter(
+        (shift) => shift.employee_id === employeeId,
+      );
+    }),
+  };
+});
+
 import bidsRoutes from '../../src/routes/bids.routes';
 
 const app = express();

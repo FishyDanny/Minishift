@@ -49,6 +49,97 @@ jest.mock('../../src/middleware/rbac.middleware', () => ({
   },
 }));
 
+// Mock the shift repository so controllers/services do not hit the real
+// Postgres pool (which is undefined in the test environment). Backed by
+// the in-memory mockData so factories flow through.
+jest.mock('../../src/data-access/shift.repository', () => {
+  const { mockData } = jest.requireActual(
+    '../helpers/mockDatabase',
+  ) as typeof import('../helpers/mockDatabase');
+
+  return {
+    getShiftById: jest.fn(async (shiftId: number) => {
+      const shift = mockData.shifts.get(String(shiftId));
+      return shift ?? null;
+    }),
+
+    getScheduledShiftsByEmployee: jest.fn(async (employeeId: string) => {
+      return Array.from(mockData.shifts.values()).filter(
+        (shift) => shift.employee_id === employeeId,
+      );
+    }),
+
+    getUserCompanyId: jest.fn(async (employeeId: string) => {
+      const user = mockData.profiles.get(employeeId);
+      if (!user) throw new Error('Failed to fetch user company information');
+      return user.company_id;
+    }),
+
+    getShiftsByCompany: jest.fn(async (companyId: string) => {
+      return Array.from(mockData.shifts.values()).filter(
+        (shift) => shift.company_id === companyId,
+      );
+    }),
+
+    searchEmployeesByFirstName: jest.fn(
+      async (companyId: string, searchName: string) => {
+        const lower = searchName.toLowerCase();
+        return Array.from(mockData.profiles.values())
+          .filter(
+            (p) =>
+              p.company_id === companyId &&
+              p.first_name.toLowerCase().includes(lower),
+          )
+          .map((p) => ({ id: p.id }));
+      },
+    ),
+
+    getShiftsByEmployeeIds: jest.fn(async (employeeIds: string[]) => {
+      return Array.from(mockData.shifts.values()).filter((shift) =>
+        employeeIds.includes(shift.employee_id),
+      );
+    }),
+
+    getUnassignedShiftsByCompanyAndDateRange: jest.fn(
+      async (company_id: string, startISO: string, endISO: string) => {
+        const start = new Date(startISO).getTime();
+        const end = new Date(endISO).getTime();
+        return Array.from(mockData.shifts.values()).filter(
+          (shift) =>
+            shift.company_id === company_id &&
+            shift.employee_id === null &&
+            new Date(shift.time_start).getTime() >= start &&
+            new Date(shift.time_start).getTime() <= end,
+        );
+      },
+    ),
+
+    updateShiftEmployee: jest.fn(
+      async (shiftId: number, employeeId: string) => {
+        const shift = mockData.shifts.get(String(shiftId));
+        if (shift) {
+          shift.employee_id = employeeId;
+          mockData.shifts.set(String(shiftId), shift);
+        }
+      },
+    ),
+
+    assignShift: jest.fn(
+      async (newShift: { id: string }, employeeId: string) => {
+        const shift = mockData.shifts.get(String(newShift.id));
+        if (!shift) {
+          throw new Error(
+            `Failed to assign shift ${newShift.id} to employee ${employeeId}`,
+          );
+        }
+        shift.employee_id = employeeId;
+        mockData.shifts.set(String(shift.id), shift);
+        return shift;
+      },
+    ),
+  };
+});
+
 // NOW import routes after mocking
 import shiftRoutes from '../../src/routes/shift.routes';
 

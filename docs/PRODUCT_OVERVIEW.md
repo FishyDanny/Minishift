@@ -3,11 +3,11 @@
 > A B2B SaaS that turns roster/shift management into a full workforce platform for Australian small businesses with shift workers.
 > Audience: engineers, sales, and onboarding. Read this first, then dive into the linked module docs.
 
-Minishift starts as a **paid roster/shift-management SaaS** and grows into a full **workforce management platform** by adding HR (onboarding/offboarding + policies) and consent-based activity monitoring for remote staff. The rostering core is built and production-shaped; billing is the next milestone; HR and Monitor are planned modules that widen the market and lift pricing.
+Minishift starts as a **paid roster/shift-management SaaS** and grows into a full **workforce management platform** by adding HR (onboarding/offboarding + policies) and consent-based activity monitoring for remote staff. The rostering core is built and production-shaped; billing is built (M1); HR and Monitor are planned modules that widen the market and lift pricing.
 
 - **Repo:** [FishyDanny/Minishift](https://github.com/FishyDanny/Minishift)
 - **Revenue goal:** AU$500/month (see [Pricing & packaging](#5-pricing--packaging) for the math)
-- **Status:** Rostering built · Billing/SaaS next (M1) · HR planned (M3) · Monitor planned (M4)
+- **Status:** Rostering built · Billing/SaaS built (M1) · HR planned (M3) · Monitor planned (M4)
 
 ---
 
@@ -25,7 +25,7 @@ The platform thesis: shift-work operators currently stitch together spreadsheets
 
 ```mermaid
 graph LR
-  A[Rostering<br/>built] --> B[Billing/SaaS<br/>M1 — next]
+  A[Rostering<br/>built] --> B[Billing/SaaS<br/>M1 — built]
   B --> C[HR Module<br/>M3 — planned]
   C D[Monitor Module<br/>M4 — planned]
   B -. distribution .-> S[Sell to AU small businesses<br/>M2]
@@ -41,7 +41,7 @@ graph LR
 
 - AU small businesses with shift workers run on spreadsheets and group chats — slow, error-prone, and a compliance risk under AU labour rules (12-hour daily cap, 152-hour monthly cap, 10-hour rest between shifts).
 - 80% of workers show greater loyalty given flexible scheduling ([FlexJobs, 2019](https://www.flexjobs.com/blog/post/survey-flexible-work-job-choices)). Rostering is a retention lever, not just an ops tool.
-- Remote/WFH shift work (support, dispatch, remote admin) is growing — and so is employer demand for *fair, compliant* visibility into what staff actually do during shifts.
+- Remote/WFH shift work (support, dispatch, remote admin) is growing — and so is employer demand for _fair, compliant_ visibility into what staff actually do during shifts.
 
 ---
 
@@ -51,14 +51,14 @@ graph LR
 
 **Australian small businesses with shift workers**, starting in **Sydney/NSW** and expanding across AU. Verticals, in priority order:
 
-| Vertical | Why Minishift fits | Typical shift pattern |
-|----------|--------------------|-----------------------|
-| Cafés & coffee shops | 5–15 casual staff, daily opening/closing shifts, high turnover | Daily AM/PM, weekends |
-| Restaurants & hospo | Large casual pools, split shifts, award/agreement compliance pain | Lunch + dinner, weekends |
-| Retail (boutique, specialty) | Weekend + holiday peaks, part-time + casual mix | Trading-hours shifts |
-| Gyms & studios | Class instructors, front-desk, irregular hours | Class + open-hours |
-| Clinics (allied health, dental, skin) | Reception + practitioner rosters, part-time heavy | Appt-block shifts |
-| Remote/WFH shift roles | Support, dispatch, admin — monitoring-relevant | Fixed or rotating |
+| Vertical                              | Why Minishift fits                                                | Typical shift pattern    |
+| ------------------------------------- | ----------------------------------------------------------------- | ------------------------ |
+| Cafés & coffee shops                  | 5–15 casual staff, daily opening/closing shifts, high turnover    | Daily AM/PM, weekends    |
+| Restaurants & hospo                   | Large casual pools, split shifts, award/agreement compliance pain | Lunch + dinner, weekends |
+| Retail (boutique, specialty)          | Weekend + holiday peaks, part-time + casual mix                   | Trading-hours shifts     |
+| Gyms & studios                        | Class instructors, front-desk, irregular hours                    | Class + open-hours       |
+| Clinics (allied health, dental, skin) | Reception + practitioner rosters, part-time heavy                 | Appt-block shifts        |
+| Remote/WFH shift roles                | Support, dispatch, admin — monitoring-relevant                    | Fixed or rotating        |
 
 ### Ideal customer profile (ICP)
 
@@ -75,11 +75,11 @@ graph LR
 
 ### Size bands tied to pricing
 
-| Staff on roster | Recommended tier | Price (AUD/mo) |
-|-----------------|------------------|----------------|
-| 1–25 | Small | $29 |
-| 26–100 | Pro (adds HR + reporting) | $69 |
-| Any Pro account needing remote-staff visibility | Premium (Pro + Monitor add-on) | ~$129 |
+| Staff on roster                                 | Recommended tier               | Price (AUD/mo) |
+| ----------------------------------------------- | ------------------------------ | -------------- |
+| 1–25                                            | Small                          | $29            |
+| 26–100                                          | Pro (adds HR + reporting)      | $69            |
+| Any Pro account needing remote-staff visibility | Premium (Pro + Monitor add-on) | ~$129          |
 
 See [Pricing & packaging](#5-pricing--packaging) for feature breakdown and the AU$500/mo math.
 
@@ -161,15 +161,15 @@ Minishift is multi-tenant with four RBAC roles (`employee`, `team_leader`, `mana
 
 ### Persona → role → modules matrix
 
-| Persona | RBAC role | Rostering | Billing/SaaS | HR (M3) | Monitor (M4) |
-|---------|-----------|:---------:|:------------:|:-------:|:------------:|
-| Owner / Admin | `admin` | Full | Owner | Policies, screenings | Consent roster, retention |
-| Manager | `manager` | Full | — | Manager dashboard | Manager dashboard |
-| Team Leader | `team_leader` | Limited (approve trades, view team) | — | Read | — |
-| Employee (on-site) | `employee` | Self-service | — | Onboarding portal | — |
-| Remote Employee | `employee` + consent | Self-service | — | Onboarding portal | Consented agent + self-view |
-| Prospect / Visitor | — (trial → `admin`) | Trial | Trial signup | — | — |
-| Billing Admin | `admin` | — | Self-serve portal | — | — |
+| Persona            | RBAC role            |              Rostering              |   Billing/SaaS    |       HR (M3)        |        Monitor (M4)         |
+| ------------------ | -------------------- | :---------------------------------: | :---------------: | :------------------: | :-------------------------: |
+| Owner / Admin      | `admin`              |                Full                 |       Owner       | Policies, screenings |  Consent roster, retention  |
+| Manager            | `manager`            |                Full                 |         —         |  Manager dashboard   |      Manager dashboard      |
+| Team Leader        | `team_leader`        | Limited (approve trades, view team) |         —         |         Read         |              —              |
+| Employee (on-site) | `employee`           |            Self-service             |         —         |  Onboarding portal   |              —              |
+| Remote Employee    | `employee` + consent |            Self-service             |         —         |  Onboarding portal   | Consented agent + self-view |
+| Prospect / Visitor | — (trial → `admin`)  |                Trial                |   Trial signup    |          —           |              —              |
+| Billing Admin      | `admin`              |                  —                  | Self-serve portal |          —           |              —              |
 
 ```mermaid
 graph LR
@@ -209,7 +209,7 @@ graph LR
 
 ## 4. Module map
 
-Minishift is built as four modules on a shared multi-tenant core (`companies` + `profiles` + invite codes + Supabase Auth). Every resource is `company_id`-scoped. Modules are gated by subscription plan via a `requireActiveSubscription` middleware.
+Minishift is built as four modules on a shared multi-tenant core (`companies` + `profiles` + invite codes + self-hosted auth: bcrypt + JWT + Redis sessions). Every resource is `company_id`-scoped. Modules are gated by subscription plan via a `requireActiveSubscription` middleware.
 
 ```mermaid
 graph TD
@@ -217,10 +217,10 @@ graph TD
     C1[companies]
     C2[profiles + RBAC]
     C3[codes — invite codes]
-    C4[Supabase Auth + JWT]
+    C4[Self-hosted Auth<br/>bcrypt + JWT + Redis]
   end
   R[Rostering module — built] --> Core
-  B[Billing/SaaS module — M1 next] --> Core
+  B[Billing/SaaS module — M1 built] --> Core
   H[HR module — M3 planned] --> Core
   M[Monitor module — M4 planned] --> Core
   B -->|gates| R
@@ -236,9 +236,9 @@ graph TD
 
 The shift/roster management core. Auto-scheduling via a Python OR-Tools CP-SAT microservice, shift trading marketplace, shift bidding (single + bulk), availability with repeat patterns, roster/shift templates, a calendar (1/3/7/30-day views), and a compliance engine that enforces 12-hour daily caps, 152-hour monthly caps, 10-hour rest periods, and no overlapping assignments. RBAC across `employee` / `team_leader` / `manager` / `admin`. **Primarily for:** Managers (build rosters) and Employees (consume/swap shifts). **Status:** Built. **Milestone:** (shipped pre-M1).
 
-### Billing / SaaS — M1 (next)
+### Billing / SaaS — M1 (built)
 
-Stripe subscriptions per company, 14-day free trial with no card, a `requireActiveSubscription` gate on resource routes (`/shifts`, `/rosters`, `/scheduler`, `/availabilities`, `/templates`, `/bids`), a separate Vite marketing + pricing site, and deploy to Vercel (client + serverless `/api`) + Railway (Python scheduler) + Supabase (DB + Auth). Adds `companies.plan`, `trial_ends_at`, `subscription_status`, and a `subscription_events` webhook log. **Primarily for:** Owner/Admin (billing) and Prospect (trial). **Status:** Planned — next milestone. **Milestone:** M1.
+Stripe subscriptions per company, 14-day free trial with no card, a `requireActiveSubscription` gate on resource routes (`/shifts`, `/rosters`, `/scheduler`, `/availabilities`, `/templates`, `/bids`), a separate Vite marketing + pricing site (planned), and deploy via Docker/GHCR containers (host **to be confirmed**). Adds `companies.plan`, `trial_ends_at`, `subscription_status`, and a `subscription_events` webhook log. Premium (~$129) is M4, not purchasable in M1 (UI shows "Coming soon (M4)"). **Primarily for:** Owner/Admin (billing) and Prospect (trial). **Status:** Built. **Milestone:** M1.
 
 ### HR — M3 (planned)
 
@@ -254,43 +254,43 @@ Consent-first, shift-bounded activity monitoring for remote/WFH staff. A desktop
 
 Pricing is in AUD, billed monthly per company (not per seat), sized for AU small businesses. A 14-day free trial requires no card and unlocks the full Small feature set.
 
-| Tier | Price (AUD/mo) | Staff cap | Rostering | HR module | Reporting | Monitor | Target customer |
-|------|---------------:|----------:|:---------:|:---------:|:---------:|:-------:|-----------------|
-| **Trial** | Free · 14 days · no card | — | ✅ Full | — | — | — | Anyone evaluating |
-| **Small** | $29 | ≤ 25 | ✅ Full | — | — | — | Cafés, small clinics, boutiques |
-| **Pro** | $69 | ≤ 100 | ✅ Full | ✅ | ✅ | — | Restaurants, gyms, multi-role retail |
-| **Premium** *(planned)* | ~$129 | ≤ 100 | ✅ Full | ✅ | ✅ | ✅ Add-on | Pro accounts with remote staff |
+| Tier                    |           Price (AUD/mo) | Staff cap | Rostering | HR module | Reporting |  Monitor  | Target customer                      |
+| ----------------------- | -----------------------: | --------: | :-------: | :-------: | :-------: | :-------: | ------------------------------------ |
+| **Trial**               | Free · 14 days · no card |         — |  ✅ Full  |     —     |     —     |     —     | Anyone evaluating                    |
+| **Small**               |                      $29 |      ≤ 25 |  ✅ Full  |     —     |     —     |     —     | Cafés, small clinics, boutiques      |
+| **Pro**                 |                      $69 |     ≤ 100 |  ✅ Full  |    ✅     |    ✅     |     —     | Restaurants, gyms, multi-role retail |
+| **Premium** _(planned)_ |                    ~$129 |     ≤ 100 |  ✅ Full  |    ✅     |    ✅     | ✅ Add-on | Pro accounts with remote staff       |
 
 ### Feature → tier mapping
 
-| Feature | Trial | Small | Pro | Premium |
-|---------|:-----:|:-----:|:--:|:-------:|
-| Auto-scheduler (OR-Tools) | ✅ | ✅ | ✅ | ✅ |
-| Shift trading marketplace | ✅ | ✅ | ✅ | ✅ |
-| Shift bidding (single + bulk) | ✅ | ✅ | ✅ | ✅ |
-| Availability + repeat patterns | ✅ | ✅ | ✅ | ✅ |
-| Roster/shift templates | ✅ | ✅ | ✅ | ✅ |
-| Compliance engine (12h / 152h / 10h rest) | ✅ | ✅ | ✅ | ✅ |
-| Calendar (1/3/7/30 day) | ✅ | ✅ | ✅ | ✅ |
-| Invite-code onboarding | ✅ | ✅ | ✅ | ✅ |
-| HR — policies + acknowledgements | — | — | ✅ | ✅ |
-| HR — onboarding/offboarding pipelines | — | — | ✅ | ✅ |
-| HR — enriched profiles + screenings | — | — | ✅ | ✅ |
-| Reporting dashboard | — | — | ✅ | ✅ |
-| Monitor — consented agent + dashboard | — | — | — | ✅ |
-| Monitor — blocklist + flagging | — | — | — | ✅ |
-| Stripe self-serve portal | — | ✅ | ✅ | ✅ |
+| Feature                                   | Trial | Small | Pro | Premium |
+| ----------------------------------------- | :---: | :---: | :-: | :-----: |
+| Auto-scheduler (OR-Tools)                 |  ✅   |  ✅   | ✅  |   ✅    |
+| Shift trading marketplace                 |  ✅   |  ✅   | ✅  |   ✅    |
+| Shift bidding (single + bulk)             |  ✅   |  ✅   | ✅  |   ✅    |
+| Availability + repeat patterns            |  ✅   |  ✅   | ✅  |   ✅    |
+| Roster/shift templates                    |  ✅   |  ✅   | ✅  |   ✅    |
+| Compliance engine (12h / 152h / 10h rest) |  ✅   |  ✅   | ✅  |   ✅    |
+| Calendar (1/3/7/30 day)                   |  ✅   |  ✅   | ✅  |   ✅    |
+| Invite-code onboarding                    |  ✅   |  ✅   | ✅  |   ✅    |
+| HR — policies + acknowledgements          |   —   |   —   | ✅  |   ✅    |
+| HR — onboarding/offboarding pipelines     |   —   |   —   | ✅  |   ✅    |
+| HR — enriched profiles + screenings       |   —   |   —   | ✅  |   ✅    |
+| Reporting dashboard                       |   —   |   —   | ✅  |   ✅    |
+| Monitor — consented agent + dashboard     |   —   |   —   |  —  |   ✅    |
+| Monitor — blocklist + flagging            |   —   |   —   |  —  |   ✅    |
+| Stripe self-serve portal                  |   —   |  ✅   | ✅  |   ✅    |
 
 ### AU$500/month math
 
 The revenue goal is AU$500/mo. The plan in [`ROADMAP.md`](../ROADMAP.md) and the M1 plan sizes the tiers so the target is reachable with a modest customer count:
 
-| Mix | Customers | MRR |
-|-----|-----------|----:|
-| All Small @ $29 | ~17 | $493 |
-| All Pro @ $69 | ~8 | $552 |
-| 6 Small + 4 Pro | 10 | $438 → mix toward Premium to clear $500 |
-| 5 Pro + 1 Premium @ $129 | 6 | $474 → 6 Pro + 1 Premium = $549 |
+| Mix                      | Customers |                                     MRR |
+| ------------------------ | --------- | --------------------------------------: |
+| All Small @ $29          | ~17       |                                    $493 |
+| All Pro @ $69            | ~8        |                                    $552 |
+| 6 Small + 4 Pro          | 10        | $438 → mix toward Premium to clear $500 |
+| 5 Pro + 1 Premium @ $129 | 6         |         $474 → 6 Pro + 1 Premium = $549 |
 
 The operating assumption: distribution (M2) is the bottleneck, not pricing. Re-assess pricing/positioning after 20 trials. The Monitor add-on (Premium) exists specifically to reduce the customer count needed to hit the goal.
 
@@ -298,44 +298,46 @@ The operating assumption: distribution (M2) is the bottleneck, not pricing. Re-a
 
 ## 6. Glossary
 
-| Term | Definition |
-|------|------------|
-| **Roster** | A dated grouping of shifts for a company (`rosters` table). Created by a manager/admin; shifts attach to it. |
-| **Shift** | A timed work slot (`shifts` table) with `time_start` / `time_end`, `role_tag`, `status` (scheduled/active/completed/cancelled), and an optional `employee_id`. Can be overnight. |
-| **Trade** | A shift-swap request between two employees (`trades` table). Posted shift → offered shift → owner review → manager review. Full lifecycle tracked with audit trail. |
-| **Bid** | An employee's request to take an open (unassigned) shift (`shift_bids` table). Manager selects the winner. Supports bulk bidding. |
-| **Availability** | An employee-declared window they're available to work (`availabilities` table). Supports repeat patterns (daily/weekly/fortnightly/monthly/weekday/weekend). Drives auto-scheduler assignment. |
-| **Compliance** | Enforcement of AU labour rules: 12-hour daily cap, 152-hour monthly cap, 10-hour minimum rest between consecutive-day shifts, no overlapping assignments. Validated on every shift/trade/bid operation by `services/compliance.service.ts`. |
-| **Invite code** | A one-time, 24-hour, role-scoped code (`codes` table) generated by an admin. New staff use it at registration to join the company with a specific role. |
-| **Company** | The multi-tenant boundary (`companies` table). Every resource is `company_id`-scoped; RLS + service-role policies enforce isolation. |
-| **Profile** | A user's company-scoped record (`profiles` table) extending Supabase `auth.users`. Carries `role`, `employment_type` (casual/part-time/full-time), and `company_id`. |
-| **Consent** | An employee's explicit agreement to be monitored (`monitor_consents` table, M4). The desktop agent must not capture before a consent row exists. Revocable. |
-| **Retention** | The bounded lifetime of captured monitor data (`retention_until` on `screenshots`, retention window on `activity_events`). A scheduled service auto-purges expired data. |
-| **Timecard** | Clock in/out records for shift attendance (`services/timecard.service.ts`). Drives shift-aware Monitor capture windows and payroll integration. |
-| **Blocklist** | A company-defined list of inappropriate URL patterns (`blocklists` table, M4) with category + severity. Matched locally by the agent; matches become `flagged_sites`. |
-| **Agent token** | An auth credential issued to a consented desktop agent (`monitor-auth.service.ts`, M4), distinct from the user's session JWT. Used to authenticate ingest endpoints; rotatable. |
+| Term             | Definition                                                                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Roster**       | A dated grouping of shifts for a company (`rosters` table). Created by a manager/admin; shifts attach to it.                                                                                                                                |
+| **Shift**        | A timed work slot (`shifts` table) with `time_start` / `time_end`, `role_tag`, `status` (scheduled/active/completed/cancelled), and an optional `employee_id`. Can be overnight.                                                            |
+| **Trade**        | A shift-swap request between two employees (`trades` table). Posted shift → offered shift → owner review → manager review. Full lifecycle tracked with audit trail.                                                                         |
+| **Bid**          | An employee's request to take an open (unassigned) shift (`shift_bids` table). Manager selects the winner. Supports bulk bidding.                                                                                                           |
+| **Availability** | An employee-declared window they're available to work (`availabilities` table). Supports repeat patterns (daily/weekly/fortnightly/monthly/weekday/weekend). Drives auto-scheduler assignment.                                              |
+| **Compliance**   | Enforcement of AU labour rules: 12-hour daily cap, 152-hour monthly cap, 10-hour minimum rest between consecutive-day shifts, no overlapping assignments. Validated on every shift/trade/bid operation by `services/compliance.service.ts`. |
+| **Invite code**  | A one-time, 24-hour, role-scoped code (`codes` table) generated by an admin. New staff use it at registration to join the company with a specific role.                                                                                     |
+| **Company**      | The multi-tenant boundary (`companies` table). Every resource is `company_id`-scoped; isolation is app-enforced (no RLS).                                                                                                                   |
+| **Profile**      | A user's company-scoped record (`profiles` table) — the single identity table (bcrypt-hashed password + email). Carries `role`, `employment_type` (casual/part-time/full-time), and `company_id`.                                           |
+| **Consent**      | An employee's explicit agreement to be monitored (`monitor_consents` table, M4). The desktop agent must not capture before a consent row exists. Revocable.                                                                                 |
+| **Retention**    | The bounded lifetime of captured monitor data (`retention_until` on `screenshots`, retention window on `activity_events`). A scheduled service auto-purges expired data.                                                                    |
+| **Timecard**     | Clock in/out records for shift attendance (`services/timecard.service.ts`). Drives shift-aware Monitor capture windows and payroll integration.                                                                                             |
+| **Blocklist**    | A company-defined list of inappropriate URL patterns (`blocklists` table, M4) with category + severity. Matched locally by the agent; matches become `flagged_sites`.                                                                       |
+| **Agent token**  | An auth credential issued to a consented desktop agent (`monitor-auth.service.ts`, M4), distinct from the user's session JWT. Used to authenticate ingest endpoints; rotatable.                                                             |
 
 ---
 
 ## 7. Related docs
 
+- [`docs/README.md`](./README.md) — index of the docs set; start here.
 - [`ROADMAP.md`](../ROADMAP.md) — phased plan, milestones M1–M4, sequencing rationale, pricing model.
-- `FEATURES.md` *(planned)* — detailed feature catalogue across modules.
-- `ARCHITECTURE.md` *(planned)* — system architecture, deploy topology, data flow.
-- `USER_FLOWS.md` *(planned)* — end-to-end flows per persona (signup, roster, trade, bid, onboard, monitor).
-- [`HR_MODULE.md`](./HR_MODULE.md) — HR module spec (M3): data model, services, frontend, integration points, acceptance criteria.
+- [`FEATURES.md`](./FEATURES.md) — canonical feature catalogue across all modules, with status + tracking issues.
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — system architecture, data model, auth, deploy topology, security.
+- [`USER_FLOWS.md`](./USER_FLOWS.md) — end-to-end flows per persona + per-feature sequence diagrams.
+- [`GTM.md`](./GTM.md) — go-to-market plan: ICP, competitive positioning, channels, funnel targets, retention.
+- [`PRICING.md`](./PRICING.md) — tier definitions, Stripe wiring, trial logic, tax, the AU$500/mo math, pricing experiments.
+- [`HR_MODULE.md`](./HR_MODULE.md) — HR module spec (M3): data model, API surface, services, frontend, acceptance criteria.
 - [`MONITOR_MODULE.md`](./MONITOR_MODULE.md) — Monitor module spec (M4): compliance-first design, agent, ingest, dashboard, out-of-scope.
-- [`README.md`](../README.md) — project background, architecture, API reference, testing, known issues.
-- `docs/PRICING.md` *(planned)* — Stripe product/price IDs, checkout/portal wiring, trial logic.
+- [`README.md`](../README.md) — project front door: what Minishift is, quick start, run tests, repo layout.
 
 ---
 
 ### Quick orientation (for new engineers)
 
-- **Stack:** client React 19 + CRA/craco + MUI v7 + react-router; server Express 5 + Supabase Postgres; shared TS types; python-autoscheduler (OR-Tools CP-SAT); `supabase/migrations` SQL.
-- **Auth:** Supabase Auth; server validates JWT via `supabase.auth.getUser`; HttpOnly cookie `sb-access-token`.
-- **Multi-tenancy:** `companies` table; `profiles` (role: `employee`/`team_leader`/`manager`/`admin`; `employment_type`; `company_id`); `codes` = invite codes; every resource `company_id`-scoped.
-- **Deploy:** Vercel (client + serverless `/api`), Railway (Python scheduler), Supabase (DB + Auth).
+- **Stack:** client React 19 + CRA/craco + MUI v7 + react-router; server Express 4.21.2 + Postgres (`pg.Pool`) + Redis (`ioredis`); shared TS types; python-autoscheduler (OR-Tools CP-SAT); `db/init.sql` + `db/migrations/*.sql`.
+- **Auth:** self-hosted (bcryptjs + self-signed JWT via `jsonwebtoken` + Redis sessions); HttpOnly cookie `sb-access-token`. No Supabase.
+- **Multi-tenancy:** `companies` table; `profiles` (single identity table; role: `employee`/`team_leader`/`manager`/`admin`; `employment_type`; `company_id`); `codes` = invite codes; every resource `company_id`-scoped (app-enforced, no RLS).
+- **Deploy:** Docker containers published to GHCR (host **to be confirmed**); Python scheduler as its own container (`SCHEDULER_URL`); Postgres + Redis self-hosted or managed.
 - **Monitor guardrails:** consent-first, shift-bounded (capture only during scheduled shifts); legal refs Privacy Act 1988 + state Surveillance Devices Acts; out-of-scope: keystrokes, OCR, webcam, 24/7 off-shift.
 
 ### Quick orientation (for new sales hires)

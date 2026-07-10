@@ -3,13 +3,13 @@
 > End-to-end user journeys per persona, plus per-feature flow diagrams for the core
 > capabilities of the Minishift workforce platform (rostering, HR, monitoring, billing).
 >
- Audience: product, engineering, and QA — to anchor design, testing, and onboarding
+> Audience: product, engineering, and QA — to anchor design, testing, and onboarding
 > work against a shared, accurate picture of how each user type moves through the
 > product.
 
 ## How to read this doc
 
-- **Persona journeys** (Section 2) describe the *happy path* for each user type as a
+- **Persona journeys** (Section 2) describe the _happy path_ for each user type as a
   numbered step list plus a `flowchart TD` diagram. They cover the end-to-end journey
   from first contact to a meaningful outcome.
 - **Per-feature flows** (Section 3) zoom into a single capability with a
@@ -22,12 +22,12 @@
 
 ### Status legend
 
-| Tag | Meaning |
-|-----|---------|
-| ✅ Built | Ships in the current codebase (`main`). |
-| 🚧 M1 | Planned for Milestone 1 — paid SaaS MVP (billing, trial, paywall, marketing site, deploy). |
-| 📋 M3 | Planned for Milestone 3 — HR module (policies, onboarding/offboarding, violations). |
-| 📋 M4 | Planned for Milestone 4 — Monitor module (consent-based activity monitoring). |
+| Tag      | Meaning                                                                             |
+| -------- | ----------------------------------------------------------------------------------- |
+| ✅ Built | Ships in the current codebase (`main`).                                             |
+| ✅ M1    | Built in Milestone 1 — billing, trial, paywall (marketing site still planned).      |
+| 📋 M3    | Planned for Milestone 3 — HR module (policies, onboarding/offboarding, violations). |
+| 📋 M4    | Planned for Milestone 4 — Monitor module (consent-based activity monitoring).       |
 
 Milestone definitions live in [`ROADMAP.md`](../ROADMAP.md). Module specs live in
 [`HR_MODULE.md`](./HR_MODULE.md) and [`MONITOR_MODULE.md`](./MONITOR_MODULE.md).
@@ -54,9 +54,10 @@ Personas, used verbatim throughout:
 4. Fill signup: email, password (uppercase + lowercase + number, ≥8 chars), first/last
    name, **company name**.
 5. Backend `AuthService.register` takes the `companyName` branch: inserts a `companies`
-   row, assigns the user `role = admin`, and (🚧 M1) sets `plan = 'trial'`,
-   `trial_ends_at = now() + 14 days`.
-6. Email confirmed at signup (`email_confirm: true`); user is logged in.
+   row, assigns the user `role = admin`, and (✅ M1) sets `plan = 'trial'`,
+   `trial_ends_at = now() + 14 days`, `subscription_status = 'trialing'`.
+6. The `profiles` row is created directly (bcrypt-hashed password); a self-signed JWT is
+   issued and a Redis session recorded; the user is logged in.
 7. The prospect is now an **Owner/Admin** and lands in the product shell.
 
 ```mermaid
@@ -65,11 +66,10 @@ flowchart TD
     B --> C[Clicks Start 14-day trial]
     C --> D[App signup page<br/>email + password + name + company]
     D --> E{AuthService.register}
-    E -->|companyName branch| F[Insert companies row]
-    F --> G[Create auth user<br/>email_confirm=true]
-    G --> H[Update profile<br/>role=admin, company_id]
-    H --> I[Set plan=trial, trial_ends_at=+14d<br/>M1]
-    I --> J[Logged in as Owner/Admin]
+    E -->|companyName branch| F[Insert companies row<br/>plan=trial, trial_ends_at=+14d]
+    F --> G[Insert profiles row<br/>bcrypt hash + email + role=admin]
+    G --> H[Issue JWT + create Redis session<br/>set sb-access-token cookie]
+    H --> I[Logged in as Owner/Admin]
 ```
 
 ### 1.2 Owner/Admin — sign up, configure org, invite staff, upgrade
@@ -81,7 +81,7 @@ flowchart TD
    hex code, **valid for 24 hours**, scoped to a chosen role
    (`employee` / `team_leader` / `manager` / `admin`). Codes land in the `codes` table.
 4. Distribute codes out-of-band (email/Slack/SMS) to staff.
-5. (Optional) Upgrade to Pro — open `/billing` (🚧 M1), click **Upgrade**, complete
+5. (Optional) Upgrade to Pro — open `/billing` (✅ M1), click **Upgrade**, complete
    Stripe Checkout → webhook flips `companies.plan` from `trial` to `small` or `pro`.
 6. Manage the subscription anytime via **Manage subscription** → Stripe customer
    portal (cancel, change plan, update card).
@@ -103,7 +103,7 @@ flowchart TD
 
 ### 1.3 Manager — roster, approve, HR + monitoring dashboards
 
-1. Log in (Supabase Auth → JWT in HttpOnly cookie, validated by `requireAuth`).
+1. Log in (self-hosted auth: bcrypt verify → self-signed JWT → Redis session → HttpOnly `sb-access-token` cookie, validated by `requireAuth`).
 2. Create a roster (`/rosters/my-roster`) or run the **auto-scheduler**
    (`/scheduler/generate-schedule` → Python OR-Tools CP-SAT microservice on port 3081).
 3. Auto-scheduler enforces: 12h daily cap, 152h monthly cap, 10h rest between
@@ -247,7 +247,7 @@ flowchart TD
 
 ### 1.7 Billing Admin — trial expiry, upgrade, manage, cancel
 
-1. Receive a **trial-expiry notice** (email/in-app banner, 🚧 M1) as the 14-day
+1. Receive a **trial-expiry notice** (in-app banner, ✅ M1; email planned) as the 14-day
    trial approaches its end.
 2. Open `/billing` — see current plan, days remaining, and upgrade options.
 3. Click **Upgrade** → `POST /billing/checkout` (admin-only) → Stripe Checkout
@@ -293,31 +293,36 @@ sequenceDiagram
     participant U as User
     participant API as Auth API
     participant Auth as AuthService
-    participant DB as Supabase
+    participant DB as Postgres
+    participant Redis as Redis
     U->>API: POST /auth/register {email, password, name, companyName | inviteCode}
     API->>Auth: register(...)
     alt companyName branch
-        Auth->>DB: INSERT companies (name)
+        Auth->>DB: INSERT companies (name, plan=trial, trial_ends_at=+14d)
         Auth->>Auth: role = admin
     else inviteCode branch
         Auth->>DB: SELECT codes WHERE code = ?
         Auth->>DB: validate is_valid + expires_at + role
         Auth->>Auth: role = codeRow.role
     end
-    Auth->>DB: admin.createUser (email_confirm=true)
-    Auth->>DB: UPDATE profiles SET role, company_id, name
+    Auth->>Auth: bcrypt.hash(password)
+    Auth->>DB: INSERT profiles (email, password_hash, name, role, company_id)
     Auth->>DB: (if inviteCode) UPDATE codes SET is_valid=false, used_by, used_at
-    Auth-->>API: { userId, companyId, role }
-    API-->>U: 200 + session
+    Auth->>Redis: createSession(jti)
+    Auth-->>API: { userId, companyId, role } + JWT
+    API-->>U: 200 + HttpOnly cookie sb-access-token
 ```
 
 Steps:
+
 1. User submits the register form with one of `companyName` or `inviteCode`.
 2. Password is validated (`^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$`).
 3. Branch selection (above).
-4. Supabase admin creates the auth user with `email_confirm: true`.
-5. The auto-created profile row (from the `on_auth_user_created` trigger) is updated
-   with `first_name`, `last_name`, `role`, `company_id`.
+4. The password is bcrypt-hashed and the `profiles` row is inserted directly (email,
+   password_hash, first/last name, role, company_id). There is no Supabase
+   `admin.createUser` and no `on_auth_user_created` trigger.
+5. A self-signed JWT (with `jti`) is issued and a Redis session recorded; the
+   `sb-access-token` HttpOnly cookie is set.
 6. For the invite-code branch, the code is invalidated and the `used_by` / `used_at`
    audit fields are written.
 
@@ -329,7 +334,7 @@ sequenceDiagram
     participant API as Scheduler API
     participant Node as Node backend
     participant Py as Python scheduler (3081)
-    participant DB as Supabase
+    participant DB as Postgres
     M->>API: POST /scheduler/generate-schedule
     API->>Node: requireAuth + requireRole(manager, admin)
     Node->>DB: load unassigned shifts + availabilities + existing shifts
@@ -344,6 +349,7 @@ sequenceDiagram
 ```
 
 Steps:
+
 1. Manager triggers auto-schedule (Manager/Admin gate via `requireRole`).
 2. Node backend loads unassigned shifts, employee availabilities, and existing
    shifts for the target window.
@@ -378,6 +384,7 @@ sequenceDiagram
 ```
 
 Steps:
+
 1. Owner posts their shift for trade (`is_trading = true`).
 2. Another employee offers one of their shifts in exchange.
 3. Compliance service validates the offer (rest period, daily/monthly caps, role
@@ -407,6 +414,7 @@ sequenceDiagram
 ```
 
 Steps:
+
 1. Employee browses the bidboard (open/unassigned shifts).
 2. Employee places a single bid or bulk bid (`/bids/bulk`).
 3. Server enforces compliance + role eligibility; duplicate bids are idempotent.
@@ -433,11 +441,12 @@ flowchart TD
 ```
 
 Steps:
+
 1. Invite-code join in `auth.service.ts` triggers onboarding-task generation
    (`onboarding.service.ts`, 📋 M3).
 2. Employee completes tasks in the self-service `OnboardingPortal.tsx`.
 3. Policy acks recorded in `policy_acknowledgements`; docs in `employee_documents`
-   (Supabase Storage private bucket).
+   (storage layer TBD — planned; candidate: local FS / S3 / a hosted object store).
 4. Until required tasks + policy acks are complete (per-company config), the
    employee is blocked from working shifts.
 5. Manager HR dashboard tracks each new hire's progress.
@@ -461,10 +470,11 @@ flowchart TD
 ```
 
 Steps:
+
 1. Manager initiates offboarding from the HR dashboard (📋 M3).
 2. `offboarding.service.ts` generates the checklist (`exit_interview`,
    `revoke_access`, `final_pay`, `return_equipment`, ...).
-3. Access revocation is an *integration point* — actual revoke happens in the
+3. Access revocation is an _integration point_ — actual revoke happens in the
    company's systems; Minishift records completion.
 4. Final-pay tracked to completion.
 5. On full completion, `profiles.end_date` is set and any active invite codes /
@@ -476,7 +486,7 @@ Steps:
 sequenceDiagram
     participant M as Manager
     participant API as HR API (/hr)
-    participant DB as Supabase
+    participant DB as Postgres
     participant E as Employee
     M->>API: POST /hr/policies (draft)
     API->>DB: INSERT policies (version=1, status=draft)
@@ -490,6 +500,7 @@ sequenceDiagram
 ```
 
 Steps:
+
 1. Manager authors a policy (`PolicyManager.tsx`, 📋 M3).
 2. Manager publishes — prior version is superseded, new `version` is active.
 3. On next login, employees see a pending-acknowledgement prompt.
@@ -509,6 +520,7 @@ flowchart TD
 ```
 
 Steps:
+
 1. `violation.service.ts` aggregates flags from two sources:
    - **Shift compliance engine** (`compliance.service.ts`, ✅ Built) — 12h/152h/rest
      breaches on trades, bids, and assignments.
@@ -524,7 +536,7 @@ sequenceDiagram
     participant A as Admin
     participant API as Billing API
     participant S as Stripe
-    participant DB as Supabase
+    participant DB as Postgres
     participant WH as Webhook handler
     A->>API: POST /billing/checkout {priceId}
     API->>S: createCheckoutSession (success/cancel URL)
@@ -539,6 +551,7 @@ sequenceDiagram
 ```
 
 Steps:
+
 1. Admin triggers checkout (`/billing/checkout`, Admin gate via `requireRole`).
 2. Backend creates a Stripe Checkout session and redirects.
 3. Admin pays in Stripe.
@@ -556,7 +569,7 @@ sequenceDiagram
     participant API as Billing API
     participant S as Stripe
     participant WH as Webhook handler
-    participant DB as Supabase
+    participant DB as Postgres
     A->>API: POST /billing/portal
     API->>S: createPortalSession
     API-->>A: redirect to Stripe portal
@@ -568,6 +581,7 @@ sequenceDiagram
 ```
 
 Steps:
+
 1. Admin opens the customer portal (`/billing/portal`, Admin gate).
 2. Admin cancels, downgrades, or updates their card in Stripe.
 3. Stripe fires `customer.subscription.*` events; the webhook handler updates
@@ -582,7 +596,7 @@ sequenceDiagram
     participant E as Remote Employee
     participant Agent as minishift-agent
     participant API as Monitor API
-    participant DB as Supabase
+    participant DB as Postgres
     participant M as Manager
     E->>Agent: install + first run
     Agent->>E: consent flow (lists collected data)
@@ -602,6 +616,7 @@ sequenceDiagram
 ```
 
 Steps:
+
 1. Employee installs the agent and completes the consent flow (blocking — no
    capture without a `monitor_consents` row).
 2. Agent is **shift-aware**: only captures during the employee's scheduled shift
@@ -632,7 +647,8 @@ flowchart TD
 ```
 
 Steps:
-1. The `requireActiveSubscription` middleware (🚧 M1) reads the company row via
+
+1. The `requireActiveSubscription` middleware (✅ M1, built) reads the company row via
    `req.user.company_id` (set by `requireAuth`).
 2. It allows the request if `plan = 'trial' AND trial_ends_at > now`, or
    `plan IN ('small','pro') AND status = 'active'`; otherwise returns `402` with
@@ -668,7 +684,7 @@ Steps:
   - The agent queries the backend for the active shift before capturing. If the
     current time is outside any scheduled shift, the agent refuses to capture
     (locally) and the ingest endpoint refuses off-shift uploads with `409
-    Conflict`. This is the key fairness + compliance lever — no 24/7 surveillance.
+Conflict`. This is the key fairness + compliance lever — no 24/7 surveillance.
 
 - **Webhook replay (idempotent)**
   - Stripe webhook events are deduplicated by `subscription_events.event_id`
@@ -688,15 +704,15 @@ Steps:
 
 ### Notification points
 
-| Journey | Notification trigger | Channel (current / planned) |
-|---------|----------------------|------------------------------|
-| Owner/Admin | Trial-expiry notice (M1) | In-app `TrialBanner` + email |
-| Manager | New trade offer / bid placed | In-app (no real-time push yet — manual check; W18ADATE-30 planned) |
-| Manager | New monitor flag / violation (M3/M4) | In-app violation feed |
-| Employee | Trade accepted/rejected, bid won/lost | In-app (manual check; notifications planned) |
-| Employee | New policy version pending ack (M3) | Login prompt |
-| Remote Employee | Consent about to expire / revoked (M4) | Agent UI + email |
-| Billing Admin | Payment failure (M1) | Email + in-app |
+| Journey         | Notification trigger                   | Channel (current / planned)                                        |
+| --------------- | -------------------------------------- | ------------------------------------------------------------------ |
+| Owner/Admin     | Trial-expiry notice (M1)               | In-app `TrialBanner` + email                                       |
+| Manager         | New trade offer / bid placed           | In-app (no real-time push yet — manual check; W18ADATE-30 planned) |
+| Manager         | New monitor flag / violation (M3/M4)   | In-app violation feed                                              |
+| Employee        | Trade accepted/rejected, bid won/lost  | In-app (manual check; notifications planned)                       |
+| Employee        | New policy version pending ack (M3)    | Login prompt                                                       |
+| Remote Employee | Consent about to expire / revoked (M4) | Agent UI + email                                                   |
+| Billing Admin   | Payment failure (M1)                   | Email + in-app                                                     |
 
 Real-time push notifications are not yet implemented (W18ADATE-30, future work).
 Until then, employees and managers check the relevant dashboard manually.
@@ -709,47 +725,52 @@ Roles are defined in `shared/types/user.types.ts`:
 which returns `403 Forbidden` when `req.user.role` is missing or not in the
 allow-list.
 
-| Route family | Gate | Notes |
-|--------------|------|-------|
-| `/auth/generate-code` | admin | Only admins generate invite codes (`auth.service.ts`). |
-| `/users/:id/change-role` | admin | Role reassignment. |
-| `/users/get-employees` | admin, manager | Company-scoped staff list. |
-| `/shifts/department`, `/shifts/search`, `/shifts/employee/:id` | manager, admin | Department-wide visibility. |
-| `/shifts/create`, `/shifts/assignShift`, `/shifts/bulk-assign`, `/shifts/manager-action`, `/shifts/trade-requests` | manager, admin | Roster authoring + trade approval. |
-| `/rosters/my-roster` (write) | manager, admin | Roster CRUD. |
-| `/scheduler/generate-schedule` | manager, admin | Auto-scheduler trigger. |
-| `/templates/*` | manager, admin | Template management. |
-| `/shifts/post-shift`, `/shifts/offer-trade`, `/shifts/owner-respond-offer` | (auth only) | Employee trade lifecycle. |
-| `/bids/*` | (auth only) | Employee bidding. |
-| `/availabilities/*` | (auth only) | Employee availability. |
-| `/billing/checkout`, `/billing/portal` | admin | Subscription management. |
-| `/hr/*` (M3) | manager, admin (some admin-only) | Pro plan required. |
-| `/monitor/dashboard`, `/monitor/blocklist` (M4) | manager, admin | Pro/Premium plan required. |
-| `/monitor/ingest/*` (M4) | agent token (no session) | Non-consented → 401/403. |
+| Route family                                                                                                       | Gate                             | Notes                                                  |
+| ------------------------------------------------------------------------------------------------------------------ | -------------------------------- | ------------------------------------------------------ |
+| `/auth/generate-code`                                                                                              | admin                            | Only admins generate invite codes (`auth.service.ts`). |
+| `/users/:id/change-role`                                                                                           | admin                            | Role reassignment.                                     |
+| `/users/get-employees`                                                                                             | admin, manager                   | Company-scoped staff list.                             |
+| `/shifts/department`, `/shifts/search`, `/shifts/employee/:id`                                                     | manager, admin                   | Department-wide visibility.                            |
+| `/shifts/create`, `/shifts/assignShift`, `/shifts/bulk-assign`, `/shifts/manager-action`, `/shifts/trade-requests` | manager, admin                   | Roster authoring + trade approval.                     |
+| `/rosters/my-roster` (write)                                                                                       | manager, admin                   | Roster CRUD.                                           |
+| `/scheduler/generate-schedule`                                                                                     | manager, admin                   | Auto-scheduler trigger.                                |
+| `/templates/*`                                                                                                     | manager, admin                   | Template management.                                   |
+| `/shifts/post-shift`, `/shifts/offer-trade`, `/shifts/owner-respond-offer`                                         | (auth only)                      | Employee trade lifecycle.                              |
+| `/bids/*`                                                                                                          | (auth only)                      | Employee bidding.                                      |
+| `/availabilities/*`                                                                                                | (auth only)                      | Employee availability.                                 |
+| `/billing/checkout`, `/billing/portal`                                                                             | admin                            | Subscription management.                               |
+| `/hr/*` (M3)                                                                                                       | manager, admin (some admin-only) | Pro plan required.                                     |
+| `/monitor/dashboard`, `/monitor/blocklist` (M4)                                                                    | manager, admin                   | Pro/Premium plan required.                             |
+| `/monitor/ingest/*` (M4)                                                                                           | agent token (no session)         | Non-consented → 401/403.                               |
 
 ### Plan gates
 
-The `requireActiveSubscription` middleware (🚧 M1) is the revenue gate. It runs
-**after** `requireAuth` and `requireRole` on resource routers only.
+The `requireActiveSubscription` middleware (✅ M1, built) is the revenue gate. It runs
+**after** `requireAuth` and `requireRole` on resource routers only. When
+`STRIPE_SECRET_KEY` is unset the gate short-circuits to active so dev/test pass.
 
-| Plan | Allows | Blocks |
-|------|--------|--------|
-| `trial` (≤14 days, `trial_ends_at > now`) | Full Small feature set | HR (M3), Monitor (M4) |
-| `small` ($29, status=active) | Rostering, ≤25 staff | HR (M3), Monitor (M4) |
-| `pro` ($69, status=active) | Rostering + HR, ≤100 staff, reporting | Monitor (M4) unless Premium add-on |
-| `premium` (~$129, status=active) (planned) | Pro + Monitor add-on | — |
-| `canceled` / expired trial / `status != active` | `/auth`, `/billing` only | All resource routes return `402` |
+| Plan                                            | Allows                                | Blocks                             |
+| ----------------------------------------------- | ------------------------------------- | ---------------------------------- |
+| `trial` (≤14 days, `trial_ends_at > now`)       | Full Small feature set                | HR (M3), Monitor (M4)              |
+| `small` ($29, status=active)                    | Rostering, ≤25 staff                  | HR (M3), Monitor (M4)              |
+| `pro` ($69, status=active)                      | Rostering + HR, ≤100 staff, reporting | Monitor (M4) unless Premium add-on |
+| `premium` (~$129, status=active) (M4, planned)  | Pro + Monitor add-on                  | —                                  |
+| `canceled` / expired trial / `status != active` | `/auth`, `/billing` only              | All resource routes return `402`   |
 
 Plan checks are extended in M3 (Pro required for HR) and M4 (Pro/Premium required
 for Monitor) by adding a feature-scope check to `requireActiveSubscription`.
 
 ### Auth token model
 
-- Supabase Auth issues a JWT stored in an HttpOnly cookie (`sb-access-token`).
+- Identity is self-hosted. `profiles` is the single identity table (bcrypt-hashed
+  password + UNIQUE NOT NULL email). `server/src/utils/auth.ts` issues/verifies a
+  self-signed JWT (jsonwebtoken, `JWT_SECRET`) with a `jti`; sessions are recorded in
+  Redis (`createSession`/`sessionExists`/`destroySession`). Login sets the HttpOnly
+  cookie `sb-access-token` (sameSite=lax, 24h, secure in production).
   `requireAuth` (`server/src/middleware/auth.middleware.ts`) reads the cookie, with
-  an `Authorization: Bearer <token>` fallback, validates via
-  `supabase.auth.getUser`, then loads the full `profiles` row onto `req.user` as an
-  `Employee`.
+  an `Authorization: Bearer <token>` fallback, verifies the JWT via
+  `verifyAccessToken`, checks `sessionExists(jti)` in Redis, then loads the full
+  `profiles` row onto `req.user` as an `Employee`.
 - The minishift-agent (M4) does **not** use the user session. It authenticates to
   `/monitor/ingest/*` with a separate agent token tied to a `monitor_consents`
   row, issued and rotated by `monitor-auth.service.ts`.
@@ -758,14 +779,13 @@ for Monitor) by adding a feature-scope check to `requireActiveSubscription`.
 
 ## 5. Related docs
 
-- [`../README.md`](../README.md) — product overview, feature list, API reference.
-- [`../ROADMAP.md`](../ROADMAP.md) — M1–M4 milestones, pricing model, sequencing
-  rationale.
-- [`./HR_MODULE.md`](./HR_MODULE.md) — HR module spec (policies, onboarding,
-  offboarding, violations).
-- [`./MONITOR_MODULE.md`](./MONITOR_MODULE.md) — Monitor module spec (consent,
-  agent, ingest, retention, dashboard).
-- `PRODUCT_OVERVIEW.md` *(to be created)* — positioning + feature narrative.
-- `FEATURES.md` *(to be created)* — per-feature reference documentation.
-- `ARCHITECTURE.md` *(to be created)* — system architecture (frontend, backend,
-  scheduler, Supabase, deploy).
+- [`./README.md`](./README.md) — index of the docs set; start here.
+- [`../README.md`](../README.md) — project front door: what Minishift is, quick start, tests.
+- [`../ROADMAP.md`](../ROADMAP.md) — M1–M4 milestones, pricing model, sequencing rationale.
+- [`./PRODUCT_OVERVIEW.md`](./PRODUCT_OVERVIEW.md) — vision, ICP, personas, pricing, the AU$500/mo math.
+- [`./FEATURES.md`](./FEATURES.md) — canonical feature catalogue (status + tracking issues).
+- [`./ARCHITECTURE.md`](./ARCHITECTURE.md) — system architecture, data model, auth, deploy, security.
+- [`./GTM.md`](./GTM.md) — go-to-market plan (channels, funnel, retention, competitive).
+- [`./PRICING.md`](./PRICING.md) — tier definitions, Stripe wiring, trial logic, pricing experiments.
+- [`./HR_MODULE.md`](./HR_MODULE.md) — HR module spec (policies, onboarding, offboarding, violations).
+- [`./MONITOR_MODULE.md`](./MONITOR_MODULE.md) — Monitor module spec (consent, agent, ingest, retention, dashboard).
