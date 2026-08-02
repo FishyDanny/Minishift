@@ -45,3 +45,9 @@ cypress/downloads/
 
 # Playwright MCP tool artifacts (snapshots, downloads)
 .playwright-mcp/
+
+# API key seeds (contains raw keys)
+.seed-keys.json
+
+# TypeScript incremental build info
+*.tsbuildinfo
