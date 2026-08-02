@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.middleware';
+import { requireApiAuth } from '../middleware/unified-auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
 import { requireActiveSubscription } from '../middleware/subscription.middleware';
 import { Role } from '../../../shared/types/user.types';
@@ -24,98 +24,98 @@ const router = Router();
 
 router.get(
   '/get-from-status',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   getTemplateFromStatus,
 );
 router.post(
   '/make-shift',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   postShiftTemplate,
 );
 router.post(
   '/make-roster',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   postRosterTemplate,
 );
 router.post(
   '/make-template',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   postTemplate,
 );
 router.get(
   '/get-roster',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   getRoster,
 );
 router.get(
   '/get-shift',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   getShift,
 );
 router.get(
   '/get-template',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   getTemplate,
 );
 router.patch(
   '/patch-roster',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   patchRoster,
 );
 router.patch(
   '/patch-shift',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   patchShift,
 );
 router.patch(
   '/publish-draft',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   publishDraft,
 );
 router.patch(
   '/archive',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   archiveTemplate,
 );
 router.delete(
   '/delete-shifts',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   deleteShift,
 );
 router.delete(
   '/delete-roster',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   deleteRoster,
 );
 router.delete(
   '/delete-template',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   deleteTemplate,

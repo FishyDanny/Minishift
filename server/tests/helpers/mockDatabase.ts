@@ -8,6 +8,7 @@ import {
   TemplateRoster,
   TemplateShift,
 } from '../../../shared/types/template.types';
+import type { Plan, SubscriptionStatus } from '../../../shared/types/billing.types';
 
 // Add Trade type
 export interface Trade {
@@ -26,6 +27,17 @@ export interface Trade {
   rejection_reason?: string | null;
 }
 
+/** Company row matching the 002_subscriptions migration columns. */
+export interface Company {
+  id: string;
+  name: string;
+  plan: Plan;
+  trial_ends_at: string | null;
+  subscription_status: SubscriptionStatus;
+  stripe_customer_id: string | null;
+  created_at: string;
+}
+
 // Define a mapping for all mock tables
 interface MockTables {
   profiles: Employee;
@@ -37,7 +49,8 @@ interface MockTables {
   templates: Template;
   template_roster: TemplateRoster;
   template_shifts: TemplateShift;
-  trades: Trade; // ADD THIS
+  trades: Trade;
+  companies: Company;
 }
 
 // Strongly typed mock data storage
@@ -54,6 +67,7 @@ export const mockData: {
   template_roster: new Map<string, TemplateRoster>(),
   template_shifts: new Map<string, TemplateShift>(),
   trades: new Map<string, Trade>(),
+  companies: new Map<string, Company>(),
 };
 
 // Seed initial test data
@@ -76,6 +90,17 @@ export function seedMockData(): void {
     last_name: 'User',
     created_at: new Date().toISOString(),
     employment_type: 'full-time',
+  });
+
+  // Seed a default-active company so tests pass the subscription gate (#9).
+  mockData.companies.set('test-company-123', {
+    id: 'test-company-123',
+    name: 'Test Company',
+    plan: 'pro',
+    subscription_status: 'active',
+    trial_ends_at: null,
+    stripe_customer_id: null,
+    created_at: new Date().toISOString(),
   });
 }
 

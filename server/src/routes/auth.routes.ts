@@ -6,7 +6,7 @@ import {
   getProfile,
   getAssignableUsers,
 } from '../controllers/auth.controller';
-import { requireAuth } from '../middleware/auth.middleware';
+import { requireApiAuth } from '../middleware/unified-auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
 import { Role } from '../../../shared/types/user.types';
 
@@ -16,12 +16,12 @@ router.post('/register', register);
 router.post('/login', login);
 router.post(
   '/generate-code',
-  requireAuth,
+  requireApiAuth,
   requireRole(Role.Admin),
   generateInviteCode,
 );
-router.get('/profile/:userId?', requireAuth, getProfile);
-router.post('/profile', requireAuth, getProfile);
-router.get('/getAssignableUsers', requireAuth, getAssignableUsers);
+router.get('/profile/:userId?', requireApiAuth, getProfile);
+router.post('/profile', requireApiAuth, getProfile);
+router.get('/getAssignableUsers', requireApiAuth, getAssignableUsers);
 
 export default router;

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.middleware';
+import { requireApiAuth } from '../middleware/unified-auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
 import { requireActiveSubscription } from '../middleware/subscription.middleware';
 import { requirePlan } from '../middleware/plan.middleware';
@@ -39,7 +39,7 @@ const router = Router();
 
 // --- Manager / dashboard: session + Premium plan -------------------------
 const dashGate = [
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requirePlan('premium' as Plan),
 ];
@@ -101,15 +101,15 @@ router.delete(
 );
 
 // --- Employee self (session; transparency + right of erasure) ------------
-router.get('/self', requireAuth, requireActiveSubscription, getSelf);
+router.get('/self', requireApiAuth, requireActiveSubscription, getSelf);
 router.post(
   '/consent/revoke',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   revokeSelfConsent,
 );
-router.get('/export', requireAuth, requireActiveSubscription, exportSelf);
-router.post('/delete', requireAuth, requireActiveSubscription, deleteSelf);
+router.get('/export', requireApiAuth, requireActiveSubscription, exportSelf);
+router.post('/delete', requireApiAuth, requireActiveSubscription, deleteSelf);
 
 // --- Agent routes: agent-token only, no session --------------------------
 // Consent bootstrap additionally requires the company to be on Premium —

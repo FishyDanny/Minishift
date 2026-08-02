@@ -1,0 +1,23 @@
+{
+  "name": "@minishift/agent-sdk",
+  "version": "1.0.0",
+  "description": "Headless TypeScript client for the Minishift API. Designed for AI agent consumption.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@minishift/shared": "file:../../shared"
+  },
+  "peerDependencies": {
+    "axios": "^1.12.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "keywords": ["minishift", "agent", "headless", "api-client", "sdk"],
+  "license": "UNLICENSED"
+}

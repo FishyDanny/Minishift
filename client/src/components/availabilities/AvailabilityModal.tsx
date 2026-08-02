@@ -418,13 +418,13 @@ const AvailabilityModal: React.FC<AvailabilityModalProps> = ({
         </DialogContent>
 
         <DialogActions sx={styles.dialog}>
-          <Button onClick={onClose} sx={{ color: colors.light.primary }}>
+          <Button onClick={onClose} sx={{ color: colors.primary }}>
             Cancel
           </Button>
           <Button
             onClick={handleSave}
             variant="contained"
-            sx={{ bgcolor: colors.light.primary }}
+            sx={{ bgcolor: colors.primary }}
           >
             Save
           </Button>
@@ -462,36 +462,36 @@ export default AvailabilityModal;
 
 // stylesheet
 const baseInput = {
-  '& .MuiInputLabel-root': { color: colors.light.secondaryText },
-  '& .MuiOutlinedInput-notchedOutline': { borderColor: colors.light.divider },
+  '& .MuiInputLabel-root': { color: colors.secondary },
+  '& .MuiOutlinedInput-notchedOutline': { borderColor: colors.border },
   '&:hover .MuiOutlinedInput-notchedOutline': {
-    borderColor: colors.light.primary,
+    borderColor: colors.primary,
   },
   '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    borderColor: colors.light.primary,
+    borderColor: colors.primary,
   },
 };
 
 const styles = {
   dialog: {
-    bgcolor: colors.light.surface,
-    color: colors.light.heading,
+    bgcolor: colors.surface,
+    color: colors.heading,
   },
   switch: {
     '& .MuiSwitch-switchBase.Mui-checked': {
-      color: colors.light.primary,
+      color: colors.primary,
     },
     '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-      bgcolor: colors.light.primary,
+      bgcolor: colors.primary,
     },
   },
   input: {
     ...baseInput,
-    '& .MuiOutlinedInput-input': { color: colors.light.heading },
+    '& .MuiOutlinedInput-input': { color: colors.heading },
   },
   formControl: {
     ...baseInput,
-    '& .MuiSelect-select': { color: colors.light.heading },
+    '& .MuiSelect-select': { color: colors.heading },
   },
   currentAvail: {
     display: 'flex',
@@ -499,7 +499,7 @@ const styles = {
     gap: 1,
   },
   currentTimes: {
-    color: colors.light.primary,
+    color: colors.primary,
     display: 'flex',
     flexDirection: 'column',
     gap: 1,
@@ -512,7 +512,7 @@ const styles = {
   },
   currAvailPill: {
     bgcolor: colors.success,
-    color: colors.light.surface,
+    color: colors.surface,
     px: 1.5,
     py: 0.5,
     borderRadius: '9999px',

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.middleware';
+import { requireApiAuth } from '../middleware/unified-auth.middleware';
 import { requireActiveSubscription } from '../middleware/subscription.middleware';
 import {
   deleteBid,
@@ -12,16 +12,16 @@ import {
 
 const router = Router();
 
-router.get('/available', requireAuth, requireActiveSubscription, getAvailable);
-router.get('/mine', requireAuth, requireActiveSubscription, getMine);
+router.get('/available', requireApiAuth, requireActiveSubscription, getAvailable);
+router.get('/mine', requireApiAuth, requireActiveSubscription, getMine);
 router.get(
   '/shift/:shiftId/bidders',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   getBiddersForShift,
 );
-router.post('/', requireAuth, requireActiveSubscription, postBid);
-router.post('/bulk', requireAuth, requireActiveSubscription, postBulkBids);
-router.delete('/:shiftId', requireAuth, requireActiveSubscription, deleteBid);
+router.post('/', requireApiAuth, requireActiveSubscription, postBid);
+router.post('/bulk', requireApiAuth, requireActiveSubscription, postBulkBids);
+router.delete('/:shiftId', requireApiAuth, requireActiveSubscription, deleteBid);
 
 export default router;

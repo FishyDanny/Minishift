@@ -85,33 +85,33 @@ export default DeleteAvailabilityModal;
 const styles = {
   dialog: {
     '& .MuiDialog-paper': {
-      bgcolor: colors.light.surface,
-      color: colors.light.heading,
+      bgcolor: colors.surface,
+      color: colors.heading,
     },
   },
   title: {
-    color: colors.light.heading,
+    color: colors.heading,
   },
   content: {
     pt: 1,
   },
   text: {
-    color: colors.light.secondaryText,
+    color: colors.secondary,
   },
   toggleButton: (active: boolean) => ({
-    color: active ? colors.light.surface : colors.light.heading,
-    bgcolor: active ? colors.light.primary : colors.light.surface,
-    border: `1px solid ${colors.light.primary}`,
+    color: active ? colors.surface : colors.heading,
+    bgcolor: active ? colors.primary : colors.surface,
+    border: `1px solid ${colors.primary}`,
     '&:hover': {
-      bgcolor: active ? colors.light.primaryHover : colors.light.surface,
+      bgcolor: active ? colors.primaryHover : colors.surface,
     },
     textTransform: 'none',
   }),
   cancelButton: {
-    color: colors.light.primary,
+    color: colors.primary,
   },
   deleteButton: {
-    color: colors.light.surface,
+    color: colors.surface,
     bgcolor: colors.error,
     '&:hover': {
       opacity: 0.9,

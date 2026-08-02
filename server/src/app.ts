@@ -12,6 +12,8 @@ import bidsRoutes from './routes/bids.routes';
 import billingRoutes from './routes/billing.routes';
 import hrRoutes from './routes/hr.routes';
 import monitorRoutes from './routes/monitor.routes';
+import apiKeyRoutes from './routes/api-keys.routes';
+import apiDocsRoutes from './routes/api-docs.routes';
 import { loadRequiredEnv } from './utils/env';
 import { pool, redis } from './utils/database';
 import { WebhookRequest } from './types/webhook-request';
@@ -67,6 +69,8 @@ app.get('/readyz', async (_req, res) => {
 });
 
 app.get('/', (_, res) => res.send('Hello world!'));
+app.use('/api-docs', apiDocsRoutes);
+app.use('/api/api-docs', apiDocsRoutes);
 app.use('/auth', authRoutes);
 app.use('/shifts', shiftRoutes);
 app.use('/rosters', rosterRoutes);
@@ -78,6 +82,7 @@ app.use('/bids', bidsRoutes);
 app.use('/billing', billingRoutes);
 app.use('/hr', hrRoutes);
 app.use('/monitor', monitorRoutes);
+app.use('/api-keys', apiKeyRoutes);
 
 // Also mount under /api prefix for Vercel serverless deployment
 app.use('/api/auth', authRoutes);
@@ -91,6 +96,7 @@ app.use('/api/bids', bidsRoutes);
 app.use('/api/billing', billingRoutes);
 app.use('/api/hr', hrRoutes);
 app.use('/api/monitor', monitorRoutes);
+app.use('/api/api-keys', apiKeyRoutes);
 
 // Only listen when running locally (not on Vercel)
 if (!process.env.VERCEL) {

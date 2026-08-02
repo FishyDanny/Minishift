@@ -1,4 +1,4 @@
-import { mockData } from './mockDatabase';
+import { mockData, Company } from './mockDatabase';
 import { Employee, Role } from '../../../shared/types/user.types';
 import { Shift } from '../../../shared/types/shift.types';
 import { Roster } from '../../../shared/types/roster.types';
@@ -245,4 +245,24 @@ export const createTestTrade = (overrides: Partial<Trade> = {}): Trade => {
   };
   mockData.trades.set(trade.id, trade);
   return trade;
+};
+
+/**
+ * Create a test company with an active Pro plan by default so tests pass the
+ * subscription gate (#9). Override plan/status to test the 402 path.
+ */
+export const createTestCompany = (overrides: Partial<Company> = {}): Company => {
+  const id = overrides.id ?? `company-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  const company: Company = {
+    id,
+    name: 'Test Company',
+    plan: 'pro',
+    subscription_status: 'active',
+    trial_ends_at: null,
+    stripe_customer_id: null,
+    created_at: new Date().toISOString(),
+    ...overrides,
+  };
+  mockData.companies.set(company.id, company);
+  return company;
 };

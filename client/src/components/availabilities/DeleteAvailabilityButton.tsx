@@ -60,7 +60,7 @@ const styles = {
     color: colors.error,
     '&:hover': {
       bgcolor: colors.error,
-      color: colors.light.surface,
+      color: colors.surface,
     },
   },
 };

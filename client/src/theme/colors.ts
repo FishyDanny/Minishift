@@ -1,68 +1,73 @@
-// Premium Color palette for modern web app aesthetic
+// Minishift design tokens — ported from mockups/styles.css.
+// Warm-neutral base, zinc ink, single indigo accent, hairline borders,
+// mono for data. Flat structure (no light/dark split; app is light-only).
+
 export const colors = {
-  success: '#10B981',
-  warning: '#F59E0B',
-  error: '#EF4444',
+  // Surfaces
+  bg: '#fafaf8',
+  surface: '#ffffff',
+  surface2: '#f4f4f1',
+  surface3: '#ecece8',
 
-  light: {
-    background: '#F8FAFC', // Slate 50
-    surface: '#FFFFFF',
-    primary: '#6366F1', // Indigo 500
-    primaryHover: '#4F46E5', // Indigo 600
-    secondaryText: '#64748B', // Slate 500
-    heading: '#0F172A', // Slate 900
-    divider: '#E2E8F0', // Slate 200
+  // Ink
+  heading: '#18181b',
+  text: '#3f3f46',
+  secondary: '#71717a',
+  tertiary: '#a1a1aa',
+  border: '#e4e4e7',
+  borderStrong: '#d4d4d8',
+
+  // Accent (single indigo, no violet)
+  primary: '#4f46e5',
+  primaryHover: '#4338ca',
+  primarySoft: '#eef0fb',
+  primarySoft2: '#dce0f5',
+
+  // Semantic (desaturated)
+  success: '#16a34a',
+  successSoft: '#ecfdf5',
+  successText: '#15803d',
+  warning: '#d97706',
+  warningSoft: '#fffbeb',
+  warningText: '#b45309',
+  error: '#dc2626',
+  errorSoft: '#fef2f2',
+  errorText: '#b91c1c',
+  info: '#2563eb',
+  infoSoft: '#eff6ff',
+  infoText: '#1d4ed8',
+
+  // Shift states (meaningful, not decorative)
+  unassigned: { bg: '#fef3c7', border: '#fcd34d', text: '#92400E' },
+  assigned: { bg: '#e0e7ff', border: '#a5b4fc', text: '#3730A3' },
+
+  // Radii — shape variance signals intent
+  radii: {
+    sharp: 0,
+    sm: 4,
+    r: 8,
+    md: 10,
+    lg: 14,
+    pill: 999,
   },
 
-  dark: {
-    background: '#0F172A',
-    surface: '#1E293B',
-    primary: '#8B5CF6',
-    primaryHover: '#7C3AED',
-    secondaryText: '#94A3B8',
-    heading: '#F8FAFC',
-    divider: '#334155',
+  // Layout
+  layout: {
+    sidebarW: 248,
+    topbarH: 56,
   },
 
-  overnight: {
-    background: '#312E81', // Indigo 900
-    primaryHover: '#4F46E5',
-    primaryText: '#F8FAFC',
-  },
+  motion: '160ms cubic-bezier(0.22, 1, 0.36, 1)',
 
-  shift: {
-    unassigned: {
-      bg: '#FEF3C7', // Amber 50
-      bgHover: '#FDE68A', // Amber 200
-      border: '#FCD34D', // Amber 300
-      text: '#92400E', // Amber 900
-    },
-    assigned: {
-      bg: '#E0E7FF', // Indigo 50
-      bgHover: '#C7D2FE', // Indigo 200
-      border: '#A5B4FC', // Indigo 300
-      text: '#3730A3', // Indigo 800
-    },
-  },
+  // Elevation — hairlines first, shadows only for floating
+  shadowPop:
+    '0 8px 24px -8px rgba(24,24,27,0.18), 0 2px 6px rgba(24,24,27,0.06)',
+  shadowModal:
+    '0 24px 60px -20px rgba(24,24,27,0.32), 0 8px 20px -10px rgba(24,24,27,0.12)',
 
-  calendar: {
-    headerBg: '#6366F1',
-    headerText: '#FFFFFF',
-    todayBg: '#4F46E5',
-    todayText: '#FFFFFF',
-    cellBg: '#FFFFFF',
-    cellBorder: '#E2E8F0',
-    otherMonthOpacity: 0.4,
-    shiftCardBg: '#F1F5F9',
-    shiftCardHover: '#E2E8F0',
-    pastShiftBg: '#CBD5E1',
-    futureShiftBg: '#EEF2FF',
-  },
-
-  template: {
-    bg: '#F8FAFC',
-    border: '#CBD5E1',
-  },
-};
+  // Fonts
+  fontMono:
+    'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
+} as const;
 
 export type ColorScheme = typeof colors;
