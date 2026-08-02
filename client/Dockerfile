@@ -3,7 +3,7 @@
 # Build from repo root: docker build -f ./client/Dockerfile -t minishift-client .
 
 # ---- Development stage (CRA hot reload) ----
-FROM node:20-alpine AS development
+FROM node:25-alpine AS development
 
 WORKDIR /app
 
@@ -24,7 +24,7 @@ EXPOSE 3000
 CMD ["npm", "start"]
 
 # ---- Builder stage (compile React app) ----
-FROM node:20-alpine AS builder
+FROM node:25-alpine AS builder
 
 WORKDIR /app
 
