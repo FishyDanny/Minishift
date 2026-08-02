@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.middleware';
+import { requireApiAuth } from '../middleware/unified-auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
 import { requireActiveSubscription } from '../middleware/subscription.middleware';
 import { requirePlan } from '../middleware/plan.middleware';
@@ -29,7 +29,7 @@ const router = Router();
 
 // All HR routes: authed + active subscription + Pro/Premium plan.
 const hrGate = [
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requirePlan('pro', 'premium' as Plan),
 ];

@@ -26,12 +26,13 @@ export async function requireActiveSubscription(
   }
 
   try {
-    if (!req.user?.company_id) {
+    const companyId = req.user?.company_id ?? req.apiKey?.companyId;
+    if (!companyId) {
       return res
         .status(401)
         .json({ error: 'Unauthorized: no company context' });
     }
-    const info = await getCompanySubscription(req.user.company_id);
+    const info = await getCompanySubscription(companyId);
     if (info.active) {
       return next();
     }

@@ -6,28 +6,28 @@ import {
   deleteAvailability,
   updateAvailability,
 } from '../controllers/availability.controller';
-import { requireAuth } from '../middleware/auth.middleware';
+import { requireApiAuth } from '../middleware/unified-auth.middleware';
 import { requireActiveSubscription } from '../middleware/subscription.middleware';
 
 const router = Router();
 
 router.get(
   '/month',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   getAvailabilitiesForMonth,
 );
-router.post('/', requireAuth, requireActiveSubscription, createAvailability);
-router.get('/', requireAuth, requireActiveSubscription, getAvailabilities);
+router.post('/', requireApiAuth, requireActiveSubscription, createAvailability);
+router.get('/', requireApiAuth, requireActiveSubscription, getAvailabilities);
 router.delete(
   '/:id',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   deleteAvailability,
 );
 router.patch(
   '/:id',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   updateAvailability,
 );

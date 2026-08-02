@@ -1,4 +1,4 @@
-import { requireAuth } from '../middleware/auth.middleware';
+import { requireApiAuth } from '../middleware/unified-auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
 import { requireActiveSubscription } from '../middleware/subscription.middleware';
 import { Role } from '../../../shared/types/user.types';
@@ -15,35 +15,35 @@ const router = express.Router();
 
 router.get(
   '/my-roster',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   getMyRoster,
 );
 router.get(
   '/my-roster-from-id',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   getMyRosterFromId,
 );
 router.post(
   '/my-roster',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   createNewRoster,
 );
 router.patch(
   '/my-roster',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   updateRoster,
 );
 router.delete(
   '/my-roster',
-  requireAuth,
+  requireApiAuth,
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   deleteRoster,

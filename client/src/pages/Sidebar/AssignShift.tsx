@@ -1,1353 +1,886 @@
-import React, { useState, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  DialogContent,
-  DialogTitle,
-  FormControl,
-  IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField,
-  Collapse,
-  Card,
-  CardContent,
-  ToggleButtonGroup,
-  ToggleButton,
-  Chip,
-  Typography,
-  Container,
   Box,
   Button,
-  Dialog,
+  IconButton,
+  Typography,
   Snackbar,
   Alert,
-  CircularProgress,
-  Tooltip,
+  TextField,
+  MenuItem,
+  Select,
+  InputLabel,
+  FormControl,
 } from '@mui/material';
-import {
-  ChevronLeft,
-  ChevronRight,
-  CalendarToday,
-  ExpandMore,
-  ExpandLess,
-  AutoAwesome,
-  PlaylistAdd,
-  BuildCircle,
-  EventAvailable,
-  DeleteOutline,
-} from '@mui/icons-material';
-import { getUser } from '../../utils/sessionUtils';
 import { colors } from '../../theme/colors';
-// import { Shift } from '../../../../shared/types/shift.types';
 import {
-  ViewMode,
-  Roster,
-  Option,
-  Role,
-  TemporaryTemplate,
-} from '../../utils/assignShift';
-
-import { Employee } from '../../../../shared/types/user.types';
-import { DraftShift, enumStatus } from 'src/utils/createTemplate';
+  PageHead,
+  SectionCard,
+  Callout,
+  Badge,
+  StatusDot,
+  Avatar,
+  EmptyState,
+  LoadingState,
+  ErrorAlert,
+  Icon,
+  Kbd,
+  DataTable,
+  Modal,
+} from '../../components/ui';
+import { getUser } from '../../utils/sessionUtils';
 import {
-  getShift,
-  getTemplate,
-  getTemplateFromStatus,
-  getTemplateRoster,
-} from 'src/api/ShiftTemplates.api';
-import {
-  getProfileFromId,
   getRoster,
   getShiftFromId,
-  patchRoster,
-  postRoster,
+  getProfileFromId,
   postShift,
-  shiftAssign,
-  deleteRoster,
-  deleteShift,
-  postShiftNoRoster,
-  patchRosterToShifts,
-  getBidFromId,
-  getAssignableUsers,
-  getUnassignedShifts,
-  getMonthAvaliability,
-  callAutoscheduler,
-} from 'src/api/ShiftAssign.api';
+  patchRoster,
+} from '../../api/ShiftAssign.api';
+import {
+  Roster,
+  RosterShift,
+  RosterApiRow,
+  ShiftApiRow,
+  ProfileApiRow,
+  ViewMode,
+  Toast,
+  AddShiftValues,
+  getMondayStart,
+  formatWeekRange,
+  weekNumber,
+  toInputDate,
+  parseInputDate,
+  buildTimestamp,
+  shiftSegment,
+  friendlyRole,
+  shiftHours,
+} from '../../components/roster/types';
+import AddShiftModal from '../../components/roster/AddShiftModal';
+import ShiftDetailModal from '../../components/roster/ShiftDetailModal';
+import PublishRosterModal from '../../components/roster/PublishRosterModal';
+
+const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** Mockup sample week used when the API returns no data. */
+const SAMPLE_WEEK: Roster[] = buildSampleWeek();
 
 export default function RosterScheduler() {
-  const [viewMode, setViewMode] = useState<ViewMode>('7d');
-  const [currentDisplayDate, setCurrentDisplayDate] = useState(new Date());
-  const [expandedDates, setExpandedDates] = useState<Set<string>>(new Set());
-  const [rostersByDate, setRostersByDate] = useState<Map<string, Roster[]>>(
-    new Map(),
+  const user = getUser();
+  const [weekStart, setWeekStart] = useState<Date>(() => getMondayStart(new Date()));
+  const [view, setView] = useState<ViewMode>('week');
+  const [rosters, setRosters] = useState<Roster[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<Toast | null>(null);
+
+  const [addOpen, setAddOpen] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [detailShift, setDetailShift] = useState<RosterShift | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  /** All shifts across the loaded rosters, flattened for the list view. */
+  const allShifts = useMemo(() => {
+    const out: RosterShift[] = [];
+    rosters.forEach((r) => r.shifts.forEach((s) => out.push(s)));
+    return out;
+  }, [rosters]);
+
+  const unassignedCount = useMemo(
+    () => allShifts.filter((s) => !s.assignedId).length,
+    [allShifts],
   );
 
-  const [isRosterOpen, setIsRosterOpen] = useState(false);
-  const [isShiftOpen, setIsShiftOpen] = useState(false);
-  const [isTemplateOpen, setIsTemplateOpen] = useState(false);
-  const [isAssignShift, setIsAssignShift] = useState(false);
-  const [selectedDate, setSelectedDate] = useState('');
-  const [templates, setTemplates] = useState<TemporaryTemplate[]>([]);
-  const [chosenTemplate, setChosenTemplate] = useState<string>('');
+  /** Fetch rosters + their shifts + assigned profiles for one date string. */
+  const fetchRostersForDate = useCallback(
+    async (dateStr: string): Promise<Roster[]> => {
+      if (!user) return [];
+      try {
+        const rosterRes = await getRoster(dateStr, user.company_id);
+        const rows = (rosterRes.data?.data ?? []) as RosterApiRow[];
+        const rosters: Roster[] = await Promise.all(
+          rows.map(async (row): Promise<Roster> => {
+            const shifts: RosterShift[] = await Promise.all(
+              row.shifts.map(async (id: number): Promise<RosterShift> => {
+                const shiftRes = await getShiftFromId(id);
+                const sd = shiftRes.data?.data as ShiftApiRow;
+                const start = new Date(sd.time_start);
+                const end = new Date(sd.time_end);
+                const startTime = start.toTimeString().slice(0, 5);
+                const endTime = end.toTimeString().slice(0, 5);
 
-  const [assignShift, setAssignShift] = useState('');
-  const [shiftStart, setShiftStart] = useState('');
-  const [shiftEnd, setShiftEnd] = useState('');
-  const [shiftRoster, setShiftRoster] = useState(-1);
-  const [role, setRole] = useState(Role.Employee);
-  const [options, setOptions] = useState<Option[]>([]);
-  const [bidders, setBidders] = useState<Set<string>>(new Set());
-  const [assignWorker, setWorker] = useState('');
-  const [msg, setMsg] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
-  const [autoScheduleLoading, setAutoScheduleLoading] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [reload, setReload] = useState(false);
+                let assignedName = 'Unassigned';
+                let assignedId: string | null = null;
+                if (sd.employee_id) {
+                  try {
+                    const nameRes = await getProfileFromId(sd.employee_id);
+                    const p = nameRes.data as ProfileApiRow;
+                    assignedName = `${p.first_name} ${p.last_name}`;
+                    assignedId = sd.employee_id;
+                  } catch {
+                    assignedName = 'Unknown';
+                    assignedId = sd.employee_id;
+                  }
+                }
 
-  const user = getUser();
-
-  const navigateDate = (direction: 'prev' | 'next') => {
-    const newDate = new Date(currentDisplayDate);
-    if (viewMode === '1d') {
-      newDate.setDate(newDate.getDate() + (direction === 'next' ? 1 : -1));
-    } else if (viewMode === '3d') {
-      newDate.setDate(newDate.getDate() + (direction === 'next' ? 3 : -3));
-    } else if (viewMode === '7d') {
-      newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7));
-    } else if (viewMode === '1m') {
-      newDate.setMonth(newDate.getMonth() + (direction === 'next' ? 1 : -1));
-    }
-    setCurrentDisplayDate(newDate);
-  };
-
-  const goToToday = () => {
-    setCurrentDisplayDate(new Date());
-  };
-
-  const getDateRange = (): Date[] => {
-    if (viewMode === '1d') {
-      return [currentDisplayDate];
-    } else if (viewMode === '3d') {
-      const dates: Date[] = [];
-      for (let i = 0; i < 3; i++) {
-        const date = new Date(currentDisplayDate);
-        date.setDate(currentDisplayDate.getDate() + i);
-        dates.push(date);
+                return {
+                  shiftId: sd.id ?? id,
+                  startTime,
+                  endTime,
+                  role: sd.role_tag,
+                  assignedName,
+                  assignedId,
+                  rosterId: sd.roster_id ?? row.id,
+                  creatorId: sd.created_by,
+                  companyId: sd.company_id,
+                  isOvernight: Boolean(sd.is_overnight),
+                  location: sd.location ?? '',
+                  date: dateStr,
+                };
+              }),
+            );
+            return {
+              id: row.id,
+              rosterName: row.roster_name,
+              date: row.date,
+              shifts,
+            };
+          }),
+        );
+        return rosters;
+      } catch (err) {
+        throw err;
       }
-      return dates;
-    } else if (viewMode === '7d') {
-      const dates: Date[] = [];
-      const startOfWeek = new Date(currentDisplayDate);
-      startOfWeek.setDate(
-        currentDisplayDate.getDate() - currentDisplayDate.getDay(),
-      );
-      for (let i = 0; i < 7; i++) {
-        const date = new Date(startOfWeek);
-        date.setDate(startOfWeek.getDate() + i);
-        dates.push(date);
-      }
-      return dates;
-    } else {
-      const year = currentDisplayDate.getFullYear();
-      const month = currentDisplayDate.getMonth();
-      const firstDay = new Date(year, month, 1);
-      const lastDay = new Date(year, month + 1, 0);
+    },
+    [user],
+  );
 
-      const dates: Date[] = [];
-      for (
-        let d = new Date(firstDay);
-        d <= lastDay;
-        d.setDate(d.getDate() + 1)
-      ) {
-        dates.push(new Date(d));
-      }
-      return dates;
-    }
-  };
-
-  const formatDate = (date: Date): string => {
-    return date.toDateString();
-  };
-
-  const formatDisplayDate = (date: Date): string => {
-    if (viewMode === '1m') {
-      return date.toLocaleDateString('en-US', {
-        month: 'long',
-        year: 'numeric',
-      });
-    }
-    const dates = getDateRange();
-    if (dates.length === 1) {
-      return formatDate(dates[0]);
-    }
-    return `${formatDate(dates[0])} - ${formatDate(dates[dates.length - 1])}`;
-  };
-
-  const isToday = (date: Date): boolean => {
-    const today = new Date();
-    return (
-      date.getDate() === today.getDate() &&
-      date.getMonth() === today.getMonth() &&
-      date.getFullYear() === today.getFullYear()
-    );
-  };
-
-  const toggleDateExpanded = (dateStr: string) => {
-    const newExpanded = new Set(expandedDates);
-    if (newExpanded.has(dateStr)) {
-      newExpanded.delete(dateStr);
-    } else {
-      newExpanded.add(dateStr);
-    }
-    setExpandedDates(newExpanded);
-  };
-
-  const fetchRostersForDate = async (
-    date: string,
-  ): Promise<Roster[] | undefined> => {
+  /** Load every day in the current view range. */
+  const load = useCallback(async () => {
     if (!user) return;
-
+    setLoading(true);
+    setError(null);
     try {
-      const rosterRes = await getRoster(date, user.company_id);
-      const rosters = await Promise.all(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        rosterRes.data.data.map(async (data: any) => {
-          const shifts = await Promise.all(
-            data.shifts.map(async (id: number) => {
-              const shiftRes = await getShiftFromId(id);
-              const shiftData = shiftRes.data.data;
-              const start = new Date(shiftData.time_start);
-              const end = new Date(shiftData.time_end);
-              const readableStart = start.toTimeString().slice(0, 5);
-              const readableEnd = end.toTimeString().slice(0, 5);
-
-              let assignedUser = 'Unassigned';
-              if (shiftData.employee_id) {
-                const nameRes = await getProfileFromId(shiftData.employee_id);
-                assignedUser = `${nameRes.data.first_name} ${nameRes.data.last_name}`;
-              }
-
-              return {
-                start_time: readableStart,
-                end_time: readableEnd,
-                role: shiftData.role_tag,
-                assigned: assignedUser,
-                rosterId: shiftData.roster_id,
-                creatorId: shiftData.created_by,
-                companyId: shiftData.company_id,
-                isOvernight: shiftData.is_overnight,
-                shiftId: id,
-              };
-            }),
-          );
-
-          return {
-            id: data.id,
-            roster_name: data.roster_name,
-            date: data.date,
-            shifts,
-          };
-        }),
+      const days = viewDays(weekStart, view);
+      const results = await Promise.all(
+        days.map((d) => fetchRostersForDate(toInputDate(d))),
       );
-
-      return rosters;
-    } catch (error) {
-      console.error('Error fetching rosters:', error);
-      return [];
-    }
-  };
-
-  useEffect(() => {
-    const fetchAllRosters = async () => {
-      setLoading(true);
-      const dates = getDateRange();
-      const newRostersByDate = new Map<string, Roster[]>();
-
-      await Promise.all(
-        dates.map(async (date) => {
-          const dateStr = formatDate(date);
-          const rosters = await fetchRostersForDate(dateStr);
-          newRostersByDate.set(dateStr, rosters ?? []);
-        }),
-      );
-
-      setRostersByDate(newRostersByDate);
-      setLoading(false);
-    };
-
-    fetchAllRosters();
-  }, [currentDisplayDate, viewMode, reload]);
-
-  useEffect(() => {
-    const fetchAllTemplates = async () => {
-      setLoading(true);
-      const published_template = await getTemplateFromStatus(
-        user?.company_id,
-        enumStatus.Published,
-        user?.id,
-      );
-      const temp_array: TemporaryTemplate[] = [];
-
-      for (const template of published_template.data.data) {
-        temp_array.push({ value: template.id, label: template.template_name });
-      }
-
-      setTemplates(temp_array);
-      setLoading(false);
-    };
-
-    fetchAllTemplates();
-  }, [reload]);
-
-  const handleRosterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const formName = form.elements.namedItem('rostertype') as HTMLInputElement;
-    setMsg(null);
-
-    try {
-      if (!user) {
-        setMsg({ type: 'error', text: 'User not found. Please log in again.' });
-        return;
-      }
-
-      postRoster(
-        selectedDate,
-        formName.value,
-        [],
-        null,
-        user?.company_id,
-        user?.id,
-      );
-      const rosters = await fetchRostersForDate(selectedDate);
-      const newMap = new Map(rostersByDate);
-      newMap.set(selectedDate, rosters ?? []);
-      setRostersByDate(newMap);
-
-      setMsg({ type: 'success', text: 'Roster created successfully!' });
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setMsg({
-        type: 'error',
-        text: err?.response?.data?.error ?? 'Roster creation failed',
-      });
+      const merged = results.flat();
+      setRosters(merged);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to load the roster.';
+      setError(message);
+      setRosters([]);
     } finally {
-      setReload(!reload);
-      setIsRosterOpen(false);
+      setLoading(false);
     }
+  }, [user, weekStart, view, fetchRostersForDate]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const navigateWeek = (direction: 'prev' | 'next') => {
+    const d = new Date(weekStart);
+    if (view === 'day') d.setDate(d.getDate() + (direction === 'next' ? 1 : -1));
+    else if (view === 'month') d.setMonth(d.getMonth() + (direction === 'next' ? 1 : -1));
+    else d.setDate(d.getDate() + (direction === 'next' ? 7 : -7));
+    setWeekStart(d);
   };
 
-  const handleShiftSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!user) {
-      setMsg({ type: 'error', text: 'User not found. Please log in again.' });
-      return;
-    }
+  const goToThisWeek = () => setWeekStart(getMondayStart(new Date()));
 
-    const localMidnight = new Date(`${selectedDate} 00:00:00`);
-    const dateString =
-      localMidnight.getFullYear() +
-      '-' +
-      String(localMidnight.getMonth() + 1).padStart(2, '0') +
-      '-' +
-      String(localMidnight.getDate()).padStart(2, '0');
+  const handleDatePick = (value: string) => {
+    if (!value) return;
+    setWeekStart(getMondayStart(parseInputDate(value)));
+  };
 
-    const startTimestamp = new Date(`${dateString}T${shiftStart}:00`);
-    const endTimestamp = new Date(`${dateString}T${shiftEnd}:00`);
-
+  /** Create a new shift via the backend, then reload. */
+  const handleAddShift = async (values: AddShiftValues) => {
+    if (!user) return;
+    setSubmitting(true);
     try {
+      const startTs = buildTimestamp(values.date, values.startTime);
+      const endTs = buildTimestamp(values.date, values.endTime);
       const res = await postShift(
-        startTimestamp,
-        endTimestamp,
-        role,
-        shiftRoster,
+        startTs,
+        endTs,
+        values.role,
+        -1,
         user.id,
         user.company_id ?? '',
       );
-      patchRoster(res.data.data.id, res.data.data.roster_id);
-      const rosters = await fetchRostersForDate(selectedDate);
-      const newMap = new Map(rostersByDate);
-      newMap.set(selectedDate, rosters ?? []); //!TODO: fix possible null
-      setRostersByDate(newMap);
-
-      setMsg({ type: 'success', text: 'Shift created successfully!' });
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setMsg({
-        type: 'error',
-        text: err?.response?.data?.error ?? 'Shift creation failed',
-      });
+      const shiftId = res.data?.data?.id;
+      const rosterId = res.data?.data?.roster_id;
+      if (shiftId != null && rosterId != null) {
+        await patchRoster(String(shiftId), rosterId);
+      }
+      if (values.employeeId) {
+        // Assign immediately via a separate import to avoid a cycle.
+        const { shiftAssign } = await import('../../api/ShiftAssign.api');
+        await shiftAssign(String(shiftId), values.employeeId);
+      }
+      setToast({ tone: 'success', text: 'Shift created successfully!' });
+      setAddOpen(false);
+      await load();
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Shift creation failed';
+      setToast({ tone: 'error', text: message });
     } finally {
-      setReload(!reload);
-      setIsShiftOpen(false);
+      setSubmitting(false);
     }
   };
 
-  const handleAssignSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!user) {
-      setMsg({ type: 'error', text: 'User not found. Please log in again.' });
-      return;
-    }
-
-    try {
-      shiftAssign(assignShift, assignWorker);
-      const rosters = await fetchRostersForDate(selectedDate);
-      const newMap = new Map(rostersByDate);
-      newMap.set(selectedDate, rosters ?? []);
-      setRostersByDate(newMap);
-
-      setMsg({ type: 'success', text: 'Shift assigned successfully!' });
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setMsg({
-        type: 'error',
-        text: err?.response?.data?.error ?? 'Shift assignment failed',
-      });
-    } finally {
-      setReload(!reload);
-      setIsAssignShift(false);
-    }
+  const openShiftDetail = (shift: RosterShift) => {
+    setDetailShift(shift);
+    setDetailOpen(true);
   };
 
-  const handleRosterDelete = async (id: number) => {
-    deleteRoster(id);
-    setReload(!reload);
-  };
-
-  const handleShiftDelete = async (
-    id: number | null,
-    rosterId: number | null,
-  ) => {
-    deleteShift(id, rosterId);
-    setReload(!reload);
-  };
-
-  const handleTemplateSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    const template = await getTemplate(chosenTemplate);
-    const templateData = template.data.data[0];
-
-    // GET THE ROSTERS YOU ARE CLONING
-    const roster = await Promise.all(
-      templateData.rosters.map(async (rosterId: string) => {
-        // Now I have a map of every single rosterId - and from this I want to return the rosters. But I would need to return the shifts first.
-        const rosterRes = await getTemplateRoster(rosterId);
-        const rosterArray = rosterRes.data.data;
-
-        return Promise.all(
-          // MAP IS OF EVERY SINGLE ROSTER.
-          rosterArray.map(
-            async (roster: {
-              id: number;
-              shifts?: string;
-              date: string;
-              roster_name: string;
-            }) => {
-              const parsedShifts = JSON.parse(roster.shifts || '[]');
-              const shifts = await Promise.all(
-                parsedShifts.map(async (id: number) => {
-                  const shiftRes = await getShift(id);
-                  const shift = shiftRes.data.data[0];
-
-                  return {
-                    id: shift.id,
-                    time_start: shift.time_start,
-                    time_end: shift.time_stop,
-                    role: shift.role,
-                  };
-                }),
-              );
-
-              return {
-                id: roster.id,
-                name: roster.roster_name,
-                shifts,
-              };
-            },
-          ),
-        );
-      }),
-    );
-
-    const flattenedRosters = roster.flat();
-
-    // Create rosters first and get the rosters.
-    await Promise.all(
-      flattenedRosters.map(async (rosters) => {
-        // For every roster - create shifts and collect the ids, create the roster, then patch the roster id through to all its shifts.
-        // Promise.all that takes all the ids created for this roster.
-        const shift = await Promise.all(
-          rosters.shifts.map(async (tempShifts: DraftShift) => {
-            const localMidnight = new Date(`${selectedDate} 00:00:00`);
-            const dateString =
-              localMidnight.getFullYear() +
-              '-' +
-              String(localMidnight.getMonth() + 1).padStart(2, '0') +
-              '-' +
-              String(localMidnight.getDate()).padStart(2, '0');
-
-            const startTimestamp = new Date(
-              `${dateString}T${tempShifts.time_start}:00`,
-            );
-            const endTimestamp = new Date(
-              `${dateString}T${tempShifts.time_end}:00`,
-            );
-
-            try {
-              const shiftTemp = await postShiftNoRoster(
-                startTimestamp,
-                endTimestamp,
-                tempShifts.role,
-                user?.id,
-                user?.company_id ?? '',
-              );
-              return shiftTemp.data.data.id;
-            } catch {
-              setMsg({ type: 'error', text: 'Shift can not be created' });
-              return;
-            }
-          }),
-        );
-        // Create roster and put shift ids in it.
-        const rosterRes = await postRoster(
-          selectedDate,
-          rosters.name,
-          shift,
-          null,
-          user?.company_id,
-          user?.id,
-        );
-
-        shift.map((tempShifts) => {
-          patchRosterToShifts(tempShifts, rosterRes.data.data.id);
-        });
-      }),
-    );
-
-    setReload(!reload);
-    setIsTemplateOpen(false);
-  };
-
-  const getValidUsers = async (
-    roleType: string,
-    start_time: string,
-    end_time: string,
-    dateStr: string,
-    shiftId?: number,
-  ) => {
-    if (!user) return;
-    try {
-      const localMidnight = new Date(`${dateStr} 00:00:00`);
-      const dateString =
-        localMidnight.getFullYear() +
-        '-' +
-        String(localMidnight.getMonth() + 1).padStart(2, '0') +
-        '-' +
-        String(localMidnight.getDate()).padStart(2, '0');
-
-      const startTimestamp = `${dateString}T${start_time}:00`;
-      const endTimestamp = `${dateString}T${end_time}:00`;
-
-      const users = await getAssignableUsers(
-        roleType,
-        user.company_id,
-        startTimestamp,
-        endTimestamp,
-      );
-
-      const assignArray: Option[] = users.data.data.map((value: Employee) => ({
-        label: `${value.first_name} ${value.last_name}`,
-        value: value.id,
-      }));
-
-      setOptions(assignArray);
-
-      // Optionally fetch bidders for this shift to annotate dropdown
-      if (shiftId) {
-        try {
-          const resp = await getBidFromId(shiftId);
-          const ids: string[] = resp.data?.data || [];
-          setBidders(new Set(ids.map(String)));
-        } catch {
-          // non-fatal: if bidders fail to load, just don't show badges
-          setBidders(new Set());
-        }
-      } else {
-        setBidders(new Set());
-      }
-    } catch (error) {
-      console.error('Error fetching users:', error);
-    }
-  };
-
-  const handleAutoSchedule = async () => {
-    if (!user) {
-      setMsg({ type: 'error', text: 'User not found. Please log in again.' });
-      return;
-    }
-
-    setAutoScheduleLoading(true);
-    setMsg(null);
-
-    try {
-      const month = currentDisplayDate.getMonth() + 1;
-      const year = currentDisplayDate.getFullYear();
-
-      // Fetch unassigned shifts for the month
-      const shiftsResponse = await getUnassignedShifts(
-        month,
-        year,
-        user.company_id,
-      );
-      // Fetch employee availabilities for the month
-      const availabilitiesResponse = await getMonthAvaliability(
-        month,
-        year,
-        user.company_id,
-      );
-      const shifts = shiftsResponse.data.data || [];
-      const availabilities = availabilitiesResponse.data.data || {};
-
-      // Check if there are shifts to schedule
-      if (shifts.length === 0) {
-        setMsg({
-          type: 'error',
-          text: 'No unassigned shifts found for this month.',
-        });
-        setAutoScheduleLoading(false);
-        return;
-      }
-
-      // Check if there are availabilities
-      if (Object.keys(availabilities).length === 0) {
-        setMsg({
-          type: 'error',
-          text: 'No employee availabilities found for this month.',
-        });
-        setAutoScheduleLoading(false);
-        return;
-      }
-
-      // Call the auto-scheduler
-      const response = await callAutoscheduler(
-        user.company_id,
-        month,
-        year,
-        shifts,
-        availabilities,
-      );
-
-      if (response.data.success) {
-        const result = response.data.data;
-        const stats = result.statistics;
-
-        if (stats.total_shifts_scheduled === 0) {
-          setMsg({
-            type: 'error',
-            text: `No shifts could be scheduled. ${stats.unassigned_shifts} shifts remain unassigned. Check employee availabilities.`,
-          });
-        } else if (stats.unassigned_shifts > 0) {
-          setMsg({
-            type: 'success',
-            text: `Schedule generated! ${stats.total_shifts_scheduled} shifts assigned to ${stats.workers_used} employees. ${stats.unassigned_shifts} shifts could not be assigned.`,
-          });
-        } else {
-          setMsg({
-            type: 'success',
-            text: `Schedule generated successfully! ${stats.total_shifts_scheduled} shifts assigned to ${stats.workers_used} employees.`,
-          });
-        }
-
-        // Refresh the rosters to show the newly assigned shifts
-        const dates = getDateRange();
-        const newRostersByDate = new Map<string, Roster[]>();
-        await Promise.all(
-          dates.map(async (date) => {
-            const dateStr = formatDate(date);
-            const rosters = await fetchRostersForDate(dateStr);
-            newRostersByDate.set(dateStr, rosters ?? []);
-          }),
-        );
-        setRostersByDate(newRostersByDate);
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      console.error('Auto-scheduling error:', err);
-      setMsg({
-        type: 'error',
-        text:
-          err?.response?.data?.error ||
-          err?.response?.data?.detail ||
-          'Auto-scheduling failed',
-      });
-    } finally {
-      setAutoScheduleLoading(false);
-    }
-  };
+  const showSample = !loading && !error && rosters.length === 0;
+  const displayRosters = showSample ? SAMPLE_WEEK : rosters;
+  const sampleNote = showSample
+    ? 'No published rosters yet — showing a sample week.'
+    : null;
 
   return (
-    <Container maxWidth="xl" sx={{ py: 3 }}>
+    <Box sx={{ maxWidth: 1200, mx: 'auto', px: 3, py: 2 }}>
       <Snackbar
-        open={!!msg}
+        open={!!toast}
         autoHideDuration={4000}
-        onClose={() => setMsg(null)}
+        onClose={() => setToast(null)}
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
       >
-        {msg ? (
+        {toast ? (
           <Alert
-            onClose={() => setMsg(null)}
-            severity={msg.type}
+            onClose={() => setToast(null)}
+            severity={toast.tone === 'success' ? 'success' : 'error'}
             variant="filled"
           >
-            {msg.text}
+            {toast.text}
           </Alert>
         ) : undefined}
       </Snackbar>
 
-      {/* Header Controls */}
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          mb: 3,
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <ToggleButtonGroup
-            value={viewMode}
-            exclusive
-            onChange={(_, val) => val && setViewMode(val)}
-            size="small"
-          >
-            <ToggleButton value="1d">1d</ToggleButton>
-            <ToggleButton value="3d">3d</ToggleButton>
-            <ToggleButton value="7d">7d</ToggleButton>
-            <ToggleButton value="1m">1m</ToggleButton>
-          </ToggleButtonGroup>
-
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <IconButton onClick={() => navigateDate('prev')} size="small">
-              <ChevronLeft />
-            </IconButton>
-            <IconButton
-              onClick={goToToday}
-              size="small"
-              sx={{ color: colors.light.primary }}
-            >
-              <CalendarToday />
-            </IconButton>
-            <IconButton onClick={() => navigateDate('next')} size="small">
-              <ChevronRight />
-            </IconButton>
-          </Box>
-
-          <Typography
-            variant="h5"
-            sx={{ fontWeight: 600, color: colors.light.heading }}
-          >
-            {formatDisplayDate(currentDisplayDate)}
-          </Typography>
-        </Box>
-
-        {viewMode === '1m' && (
-          <Button
-            variant="contained"
-            startIcon={
-              autoScheduleLoading ? (
-                <CircularProgress size={20} color="inherit" />
-              ) : (
-                <AutoAwesome />
-              )
-            }
-            onClick={handleAutoSchedule}
-            disabled={autoScheduleLoading}
-            sx={{
-              bgcolor: colors.light.primary,
-              '&:hover': { bgcolor: colors.light.primaryHover },
-              textTransform: 'none',
-              fontWeight: 600,
-            }}
-          >
-            {autoScheduleLoading ? 'Generating...' : 'Auto-Schedule'}
-          </Button>
-        )}
-      </Box>
-
-      {/* Date Cards */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {getDateRange().map((date) => {
-          const dateStr = formatDate(date);
-          const isExpanded = expandedDates.has(dateStr) || viewMode === '1d';
-          const rosters = rostersByDate.get(dateStr) || [];
-          const today = isToday(date);
-
-          return loading ? (
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: '40vh',
-                width: '100%',
-              }}
-            >
-              <CircularProgress size={60} thickness={5} />
+      <PageHead
+        title="Roster & Calendar"
+        subtitle={
+          <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
+            <Box component="span" sx={{ fontFamily: colors.fontMono }}>
+              Week {weekNumber(weekStart)}
             </Box>
-          ) : (
-            <Card
-              key={dateStr}
-              sx={{
-                border: today ? '2px solid' : '1px solid',
-                borderColor: today
-                  ? colors.light.primary
-                  : colors.light.background,
-                bgcolor: today ? colors.light.divider : colors.light.background,
-              }}
-            >
-              <CardContent>
+            {' · '}
+            <Box component="span" sx={{ fontFamily: colors.fontMono }}>
+              {formatWeekRange(weekStart)}
+            </Box>
+            {' · '}
+            <Box component="span">{user?.company_name ?? 'Your venue'}</Box>
+          </Box>
+        }
+        actions={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+            {/* Week navigator */}
+            <Box sx={weekNavStyle}>
+              <IconButton size="small" onClick={() => navigateWeek('prev')} sx={navBtnStyle} title="Previous week">
+                <Icon name="chevron-left" size={18} />
+              </IconButton>
+              <Box sx={weekLabelStyle}>{formatWeekRange(weekStart)}</Box>
+              <IconButton size="small" onClick={() => navigateWeek('next')} sx={navBtnStyle} title="Next week">
+                <Icon name="chevron-right" size={18} />
+              </IconButton>
+            </Box>
+
+            <Button onClick={goToThisWeek} sx={ghostBtnStyle}>
+              This week
+            </Button>
+
+            <TextField
+              type="date"
+              size="small"
+              value={toInputDate(weekStart)}
+              onChange={(e) => handleDatePick(e.target.value)}
+              sx={datePickerStyle}
+              inputProps={{ 'aria-label': 'Pick a date' }}
+            />
+
+            {/* View toggle */}
+            <Box sx={viewToggleStyle}>
+              {(['day', 'week', 'month'] as ViewMode[]).map((v) => (
                 <Box
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    cursor: viewMode !== '1d' ? 'pointer' : 'default',
-                  }}
-                  onClick={() =>
-                    viewMode !== '1d' && toggleDateExpanded(dateStr)
-                  }
+                  key={v}
+                  component="button"
+                  onClick={() => setView(v)}
+                  sx={view === v ? viewBtnActive : viewBtn}
                 >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography
-                      variant="h6"
-                      sx={{ fontWeight: 600, color: colors.light.heading }}
-                    >
-                      {date.toLocaleDateString('en-US', {
-                        weekday: 'short',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                    </Typography>
-                    {today && (
-                      <Chip
-                        label="Today"
-                        size="small"
-                        sx={{
-                          bgcolor: colors.light.primary,
-                          color: colors.light.background,
-                        }}
-                      />
-                    )}
-                    <Chip
-                      label={`${rosters.length} rosters`}
-                      size="small"
-                      sx={{
-                        bgcolor: colors.light.secondaryText,
-                        color: colors.light.background,
-                      }}
-                    />
-                  </Box>
-
-                  <Box sx={{ display: 'flex', gap: 1 }}>
-                    {isExpanded && (
-                      <Box>
-                        <Tooltip title="Add Roster">
-                          <IconButton
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedDate(dateStr);
-                              setIsRosterOpen(true);
-                            }}
-                          >
-                            <PlaylistAdd fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-
-                        <Tooltip title="Use Template">
-                          <IconButton
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedDate(dateStr);
-                              setIsTemplateOpen(true);
-                            }}
-                          >
-                            <BuildCircle fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </Box>
-                    )}
-                    {viewMode !== '1d' && (
-                      <IconButton size="small">
-                        {isExpanded ? <ExpandLess /> : <ExpandMore />}
-                      </IconButton>
-                    )}
-                  </Box>
+                  {v === 'day' ? 'Day' : v === 'week' ? 'Week' : 'Month'}
                 </Box>
+              ))}
+            </Box>
 
-                <Collapse in={isExpanded}>
-                  <Box
-                    sx={{
-                      mt: 2,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 2,
-                    }}
-                  >
-                    {loading ? (
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          height: '40vh',
-                          width: '100%',
-                        }}
-                      >
-                        <CircularProgress size={60} thickness={5} />
-                      </Box>
-                    ) : (
-                      rosters.map((roster) => (
-                        <Box
-                          key={roster.id}
-                          sx={{
-                            p: 2,
-                            bgcolor: colors.light.surface,
-                            borderRadius: 2,
-                            border: '1px solid',
-                            borderColor: colors.light.divider,
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              mb: 2,
-                            }}
-                          >
-                            <Typography
-                              variant="h6"
-                              sx={{
-                                fontWeight: 600,
-                                color: colors.light.heading,
-                              }}
-                            >
-                              {roster.roster_name}
-                            </Typography>
-                            <Box>
-                              <Tooltip title="Create Shift">
-                                <IconButton
-                                  onClick={() => {
-                                    setShiftRoster(roster.id);
-                                    setSelectedDate(dateStr);
-                                    setIsShiftOpen(true);
-                                  }}
-                                >
-                                  <EventAvailable />
-                                </IconButton>
-                              </Tooltip>
+            <Button
+              onClick={() => setAddOpen(true)}
+              sx={primaryBtn}
+              startIcon={<Icon name="plus" size={16} />}
+            >
+              New shift <Kbd sx={{ ml: 0.5 }}>⌘N</Kbd>
+            </Button>
 
-                              <Tooltip title="Delete Roster">
-                                <IconButton
-                                  onClick={() => {
-                                    setSelectedDate(dateStr);
-                                    handleRosterDelete(roster.id);
-                                  }}
-                                >
-                                  <DeleteOutline />
-                                </IconButton>
-                              </Tooltip>
-                            </Box>
-                          </Box>
+            <Button
+              onClick={() => setPublishOpen(true)}
+              sx={ghostBtnStyle}
+              startIcon={<Icon name="upload" size={16} />}
+            >
+              Publish <Kbd sx={{ ml: 0.5 }}>⌘P</Kbd>
+            </Button>
+          </Box>
+        }
+      />
 
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              flexDirection: 'column',
-                              gap: 1,
-                            }}
-                          >
-                            {loading ? (
-                              <Box
-                                sx={{
-                                  display: 'flex',
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                  height: '40vh',
-                                  width: '100%',
-                                }}
-                              >
-                                <CircularProgress size={60} thickness={5} />
-                              </Box>
-                            ) : roster.shifts.length === 0 ? (
-                              <Typography
-                                sx={{
-                                  color: colors.warning,
-                                  fontStyle: 'italic',
-                                  py: 2,
-                                  textAlign: 'center',
-                                }}
-                              >
-                                No shifts created yet
-                              </Typography>
-                            ) : (
-                              roster.shifts.map((shift) => (
-                                <Box
-                                  key={shift.shiftId}
-                                  onClick={() => {
-                                    setAssignShift(String(shift.shiftId));
-                                    setSelectedDate(dateStr);
-                                    getValidUsers(
-                                      shift.role,
-                                      shift.start_time,
-                                      shift.end_time,
-                                      dateStr,
-                                      shift.shiftId ?? undefined,
-                                    );
-                                    setIsAssignShift(true);
-                                  }}
-                                  sx={{
-                                    p: 2,
-                                    bgcolor:
-                                      shift.assigned === 'Unassigned'
-                                        ? colors.shift.unassigned.bg
-                                        : colors.shift.assigned.bg,
-                                    ...(shift.isOvernight
-                                      ? {
-                                          backgroundColor:
-                                            colors.overnight.background,
-                                        }
-                                      : {}),
+      {error && (
+        <ErrorAlert message={error} onRetry={() => void load()} />
+      )}
 
-                                    border: `2px solid ${
-                                      shift.assigned === 'Unassigned'
-                                        ? colors.shift.unassigned.border
-                                        : colors.shift.assigned.border
-                                    }`,
-                                    ...(shift.isOvernight
-                                      ? {
-                                          border: `2px solid ${colors.overnight.background}`,
-                                        }
-                                      : {}),
-                                    borderRadius: 1,
-                                    cursor: 'pointer',
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    '&:hover': {
-                                      bgcolor:
-                                        shift.assigned === 'Unassigned'
-                                          ? colors.shift.unassigned.bgHover
-                                          : colors.shift.assigned.bgHover,
-                                    },
-                                  }}
-                                >
-                                  <Box
-                                    sx={{
-                                      display: 'flex',
-                                      gap: 3,
-                                      alignItems: 'center',
-                                    }}
-                                  >
-                                    <Tooltip title="Delete Shift">
-                                      <IconButton
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setSelectedDate(dateStr);
-                                          handleShiftDelete(
-                                            shift.shiftId,
-                                            roster.id,
-                                          );
-                                          setIsAssignShift(false);
-                                        }}
-                                      >
-                                        <DeleteOutline />
-                                      </IconButton>
-                                    </Tooltip>
-                                    <Chip
-                                      label={
-                                        shift.role === Role.TeamLeader
-                                          ? 'TL'
-                                          : 'TM'
-                                      }
-                                      size="small"
-                                      sx={{
-                                        bgcolor: shift.isOvernight
-                                          ? colors.light.background
-                                          : colors.light.heading,
-                                        color: shift.isOvernight
-                                          ? colors.light.heading
-                                          : colors.light.background,
-                                        fontWeight: 600,
-                                      }}
-                                    />
-                                    <Typography
-                                      sx={{
-                                        fontWeight: 600,
-                                        color: shift.isOvernight
-                                          ? colors.overnight.primaryText
-                                          : colors.light.heading,
-                                      }}
-                                    >
-                                      {shift.start_time} - {shift.end_time}
-                                    </Typography>
-                                  </Box>
-                                  {shift.isOvernight && (
-                                    <Typography
-                                      variant="subtitle1"
-                                      component="span"
-                                      sx={{
-                                        fontWeight: 'bold',
-                                        color: 'white',
-                                      }}
-                                    >
-                                      Overnight Shift
-                                    </Typography>
-                                  )}
+      {!error && (
+        <Callout
+          tone="warn"
+          title={`${unassignedCount || displayRosters.reduce((n, r) => n + r.shifts.filter((s) => !s.assignedId).length, 0)} shifts need cover this week.`}
+          action={
+            <Button href="/bidding" sx={subtleBtn}>
+              Open bidding →
+            </Button>
+          }
+          sx={{ mb: 2 }}
+        >
+          Unassigned shifts can be opened for bidding so staff can claim them.
+        </Callout>
+      )}
 
-                                  <Typography
-                                    sx={{
-                                      fontWeight: 600,
-                                      color:
-                                        shift.assigned === 'Unassigned'
-                                          ? colors.shift.unassigned.text
-                                          : colors.shift.assigned.text,
-                                    }}
-                                  >
-                                    {shift.assigned}
-                                  </Typography>
-                                </Box>
-                              ))
-                            )}
-                          </Box>
-                        </Box>
-                      ))
-                    )}
+      {sampleNote && (
+        <Typography sx={{ fontSize: 12, color: colors.secondary, mb: 1 }}>
+          {sampleNote}
+        </Typography>
+      )}
 
-                    {rosters.length === 0 && (
-                      <Typography
-                        sx={{
-                          color: colors.warning,
-                          fontStyle: 'italic',
-                          py: 3,
-                          textAlign: 'center',
-                        }}
-                      >
-                        No rosters for this date
+      {/* Week grid */}
+      <SectionCard
+        title="Week view"
+        actions={
+          <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
+            <LegendDot state="assigned" label="Assigned" />
+            <LegendDot state="unassigned" label="Unassigned" />
+            <LegendDot state="past" label="Past" />
+          </Box>
+        }
+        pad={0}
+        sx={{ mb: 2 }}
+      >
+        {loading ? (
+          <LoadingState label="Loading rosters…" />
+        ) : (
+          <Box sx={calStyle}>
+            {DAY_LABELS.map((label, i) => {
+              const dayDate = new Date(weekStart);
+              dayDate.setDate(weekStart.getDate() + i);
+              const dayShifts = shiftsForDay(displayRosters, dayDate);
+              const today = isToday(dayDate);
+              const past = isPastDay(dayDate);
+              return (
+                <Box key={label} sx={dayColStyle}>
+                  <Box sx={dayHeadStyle}>
+                    <Typography component="span" sx={{ fontSize: 12, color: colors.secondary }}>
+                      {label}
+                    </Typography>
+                    <Box
+                      component="span"
+                      sx={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: today ? colors.primary : colors.heading,
+                      }}
+                    >
+                      {dayDate.getDate()}
+                    </Box>
+                  </Box>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, mt: 1 }}>
+                    {dayShifts.length === 0 && (
+                      <Typography sx={{ fontSize: 11.5, color: colors.tertiary, py: 0.5 }}>
+                        No shifts
                       </Typography>
                     )}
+                    {dayShifts.map((s) => (
+                      <ShiftCard
+                        key={s.shiftId}
+                        shift={s}
+                        past={past}
+                        onClick={() => openShiftDetail(s)}
+                      />
+                    ))}
                   </Box>
-                </Collapse>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </Box>
-
-      {/* Dialogs */}
-      <Dialog open={isRosterOpen} onClose={() => setIsRosterOpen(false)}>
-        <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}>
-          Create Roster
-        </DialogTitle>
-        <DialogContent>
-          <Box
-            component="form"
-            onSubmit={handleRosterSubmit}
-            sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}
-          >
-            <TextField
-              id="rostertype"
-              name="rostertype"
-              label="Roster Name"
-              fullWidth
-              required
-            />
-            <Button
-              type="submit"
-              variant="contained"
-              sx={{
-                bgcolor: colors.light.primary,
-                '&:hover': { bgcolor: colors.light.primaryHover },
-              }}
-            >
-              Submit
-            </Button>
+                </Box>
+              );
+            })}
           </Box>
-        </DialogContent>
-      </Dialog>
+        )}
+      </SectionCard>
 
-      <Dialog open={isShiftOpen} onClose={() => setIsShiftOpen(false)}>
-        <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}>
-          Create Shift
-        </DialogTitle>
-        <DialogContent>
-          <Box
-            component="form"
-            onSubmit={handleShiftSubmit}
-            sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}
-          >
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <TextField
-                fullWidth
-                label="Start Time"
-                type="time"
-                value={shiftStart}
-                onChange={(e) => setShiftStart(e.target.value)}
-                required
-                InputLabelProps={{ shrink: true }}
-              />
-              <TextField
-                fullWidth
-                label="End Time"
-                type="time"
-                value={shiftEnd}
-                onChange={(e) => setShiftEnd(e.target.value)}
-                required
-                InputLabelProps={{ shrink: true }}
-              />
-            </Box>
-            <FormControl fullWidth>
-              <InputLabel>Role</InputLabel>
-              <Select
-                value={role}
-                label="Role"
-                onChange={(e) => setRole(e.target.value as Role)}
-              >
-                <MenuItem value={Role.TeamLeader}>Team Leader</MenuItem>
-                <MenuItem value={Role.Employee}>Team Member</MenuItem>
-              </Select>
-            </FormControl>
-            <Button
-              type="submit"
-              variant="contained"
-              sx={{
-                bgcolor: colors.light.primary,
-                '&:hover': { bgcolor: colors.light.primaryHover },
-              }}
-            >
-              Submit
-            </Button>
+      {/* List view */}
+      <SectionCard
+        title="All shifts this week"
+        actions={
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <Badge tone="mono">{allShifts.length || displayRosters.reduce((n, r) => n + r.shifts.length, 0)} shifts</Badge>
+            <Badge tone="warning">
+              {unassignedCount || displayRosters.reduce((n, r) => n + r.shifts.filter((s) => !s.assignedId).length, 0)} unassigned
+            </Badge>
           </Box>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={isAssignShift}
-        onClose={() => {
-          setIsAssignShift(false);
-          setBidders(new Set());
-        }}
+        }
+        pad={0}
       >
-        <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}>
-          Assign Shift
-        </DialogTitle>
-        <DialogContent>
-          <Box
-            component="form"
-            onSubmit={handleAssignSubmit}
-            sx={{
-              display: 'flex',
-              minWidth: '200px',
-              flexDirection: 'column',
-              gap: 2,
-              pt: 1,
-            }}
-          >
-            <FormControl fullWidth>
-              <InputLabel> Assign Worker</InputLabel>
-              <Select
-                value={assignWorker}
-                label="Assign Worker"
-                onChange={(e) => {
-                  const selected = options.find(
-                    (opt) => opt.value === e.target.value,
-                  );
-                  if (selected) {
-                    setWorker(selected.value.toString());
-                  }
-                }}
-              >
-                {options.map((worker) => (
-                  <MenuItem key={worker.value} value={worker.value}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <span>{worker.label}</span>
-                      {bidders.has(String(worker.value)) && (
-                        <Chip label="bid placed" size="small" color="primary" />
-                      )}
-                    </Box>
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Button
-              type="submit"
-              variant="contained"
-              sx={{
-                bgcolor: colors.light.primary,
-                '&:hover': { bgcolor: colors.light.primaryHover },
-              }}
-            >
-              Submit
-            </Button>
-          </Box>
-        </DialogContent>
-      </Dialog>
+        <DataTable
+          columns={listColumns}
+          rows={listRows(displayRosters)}
+          rowKey={(r) => r.id}
+          empty="No shifts this week."
+          onRowClick={(r) => {
+            const shift = findShiftById(displayRosters, r.id);
+            if (shift) openShiftDetail(shift);
+          }}
+        />
+      </SectionCard>
 
-      {/* Dialogs */}
-      <Dialog open={isTemplateOpen} onClose={() => setIsTemplateOpen(false)}>
-        <DialogTitle sx={{ color: colors.light.heading, fontWeight: 600 }}>
-          Set Template
-        </DialogTitle>
-        <DialogContent>
-          <Box
-            component="form"
-            onSubmit={handleTemplateSubmit}
-            sx={{
-              display: 'flex',
-              minWidth: '200px',
-              flexDirection: 'column',
-              gap: 2,
-              pt: 1,
-            }}
-          >
-            <FormControl fullWidth>
-              <InputLabel> Choose Template </InputLabel>
-              <Select
-                value={chosenTemplate}
-                label="Choose Template"
-                onChange={(e) => {
-                  const selected = templates.find(
-                    (opt) => opt.value.toString() === e.target.value.toString(),
-                  );
-                  if (selected) {
-                    setChosenTemplate(selected.value.toString());
-                  }
-                }}
-              >
-                {templates.map((template) => (
-                  <MenuItem key={template.value} value={template.value}>
-                    {template.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Button
-              type="submit"
-              variant="contained"
-              sx={{
-                bgcolor: colors.light.primary,
-                '&:hover': { bgcolor: colors.light.primaryHover },
-              }}
-            >
-              Submit
+      <AddShiftModal
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        weekStart={weekStart}
+        onSubmit={handleAddShift}
+        submitting={submitting}
+      />
+
+      <PublishRosterModal
+        open={publishOpen}
+        onClose={() => setPublishOpen(false)}
+        weekStart={weekStart}
+        totalShifts={allShifts.length || displayRosters.reduce((n, r) => n + r.shifts.length, 0)}
+        unassigned={unassignedCount}
+        onPublish={() => {
+          setPublishOpen(false);
+          setToast({ tone: 'success', text: 'Roster published. Staff notified.' });
+        }}
+      />
+
+      <ShiftDetailModal
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        shift={detailShift}
+        onAssigned={() => {
+          setDetailOpen(false);
+          void load();
+        }}
+        onDeleted={() => {
+          setDetailOpen(false);
+          void load();
+        }}
+        onToast={(t) => setToast(t)}
+      />
+
+      {/* Empty backend guard — if everything loaded empty, offer a sample hint */}
+      {!loading && !error && rosters.length === 0 && !showSample && (
+        <EmptyState
+          icon="calendar"
+          title="No rosters published yet"
+          body="Create your first shift to start building this week's roster."
+          action={
+            <Button onClick={() => setAddOpen(true)} sx={primaryBtn} startIcon={<Icon name="plus" size={16} />}>
+              New shift
             </Button>
-          </Box>
-        </DialogContent>
-      </Dialog>
-    </Container>
+          }
+        />
+      )}
+    </Box>
   );
 }
+
+/* --------------------------- shift chip + row --------------------------- */
+
+function ShiftCard({ shift, past, onClick }: { shift: RosterShift; past: boolean; onClick: () => void }) {
+  const isUnassigned = !shift.assignedId;
+  const state = past ? 'past' : isUnassigned ? 'unassigned' : 'assigned';
+  const bg = past ? colors.surface2 : isUnassigned ? colors.unassigned.bg : colors.assigned.bg;
+  const border = past ? colors.borderStrong : isUnassigned ? colors.unassigned.border : colors.assigned.border;
+  const text = past ? colors.secondary : isUnassigned ? colors.unassigned.text : colors.assigned.text;
+
+  return (
+    <Box
+      onClick={onClick}
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 0.5,
+        padding: '6px 8px',
+        borderRadius: colors.radii.sm,
+        border: `1px solid ${border}`,
+        backgroundColor: bg,
+        color: text,
+        cursor: 'pointer',
+        opacity: past ? 0.55 : 1,
+        transition: `background-color ${colors.motion}`,
+        '&:hover': { backgroundColor: past ? colors.surface3 : isUnassigned ? '#fde68a' : '#c7d2fe' },
+      }}
+    >
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          <Box component="span" sx={{ fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {shiftSegment(shift.startTime)} · {isUnassigned ? friendlyRole(shift.role) : shift.assignedName}
+          </Box>
+        </Box>
+        <Box component="span" sx={{ display: 'block', fontSize: 10, fontWeight: 500, opacity: 0.8, fontFamily: colors.fontMono }}>
+          {shift.startTime}–{shift.endTime}
+        </Box>
+      </Box>
+      {!isUnassigned && !past && <Avatar name={shift.assignedName} size={18} />}
+      <ShiftStateDot state={state} />
+    </Box>
+  );
+}
+
+function ShiftStateDot({ state }: { state: 'assigned' | 'unassigned' | 'past' }) {
+  const tone = state === 'assigned' ? 'ok' : state === 'unassigned' ? 'warn' : 'neutral';
+  return <StatusDot tone={tone} size={6} />;
+}
+
+/* ------------------------------- legend --------------------------------- */
+
+function LegendDot({ state, label }: { state: 'assigned' | 'unassigned' | 'past'; label: string }) {
+  const map = {
+    assigned: { bg: colors.assigned.bg, border: colors.assigned.border },
+    unassigned: { bg: colors.unassigned.bg, border: colors.unassigned.border },
+    past: { bg: colors.surface2, border: colors.borderStrong },
+  } as const;
+  const s = map[state];
+  return (
+    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 12, color: colors.secondary }}>
+      <Box sx={{ width: 10, height: 10, borderRadius: 3, border: `1px solid ${s.border}`, backgroundColor: s.bg }} />
+      {label}
+    </Box>
+  );
+}
+
+/* ----------------------------- list columns ----------------------------- */
+
+interface ListRow {
+  id: string;
+  day: string;
+  time: string;
+  role: string;
+  employee: string;
+  status: 'assigned' | 'unassigned';
+}
+
+const listColumns = [
+  { key: 'day', header: 'Day' },
+  { key: 'time', header: 'Time', mono: true },
+  { key: 'role', header: 'Role' },
+  { key: 'employee', header: 'Employee', render: (r: ListRow) => <ListEmployee row={r} /> },
+  {
+    key: 'status',
+    header: 'Status',
+    render: (r: ListRow) =>
+      r.status === 'assigned' ? (
+        <StatusDot tone="ok" label="Assigned" />
+      ) : (
+        <StatusDot tone="warn" label="Unassigned" />
+      ),
+  },
+  {
+    key: 'actions',
+    header: '',
+    align: 'right' as const,
+    render: (r: ListRow) =>
+      r.status === 'assigned' ? (
+        <Button size="small" sx={ghostSmBtn}>Edit</Button>
+      ) : (
+        <Button size="small" sx={assignSmBtn}>Assign</Button>
+      ),
+  },
+];
+
+function ListEmployee({ row }: { row: ListRow }) {
+  if (row.status === 'unassigned') return <Typography sx={{ color: colors.tertiary }}>—</Typography>;
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+      <Avatar name={row.employee} size={22} />
+      <Typography sx={{ fontSize: 13, color: colors.heading }}>{row.employee}</Typography>
+    </Box>
+  );
+}
+
+/* ------------------------------ helpers --------------------------------- */
+
+function viewDays(weekStart: Date, view: ViewMode): Date[] {
+  if (view === 'day') return [weekStart];
+  if (view === 'month') {
+    const d = new Date(weekStart);
+    const out: Date[] = [];
+    for (let i = 0; i < 31; i++) {
+      out.push(new Date(d));
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
+  }
+  const out: Date[] = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    out.push(d);
+  }
+  return out;
+}
+
+function shiftsForDay(rosters: Roster[], day: Date): RosterShift[] {
+  const key = toInputDate(day);
+  const out: RosterShift[] = [];
+  rosters.forEach((r) => {
+    r.shifts.forEach((s) => {
+      if (s.date === key || r.date === key) out.push(s);
+    });
+  });
+  // Also match sample-week shifts whose date field equals the key.
+  return out.sort((a, b) => a.startTime.localeCompare(b.startTime));
+}
+
+function isToday(d: Date): boolean {
+  const t = new Date();
+  return (
+    d.getDate() === t.getDate() &&
+    d.getMonth() === t.getMonth() &&
+    d.getFullYear() === t.getFullYear()
+  );
+}
+
+function isPastDay(d: Date): boolean {
+  const t = new Date();
+  t.setHours(0, 0, 0, 0);
+  const day = new Date(d);
+  day.setHours(0, 0, 0, 0);
+  return day.getTime() < t.getTime();
+}
+
+function listRows(rosters: Roster[]): ListRow[] {
+  const out: ListRow[] = [];
+  rosters.forEach((r) =>
+    r.shifts.forEach((s) => {
+      out.push({
+        id: String(s.shiftId),
+        day: shortDayLabel(s.date),
+        time: `${s.startTime}–${s.endTime}`,
+        role: friendlyRole(s.role),
+        employee: s.assignedId ? s.assignedName : '—',
+        status: s.assignedId ? 'assigned' : 'unassigned',
+      });
+    }),
+  );
+  return out.sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time));
+}
+
+function shortDayLabel(dateStr: string): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return dateStr;
+  const dt = new Date(y, m - 1, d);
+  return `${dt.toLocaleDateString('en-AU', { weekday: 'short' })} ${dt.getDate()} ${dt.toLocaleDateString('en-AU', { month: 'short' })}`;
+}
+
+function findShiftById(rosters: Roster[], id: string): RosterShift | null {
+  for (const r of rosters) {
+    const found = r.shifts.find((s) => String(s.shiftId) === id);
+    if (found) return found;
+  }
+  return null;
+}
+
+/* ----------------------------- sample week ------------------------------ */
+
+function buildSampleWeek(): Roster[] {
+  const today = getMondayStart(new Date());
+  const mk = (offset: number): string => {
+    const d = new Date(today);
+    d.setDate(today.getDate() + offset);
+    return toInputDate(d);
+  };
+  const shifts: RosterShift[] = [
+    // Mon
+    s('Open', '06:00', '11:00', 'employee', 'Sara K.', 'a1'),
+    s('Open', '06:00', '11:00', 'employee', 'Jordan T.', 'a2'),
+    s('Mid', '11:00', '16:00', 'employee', '', null),
+    s('Close', '16:00', '21:00', 'employee', 'Mia R.', 'a3'),
+    // Tue
+    s('Open', '06:00', '11:00', 'employee', 'Sara K.', 'a1', 1),
+    s('Mid', '11:00', '16:00', 'employee', 'Alex B.', 'a4', 1),
+    s('Close', '16:00', '21:00', 'employee', '', null, 1),
+    // Wed
+    s('Open', '06:00', '11:00', 'employee', 'Lisa P.', 'a5', 2),
+    s('Mid', '11:00', '16:00', 'employee', 'Sam W.', 'a6', 2),
+    s('Close', '16:00', '21:00', 'employee', 'Mia R.', 'a3', 2),
+    // Thu
+    s('Open', '06:00', '11:00', 'employee', 'Sara K.', 'a1', 3),
+    s('Mid', '11:00', '16:00', 'employee', '', null, 3),
+    s('Close', '16:00', '21:00', 'employee', 'Dani C.', 'a7', 3),
+    // Fri
+    s('Open', '06:00', '11:00', 'employee', 'Lisa P.', 'a5', 4),
+    s('Mid', '11:00', '16:00', 'employee', 'Alex B.', 'a4', 4),
+    s('Close', '16:00', '21:00', 'employee', '', null, 4),
+    s('Close', '16:00', '21:00', 'employee', '', null, 4),
+    // Sat
+    s('Open', '06:00', '11:00', 'employee', 'Sara K.', 'a1', 5),
+    s('Mid', '11:00', '16:00', 'employee', 'Jordan T.', 'a2', 5),
+    s('Close', '16:00', '21:00', 'employee', 'Mia R.', 'a3', 5),
+    // Sun
+    s('Open', '06:00', '11:00', 'employee', '', null, 6),
+    s('Mid', '11:00', '16:00', 'employee', 'Sam W.', 'a6', 6),
+    s('Close', '16:00', '21:00', 'employee', 'Lisa P.', 'a5', 6),
+  ];
+
+  function s(
+    _seg: string,
+    start: string,
+    end: string,
+    role: string,
+    name: string,
+    id: string | null,
+    dayOffset = 0,
+  ): RosterShift {
+    return {
+      shiftId: Math.floor(Math.random() * 100000),
+      startTime: start,
+      endTime: end,
+      role,
+      assignedName: name || 'Unassigned',
+      assignedId: id,
+      rosterId: 1,
+      creatorId: 'sample',
+      companyId: 'sample',
+      isOvernight: false,
+      location: 'Brew & Co — Surry Hills',
+      date: mk(dayOffset),
+    };
+  }
+
+  return [
+    {
+      id: 1,
+      rosterName: 'Surry Hills',
+      date: mk(0),
+      shifts,
+    },
+  ];
+}
+
+/* ------------------------------- styles --------------------------------- */
+
+const weekNavStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+};
+
+const navBtnStyle: React.CSSProperties = {
+  width: 30,
+  height: 30,
+  borderRadius: colors.radii.sm,
+  border: `1px solid ${colors.border}`,
+  backgroundColor: colors.surface,
+  color: colors.secondary,
+};
+
+const weekLabelStyle: React.CSSProperties = {
+  fontWeight: 600,
+  color: colors.heading,
+  fontSize: 13,
+  minWidth: 150,
+  textAlign: 'center',
+  fontFamily: colors.fontMono,
+};
+
+const viewToggleStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  border: `1px solid ${colors.border}`,
+  borderRadius: colors.radii.sm,
+  overflow: 'hidden',
+};
+
+const viewBtn: React.CSSProperties = {
+  border: 0,
+  background: colors.surface,
+  color: colors.secondary,
+  padding: '7px 13px',
+  fontSize: 12.5,
+  fontWeight: 500,
+  cursor: 'pointer',
+  fontFamily: 'inherit',
+};
+
+const viewBtnActive: React.CSSProperties = {
+  ...viewBtn,
+  background: colors.primarySoft,
+  color: colors.primaryHover,
+};
+
+const datePickerStyle: React.CSSProperties = {
+  width: 150,
+  '& .MuiOutlinedInput-root': { fontSize: 12.5 },
+};
+
+const primaryBtn: React.CSSProperties = {
+  textTransform: 'none',
+  fontWeight: 600,
+  backgroundColor: colors.primary,
+  color: colors.surface,
+  '&:hover': { backgroundColor: colors.primaryHover },
+};
+
+const ghostBtnStyle: React.CSSProperties = {
+  textTransform: 'none',
+  fontWeight: 600,
+  color: colors.text,
+  borderColor: colors.borderStrong,
+};
+
+const subtleBtn: React.CSSProperties = {
+  textTransform: 'none',
+  fontWeight: 600,
+  color: colors.primaryHover,
+  backgroundColor: colors.primarySoft,
+  fontSize: 12,
+};
+
+const ghostSmBtn: React.CSSProperties = {
+  textTransform: 'none',
+  fontSize: 12,
+  color: colors.text,
+};
+
+const assignSmBtn: React.CSSProperties = {
+  textTransform: 'none',
+  fontSize: 12,
+  fontWeight: 600,
+  color: colors.surface,
+  backgroundColor: colors.primary,
+};
+
+const calStyle: React.CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(7, 1fr)',
+  gap: 0,
+};
+
+const dayColStyle: React.CSSProperties = {
+  padding: '10px 8px',
+  borderRight: `1px solid ${colors.border}`,
+  minHeight: 220,
+};
+
+const dayHeadStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 0,
+};

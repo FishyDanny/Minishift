@@ -38,11 +38,11 @@ const AvailabilityCard: React.FC<AvailabilityCardProps> = ({
       <CardContent>
         <Stack spacing={1} sx={styles.rowStack}>
           <Stack>
-            <Typography sx={{ color: colors.light.heading }}>
+            <Typography sx={{ color: colors.heading }}>
               {formatDate(getDate(start))} - {formatDate(getDate(end))}
             </Typography>
 
-            <Typography sx={{ color: colors.light.secondaryText }}>
+            <Typography sx={{ color: colors.secondary }}>
               {full_day ? 'Full Day' : `${getTime(start)} - ${getTime(end)}`}
             </Typography>
           </Stack>
@@ -88,19 +88,19 @@ export default AvailabilityCard;
 
 const styles = {
   card: {
-    bgcolor: colors.light.surface,
-    border: `1px solid ${colors.light.divider}`,
+    bgcolor: colors.surface,
+    border: `1px solid ${colors.border}`,
     '&:hover': {
-      borderColor: colors.light.primary,
+      borderColor: colors.primary,
     },
     mt: 1,
   },
   editButton: {
-    color: colors.light.primary,
-    border: `1px solid ${colors.light.primary}`,
+    color: colors.primary,
+    border: `1px solid ${colors.primary}`,
     '&:hover': {
-      bgcolor: colors.light.primary,
-      color: colors.light.background,
+      bgcolor: colors.primary,
+      color: colors.bg,
     },
   },
   deleteButton: {
@@ -108,7 +108,7 @@ const styles = {
     color: colors.error,
     '&:hover': {
       bgcolor: colors.error,
-      color: colors.light.surface,
+      color: colors.surface,
     },
   },
   rowStack: {

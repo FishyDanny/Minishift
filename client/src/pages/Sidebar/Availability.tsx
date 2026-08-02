@@ -1,360 +1,1086 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   Box,
-  Typography,
-  Paper,
-  Stack,
+  Button,
+  IconButton,
+  MenuItem,
+  Select,
+  TextField,
   ToggleButton,
   ToggleButtonGroup,
-  Snackbar,
-  Alert,
+  Typography,
 } from '@mui/material';
 
-import CalendarView from 'src/components/calendar/CalendarView';
-import CalendarHeader from 'src/components/calendar/CalendarHeader';
-import AvailabilityModal from 'src/components/availabilities/AvailabilityModal';
-import AvailabilityCard from 'src/components/availabilities/AvailabilityCard';
-
+import {
+  Badge,
+  Callout,
+  EmptyState,
+  ErrorAlert,
+  Field,
+  Icon,
+  LoadingState,
+  Modal,
+  PageHead,
+  SectionCard,
+  Toggle,
+} from '../../components/ui';
+import { colors } from '../../theme/colors';
 import {
   AvailabilityEntry,
+  DayOptions,
   DefaultWorkTimes,
+  RepeatOptions,
 } from '@shared/types/availability.types';
-import { ViewMode } from '@shared/types/shift.types';
-
 import {
+  createAvailability,
+  deleteAvailability,
+  getAvailabilities,
+  updateAvailability,
+  type NewAvailability,
+} from '../../api/availability.api';
+import { getUser } from '../../utils/sessionUtils';
+import {
+  checkPast,
+  combineDateAndTime,
   endOfDay,
+  formatDate,
+  formatDateForInput,
   getDate,
+  getDatesBetween,
+  getMonthRangeWithPadding,
   getShiftTimestamps,
   getTime,
-} from 'src/utils/dateUtils';
-import { colors } from '../../theme/colors';
-import { sortAvailabilities } from 'src/utils/availabilityUtils';
-import { getUser } from 'src/utils/sessionUtils';
-
+  isToday as isDateToday,
+  parseDateFromInput,
+  shiftDateForRepeat,
+  startOfDay,
+} from '../../utils/dateUtils';
 import {
-  getAvailabilities,
-  deleteAvailability,
-} from 'src/api/availability.api';
+  getInitialAvailabilityState,
+  handleFullDayToggle,
+  handleMultiDayToggle,
+} from '../../utils/availabilityUtils';
+
+const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+type AvailMap = Record<string, AvailabilityEntry[]>;
+
+// Pill colours for the calendar grid: recurring series use the indigo accent,
+// one-off blocks use the green semantic, and anything that has already passed
+// is rendered muted so the eye is drawn to upcoming availability.
+const pillStyleFor = (avail: AvailabilityEntry, isPast: boolean) => {
+  const recurring = avail.repeat !== RepeatOptions.None;
+  if (isPast) {
+    return {
+      bgcolor: colors.surface2,
+      color: colors.secondary,
+      border: `1px solid ${colors.borderStrong}`,
+    };
+  }
+  if (recurring) {
+    return {
+      bgcolor: colors.primary,
+      color: colors.surface,
+      border: `1px solid ${colors.primary}`,
+    };
+  }
+  return {
+    bgcolor: colors.success,
+    color: colors.surface,
+    border: `1px solid ${colors.success}`,
+  };
+};
 
 const Availability = () => {
-  const [viewMode] = useState<ViewMode>(ViewMode.Month);
-  const [listView, setListView] = useState(true);
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedAvailability, setSelectedAvailability] =
-    useState<AvailabilityEntry | null>(null);
-  const [availabilities, setAvailabilities] = useState<AvailabilityEntry[]>([]);
-  useState<AvailabilityEntry | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
   const user = getUser();
-  if (!user) throw new Error('User not found');
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [availabilities, setAvailabilities] = useState<AvailabilityEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalDate, setModalDate] = useState<Date | null>(null);
+  const [editing, setEditing] = useState<AvailabilityEntry | null>(null);
+
+  const fetchAvailabilities = useCallback(
+    async (refDate: Date) => {
+      if (!user) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const month = refDate.getMonth() + 1;
+        const year = refDate.getFullYear();
+        const data = (await getAvailabilities(month, year)) as AvailMap;
+        setAvailabilities(data[user.id] ?? []);
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Failed to load availabilities';
+        setError(message);
+        setAvailabilities([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [user],
+  );
 
   useEffect(() => {
-    const fetchAvailabilities = async () => {
-      try {
-        const month = currentDate.getMonth() + 1;
-        const year = currentDate.getFullYear();
-        const data = await getAvailabilities(month, year);
-        setAvailabilities(data[user.id] || []);
-      } catch (err) {
-        console.error('Failed to fetch availabilities:', err);
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        setErrorMessage(message);
-      }
-    };
+    void fetchAvailabilities(currentDate);
+  }, [currentDate, fetchAvailabilities]);
 
-    fetchAvailabilities();
-  }, [currentDate]);
-
-  const navigateDate = (direction: 'prev' | 'next') => {
+  const navigateMonth = (direction: 'prev' | 'next') => {
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth() + (direction === 'prev' ? -1 : 1);
-
-    const newDate = new Date(year, month, 1);
-    setCurrentDate(newDate);
+    setCurrentDate(new Date(year, month, 1));
   };
 
-  const goToToday = () => {
-    setCurrentDate(new Date());
-  };
+  const goToThisMonth = () => setCurrentDate(new Date());
 
-  const handleDateClick = (date: Date) => {
-    const now = new Date();
-
-    // prevent user from adding avail to past dates
-    if (endOfDay(date) < now) return;
-
-    const { startString } = getShiftTimestamps(
-      date,
-      DefaultWorkTimes.start,
-      DefaultWorkTimes.end,
-    );
-
-    const modalDate = new Date(startString);
-    setSelectedDate(modalDate);
+  const openAddForDate = (date: Date | null) => {
+    setEditing(null);
+    setModalDate(date);
     setModalOpen(true);
   };
 
-  const handleDeleteAvailability = async (id: string, deleteAll: boolean) => {
-    try {
-      await deleteAvailability(id, deleteAll);
+  const openAddBlank = () => openAddForDate(null);
 
-      setAvailabilities((prev) => {
-        if (deleteAll) {
-          // Remove parent + all children
-          return prev.filter((a) => a.id !== id && a.parent_id !== id);
-        } else {
-          // Remove parent AND all children temporarily
-          const remaining = prev.filter(
-            (a) => a.id !== id && a.parent_id !== id,
-          );
-
-          // Find children of the deleted parent
-          const children = prev.filter((a) => a.parent_id === id);
-
-          if (children.length > 0) {
-            const newParent = { ...children[0], parent_id: null };
-            const reassignedChildren = children
-              .slice(1)
-              .map((c) => ({ ...c, parent_id: newParent.id }));
-
-            return [...remaining, newParent, ...reassignedChildren];
-          }
-
-          return remaining;
-        }
-      });
-
-      // Reset modal if deleted availability was selected
-      if (selectedAvailability?.id === id) {
-        setSelectedAvailability(null);
-        setSelectedDate(null);
-        setModalOpen(false);
-      }
-    } catch (err) {
-      console.error('Failed to delete availability:', err);
-      const message = err instanceof Error ? err.message : 'Unknown error';
-      setErrorMessage(message);
-    }
-  };
-
-  const handleEdit = (availability: AvailabilityEntry) => {
-    // If this is a child entry, find its parent in the list
+  const openEdit = (availability: AvailabilityEntry) => {
+    // Edit the parent of a series rather than a single child occurrence.
     const parent = availability.parent_id
       ? availabilities.find((a) => a.id === availability.parent_id)
       : null;
-
-    // Use the parent if it exists, otherwise the clicked availability
-    const toEdit = parent || availability;
-
-    setSelectedAvailability({ ...toEdit });
-    setSelectedDate(new Date(getDate(toEdit.start)));
+    const target = parent ?? availability;
+    setEditing({ ...target });
+    setModalDate(new Date(getDate(target.start)));
     setModalOpen(true);
   };
 
-  const renderCellContent = (cellDate: Date) => {
-    const shiftedDate = new Date(cellDate);
-    shiftedDate.setDate(shiftedDate.getDate() + 1);
-    const cellDateStr = shiftedDate.toISOString().slice(0, 10);
-
-    const now = new Date();
-
-    return availabilities
-      .filter(
-        (a) => getDate(a.start) <= cellDateStr && getDate(a.end) >= cellDateStr,
-      )
-      .map((a) => {
-        const isPast = endOfDay(shiftedDate) < now;
-
-        let displayStart: string;
-        let displayEnd: string;
-
-        if (getDate(a.start) === cellDateStr) {
-          displayStart = getTime(a.start);
-        } else {
-          displayStart = '00:00';
-        }
-
-        if (getDate(a.end) === cellDateStr) {
-          displayEnd = getTime(a.end);
-        } else {
-          displayEnd = '23:59';
-        }
-
-        return (
-          <Box
-            key={a.id}
-            sx={{
-              ...styles.currAvailPil,
-              bgcolor: isPast ? colors.light.divider : colors.success,
-              color: isPast ? colors.light.heading : colors.light.surface,
-            }}
-          >
-            {a.full_day ? 'Full Day' : `${displayStart} - ${displayEnd}`}
-          </Box>
-        );
-      });
+  const handleSaved = () => {
+    setModalOpen(false);
+    setEditing(null);
+    setModalDate(null);
+    void fetchAvailabilities(currentDate);
   };
-  const handleSaveAvailability = (
-    avail: AvailabilityEntry | AvailabilityEntry[],
-  ) => {
-    const newAvailabilities = Array.isArray(avail) ? avail : [avail];
-    setAvailabilities((prev) => {
-      const parentIds = newAvailabilities
-        .map((a) => a.parent_id || a.id)
-        .filter(Boolean);
 
-      const filtered = prev.filter(
-        (a) =>
-          !parentIds.includes(a.id) && !parentIds.includes(a.parent_id || ''),
+  const handleDelete = async (id: string, deleteAll: boolean) => {
+    try {
+      await deleteAvailability(id, deleteAll);
+      setDeleteTarget(null);
+      void fetchAvailabilities(currentDate);
+      // If the deleted entry was being edited, close the modal.
+      if (editing?.id === id) {
+        setModalOpen(false);
+        setEditing(null);
+        setModalDate(null);
+      }
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to delete availability';
+      setError(message);
+    }
+  };
+
+  // ---- Derived data -------------------------------------------------------
+
+  const monthDays = useMemo(() => {
+    const [start, end] = getMonthRangeWithPadding(currentDate);
+    return getDatesBetween(start, end);
+  }, [currentDate]);
+
+  const cellAvails = useCallback(
+    (cellDate: Date): AvailabilityEntry[] => {
+      const cellStr = formatDateForInput(cellDate);
+      return availabilities.filter(
+        (a) => getDate(a.start) <= cellStr && getDate(a.end) >= cellStr,
       );
+    },
+    [availabilities],
+  );
 
-      return [...filtered, ...newAvailabilities.map((a) => ({ ...a }))];
-    });
-  };
+  const upcoming = useMemo(() => {
+    const now = new Date();
+    return availabilities
+      .filter((a) => endOfDay(new Date(getDate(a.end))) >= now)
+      .sort(
+        (a, b) =>
+          new Date(a.start).getTime() - new Date(b.start).getTime(),
+      )
+      .slice(0, 8);
+  }, [availabilities]);
+
+  const now = new Date();
+  const monthLabel = `${MONTH_NAMES[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+
+  // ---- Render -------------------------------------------------------------
 
   return (
-    <Box sx={styles.pageContainer}>
-      <Box sx={styles.titleContainer}>
-        <Typography variant="h4" sx={styles.pageTitle}>
-          Availabilities
-        </Typography>
-        <ToggleButtonGroup
-          value={listView ? 'list' : 'calendar'}
-          exclusive
-          onChange={(_, newView) => {
-            if (newView !== null) setListView(newView === 'list');
-          }}
-          sx={styles.toggleGroup}
+    <Box sx={{ p: { xs: 2, md: 3 } }}>
+      <PageHead
+        title="Availability"
+        subtitle="Set when you can work, manage time-off, and review the team's weekly availability."
+        actions={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                border: `1px solid ${colors.border}`,
+                borderRadius: colors.radii.r,
+                px: 0.5,
+                height: 34,
+                bgcolor: colors.surface,
+              }}
+            >
+              <IconButton size="small" onClick={() => navigateMonth('prev')} sx={{ color: colors.secondary }} aria-label="Previous month">
+                <Icon name="chevron-left" size={18} />
+              </IconButton>
+              <Typography
+                sx={{
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: colors.heading,
+                  minWidth: 130,
+                  textAlign: 'center',
+                  fontFamily: colors.fontMono,
+                }}
+              >
+                {monthLabel}
+              </Typography>
+              <IconButton size="small" onClick={() => navigateMonth('next')} sx={{ color: colors.secondary }} aria-label="Next month">
+                <Icon name="chevron-right" size={18} />
+              </IconButton>
+            </Box>
+            <Button
+              onClick={goToThisMonth}
+              sx={ghostButtonSx}
+            >
+              This month
+            </Button>
+            <Button
+              onClick={openAddBlank}
+              sx={primaryButtonSx}
+            >
+              <Icon name="plus" size={16} sx={{ mr: 0.5 }} />
+              Add availability
+            </Button>
+          </Box>
+        }
+      />
+
+      {error && (
+        <ErrorAlert
+          message={error}
+          onRetry={() => void fetchAvailabilities(currentDate)}
+        />
+      )}
+
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' },
+          gap: 2,
+          alignItems: 'start',
+        }}
+      >
+        {/* Month calendar grid */}
+        <SectionCard
+          title="My availability"
+          actions={
+            <Badge tone="primary">
+              {user ? `${user.first_name} ${user.last_name?.charAt(0)}`.trim() : 'Me'}
+            </Badge>
+          }
+          pad={0}
         >
-          <ToggleButton value="list">List View</ToggleButton>
-          <ToggleButton value="calendar">Calendar View</ToggleButton>
-        </ToggleButtonGroup>
+          {loading ? (
+            <LoadingState label="Loading availability…" />
+          ) : (
+            <Box>
+              {/* Weekday header row */}
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(7, 1fr)',
+                  borderBottom: `1px solid ${colors.border}`,
+                }}
+              >
+                {WEEKDAY_LABELS.map((label) => (
+                  <Box
+                    key={label}
+                    sx={{
+                      padding: '8px 10px',
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: colors.secondary,
+                      textTransform: 'uppercase',
+                      letterSpacing: 0.4,
+                      textAlign: 'left',
+                    }}
+                  >
+                    {label}
+                  </Box>
+                ))}
+              </Box>
+
+              {/* Day cells */}
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(7, 1fr)',
+                }}
+              >
+                {monthDays.map((day) => {
+                  const inMonth = day.getMonth() === currentDate.getMonth();
+                  const today = isDateToday(day, now);
+                  const past = endOfDay(day) < now;
+                  const dayStr = formatDateForInput(day);
+                  const avails = cellAvails(day);
+                  const clickable = !past && inMonth;
+
+                  return (
+                    <Box
+                      key={dayStr}
+                      onClick={() => clickable && openAddForDate(day)}
+                      sx={{
+                        minHeight: 92,
+                        padding: '6px 8px',
+                        borderTop: `1px solid ${colors.border}`,
+                        borderLeft: `1px solid ${colors.border}`,
+                        ':nth-of-type(7n+1)': { borderLeft: 'none' },
+                        bgcolor: today ? colors.primarySoft : colors.surface,
+                        cursor: clickable ? 'pointer' : 'default',
+                        opacity: inMonth ? 1 : 0.45,
+                        ':hover': clickable
+                          ? { bgcolor: colors.surface2 }
+                          : undefined,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '3px',
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontSize: 11.5,
+                          fontWeight: today ? 700 : 500,
+                          color: today
+                            ? colors.primary
+                            : inMonth
+                              ? colors.heading
+                              : colors.tertiary,
+                          fontFamily: colors.fontMono,
+                        }}
+                      >
+                        {day.getDate()}
+                      </Typography>
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                        {avails.slice(0, 3).map((a) => {
+                          const isCellPast = past;
+                          const s = pillStyleFor(a, isCellPast);
+                          const startStr = getDate(a.start);
+                          const endStr = getDate(a.end);
+                          const label = a.full_day
+                            ? 'Full day'
+                            : `${startStr === dayStr ? getTime(a.start) : '00:00'} – ${endStr === dayStr ? getTime(a.end) : '23:59'}`;
+                          return (
+                            <Box
+                              key={a.id}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openEdit(a);
+                              }}
+                              sx={{
+                                bgcolor: s.bgcolor,
+                                color: s.color,
+                                border: s.border,
+                                borderRadius: colors.radii.sm,
+                                fontSize: 10.5,
+                                fontWeight: 500,
+                                fontFamily: colors.fontMono,
+                                padding: '1px 6px',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {label}
+                            </Box>
+                          );
+                        })}
+                        {avails.length > 3 && (
+                          <Typography
+                            sx={{
+                              fontSize: 10,
+                              color: colors.secondary,
+                              pl: '2px',
+                            }}
+                          >
+                            +{avails.length - 3} more
+                          </Typography>
+                        )}
+                      </Box>
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Box>
+          )}
+        </SectionCard>
+
+        {/* Side column: upcoming list + legend */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <SectionCard title="Upcoming availability">
+            {loading ? (
+              <LoadingState label="Loading…" size={20} />
+            ) : upcoming.length === 0 ? (
+              <EmptyState
+                icon="calendar-check"
+                title="No upcoming availability"
+                body="Add a block to tell the scheduler when you can work."
+              />
+            ) : (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                {upcoming.map((a) => {
+                  const recurring = a.repeat !== RepeatOptions.None;
+                  return (
+                    <Box
+                      key={a.id}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 1,
+                        py: 0.5,
+                        borderBottom: `1px solid ${colors.border}`,
+                        ':last-child': { borderBottom: 'none' },
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                        <Typography sx={{ fontSize: 13, fontWeight: 600, color: colors.heading }}>
+                          {formatDate(getDate(a.start))}
+                          {getDate(a.start) !== getDate(a.end)
+                            ? ` – ${formatDate(getDate(a.end))}`
+                            : ''}
+                        </Typography>
+                        <Typography sx={{ fontSize: 12, color: colors.secondary, fontFamily: colors.fontMono }}>
+                          {a.full_day ? 'Full day' : `${getTime(a.start)} – ${getTime(a.end)}`}
+                        </Typography>
+                      </Box>
+                      {recurring ? (
+                        <Badge tone="primary">Recurring</Badge>
+                      ) : (
+                        <Badge tone="success">One-off</Badge>
+                      )}
+                    </Box>
+                  );
+                })}
+              </Box>
+            )}
+          </SectionCard>
+
+          <SectionCard title="Legend">
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+              <LegendRow
+                swatch={
+                  <Box sx={{ ...pillStyleFor({ repeat: RepeatOptions.Weekly } as AvailabilityEntry, false), borderRadius: colors.radii.sm, padding: '2px 8px', fontSize: 11, fontFamily: colors.fontMono }}>
+                    06:00 – 16:00
+                  </Box>
+                }
+                label="Recurring series"
+              />
+              <LegendRow
+                swatch={
+                  <Box sx={{ ...pillStyleFor({ repeat: RepeatOptions.None } as AvailabilityEntry, false), borderRadius: colors.radii.sm, padding: '2px 8px', fontSize: 11, fontFamily: colors.fontMono }}>
+                    06:00 – 16:00
+                  </Box>
+                }
+                label="One-off block"
+              />
+              <LegendRow
+                swatch={
+                  <Box sx={{ ...pillStyleFor({ repeat: RepeatOptions.None } as AvailabilityEntry, true), borderRadius: colors.radii.sm, padding: '2px 8px', fontSize: 11, fontFamily: colors.fontMono }}>
+                    06:00 – 16:00
+                  </Box>
+                }
+                label="Past availability"
+              />
+              <LegendRow
+                swatch={<Badge tone="neutral">Unavailable</Badge>}
+                label="No availability that day"
+              />
+            </Box>
+          </SectionCard>
+        </Box>
       </Box>
 
-      <Paper sx={styles.paperContainer}>
-        <CalendarHeader
-          viewMode={viewMode}
-          currentDate={currentDate}
-          navigateDate={navigateDate}
-          goToToday={goToToday}
-          onNewRequest={() => {
-            setSelectedDate(null);
-            setSelectedAvailability(null);
-            setModalOpen(true);
-          }}
-        />
+      {/* Add / edit availability modal */}
+      <AddAvailabilityModal
+        open={modalOpen}
+        date={modalDate}
+        availability={editing}
+        availabilities={availabilities}
+        onClose={() => {
+          setModalOpen(false);
+          setEditing(null);
+          setModalDate(null);
+        }}
+        onSaved={handleSaved}
+        onDeleteAvailability={(id, deleteAll) => void handleDelete(id, deleteAll)}
+        onEditExisting={(a) => {
+          const parent = a.parent_id
+            ? availabilities.find((x) => x.id === a.parent_id)
+            : null;
+          const target = parent ?? a;
+          setEditing({ ...target });
+          setModalDate(new Date(getDate(target.start)));
+        }}
+      />
 
-        {listView ? (
-          <Stack>
-            {sortAvailabilities(availabilities, currentDate).map((a) => (
-              <AvailabilityCard
-                key={a.id}
-                availability={a}
-                availabilities={availabilities}
-                onEdit={(availability) => {
-                  setSelectedAvailability(availability);
-                  setSelectedDate(new Date(availability.start));
-                  setModalOpen(true);
-                }}
-                onDelete={handleDeleteAvailability}
-              />
-            ))}
-          </Stack>
-        ) : (
-          <CalendarView
-            viewMode={viewMode}
-            currentDate={currentDate}
-            onDateClick={handleDateClick}
-            renderCellContent={renderCellContent}
-          />
-        )}
-        <AvailabilityModal
-          open={modalOpen}
-          onClose={() => {
-            setModalOpen(false);
-            setSelectedDate(null);
-            setSelectedAvailability(null);
-          }}
-          date={selectedDate}
-          availability={selectedAvailability}
-          availabilities={availabilities}
-          onSave={handleSaveAvailability}
-          onDelete={handleDeleteAvailability}
-          onEdit={handleEdit}
-        />
-      </Paper>
-      <Snackbar
-        open={!!errorMessage}
-        autoHideDuration={5000}
-        onClose={() => setErrorMessage(null)}
-        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-      >
-        <Alert severity="error" onClose={() => setErrorMessage(null)}>
-          {errorMessage}
-        </Alert>
-      </Snackbar>
+      {/* Delete-with-recurrence modal */}
+      <DeleteRecurrenceModal
+        open={deleteTarget !== null}
+        target={deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={(deleteAll) => {
+          if (deleteTarget) void handleDelete(deleteTarget.id, deleteAll);
+        }}
+      />
+
+      {/* Inline trigger for the recurrence-delete modal from within cards: not
+          used directly here because deletes flow through the add modal, but
+          kept available so the feature is self-contained. */}
+      <Box sx={{ display: 'none' }} />
     </Box>
   );
 };
 
-export default Availability;
+// ---- Add / edit availability modal ----------------------------------------
 
-// stylesheet
-const styles = {
-  pageContainer: {
-    bgcolor: colors.light.background,
-    minHeight: '100vh',
-    p: 4,
-  },
-  pageTitle: {
-    color: colors.light.heading,
-  },
-  paperContainer: {
-    p: 2,
-    mb: 4,
-    bgcolor: colors.light.surface,
-    border: `1px solid ${colors.light.divider}`,
-  },
-  titleContainer: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    mb: 2,
-  },
-  toggleGroup: {
-    '& .MuiToggleButton-root': {
-      color: colors.light.heading,
-      borderColor: colors.light.divider,
-      fontSize: 12,
-      padding: '4px 8px',
-      '&.Mui-selected': {
-        color: colors.light.background,
-        bgcolor: colors.light.primary,
-        '&:hover': {
-          bgcolor: colors.light.primaryHover,
-        },
-      },
-      '&:hover': {
-        bgcolor: colors.light.surface,
-      },
+interface AddAvailabilityModalProps {
+  open: boolean;
+  date: Date | null;
+  availability?: AvailabilityEntry | null;
+  availabilities: AvailabilityEntry[];
+  onClose: () => void;
+  onSaved: () => void;
+  onDeleteAvailability: (id: string, deleteAll: boolean) => void;
+  onEditExisting: (availability: AvailabilityEntry) => void;
+}
+
+const AddAvailabilityModal = ({
+  open,
+  date,
+  availability,
+  availabilities,
+  onClose,
+  onSaved,
+  onDeleteAvailability,
+  onEditExisting,
+}: AddAvailabilityModalProps) => {
+  const user = getUser();
+  const isEditMode = !!availability?.id;
+
+  const [fullDay, setFullDay] = useState(false);
+  const [multiDay, setMultiDay] = useState(false);
+  const [startTime, setStartTime] = useState('');
+  const [endTime, setEndTime] = useState('');
+  const [startDate, setStartDate] = useState<Date | null>(date);
+  const [endDate, setEndDate] = useState<Date | null>(date);
+  const [repeat, setRepeat] = useState<RepeatOptions>(RepeatOptions.None);
+  const [repeatEnd, setRepeatEnd] = useState<Date | null>(null);
+
+  const [startDateStr, setStartDateStr] = useState('');
+  const [endDateStr, setEndDateStr] = useState('');
+  const [repeatEndStr, setRepeatEndStr] = useState('');
+
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  // Delete-recurrence confirmation when deleting an existing overlap.
+  const [pendingDelete, setPendingDelete] = useState<AvailabilityEntry | null>(
+    null,
+  );
+
+  // Initialise form fields whenever the modal opens or target changes.
+  useEffect(() => {
+    if (!open) return;
+    const state = getInitialAvailabilityState(date, availability);
+    setStartDate(state.startDate);
+    setEndDate(state.endDate);
+    setStartTime(state.startTime);
+    setEndTime(state.endTime);
+    setFullDay(state.fullDay);
+    setRepeat(state.repeat);
+    setRepeatEnd(state.repeatEnd);
+    setMultiDay(state.multiDay);
+    setError('');
+  }, [open, availability, date]);
+
+  useEffect(() => {
+    setStartDateStr(startDate ? formatDateForInput(startDate) : '');
+  }, [startDate]);
+
+  useEffect(() => {
+    setEndDateStr(endDate ? formatDateForInput(endDate) : '');
+  }, [endDate]);
+
+  useEffect(() => {
+    setRepeatEndStr(repeatEnd ? formatDateForInput(repeatEnd) : '');
+  }, [repeatEnd]);
+
+  useEffect(() => {
+    if (!multiDay && startDate) setEndDate(startDate);
+  }, [startDate, multiDay]);
+
+  // Weekday/Weekend repeats shift the start date to the first valid day.
+  useEffect(() => {
+    if (!startDate) return;
+    const { newDate, message } = shiftDateForRepeat(startDate, repeat);
+    if (newDate.getTime() !== startDate.getTime()) {
+      setStartDate(newDate);
+      if (message) setError(message);
+    }
+  }, [repeat, startDate]);
+
+  const handleFullDayChange = (checked: boolean) => {
+    setFullDay(checked);
+    handleFullDayToggle(checked, setStartTime, setEndTime);
+  };
+
+  const handleMultiDayChange = (checked: boolean) => {
+    setMultiDay(checked);
+    handleMultiDayToggle(checked, startDate, setEndDate);
+  };
+
+  // Existing availabilities that overlap the chosen start date — shown so the
+  // user can edit or delete them before adding a conflicting block.
+  const overlapping = useMemo(() => {
+    if (!startDate) return [];
+    const ref = startOfDay(startDate);
+    return availabilities.filter((a) => {
+      const start = startOfDay(new Date(getDate(a.start)));
+      const end = endOfDay(new Date(getDate(a.end)));
+      return start <= ref && end >= ref;
+    });
+  }, [availabilities, startDate]);
+
+  const handleSave = async () => {
+    if (!user?.id) {
+      setError('No user found');
+      return;
+    }
+    if (!user?.company_id) {
+      setError('No company found for user');
+      return;
+    }
+    if (!startDate || !endDate) {
+      setError('Please select start and end dates');
+      return;
+    }
+
+    const payload: NewAvailability = {
+      start: combineDateAndTime(formatDateForInput(startDate), startTime),
+      end: combineDateAndTime(formatDateForInput(endDate), endTime),
+      full_day: fullDay,
+      repeat,
+      repeat_end:
+        repeat !== RepeatOptions.None && repeatEnd
+          ? combineDateAndTime(
+              formatDateForInput(repeatEnd),
+              DefaultWorkTimes.dayEnd,
+            )
+          : undefined,
+      parent_id: availability?.parent_id,
+    };
+
+    setSaving(true);
+    setError('');
+    try {
+      if (isEditMode && availability) {
+        await updateAvailability({ ...payload, id: availability.id });
+      } else {
+        await createAvailability(payload);
+      }
+      onSaved();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const inputSx = {
+    '& .MuiOutlinedInput-notchedOutline': { borderColor: colors.border },
+    '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: colors.primary },
+    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+      borderColor: colors.primary,
     },
-  },
-  currAvailPil: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    px: 1.5,
-    py: 0.5,
-    borderRadius: '9999px',
-    fontSize: { xs: '0.75rem', sm: '0.875rem' },
-    fontWeight: 400,
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    maxWidth: '100%',
-  },
+    '& .MuiOutlinedInput-input': { color: colors.heading, fontFamily: colors.fontMono },
+    '& .MuiInputLabel-root': { color: colors.secondary },
+  };
+
+  return (
+    <>
+      <Modal
+        open={open}
+        onClose={onClose}
+        title={isEditMode ? 'Edit availability' : 'Add availability'}
+        size="md"
+        foot={
+          <>
+            <Button onClick={onClose} sx={ghostButtonSx}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => void handleSave()}
+              disabled={saving}
+              sx={primaryButtonSx}
+            >
+              {saving ? 'Saving…' : isEditMode ? 'Save changes' : 'Add availability'}
+            </Button>
+          </>
+        }
+      >
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          {/* Toggles */}
+          <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Toggle checked={fullDay} onChange={handleFullDayChange} />
+              <Typography sx={{ fontSize: 13, color: colors.heading }}>
+                {fullDay ? DayOptions.full : DayOptions.custom}
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Toggle checked={multiDay} onChange={handleMultiDayChange} />
+              <Typography sx={{ fontSize: 13, color: colors.heading }}>
+                {multiDay ? DayOptions.multi : DayOptions.single}
+              </Typography>
+            </Box>
+          </Box>
+
+          {/* Existing overlapping blocks */}
+          {overlapping.length > 0 && (
+            <Callout tone="info" title="Existing availability on this date">
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                {overlapping.map((a) => {
+                  const recurring =
+                    a.repeat !== RepeatOptions.None && !a.parent_id;
+                  return (
+                    <Box
+                      key={a.id}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 1,
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography sx={{ fontSize: 13, color: colors.heading, fontFamily: colors.fontMono }}>
+                          {a.full_day
+                            ? 'Full day'
+                            : `${getTime(a.start)} – ${getTime(a.end)}`}
+                        </Typography>
+                        {recurring && <Badge tone="primary">Recurring</Badge>}
+                      </Box>
+                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        {!checkPast(new Date(a.end)) && (
+                          <Button
+                            size="small"
+                            sx={ghostButtonSx}
+                            onClick={() => onEditExisting(a)}
+                          >
+                            Edit
+                          </Button>
+                        )}
+                        {!checkPast(new Date(a.end)) && (
+                          <Button
+                            size="small"
+                            sx={dangerButtonSx}
+                            onClick={() => {
+                              if (recurring) {
+                                setPendingDelete(a);
+                              } else {
+                                onDeleteAvailability(a.id, false);
+                              }
+                            }}
+                          >
+                            Delete
+                          </Button>
+                        )}
+                      </Box>
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Callout>
+          )}
+
+          {/* Date period */}
+          <Box sx={{ display: 'flex', gap: 1.5 }}>
+            <Box sx={{ flex: 1 }}>
+              <Field label="Start date">
+                <TextField
+                  type="date"
+                  value={startDateStr}
+                  onChange={(e) => setStartDateStr(e.target.value)}
+                  onBlur={() => setStartDate(parseDateFromInput(startDateStr))}
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
+                  sx={inputSx}
+                />
+              </Field>
+            </Box>
+            <Box sx={{ flex: 1 }}>
+              <Field label="End date">
+                <TextField
+                  type="date"
+                  value={endDateStr}
+                  onChange={(e) => setEndDateStr(e.target.value)}
+                  onBlur={() => setEndDate(parseDateFromInput(endDateStr))}
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
+                  sx={inputSx}
+                  disabled={!multiDay}
+                />
+              </Field>
+            </Box>
+          </Box>
+
+          {/* Times */}
+          {!fullDay && (
+            <Box sx={{ display: 'flex', gap: 1.5 }}>
+              <Box sx={{ flex: 1 }}>
+                <Field label="Start time">
+                  <TextField
+                    type="time"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                    fullWidth
+                    InputLabelProps={{ shrink: true }}
+                    sx={inputSx}
+                  />
+                </Field>
+              </Box>
+              <Box sx={{ flex: 1 }}>
+                <Field label="End time">
+                  <TextField
+                    type="time"
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
+                    fullWidth
+                    InputLabelProps={{ shrink: true }}
+                    sx={inputSx}
+                  />
+                </Field>
+              </Box>
+            </Box>
+          )}
+
+          {/* Recurrence */}
+          <Field label="Repeat">
+            <Select
+              value={repeat}
+              onChange={(e) => setRepeat(e.target.value as RepeatOptions)}
+              fullWidth
+              sx={{
+                ...inputSx,
+                '& .MuiSelect-select': { color: colors.heading, fontFamily: colors.fontMono },
+              }}
+            >
+              {Object.values(RepeatOptions).map((option) => (
+                <MenuItem key={option} value={option}>
+                  {option}
+                </MenuItem>
+              ))}
+            </Select>
+          </Field>
+
+          {repeat !== RepeatOptions.None && (
+            <Field label="Repeat ends on" hint="Series repeats until this date.">
+              <TextField
+                type="date"
+                value={repeatEndStr}
+                onChange={(e) => setRepeatEndStr(e.target.value)}
+                onBlur={() => setRepeatEnd(parseDateFromInput(repeatEndStr))}
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+                sx={inputSx}
+              />
+            </Field>
+          )}
+
+          {error && (
+            <Callout tone="warn" title="Heads up">
+              {error}
+            </Callout>
+          )}
+        </Box>
+      </Modal>
+
+      <DeleteRecurrenceModal
+        open={pendingDelete !== null}
+        target={pendingDelete}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={(deleteAll) => {
+          if (pendingDelete) onDeleteAvailability(pendingDelete.id, deleteAll);
+          setPendingDelete(null);
+        }}
+      />
+    </>
+  );
 };
+
+// ---- Delete-with-recurrence modal -----------------------------------------
+
+interface DeleteRecurrenceModalProps {
+  open: boolean;
+  target: AvailabilityEntry | null;
+  onClose: () => void;
+  onConfirm: (deleteAll: boolean) => void;
+}
+
+const DeleteRecurrenceModal = ({
+  open,
+  target,
+  onClose,
+  onConfirm,
+}: DeleteRecurrenceModalProps) => {
+  const [deleteAll, setDeleteAll] = useState(false);
+
+  useEffect(() => {
+    if (open) setDeleteAll(false);
+  }, [open]);
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Delete availability"
+      size="sm"
+      foot={
+        <>
+          <Button onClick={onClose} sx={ghostButtonSx}>
+            Cancel
+          </Button>
+          <Button
+            onClick={() => onConfirm(deleteAll)}
+            sx={dangerButtonSx}
+          >
+            Confirm delete
+          </Button>
+        </>
+      }
+    >
+      <Typography sx={{ fontSize: 13, color: colors.text, mb: 2 }}>
+        Do you want to delete only this availability
+        {target ? ` on ${formatDate(getDate(target.start))}` : ''} or all
+        repeats in the series?
+      </Typography>
+      <ToggleButtonGroup
+        value={deleteAll ? 'all' : 'single'}
+        exclusive
+        onChange={(_, value: string | null) => {
+          if (value !== null) setDeleteAll(value === 'all');
+        }}
+        sx={{ display: 'flex', gap: 1 }}
+      >
+        <ToggleButton
+          value="single"
+          sx={recurrenceToggleSx(deleteAll === false)}
+        >
+          Delete this one
+        </ToggleButton>
+        <ToggleButton
+          value="all"
+          sx={recurrenceToggleSx(deleteAll === true)}
+        >
+          Delete all in series
+        </ToggleButton>
+      </ToggleButtonGroup>
+    </Modal>
+  );
+};
+
+// ---- Small helpers --------------------------------------------------------
+
+const LegendRow = ({
+  swatch,
+  label,
+}: {
+  swatch: React.ReactNode;
+  label: string;
+}) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+    <Box sx={{ minWidth: 96, display: 'flex' }}>{swatch}</Box>
+    <Typography sx={{ fontSize: 12.5, color: colors.secondary }}>
+      {label}
+    </Typography>
+  </Box>
+);
+
+// Shared button styles (inline sx only).
+const primaryButtonSx = {
+  bgcolor: colors.primary,
+  color: colors.surface,
+  textTransform: 'none',
+  fontSize: 13,
+  fontWeight: 600,
+  boxShadow: 'none',
+  ':hover': { bgcolor: colors.primaryHover },
+  ':disabled': { bgcolor: colors.surface3, color: colors.secondary },
+};
+
+const ghostButtonSx = {
+  color: colors.heading,
+  bgcolor: colors.surface,
+  border: `1px solid ${colors.border}`,
+  textTransform: 'none',
+  fontSize: 13,
+  fontWeight: 500,
+  boxShadow: 'none',
+  ':hover': { bgcolor: colors.surface2, borderColor: colors.borderStrong },
+};
+
+const dangerButtonSx = {
+  color: colors.error,
+  bgcolor: colors.surface,
+  border: `1px solid ${colors.error}`,
+  textTransform: 'none',
+  fontSize: 13,
+  fontWeight: 500,
+  boxShadow: 'none',
+  ':hover': { bgcolor: colors.error, color: colors.surface },
+};
+
+const recurrenceToggleSx = (active: boolean) => ({
+  color: active ? colors.surface : colors.heading,
+  bgcolor: active ? colors.primary : colors.surface,
+  border: `1px solid ${colors.primary}`,
+  textTransform: 'none',
+  fontSize: 13,
+  flex: 1,
+  ':hover': {
+    bgcolor: active ? colors.primaryHover : colors.surface2,
+  },
+});
+
+export default Availability;
