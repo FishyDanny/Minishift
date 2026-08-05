@@ -78,6 +78,8 @@ services:
     volumes:
       - ./server:/app/server
       - ./shared:/app/shared
+      # Schema files, applied on boot by the server's migration runner.
+      - ./db:/app/db:ro
       - /app/server/node_modules
     networks:
       - minishift

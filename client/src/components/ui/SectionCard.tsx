@@ -1,3 +1,4 @@
+import type { SxProps, Theme } from '@mui/material/styles';
 import { type ReactNode } from 'react';
 import { Box, Card, Stack, Typography } from '@mui/material';
 import { colors } from '../../theme/colors';
@@ -20,15 +21,15 @@ export default function SectionCard({
   /** 'sharp' => radius 0 (data tables). */
   variant?: 'default' | 'sharp';
   children?: ReactNode;
-  sx?: React.CSSProperties;
+  sx?: SxProps<Theme>;
 }) {
   return (
     <Card
       variant="outlined"
-      sx={{
-        borderRadius: variant === 'sharp' ? 0 : colors.radii.md,
-        ...sx,
-      }}
+      sx={[
+        { borderRadius: variant === 'sharp' ? 0 : colors.radii.md },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
     >
       {(title || actions) && (
         <Stack
@@ -40,7 +41,13 @@ export default function SectionCard({
             borderBottom: `1px solid ${colors.border}`,
           }}
         >
-          {title && <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: colors.heading }}>{title}</Typography>}
+          {title && (
+            <Typography
+              sx={{ fontSize: 13.5, fontWeight: 600, color: colors.heading }}
+            >
+              {title}
+            </Typography>
+          )}
           <Box sx={{ flex: 1 }} />
           {actions}
         </Stack>

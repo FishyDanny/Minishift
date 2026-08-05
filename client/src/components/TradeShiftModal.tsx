@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import axios, { AxiosError } from 'axios';
 import {
   Box,
@@ -91,14 +91,7 @@ export default function TradeShiftModal({
   const [tradeNotes, setTradeNotes] = useState('');
   const user = getUser();
 
-  useEffect(() => {
-    if (open) {
-      fetchPostedShifts();
-      setError(null);
-    }
-  }, [open]);
-
-  const fetchPostedShifts = async () => {
+  const fetchPostedShifts = useCallback(async () => {
     if (!user) return;
 
     setLoading(true);
@@ -126,7 +119,14 @@ export default function TradeShiftModal({
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
+
+  // Refetch each time the modal is opened, not on every render.
+  useEffect(() => {
+    if (!open) return;
+    setError(null);
+    void fetchPostedShifts();
+  }, [open, fetchPostedShifts]);
 
   const handleViewChange = (
     _: React.MouseEvent<HTMLElement>,

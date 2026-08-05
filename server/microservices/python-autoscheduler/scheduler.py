@@ -49,7 +49,7 @@ class ShiftAutoScheduler:
         8. Admin role excluded from shift assignments
     """
 
-    # Import labour law configuration from constraints module
+    # Statutory defaults, used when a company has not set its own.
     MAX_DAILY_MINS = LABOUR_LAW_CONFIG["maxDailyHours"] * 60
     MAX_MONTHLY_MINS = LABOUR_LAW_CONFIG["maxMonthlyHours"] * 60
     MIN_REST_MINS = LABOUR_LAW_CONFIG["minRestHours"] * 60
@@ -61,6 +61,9 @@ class ShiftAutoScheduler:
         year: int,
         existing_shifts: List[Dict] = None,
         timezone_offset_hours: int = 0,
+        max_daily_hours: float = None,
+        max_monthly_hours: float = None,
+        min_rest_hours: float = None,
     ):
         """
         Initialize the scheduler for a specific company and month.
@@ -70,7 +73,11 @@ class ShiftAutoScheduler:
             month: Month number (1-12)
             year: Year
             existing_shifts: Optional list of assigned shifts from adjacent months for rest checks
-            timezone_offset_hours: Hours to add to correct Supabase timestamp storage
+            timezone_offset_hours: Venue offset east of UTC, used to convert
+                every timestamp to local wall-clock time
+            max_daily_hours: Per-company daily cap; falls back to the statutory default
+            max_monthly_hours: Per-company monthly cap; falls back to the statutory default
+            min_rest_hours: Per-company rest period; falls back to the statutory default
         """
         self.company_id = company_id
         self.month = month
@@ -80,6 +87,15 @@ class ShiftAutoScheduler:
         self.timezone_offset_hours = timezone_offset_hours
         self.existing_shifts = existing_shifts or []
 
+        # Instance limits shadow the class defaults so one company's settings
+        # can never leak into another's solve.
+        if max_daily_hours is not None:
+            self.MAX_DAILY_MINS = int(max_daily_hours * 60)
+        if max_monthly_hours is not None:
+            self.MAX_MONTHLY_MINS = int(max_monthly_hours * 60)
+        if min_rest_hours is not None:
+            self.MIN_REST_MINS = int(min_rest_hours * 60)
+
         # Calculate the date range for this month
         self.month_start = datetime(year, month, 1)
         last_day = calendar.monthrange(year, month)[1]
@@ -87,13 +103,19 @@ class ShiftAutoScheduler:
 
     def _apply_timezone_offset(self, dt: datetime) -> datetime:
         """
-        Apply timezone offset to correct Supabase timestamp storage issues.
+        Shift a UTC instant into the venue's local wall-clock time.
+
+        Every timestamp the solver reasons about — shifts, availabilities and
+        existing shifts — goes through this so comparisons and day-boundary
+        grouping happen in one frame. Day grouping in particular has to be
+        local: the 12-hour daily cap is a rule about the venue's day, not
+        about UTC days.
 
         Args:
-            dt: DateTime object to adjust
+            dt: UTC datetime to convert
 
         Returns:
-            Adjusted datetime
+            Local-time datetime
         """
         if self.timezone_offset_hours != 0:
             return dt + timedelta(hours=self.timezone_offset_hours)
@@ -195,11 +217,17 @@ class ShiftAutoScheduler:
         num_workers = len(employee_ids)
         num_shifts = len(shifts)
 
-        # Make availabilities naive (no timezone correction needed - stored correctly)
+        # Availabilities go through the same UTC -> local conversion as shifts
+        # and existing shifts. Comparing a converted shift against an
+        # unconverted availability window is off by the offset, which made
+        # every shift look unavailable and produced empty rosters.
         availabilities_naive = {}
         for emp_id, avail_list in availabilities.items():
             availabilities_naive[emp_id] = [
-                (self._make_naive(a_start), self._make_naive(a_end))
+                (
+                    self._make_naive(self._apply_timezone_offset(a_start)),
+                    self._make_naive(self._apply_timezone_offset(a_end)),
+                )
                 for (a_start, a_end) in avail_list
             ]
 

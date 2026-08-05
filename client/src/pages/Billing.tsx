@@ -50,7 +50,7 @@ const PLANS: PlanCard[] = [
     blurb: 'Multi-location teams with HR + onboarding.',
     features: [
       'Everything in Small',
-      'HR module (M3)',
+      'HR, onboarding and policies',
       'Onboarding workflows',
       'Priority support',
     ],
@@ -58,11 +58,11 @@ const PLANS: PlanCard[] = [
   {
     tier: 'premium',
     name: 'Premium',
-    price: '~$129 / month',
-    blurb: 'Consent-first monitoring & analytics (M4).',
+    price: '$129 / month',
+    blurb: 'Consent-first monitoring and analytics.',
     features: [
       'Everything in Pro',
-      'Monitor module (M4)',
+      'Consent-first activity monitoring',
       'Worked-hours analytics',
       'Dedicated onboarding',
     ],
@@ -186,7 +186,11 @@ export default function Billing() {
                             <Chip
                               size="small"
                               color="warning"
-                              label={`${info.trialDaysRemaining} day(s) left`}
+                              label={
+                                info.trialDaysRemaining === 1
+                                  ? '1 day left'
+                                  : `${info.trialDaysRemaining} days left`
+                              }
                             />
                           )}
                       </Typography>
@@ -224,7 +228,9 @@ export default function Billing() {
 
               {info.plan === 'trial' && (
                 <Alert severity="info">
-                  Your trial ends in {info.trialDaysRemaining ?? 0} day(s).
+                  {info.trialDaysRemaining === 1
+                    ? 'Your trial ends tomorrow.'
+                    : `Your trial ends in ${info.trialDaysRemaining ?? 0} days.`}{' '}
                   Choose a plan below to keep your team rostered after the
                   trial.
                 </Alert>
@@ -286,7 +292,7 @@ export default function Billing() {
                           </Button>
                         ) : plan.comingSoon ? (
                           <Button disabled fullWidth variant="outlined">
-                            Coming soon (M4)
+                            Coming soon
                           </Button>
                         ) : isAdmin ? (
                           <Button

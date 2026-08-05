@@ -43,10 +43,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     }
 
     return (
-      <TableContainer
-        component={Paper}
-        sx={{ bgcolor: colors.light.background }}
-      >
+      <TableContainer component={Paper} sx={{ bgcolor: colors.bg }}>
         <Table>
           <TableHead>
             <TableRow>
@@ -73,20 +70,14 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                       }}
                       sx={{
                         ...styles.monthCell,
-                        bgcolor: today
-                          ? colors.light.primary
-                          : colors.light.surface,
+                        bgcolor: today ? colors.primary : colors.surface,
                         opacity: inMonth ? 1 : 0.4,
                       }}
                     >
                       <Typography
                         variant="body2"
                         fontWeight={today ? 'bold' : 'normal'}
-                        color={
-                          today
-                            ? colors.light.background
-                            : colors.light.secondaryText
-                        }
+                        color={today ? colors.bg : colors.secondary}
                         sx={{ mb: 0.5 }}
                       >
                         {date.getDate()}
@@ -105,7 +96,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
   //days view
   return (
-    <TableContainer component={Paper} sx={{ bgcolor: colors.light.background }}>
+    <TableContainer component={Paper} sx={{ bgcolor: colors.bg }}>
       <Table>
         <TableHead>
           <TableRow>
@@ -121,8 +112,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                   sx={{
                     ...styles.dayCell,
                     bgcolor: isToday(date, new Date())
-                      ? colors.light.primary
-                      : colors.light.surface,
+                      ? colors.primary
+                      : colors.surface,
                   }}
                 >
                   <Typography variant="subtitle2" fontWeight="bold">
@@ -148,8 +139,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                 sx={{
                   ...styles.dayCell,
                   bgcolor: isToday(date, new Date())
-                    ? colors.light.primary
-                    : colors.light.surface,
+                    ? colors.primary
+                    : colors.surface,
                 }}
               >
                 <Stack spacing={0.5}>{renderCellContent?.(date)}</Stack>
@@ -169,9 +160,9 @@ const styles = {
   daysHeader: {
     fontWeight: 'bold',
     borderRight: '1px solid',
-    borderColor: colors.light.divider,
+    borderColor: colors.border,
     py: 1,
-    color: colors.light.heading,
+    color: colors.heading,
     minWidth: 120,
     width: 120,
     minHeight: 120,
@@ -181,17 +172,17 @@ const styles = {
     verticalAlign: 'top',
     p: 2,
     borderRight: '1px solid',
-    borderColor: colors.light.divider,
+    borderColor: colors.border,
     '&.past': {
       cursor: 'not-allowed',
       '&:hover': {
-        bgcolor: colors.light.divider,
+        bgcolor: colors.border,
       },
     },
     '&.future': {
       cursor: 'pointer',
       '&:hover': {
-        bgcolor: colors.light.primaryHover,
+        bgcolor: colors.primaryHover,
       },
     },
   },
@@ -199,17 +190,17 @@ const styles = {
     verticalAlign: 'top',
     p: 1,
     borderRight: '1px solid',
-    borderColor: colors.light.divider,
+    borderColor: colors.border,
     '&.past': {
       cursor: 'not-allowed',
       '&:hover': {
-        bgcolor: colors.light.divider,
+        bgcolor: colors.border,
       },
     },
     '&.future': {
       cursor: 'pointer',
       '&:hover': {
-        bgcolor: colors.light.primaryHover,
+        bgcolor: colors.primaryHover,
       },
     },
   },

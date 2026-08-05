@@ -43,7 +43,9 @@ import OfferTradeModal, {
 // ---------------------------------------------------------------------------
 
 interface ApiErrorShape {
-  response?: { data?: { error?: string; message?: string; warnings?: string[] } };
+  response?: {
+    data?: { error?: string; message?: string; warnings?: string[] };
+  };
   message?: string;
 }
 
@@ -56,11 +58,32 @@ interface BtnProps extends Omit<ButtonProps, 'size'> {
 
 function Btn({ tone = 'primary', size = 'md', sx, ...rest }: BtnProps) {
   const tones: Record<BtnTone, Record<string, unknown>> = {
-    primary: { bgcolor: colors.primary, color: '#fff', '&:hover': { bgcolor: colors.primaryHover } },
-    subtle: { bgcolor: colors.surface2, color: colors.heading, '&:hover': { bgcolor: colors.surface3 } },
-    ghost: { bgcolor: 'transparent', color: colors.secondary, border: `1px solid ${colors.border}`, '&:hover': { bgcolor: colors.surface2 } },
-    success: { bgcolor: colors.success, color: '#fff', '&:hover': { bgcolor: colors.successText } },
-    danger: { color: colors.error, border: `1px solid ${colors.error}`, '&:hover': { bgcolor: colors.errorSoft } },
+    primary: {
+      bgcolor: colors.primary,
+      color: '#fff',
+      '&:hover': { bgcolor: colors.primaryHover },
+    },
+    subtle: {
+      bgcolor: colors.surface2,
+      color: colors.heading,
+      '&:hover': { bgcolor: colors.surface3 },
+    },
+    ghost: {
+      bgcolor: 'transparent',
+      color: colors.secondary,
+      border: `1px solid ${colors.border}`,
+      '&:hover': { bgcolor: colors.surface2 },
+    },
+    success: {
+      bgcolor: colors.success,
+      color: '#fff',
+      '&:hover': { bgcolor: colors.successText },
+    },
+    danger: {
+      color: colors.error,
+      border: `1px solid ${colors.error}`,
+      '&:hover': { bgcolor: colors.errorSoft },
+    },
   };
   const pad =
     size === 'sm'
@@ -89,10 +112,9 @@ function Btn({ tone = 'primary', size = 'md', sx, ...rest }: BtnProps) {
 const chipStateFor = (s: Shift): 'assigned' | 'past' =>
   s.status === 'completed' ? 'past' : 'assigned';
 
-const ownerReviewLabel = (st: OwnerReviewStatus): string =>
-  st === 'pending' ? 'Pending your review' : st === 'accepted' ? 'Accepted' : 'Rejected by you';
-
-const ownerReviewTone = (st: OwnerReviewStatus): 'warning' | 'success' | 'error' =>
+const ownerReviewTone = (
+  st: OwnerReviewStatus,
+): 'warning' | 'success' | 'error' =>
   st === 'pending' ? 'warning' : st === 'accepted' ? 'success' : 'error';
 
 const managerReviewLabel = (st: ManagerReviewStatus): string => {
@@ -123,8 +145,13 @@ const tradeStatusLabel = (t: TradeRequest): string => {
   return 'Awaiting manager';
 };
 
-const tradeStatusTone = (t: TradeRequest): 'warning' | 'success' | 'error' | 'neutral' => {
-  if (t.owner_review_status === 'rejected' || t.manager_review_status === 'rejected')
+const tradeStatusTone = (
+  t: TradeRequest,
+): 'warning' | 'success' | 'error' | 'neutral' => {
+  if (
+    t.owner_review_status === 'rejected' ||
+    t.manager_review_status === 'rejected'
+  )
     return 'error';
   if (t.manager_review_status === 'approved') return 'success';
   if (
@@ -146,7 +173,8 @@ function ShiftLine({ shift, role }: { shift: Shift; role?: string }) {
   return (
     <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
       <ShiftChip state={chipStateFor(shift)}>
-        {dayLabel(shift.time_start)} · {timeRange(shift.time_start, shift.time_end)}{' '}
+        {dayLabel(shift.time_start)} ·{' '}
+        {timeRange(shift.time_start, shift.time_end)}{' '}
         {timeOfDay(shift.time_start)}
       </ShiftChip>
       {role && <Badge tone="outline">{role}</Badge>}
@@ -209,7 +237,11 @@ function PostShiftModal({
           <Btn tone="ghost" onClick={onClose}>
             Cancel
           </Btn>
-          <Btn tone="primary" onClick={submit} disabled={submitting || !selected}>
+          <Btn
+            tone="primary"
+            onClick={submit}
+            disabled={submitting || !selected}
+          >
             {submitting ? 'Posting…' : 'Post shift'}
           </Btn>
         </>
@@ -218,14 +250,22 @@ function PostShiftModal({
       <Stack spacing={2} sx={{ pt: 1 }}>
         <Callout tone="info">
           <Stack direction="row" spacing={1} alignItems="flex-start">
-            <Icon name="repeat" size={18} sx={{ color: colors.info, mt: '2px' }} />
+            <Icon
+              name="repeat"
+              size={18}
+              sx={{ color: colors.info, mt: '2px' }}
+            />
             <Box>
-              Posting a shift makes it available to your team. A teammate can then
-              offer one of their shifts in exchange — you choose whether to accept.
+              Posting a shift makes it available to your team. A teammate can
+              then offer one of their shifts in exchange — you choose whether to
+              accept.
             </Box>
           </Stack>
         </Callout>
-        <Field label="Select one of your shifts" hint="Only upcoming shifts you own appear here.">
+        <Field
+          label="Select one of your shifts"
+          hint="Only upcoming shifts you own appear here."
+        >
           <Select
             value={selected}
             onChange={(e) => setSelected(e.target.value as string)}
@@ -282,7 +322,10 @@ function ReviewOffersModal({
 }) {
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const respond = async (offer: TradeOffer, action: 'accepted' | 'rejected') => {
+  const respond = async (
+    offer: TradeOffer,
+    action: 'accepted' | 'rejected',
+  ) => {
     setBusyId(offer.offer_id);
     try {
       await shiftService.respondToOffer(employeeId, offer.offer_id, action);
@@ -310,12 +353,17 @@ function ReviewOffersModal({
       onClose={onClose}
       title={`Review offers — ${dayLabel(shift.time_start)} ${timeOfDay(shift.time_start)} · ${shift.role_tag}`}
       size="lg"
-      foot={<Btn tone="ghost" onClick={onClose}>Close</Btn>}
+      foot={
+        <Btn tone="ghost" onClick={onClose}>
+          Close
+        </Btn>
+      }
     >
       <Stack spacing={2} sx={{ pt: 1 }}>
         <Box sx={{ fontSize: 13, color: colors.secondary }}>
-          {offers.length} offer{offers.length === 1 ? '' : 's'} received for this shift.
-          Accept the one that works — the swap then goes to a manager for approval.
+          {offers.length} offer{offers.length === 1 ? '' : 's'} received for
+          this shift. Accept the one that works — the swap then goes to a
+          manager for approval.
         </Box>
 
         {pending.length === 0 && offers.length > 0 && (
@@ -335,10 +383,21 @@ function ReviewOffersModal({
                 bgcolor: decided ? colors.surface2 : colors.surface,
               }}
             >
-              <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1.5 }}>
+              <Stack
+                direction="row"
+                spacing={1.5}
+                alignItems="center"
+                sx={{ mb: 1.5 }}
+              >
                 <Avatar name={fullName(offer.offering_employee)} size={32} />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Box sx={{ fontSize: 13.5, fontWeight: 600, color: colors.heading }}>
+                  <Box
+                    sx={{
+                      fontSize: 13.5,
+                      fontWeight: 600,
+                      color: colors.heading,
+                    }}
+                  >
                     {fullName(offer.offering_employee)}
                   </Box>
                   <Box sx={{ fontSize: 12, color: colors.secondary }}>
@@ -355,9 +414,7 @@ function ReviewOffersModal({
                   </Badge>
                 ) : (
                   <Badge tone="primary">
-                    {offer.manager_review_status === null
-                      ? 'New'
-                      : 'Pending'}
+                    {offer.manager_review_status === null ? 'New' : 'Pending'}
                   </Badge>
                 )}
               </Stack>
@@ -397,16 +454,21 @@ function ReviewOffersModal({
                 </Stack>
               )}
 
-              {offer.manager_review_status === 'rejected' && offer.rejection_reason && (
-                <Box sx={{ mt: 1.5 }}>
-                  <ComplianceFlag>
-                    <Icon name="alert" size={16} sx={{ color: colors.error, mt: '2px' }} />
-                    <Box>
-                      <b>Manager rejected:</b> {offer.rejection_reason}
-                    </Box>
-                  </ComplianceFlag>
-                </Box>
-              )}
+              {offer.manager_review_status === 'rejected' &&
+                offer.rejection_reason && (
+                  <Box sx={{ mt: 1.5 }}>
+                    <ComplianceFlag>
+                      <Icon
+                        name="alert"
+                        size={16}
+                        sx={{ color: colors.error, mt: '2px' }}
+                      />
+                      <Box>
+                        <b>Manager rejected:</b> {offer.rejection_reason}
+                      </Box>
+                    </ComplianceFlag>
+                  </Box>
+                )}
             </Box>
           );
         })}
@@ -457,7 +519,12 @@ function ManagerActionModal({
     setSubmitting(true);
     setError(null);
     try {
-      await shiftService.managerAction(employeeId, request.id, type, reason.trim());
+      await shiftService.managerAction(
+        employeeId,
+        request.id,
+        type,
+        reason.trim(),
+      );
       onAction(`Trade ${type === 'approve' ? 'approved' : 'rejected'}.`);
       onClose();
     } catch (e: unknown) {
@@ -497,9 +564,8 @@ function ManagerActionModal({
     >
       <Stack spacing={2} sx={{ pt: 1 }}>
         <Box sx={{ fontSize: 13, color: colors.secondary, mb: 0.5 }}>
-          {fullName(request.requester)} wants to take{' '}
-          {fullName(request.owner)}&apos;s shift. Approving updates the roster
-          automatically.
+          {fullName(request.requester)} wants to take {fullName(request.owner)}
+          &apos;s shift. Approving updates the roster automatically.
         </Box>
 
         <Box
@@ -510,27 +576,61 @@ function ManagerActionModal({
             p: 1.5,
           }}
         >
-          <Box sx={{ fontSize: 12, fontWeight: 600, color: colors.primaryHover, mb: 0.5 }}>
+          <Box
+            sx={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: colors.primaryHover,
+              mb: 0.5,
+            }}
+          >
             Shift being claimed
           </Box>
-          <ShiftLine shift={request.posted_shift} role={request.posted_shift.role_tag} />
+          <ShiftLine
+            shift={request.posted_shift}
+            role={request.posted_shift.role_tag}
+          />
           <Box sx={{ fontSize: 12, color: colors.secondary, mt: 0.5 }}>
-            {request.posted_shift.location} · posted by {fullName(request.owner)}
+            {request.posted_shift.location} · posted by{' '}
+            {fullName(request.owner)}
           </Box>
         </Box>
 
-        <Box sx={{ border: `1px solid ${colors.border}`, borderRadius: colors.radii.md, p: 1.5 }}>
-          <Box sx={{ fontSize: 12, fontWeight: 600, color: colors.secondary, mb: 0.5 }}>
+        <Box
+          sx={{
+            border: `1px solid ${colors.border}`,
+            borderRadius: colors.radii.md,
+            p: 1.5,
+          }}
+        >
+          <Box
+            sx={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: colors.secondary,
+              mb: 0.5,
+            }}
+          >
             Offered in exchange
           </Box>
-          <ShiftLine shift={request.offered_shift} role={request.offered_shift.role_tag} />
+          <ShiftLine
+            shift={request.offered_shift}
+            role={request.offered_shift.role_tag}
+          />
           <Box sx={{ fontSize: 12, color: colors.secondary, mt: 0.5 }}>
-            {request.offered_shift.location} · from {fullName(request.requester)}
+            {request.offered_shift.location} · from{' '}
+            {fullName(request.requester)}
           </Box>
         </Box>
 
         {request.notes && (
-          <Box sx={{ fontSize: 12.5, color: colors.secondary, fontStyle: 'italic' }}>
+          <Box
+            sx={{
+              fontSize: 12.5,
+              color: colors.secondary,
+              fontStyle: 'italic',
+            }}
+          >
             “{request.notes}”
           </Box>
         )}
@@ -563,8 +663,14 @@ function ManagerActionModal({
         {type === 'approve' && (
           <Callout tone="success">
             <Stack direction="row" spacing={1} alignItems="flex-start">
-              <Icon name="check" size={18} sx={{ color: colors.success, mt: '2px' }} />
-              <Box>This will swap both shifts on the roster. Confirm to proceed.</Box>
+              <Icon
+                name="check"
+                size={18}
+                sx={{ color: colors.success, mt: '2px' }}
+              />
+              <Box>
+                This will swap both shifts on the roster. Confirm to proceed.
+              </Box>
             </Stack>
           </Callout>
         )}
@@ -607,9 +713,39 @@ interface SampleRow {
 }
 
 const SAMPLE_AVAILABLE: SampleRow[] = [
-  { initials: 'LP', tone: 3, poster: 'Lisa P.', when: 'Tue 7 Jul', time: '16:00–21:00', tod: 'Close', role: 'Barista', note: 'School pickup conflict', offers: 2 },
-  { initials: 'SK', tone: 0, poster: 'Sara K.', when: 'Wed 8 Jul', time: '06:00–11:00', tod: 'Open', role: 'Barista', note: "Doctor's appointment", offers: 1 },
-  { initials: 'JT', tone: 1, poster: 'Jordan T.', when: 'Sat 11 Jul', time: '11:00–16:00', tod: 'Mid', role: 'Chef', note: 'Family event', offers: 0 },
+  {
+    initials: 'LP',
+    tone: 3,
+    poster: 'Lisa P.',
+    when: 'Tue 7 Jul',
+    time: '16:00–21:00',
+    tod: 'Close',
+    role: 'Barista',
+    note: 'School pickup conflict',
+    offers: 2,
+  },
+  {
+    initials: 'SK',
+    tone: 0,
+    poster: 'Sara K.',
+    when: 'Wed 8 Jul',
+    time: '06:00–11:00',
+    tod: 'Open',
+    role: 'Barista',
+    note: "Doctor's appointment",
+    offers: 1,
+  },
+  {
+    initials: 'JT',
+    tone: 1,
+    poster: 'Jordan T.',
+    when: 'Sat 11 Jul',
+    time: '11:00–16:00',
+    tod: 'Mid',
+    role: 'Chef',
+    note: 'Family event',
+    offers: 0,
+  },
 ];
 
 function SampleRowCard({ row }: { row: SampleRow }) {
@@ -635,10 +771,13 @@ function SampleRowCard({ row }: { row: SampleRow }) {
           </Box>
         </Stack>
         <Box sx={{ fontSize: 12, color: colors.secondary, mt: 0.5 }}>
-          Posted by <b>{row.poster}</b> · “{row.note}” · {row.offers} offer{row.offers === 1 ? '' : 's'}
+          Posted by <b>{row.poster}</b> · “{row.note}” · {row.offers} offer
+          {row.offers === 1 ? '' : 's'}
         </Box>
       </Box>
-      <Badge tone={row.offers ? 'primary' : 'mono'}>{row.offers} offer{row.offers === 1 ? '' : 's'}</Badge>
+      <Badge tone={row.offers ? 'primary' : 'mono'}>
+        {row.offers} offer{row.offers === 1 ? '' : 's'}
+      </Badge>
     </Stack>
   );
 }
@@ -666,7 +805,9 @@ export default function ShiftTrading() {
   const [postOpen, setPostOpen] = useState(false);
   const [reviewPosted, setReviewPosted] = useState<MyPostedShift | null>(null);
   const [offerTarget, setOfferTarget] = useState<Shift | null>(null);
-  const [managerRequest, setManagerRequest] = useState<TradeRequest | null>(null);
+  const [managerRequest, setManagerRequest] = useState<TradeRequest | null>(
+    null,
+  );
 
   useEffect(() => {
     mounted.current = true;
@@ -707,9 +848,7 @@ export default function ShiftTrading() {
 
       setMyPostedShifts(posted as MyPostedShift[]);
       setShifts(myTradeable);
-      setAvailableShifts(
-        (available as Shift[]).map(shiftService.convertDates),
-      );
+      setAvailableShifts((available as Shift[]).map(shiftService.convertDates));
       setMyOutgoingTrades(outgoing as TradeRequest[]);
       setTradeRequests(reqs as TradeRequest[]);
     } catch (e: unknown) {
@@ -747,7 +886,9 @@ export default function ShiftTrading() {
       loadData();
     } catch (e: unknown) {
       const err = e as ApiErrorShape;
-      showToast(err?.response?.data?.error ?? 'Failed to cancel trade request.');
+      showToast(
+        err?.response?.data?.error ?? 'Failed to cancel trade request.',
+      );
     }
   };
 
@@ -755,7 +896,8 @@ export default function ShiftTrading() {
 
   const manager = isManager(u?.role);
   const pendingApprovals = useMemo(
-    () => tradeRequests.filter((r) => r.manager_review_status === 'pending').length,
+    () =>
+      tradeRequests.filter((r) => r.manager_review_status === 'pending').length,
     [tradeRequests],
   );
 
@@ -768,7 +910,13 @@ export default function ShiftTrading() {
     return manager
       ? [...base, { label: 'Approvals', count: pendingApprovals }]
       : base;
-  }, [myPostedShifts.length, availableShifts.length, myOutgoingTrades.length, pendingApprovals, manager]);
+  }, [
+    myPostedShifts.length,
+    availableShifts.length,
+    myOutgoingTrades.length,
+    pendingApprovals,
+    manager,
+  ]);
 
   if (!u) return null;
 
@@ -819,7 +967,11 @@ export default function ShiftTrading() {
           ) : (
             <SectionCard
               title="Your posted shifts"
-              actions={<Badge tone="warning">{myPostedShifts.length} awaiting offers</Badge>}
+              actions={
+                <Badge tone="warning">
+                  {myPostedShifts.length} awaiting offers
+                </Badge>
+              }
               pad={0}
             >
               {myPostedShifts.map((posted, idx) => {
@@ -829,7 +981,8 @@ export default function ShiftTrading() {
                 const acceptedOffer = offers.find(
                   (o) => o.owner_review_status === 'accepted',
                 );
-                const managerStatus = acceptedOffer?.manager_review_status ?? null;
+                const managerStatus =
+                  acceptedOffer?.manager_review_status ?? null;
                 return (
                   <Stack
                     key={posted.shift_id}
@@ -839,22 +992,36 @@ export default function ShiftTrading() {
                     sx={{
                       py: 1.5,
                       px: 2,
-                      borderTop: idx === 0 ? 'none' : `1px solid ${colors.border}`,
+                      borderTop:
+                        idx === 0 ? 'none' : `1px solid ${colors.border}`,
                     }}
                   >
                     <Avatar name={`${u.first_name} ${u.last_name}`} size={38} />
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        alignItems="center"
+                        flexWrap="wrap"
+                      >
                         <ShiftChip state={chipStateFor(shift)}>
                           {dayLabel(shift.time_start)} ·{' '}
                           {timeRange(shift.time_start, shift.time_end)}{' '}
                           {timeOfDay(shift.time_start)}
                         </ShiftChip>
-                        <Box sx={{ fontSize: 13.5, fontWeight: 600, color: colors.heading }}>
+                        <Box
+                          sx={{
+                            fontSize: 13.5,
+                            fontWeight: 600,
+                            color: colors.heading,
+                          }}
+                        >
                           {shift.role_tag}
                         </Box>
                       </Stack>
-                      <Box sx={{ fontSize: 12, color: colors.secondary, mt: 0.5 }}>
+                      <Box
+                        sx={{ fontSize: 12, color: colors.secondary, mt: 0.5 }}
+                      >
                         Posted by you · {shift.location} ·{' '}
                         {offerCount === 0
                           ? 'no offers yet'
@@ -863,7 +1030,13 @@ export default function ShiftTrading() {
                           <>
                             {' · '}
                             <StatusDot
-                              tone={managerReviewTone(managerStatus) === 'success' ? 'ok' : managerReviewTone(managerStatus) === 'error' ? 'err' : 'warn'}
+                              tone={
+                                managerReviewTone(managerStatus) === 'success'
+                                  ? 'ok'
+                                  : managerReviewTone(managerStatus) === 'error'
+                                    ? 'err'
+                                    : 'warn'
+                              }
                               label={managerReviewLabel(managerStatus)}
                             />
                           </>
@@ -886,10 +1059,18 @@ export default function ShiftTrading() {
                       >
                         {offerCount} offer{offerCount === 1 ? '' : 's'}
                       </Badge>
-                      <Btn tone="subtle" size="sm" onClick={() => setReviewPosted(posted)}>
+                      <Btn
+                        tone="subtle"
+                        size="sm"
+                        onClick={() => setReviewPosted(posted)}
+                      >
                         Review offers
                       </Btn>
-                      <Btn tone="ghost" size="sm" onClick={() => onWithdraw(posted)}>
+                      <Btn
+                        tone="ghost"
+                        size="sm"
+                        onClick={() => onWithdraw(posted)}
+                      >
                         Withdraw
                       </Btn>
                     </Stack>
@@ -911,7 +1092,11 @@ export default function ShiftTrading() {
               <ErrorAlert message={error} onRetry={loadData} />
               <SectionCard
                 title="Open shifts — posted by your team"
-                actions={<Badge tone="warning">{SAMPLE_AVAILABLE.length} awaiting offers</Badge>}
+                actions={
+                  <Badge tone="warning">
+                    {SAMPLE_AVAILABLE.length} awaiting offers
+                  </Badge>
+                }
                 pad={0}
               >
                 {SAMPLE_AVAILABLE.map((row) => (
@@ -928,7 +1113,11 @@ export default function ShiftTrading() {
           ) : (
             <SectionCard
               title="Open shifts — posted by your team"
-              actions={<Badge tone="warning">{availableShifts.length} awaiting offers</Badge>}
+              actions={
+                <Badge tone="warning">
+                  {availableShifts.length} awaiting offers
+                </Badge>
+              }
               pad={0}
             >
               {availableShifts.map((shift, idx) => {
@@ -942,28 +1131,47 @@ export default function ShiftTrading() {
                     sx={{
                       py: 1.5,
                       px: 2,
-                      borderTop: idx === 0 ? 'none' : `1px solid ${colors.border}`,
+                      borderTop:
+                        idx === 0 ? 'none' : `1px solid ${colors.border}`,
                     }}
                   >
                     <Avatar name={fullName(shift.employee)} size={38} />
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        alignItems="center"
+                        flexWrap="wrap"
+                      >
                         <ShiftChip state={chipStateFor(shift)}>
                           {dayLabel(shift.time_start)} ·{' '}
                           {timeRange(shift.time_start, shift.time_end)}{' '}
                           {timeOfDay(shift.time_start)}
                         </ShiftChip>
-                        <Box sx={{ fontSize: 13.5, fontWeight: 600, color: colors.heading }}>
+                        <Box
+                          sx={{
+                            fontSize: 13.5,
+                            fontWeight: 600,
+                            color: colors.heading,
+                          }}
+                        >
                           {shift.role_tag}
                         </Box>
                       </Stack>
-                      <Box sx={{ fontSize: 12, color: colors.secondary, mt: 0.5 }}>
-                        Posted by <b>{fullName(shift.employee)}</b> · {shift.location}
+                      <Box
+                        sx={{ fontSize: 12, color: colors.secondary, mt: 0.5 }}
+                      >
+                        Posted by <b>{fullName(shift.employee)}</b> ·{' '}
+                        {shift.location}
                       </Box>
                     </Box>
                     <Stack direction="row" spacing={1} alignItems="center">
                       <Badge tone="mono">{offerCount} offers</Badge>
-                      <Btn tone="subtle" size="sm" onClick={() => setOfferTarget(shift)}>
+                      <Btn
+                        tone="subtle"
+                        size="sm"
+                        onClick={() => setOfferTarget(shift)}
+                      >
                         Make an offer
                       </Btn>
                     </Stack>
@@ -1004,7 +1212,12 @@ export default function ShiftTrading() {
                       sx={{ p: 2 }}
                     >
                       <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
+                        <Stack
+                          direction="row"
+                          spacing={1}
+                          alignItems="center"
+                          sx={{ mb: 0.5 }}
+                        >
                           <Badge tone={tradeStatusTone(trade)}>
                             {tradeStatusLabel(trade)}
                           </Badge>
@@ -1018,30 +1231,62 @@ export default function ShiftTrading() {
                           alignItems={{ sm: 'center' }}
                         >
                           <Box>
-                            <Box sx={{ fontSize: 11, color: colors.secondary, mb: 0.25 }}>
+                            <Box
+                              sx={{
+                                fontSize: 11,
+                                color: colors.secondary,
+                                mb: 0.25,
+                              }}
+                            >
                               You want
                             </Box>
-                            <ShiftLine shift={trade.posted_shift} role={trade.posted_shift.role_tag} />
+                            <ShiftLine
+                              shift={trade.posted_shift}
+                              role={trade.posted_shift.role_tag}
+                            />
                           </Box>
-                          <Box sx={{ color: colors.tertiary, fontSize: 18 }}>⇄</Box>
+                          <Box sx={{ color: colors.tertiary, fontSize: 18 }}>
+                            ⇄
+                          </Box>
                           <Box>
-                            <Box sx={{ fontSize: 11, color: colors.secondary, mb: 0.25 }}>
+                            <Box
+                              sx={{
+                                fontSize: 11,
+                                color: colors.secondary,
+                                mb: 0.25,
+                              }}
+                            >
                               You offer
                             </Box>
-                            <ShiftLine shift={trade.offered_shift} role={trade.offered_shift.role_tag} />
+                            <ShiftLine
+                              shift={trade.offered_shift}
+                              role={trade.offered_shift.role_tag}
+                            />
                           </Box>
                         </Stack>
                         {trade.notes && (
-                          <Box sx={{ fontSize: 12, color: colors.secondary, fontStyle: 'italic', mt: 1 }}>
+                          <Box
+                            sx={{
+                              fontSize: 12,
+                              color: colors.secondary,
+                              fontStyle: 'italic',
+                              mt: 1,
+                            }}
+                          >
                             “{trade.notes}”
                           </Box>
                         )}
                         {trade.rejection_reason && (
                           <Box sx={{ mt: 1 }}>
                             <ComplianceFlag>
-                              <Icon name="alert" size={16} sx={{ color: colors.error, mt: '2px' }} />
+                              <Icon
+                                name="alert"
+                                size={16}
+                                sx={{ color: colors.error, mt: '2px' }}
+                              />
                               <Box>
-                                <b>Rejection reason:</b> {trade.rejection_reason}
+                                <b>Rejection reason:</b>{' '}
+                                {trade.rejection_reason}
                               </Box>
                             </ComplianceFlag>
                           </Box>
@@ -1089,8 +1334,15 @@ export default function ShiftTrading() {
                       sx={{ p: 2 }}
                     >
                       <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
-                          <Badge tone={managerReviewTone(req.manager_review_status)}>
+                        <Stack
+                          direction="row"
+                          spacing={1}
+                          alignItems="center"
+                          sx={{ mb: 0.5 }}
+                        >
+                          <Badge
+                            tone={managerReviewTone(req.manager_review_status)}
+                          >
                             {managerReviewLabel(req.manager_review_status)}
                           </Badge>
                           <Box sx={{ fontSize: 12, color: colors.secondary }}>
@@ -1103,27 +1355,58 @@ export default function ShiftTrading() {
                           alignItems={{ sm: 'center' }}
                         >
                           <Box>
-                            <Box sx={{ fontSize: 11, color: colors.secondary, mb: 0.25 }}>
+                            <Box
+                              sx={{
+                                fontSize: 11,
+                                color: colors.secondary,
+                                mb: 0.25,
+                              }}
+                            >
                               Claiming
                             </Box>
-                            <ShiftLine shift={req.posted_shift} role={req.posted_shift.role_tag} />
+                            <ShiftLine
+                              shift={req.posted_shift}
+                              role={req.posted_shift.role_tag}
+                            />
                           </Box>
-                          <Box sx={{ color: colors.tertiary, fontSize: 18 }}>⇄</Box>
+                          <Box sx={{ color: colors.tertiary, fontSize: 18 }}>
+                            ⇄
+                          </Box>
                           <Box>
-                            <Box sx={{ fontSize: 11, color: colors.secondary, mb: 0.25 }}>
+                            <Box
+                              sx={{
+                                fontSize: 11,
+                                color: colors.secondary,
+                                mb: 0.25,
+                              }}
+                            >
                               Offering
                             </Box>
-                            <ShiftLine shift={req.offered_shift} role={req.offered_shift.role_tag} />
+                            <ShiftLine
+                              shift={req.offered_shift}
+                              role={req.offered_shift.role_tag}
+                            />
                           </Box>
                         </Stack>
                         {req.notes && (
-                          <Box sx={{ fontSize: 12, color: colors.secondary, fontStyle: 'italic', mt: 1 }}>
+                          <Box
+                            sx={{
+                              fontSize: 12,
+                              color: colors.secondary,
+                              fontStyle: 'italic',
+                              mt: 1,
+                            }}
+                          >
                             “{req.notes}”
                           </Box>
                         )}
                       </Box>
                       {pending && (
-                        <Btn tone="subtle" size="sm" onClick={() => setManagerRequest(req)}>
+                        <Btn
+                          tone="subtle"
+                          size="sm"
+                          onClick={() => setManagerRequest(req)}
+                        >
                           Review &amp; decide
                         </Btn>
                       )}

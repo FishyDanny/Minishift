@@ -107,8 +107,10 @@ export default function OnboardingPortal() {
         Your onboarding
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Complete these to finish joining{' '}
-        {getUser()?.first_name ? `, ${getUser()?.first_name}` : ''}.
+        {getUser()?.first_name
+          ? `${getUser()?.first_name}, complete`
+          : 'Complete'}{' '}
+        these to finish joining {getUser()?.company_name ?? 'your workspace'}.
       </Typography>
 
       {error && (
@@ -183,15 +185,21 @@ export default function OnboardingPortal() {
             sx={{ mb: 1 }}
           >
             <Typography variant="subtitle1">Checklist</Typography>
-            <Typography variant="caption" color="text.secondary">
-              {progress?.completed}/{progress?.total} done
-            </Typography>
+            {progress && progress.total > 0 && (
+              <Typography variant="caption" color="text.secondary">
+                {progress.completed}/{progress.total} done
+              </Typography>
+            )}
           </Stack>
-          <LinearProgress
-            variant="determinate"
-            value={pct}
-            sx={{ mb: 1.5, height: 8, borderRadius: 4 }}
-          />
+          {/* A full bar above "no tasks assigned yet" read as complete when
+              nothing had been assigned, so only show it once there is work. */}
+          {progress && progress.total > 0 && (
+            <LinearProgress
+              variant="determinate"
+              value={pct}
+              sx={{ mb: 1.5, height: 8, borderRadius: 4 }}
+            />
+          )}
           {!progress || progress.tasks.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
               No tasks assigned yet.

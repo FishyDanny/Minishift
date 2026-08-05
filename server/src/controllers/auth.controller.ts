@@ -1,6 +1,35 @@
 import { Request, Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { AuthService } from '../services/auth.service';
+import { destroySession, verifyAccessToken } from '../utils/auth';
+
+/**
+ * Clear the session cookie and revoke the Redis session so the token cannot be
+ * replayed. Always succeeds from the caller's point of view: a user asking to
+ * sign out should end up signed out even if the token was already invalid.
+ */
+export async function logout(req: Request, res: Response) {
+  try {
+    const token = (req.cookies as Record<string, string> | undefined)?.[
+      'sb-access-token'
+    ];
+    if (token) {
+      try {
+        const payload = verifyAccessToken(token);
+        if (payload.jti) await destroySession(payload.jti);
+      } catch {
+        // Expired or malformed token — nothing to revoke.
+      }
+    }
+  } finally {
+    res.clearCookie('sb-access-token', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    });
+  }
+  return res.json({ success: true });
+}
 
 export async function register(req: Request, res: Response) {
   try {

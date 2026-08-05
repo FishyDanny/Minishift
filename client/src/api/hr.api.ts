@@ -11,7 +11,6 @@ import type {
   CreatePolicyRequest,
   CreateScreeningRequest,
   UploadDocumentRequest,
-  UpdateTaskRequest,
   HrTaskStatus,
   DocumentType,
   ProfileExtension,

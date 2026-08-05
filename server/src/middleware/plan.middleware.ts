@@ -32,6 +32,14 @@ export function requirePlan(...allowed: Plan[]) {
       if (allowed.includes(info.plan)) {
         return next();
       }
+      // The pricing page sells the 14-day trial as a Pro trial, so a trialing
+      // company clears any gate Pro itself would clear — otherwise people
+      // evaluate a product they cannot actually see. It stops there: Monitor
+      // is a Premium-only add-on billed separately, and a trial that handed it
+      // out free would be giving away a paid module.
+      if (info.status === 'trialing' && allowed.includes('pro')) {
+        return next();
+      }
       return res.status(402).json({
         error: 'Plan upgrade required',
         plan: info.plan,

@@ -1,4 +1,3 @@
-import { type ReactNode } from 'react';
 import { Box, Typography, Stack } from '@mui/material';
 import { colors } from '../../theme/colors';
 import Avatar from './Avatar';
@@ -32,7 +31,11 @@ export default function Kanban({
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: `repeat(${Math.min(columns.length, 4)}, 1fr)` },
+        gridTemplateColumns: {
+          xs: '1fr',
+          sm: 'repeat(2, 1fr)',
+          md: `repeat(${Math.min(columns.length, 4)}, 1fr)`,
+        },
         gap: '12px',
       }}
     >
@@ -47,7 +50,12 @@ export default function Kanban({
             minHeight: '200px',
           }}
         >
-          <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: '8px' }}>
+          <Stack
+            direction="row"
+            spacing={0.75}
+            alignItems="center"
+            sx={{ mb: '8px' }}
+          >
             <Typography
               component="h4"
               sx={{
@@ -87,18 +95,41 @@ export default function Kanban({
                 padding: '9px',
                 marginBottom: '6px',
                 cursor: onSelect ? 'pointer' : 'default',
-                '&:hover': onSelect ? { borderColor: colors.borderStrong } : undefined,
+                '&:hover': onSelect
+                  ? { borderColor: colors.borderStrong }
+                  : undefined,
               }}
             >
               <Stack direction="row" spacing={1} alignItems="center">
                 {card.initials && <Avatar name={card.name} size={30} />}
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: '12.5px', fontWeight: 600, color: colors.heading }}>{card.name}</Typography>
-                  <Typography sx={{ fontSize: '11px', color: colors.secondary, mt: '2px' }}>{card.meta}</Typography>
+                  <Typography
+                    sx={{
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      color: colors.heading,
+                    }}
+                  >
+                    {card.name}
+                  </Typography>
+                  <Typography
+                    sx={{
+                      fontSize: '11px',
+                      color: colors.secondary,
+                      mt: '2px',
+                    }}
+                  >
+                    {card.meta}
+                  </Typography>
                 </Box>
               </Stack>
               {card.progress !== undefined && (
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: '8px' }}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  sx={{ mt: '8px' }}
+                >
                   <Box
                     sx={{
                       flex: 1,
@@ -118,7 +149,14 @@ export default function Kanban({
                       }}
                     />
                   </Box>
-                  <Typography component="span" sx={{ fontSize: '10.5px', color: colors.secondary, fontFamily: colors.fontMono }}>
+                  <Typography
+                    component="span"
+                    sx={{
+                      fontSize: '10.5px',
+                      color: colors.secondary,
+                      fontFamily: colors.fontMono,
+                    }}
+                  >
                     {card.progress}%
                   </Typography>
                 </Stack>

@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
-import { Box } from '@mui/material';
+import { Box, Drawer } from '@mui/material';
 import { colors } from '../../theme/colors';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import CommandPalette from './CommandPalette';
+import ErrorBoundary from '../ErrorBoundary';
 import TrialBanner from './TrialBanner';
 import { getSubscription } from '../../api/billing.api';
 import type { SubscriptionInfo } from '@shared/types/billing.types';
@@ -15,6 +16,7 @@ import type { SubscriptionInfo } from '@shared/types/billing.types';
 export default function AppShell() {
   const navigate = useNavigate();
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const [sub, setSub] = useState<SubscriptionInfo | null>(null);
 
   // Best-effort: a missing/failed subscription fetch just leaves the trial
@@ -38,6 +40,8 @@ export default function AppShell() {
 
   const openCmd = useCallback(() => setCmdOpen(true), []);
   const closeCmd = useCallback(() => setCmdOpen(false), []);
+  const openNav = useCallback(() => setNavOpen(true), []);
+  const closeNav = useCallback(() => setNavOpen(false), []);
 
   // Global shortcuts: ⌘K palette, ⌘1 dashboard, ⌘2 roster, ⌘G scheduler,
   // ⌘I invite (employees). Ignore when typing in an input/textarea so the
@@ -80,18 +84,35 @@ export default function AppShell() {
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: `${colors.layout.sidebarW}px 1fr` },
+        gridTemplateColumns: {
+          xs: '1fr',
+          md: `${colors.layout.sidebarW}px 1fr`,
+        },
         minHeight: '100vh',
       }}
     >
       <Box sx={{ display: { xs: 'none', md: 'block' } }}>
         <Sidebar trialDaysRemaining={trialDaysRemaining} />
       </Box>
+      {/* Below md the sidebar column collapses, so the same nav is served in a
+          drawer behind the topbar's menu button. Without this there is no way
+          to change page on a phone — the audience most likely to be on one. */}
+      <Drawer
+        open={navOpen}
+        onClose={closeNav}
+        sx={{ display: { xs: 'block', md: 'none' } }}
+        PaperProps={{ sx: { width: colors.layout.sidebarW, border: 'none' } }}
+      >
+        <Sidebar
+          trialDaysRemaining={trialDaysRemaining}
+          onNavigate={closeNav}
+        />
+      </Drawer>
       <Box
         component="main"
         sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}
       >
-        <Topbar onOpenCommand={openCmd} />
+        <Topbar onOpenCommand={openCmd} onOpenNav={openNav} />
         <Box
           sx={{
             padding: '22px',
@@ -100,8 +121,15 @@ export default function AppShell() {
             width: '100%',
           }}
         >
-          <TrialBanner daysLeft={trialDaysRemaining} onUpgrade={() => navigate('/billing')} />
-          <Outlet />
+          <TrialBanner
+            daysLeft={trialDaysRemaining}
+            onUpgrade={() => navigate('/billing')}
+          />
+          {/* Inner boundary: a page crash keeps the sidebar and topbar usable
+              so the user can navigate somewhere else. */}
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
         </Box>
       </Box>
       <CommandPalette open={cmdOpen} onClose={closeCmd} />

@@ -68,6 +68,25 @@ export const colors = {
   // Fonts
   fontMono:
     'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
+
+  // Calendar surface tokens. Mirrors `.cal` in mockups/styles.css: white cells
+  // on hairline borders, and "today" marked by a heading-coloured border
+  // rather than a filled cell, so the grid stays quiet and shift chips carry
+  // the colour.
+  calendar: {
+    headerBg: '#f4f4f1',
+    headerText: '#a1a1aa',
+    todayBg: '#ffffff',
+    todayBorder: '#18181b',
+    todayText: '#18181b',
+    cellBg: '#ffffff',
+    cellBorder: '#e4e4e7',
+    otherMonthOpacity: 0.4,
+    shiftCardBg: '#f4f4f1',
+    shiftCardHover: '#ecece8',
+    pastShiftBg: '#f4f4f1',
+    futureShiftBg: '#eef0fb',
+  },
 } as const;
 
 export type ColorScheme = typeof colors;

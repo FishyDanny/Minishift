@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import {
   Box,
   Button,
@@ -207,12 +207,22 @@ function SectionHeading({
   align?: 'left' | 'center';
 }) {
   return (
-    <Box sx={{ textAlign: align, maxWidth: align === 'center' ? 'none' : 720, mb: 5 }}>
+    <Box
+      sx={{
+        textAlign: align,
+        maxWidth: align === 'center' ? 'none' : 720,
+        mb: 5,
+      }}
+    >
       <Typography variant="h4" component="h2" sx={{ fontWeight: 700, mb: 1.5 }}>
         {title}
       </Typography>
       {subtitle && (
-        <Typography variant="body1" color="text.secondary" sx={{ fontSize: 17 }}>
+        <Typography
+          variant="body1"
+          color="text.secondary"
+          sx={{ fontSize: 17 }}
+        >
           {subtitle}
         </Typography>
       )}
@@ -237,13 +247,67 @@ export default function Home() {
         minHeight: 'calc(100vh - 64px)',
       }}
     >
+      {/* Sticky top bar. Without it the only "Log in" was in the footer, at
+          the bottom of a 4,600px page — a returning user had to scroll the
+          entire marketing site to sign in. */}
+      <Box
+        component="header"
+        sx={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 30,
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(250, 250, 248, 0.85)',
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
+        <Box
+          sx={{
+            maxWidth: 1180,
+            mx: 'auto',
+            px: { xs: 3, md: 6 },
+            height: 60,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
+          <Typography
+            component={RouterLink}
+            to="/"
+            sx={{
+              fontSize: 16,
+              fontWeight: 700,
+              color: 'text.primary',
+              textDecoration: 'none',
+              letterSpacing: '-0.01em',
+            }}
+          >
+            Minishift
+          </Typography>
+          <Box sx={{ flex: 1 }} />
+          <Button
+            component={RouterLink}
+            to="/login"
+            variant="text"
+            sx={{ fontWeight: 600 }}
+          >
+            Log in
+          </Button>
+          <Button component={RouterLink} to="/register" variant="contained">
+            Start free trial
+          </Button>
+        </Box>
+      </Box>
+
       {/* Hero — asymmetric, left copy / right product window */}
       <Box
         sx={{
           maxWidth: 1180,
           mx: 'auto',
           px: { xs: 3, md: 6 },
-          py: { xs: 6, md: 10 },
+          py: { xs: 5, md: 9 },
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '1.05fr 0.95fr' },
           gap: { xs: 5, md: 8 },
@@ -254,20 +318,30 @@ export default function Home() {
           <Eyebrow>Rostering &amp; HR for shift crews</Eyebrow>
           <Typography
             variant="h2"
-            sx={{ fontWeight: 700, lineHeight: 1.1, mb: 2.5, fontSize: { xs: 34, md: 44 } }}
+            sx={{
+              fontWeight: 700,
+              lineHeight: 1.1,
+              mb: 2.5,
+              fontSize: { xs: 34, md: 44 },
+            }}
           >
-            Roster your crew in minutes — <em style={{ fontStyle: 'italic' }}>not your whole weekend.</em>
+            Roster your crew in minutes —{' '}
+            <em style={{ fontStyle: 'italic' }}>not your whole weekend.</em>
           </Typography>
           <Typography
             variant="body1"
             color="text.secondary"
             sx={{ fontSize: 17, maxWidth: 520, mb: 4 }}
           >
-            Auto-generate a compliant roster, let staff trade and bid for shifts, and handle
-            onboarding and policies in one place. Built for Australian small businesses with
-            shift workers.
+            Auto-generate a compliant roster, let staff trade and bid for
+            shifts, and handle onboarding and policies in one place. Built for
+            Australian small businesses with shift workers.
           </Typography>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={2}
+            alignItems={{ sm: 'center' }}
+          >
             <Button
               variant="contained"
               size="large"
@@ -290,9 +364,13 @@ export default function Home() {
             sx={{ mt: 3, color: 'text.secondary', fontSize: 13.5 }}
           >
             <span>14-day free trial</span>
-            <Box component="span" sx={{ opacity: 0.4 }}>·</Box>
+            <Box component="span" sx={{ opacity: 0.4 }}>
+              ·
+            </Box>
             <span>no card required</span>
-            <Box component="span" sx={{ opacity: 0.4 }}>·</Box>
+            <Box component="span" sx={{ opacity: 0.4 }}>
+              ·
+            </Box>
             <span>cancel anytime</span>
           </Stack>
         </Box>
@@ -311,7 +389,8 @@ export default function Home() {
             opacity: 0.8,
           }}
         >
-          Built for cafés · restaurants · retail · gyms · clinics · hospo — across Australia
+          Built for cafés · restaurants · retail · gyms · clinics · hospo —
+          across Australia
         </Typography>
       </Box>
 
@@ -346,8 +425,12 @@ export default function Home() {
               }}
             >
               <Box sx={{ color: 'primary.main', mb: 1.5 }}>{r.icon}</Box>
-              <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 16 }}>{r.title}</Typography>
-              <Typography variant="body2" color="text.secondary">{r.body}</Typography>
+              <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 16 }}>
+                {r.title}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {r.body}
+              </Typography>
             </Box>
           ))}
         </Box>
@@ -378,7 +461,11 @@ export default function Home() {
               }}
             >
               <Typography
-                sx={{ fontWeight: 700, fontSize: { xs: 34, md: 40 }, color: 'primary.main' }}
+                sx={{
+                  fontWeight: 700,
+                  fontSize: { xs: 34, md: 40 },
+                  color: 'primary.main',
+                }}
               >
                 {c.cap}
               </Typography>
@@ -393,7 +480,8 @@ export default function Home() {
           color="text.secondary"
           sx={{ mt: 3, textAlign: 'center', fontSize: 13 }}
         >
-          Configurable in Settings. The scheduler will not publish a roster that breaks them.
+          Configurable in Settings. The scheduler will not publish a roster that
+          breaks them.
         </Typography>
       </Section>
 
@@ -439,8 +527,15 @@ export default function Home() {
                 {f.icon}
               </Box>
               <Box>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
-                  <Typography sx={{ fontWeight: 600, fontSize: 16 }}>{f.title}</Typography>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  sx={{ mb: 1 }}
+                >
+                  <Typography sx={{ fontWeight: 600, fontSize: 16 }}>
+                    {f.title}
+                  </Typography>
                   {f.badge && (
                     <Box
                       sx={{
@@ -460,7 +555,10 @@ export default function Home() {
                 <Typography
                   variant="body2"
                   color="text.secondary"
-                  sx={{ fontSize: f.featured ? 16 : 14, maxWidth: f.featured ? 760 : 'none' }}
+                  sx={{
+                    fontSize: f.featured ? 16 : 14,
+                    maxWidth: f.featured ? 760 : 'none',
+                  }}
                 >
                   {f.body}
                 </Typography>
@@ -473,7 +571,9 @@ export default function Home() {
       {/* How it works */}
       <Section
         id="product"
-        heading={<SectionHeading title="From empty week to published roster in three moves." />}
+        heading={
+          <SectionHeading title="From empty week to published roster in three moves." />
+        }
       >
         <Box
           sx={{
@@ -486,7 +586,8 @@ export default function Home() {
             <Box key={s.n} sx={{ p: 3 }}>
               <Typography
                 sx={{
-                  fontFamily: '"JetBrains Mono", "SFMono-Regular", Menlo, monospace',
+                  fontFamily:
+                    '"JetBrains Mono", "SFMono-Regular", Menlo, monospace',
                   color: 'primary.main',
                   fontWeight: 700,
                   mb: 1.5,
@@ -494,8 +595,12 @@ export default function Home() {
               >
                 {s.n}
               </Typography>
-              <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 17 }}>{s.title}</Typography>
-              <Typography variant="body2" color="text.secondary">{s.body}</Typography>
+              <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 17 }}>
+                {s.title}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {s.body}
+              </Typography>
             </Box>
           ))}
         </Box>
@@ -530,7 +635,9 @@ export default function Home() {
                 borderRadius: 2,
                 bgcolor: 'background.paper',
                 position: 'relative',
-                boxShadow: p.recommended ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
+                boxShadow: p.recommended
+                  ? '0 1px 3px rgba(0,0,0,0.06)'
+                  : 'none',
               }}
             >
               {p.recommended && (
@@ -547,16 +654,36 @@ export default function Home() {
                   Recommended
                 </Typography>
               )}
-              <Typography sx={{ fontWeight: 600, color: 'text.secondary', mb: 1 }}>{p.tier}</Typography>
-              <Typography sx={{ mb: 1.5 }}>
-                <Box component="span" sx={{ fontWeight: 700, fontSize: 32 }}>{p.price}</Box>
-                <Box component="span" sx={{ color: 'text.secondary', fontSize: 14, ml: 0.5 }}>{p.unit}</Box>
+              <Typography
+                sx={{ fontWeight: 600, color: 'text.secondary', mb: 1 }}
+              >
+                {p.tier}
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>{p.desc}</Typography>
+              <Typography sx={{ mb: 1.5 }}>
+                <Box component="span" sx={{ fontWeight: 700, fontSize: 32 }}>
+                  {p.price}
+                </Box>
+                <Box
+                  component="span"
+                  sx={{ color: 'text.secondary', fontSize: 14, ml: 0.5 }}
+                >
+                  {p.unit}
+                </Box>
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                {p.desc}
+              </Typography>
               <Stack spacing={1.5} sx={{ mb: 3 }}>
                 {p.features.map((feat) => (
-                  <Stack key={feat} direction="row" spacing={1.5} alignItems="flex-start">
-                    <CheckIcon sx={{ fontSize: 18, color: 'success.main', mt: '2px' }} />
+                  <Stack
+                    key={feat}
+                    direction="row"
+                    spacing={1.5}
+                    alignItems="flex-start"
+                  >
+                    <CheckIcon
+                      sx={{ fontSize: 18, color: 'success.main', mt: '2px' }}
+                    />
                     <Typography variant="body2">{feat}</Typography>
                   </Stack>
                 ))}
@@ -589,16 +716,36 @@ export default function Home() {
             justifyContent: 'space-between',
           }}
         >
-          <Stack direction="row" spacing={2} alignItems="center" sx={{ flex: '1 1 320px' }}>
-            <Box sx={{ color: 'primary.main' }}><MonitorHeartOutlinedIcon /></Box>
+          <Stack
+            direction="row"
+            spacing={2}
+            alignItems="center"
+            sx={{ flex: '1 1 320px' }}
+          >
+            <Box sx={{ color: 'primary.main' }}>
+              <MonitorHeartOutlinedIcon />
+            </Box>
             <Box>
-              <Typography component="span" sx={{ fontWeight: 600 }}>Monitor add-on</Typography>
-              <Typography variant="body2" color="text.secondary"> — consent-first activity monitoring for remote staff. Dashboard and consent model available now; live capture pending legal sign-off.</Typography>
+              <Typography component="span" sx={{ fontWeight: 600 }}>
+                Monitor add-on
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {' '}
+                — consent-first activity monitoring for remote staff. Dashboard
+                and consent model available now; live capture pending legal
+                sign-off.
+              </Typography>
             </Box>
           </Stack>
           <Stack direction="row" spacing={2} alignItems="center">
             <Typography sx={{ fontWeight: 600 }}>+$60/mo</Typography>
-            <Button variant="outlined" size="small" onClick={() => navigate('/register')}>Add to Pro</Button>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => navigate('/register')}
+            >
+              Add to Pro
+            </Button>
           </Stack>
         </Box>
       </Section>
@@ -620,7 +767,9 @@ export default function Home() {
               }}
             >
               <Typography sx={{ fontWeight: 600, mb: 1 }}>{f.q}</Typography>
-              <Typography variant="body2" color="text.secondary">{f.a}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {f.a}
+              </Typography>
             </Box>
           ))}
         </Box>
@@ -638,10 +787,21 @@ export default function Home() {
             textAlign: 'center',
           }}
         >
-          <Typography variant="h4" sx={{ color: '#fff', fontWeight: 700, maxWidth: 560, mx: 'auto', mb: 2 }}>
+          <Typography
+            variant="h4"
+            sx={{
+              color: '#fff',
+              fontWeight: 700,
+              maxWidth: 560,
+              mx: 'auto',
+              mb: 2,
+            }}
+          >
             Stop spending your Sunday on next week’s roster.
           </Typography>
-          <Typography sx={{ color: 'rgba(255,255,255,0.8)', mb: 3 }}>Free for 14 days. No card.</Typography>
+          <Typography sx={{ color: 'rgba(255,255,255,0.8)', mb: 3 }}>
+            Free for 14 days. No card.
+          </Typography>
           <Button
             variant="contained"
             size="large"
@@ -679,12 +839,32 @@ export default function Home() {
           >
             <Typography sx={{ fontWeight: 600 }}>Minishift</Typography>
             <Stack direction="row" spacing={3}>
-              <Link href="#features" underline="none" color="text.secondary">Features</Link>
-              <Link href="#pricing" underline="none" color="text.secondary">Pricing</Link>
-              <Link component="button" onClick={() => navigate('/login')} underline="none" color="text.secondary">Log in</Link>
-              <Link component="button" onClick={() => navigate('/register')} underline="none" color="text.secondary">Start trial</Link>
+              <Link href="#features" underline="none" color="text.secondary">
+                Features
+              </Link>
+              <Link href="#pricing" underline="none" color="text.secondary">
+                Pricing
+              </Link>
+              <Link
+                component="button"
+                onClick={() => navigate('/login')}
+                underline="none"
+                color="text.secondary"
+              >
+                Log in
+              </Link>
+              <Link
+                component="button"
+                onClick={() => navigate('/register')}
+                underline="none"
+                color="text.secondary"
+              >
+                Start trial
+              </Link>
             </Stack>
-            <Typography variant="body2" color="text.secondary">© 2026 Minishift</Typography>
+            <Typography variant="body2" color="text.secondary">
+              © 2026 Minishift
+            </Typography>
           </Stack>
         </Container>
       </Box>
@@ -737,13 +917,23 @@ function ProductWindow() {
         direction="row"
         spacing={1}
         alignItems="center"
-        sx={{ px: 2, py: 1.25, borderBottom: '1px solid', borderColor: 'divider' }}
+        sx={{
+          px: 2,
+          py: 1.25,
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+        }}
       >
         <Box sx={{ display: 'flex', gap: 0.75 }}>
           {[0, 1, 2].map((i) => (
             <Box
               key={i}
-              sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'divider' }}
+              sx={{
+                width: 10,
+                height: 10,
+                borderRadius: '50%',
+                bgcolor: 'divider',
+              }}
             />
           ))}
         </Box>
@@ -764,7 +954,12 @@ function ProductWindow() {
         {/* sidebar */}
         <Stack
           spacing={0.5}
-          sx={{ borderRight: '1px solid', borderColor: 'divider', py: 2, px: 1.5 }}
+          sx={{
+            borderRight: '1px solid',
+            borderColor: 'divider',
+            py: 2,
+            px: 1.5,
+          }}
         >
           {nav.map((item, i) => (
             <Box
@@ -804,14 +999,24 @@ function ProductWindow() {
                   py: 1.25,
                 }}
               >
-                <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>{k.l}</Typography>
-                <Typography sx={{ fontWeight: 700, fontSize: 20 }}>{k.v}</Typography>
+                <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+                  {k.l}
+                </Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: 20 }}>
+                  {k.v}
+                </Typography>
               </Box>
             ))}
           </Stack>
 
           {/* mini calendar */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(5, 1fr)',
+              gap: 1,
+            }}
+          >
             {[
               { d: 'M', shifts: [false, false] },
               { d: 'T', shifts: [false, true] },
@@ -828,7 +1033,11 @@ function ProductWindow() {
                   p: 1.25,
                 }}
               >
-                <Typography sx={{ fontSize: 11, color: 'text.secondary', mb: 1 }}>{day.d}</Typography>
+                <Typography
+                  sx={{ fontSize: 11, color: 'text.secondary', mb: 1 }}
+                >
+                  {day.d}
+                </Typography>
                 <Stack spacing={0.75}>
                   {day.shifts.map((on, j) => (
                     <Box

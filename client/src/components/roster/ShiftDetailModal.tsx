@@ -1,3 +1,4 @@
+import type { SxProps, Theme } from '@mui/material/styles';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -10,7 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 import { colors } from '../../theme/colors';
-import { Modal, Field, ShiftChip, Badge, Callout, Kbd } from '../ui';
+import { Modal, Field, ShiftChip, Badge } from '../ui';
 import Icon from '../ui/Icon';
 import {
   getAssignableUsers,
@@ -130,8 +131,7 @@ export default function ShiftDetailModal({
       onToast({ tone: 'success', text: 'Shift deleted.' });
       onDeleted();
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Delete failed';
+      const message = err instanceof Error ? err.message : 'Delete failed';
       onToast({ tone: 'error', text: message });
     }
   };
@@ -165,7 +165,14 @@ export default function ShiftDetailModal({
       }
     >
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            flexWrap: 'wrap',
+          }}
+        >
           <ShiftChip state={isUnassigned ? 'unassigned' : 'assigned'}>
             {isUnassigned ? 'UNASSIGNED' : 'ASSIGNED'}
           </ShiftChip>
@@ -177,10 +184,14 @@ export default function ShiftDetailModal({
 
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
           <Field label="Role">
-            <Typography sx={fieldText}>{friendlyRole(shift.role)} · Front of house</Typography>
+            <Typography sx={fieldText}>
+              {friendlyRole(shift.role)} · Front of house
+            </Typography>
           </Field>
           <Field label="Location">
-            <Typography sx={fieldText}>{shift.location || 'Not set'}</Typography>
+            <Typography sx={fieldText}>
+              {shift.location || 'Not set'}
+            </Typography>
           </Field>
           <Field label="Time">
             <Typography sx={fieldText}>
@@ -191,7 +202,9 @@ export default function ShiftDetailModal({
             </Typography>
           </Field>
           <Field label="Posted by">
-            <Typography sx={fieldText}>{shift.creatorId || '—'} · Owner</Typography>
+            <Typography sx={fieldText}>
+              {shift.creatorId || '—'} · Owner
+            </Typography>
           </Field>
         </Box>
 
@@ -212,7 +225,11 @@ export default function ShiftDetailModal({
                 <MenuItem key={o.value} value={o.value}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <span>{o.label}</span>
-                    {o.isBidder && <Badge tone="primary" size="small">bid placed</Badge>}
+                    {o.isBidder && (
+                      <Badge tone="primary" size="small">
+                        bid placed
+                      </Badge>
+                    )}
                   </Box>
                 </MenuItem>
               ))}
@@ -237,7 +254,9 @@ export default function ShiftDetailModal({
 
         <Box sx={{ borderTop: `1px solid ${colors.border}`, my: 1 }} />
 
-        <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: colors.heading, mb: 1 }}>
+        <Typography
+          sx={{ fontSize: 13.5, fontWeight: 600, color: colors.heading, mb: 1 }}
+        >
           Open this shift for…
         </Typography>
         <Box sx={{ display: 'flex', gap: 1 }}>
@@ -261,19 +280,19 @@ export default function ShiftDetailModal({
   );
 }
 
-const fieldText: React.CSSProperties = {
+const fieldText: SxProps<Theme> = {
   fontSize: 13.5,
   color: colors.heading,
 };
 
-const btnStyle: React.CSSProperties = {
+const btnStyle: SxProps<Theme> = {
   textTransform: 'none',
   fontWeight: 600,
   color: colors.text,
   borderColor: colors.borderStrong,
 };
 
-const primaryBtn: React.CSSProperties = {
+const primaryBtn: SxProps<Theme> = {
   textTransform: 'none',
   fontWeight: 600,
   backgroundColor: colors.primary,
@@ -281,7 +300,7 @@ const primaryBtn: React.CSSProperties = {
   '&:hover': { backgroundColor: colors.primaryHover },
 };
 
-const dangerBtn: React.CSSProperties = {
+const dangerBtn: SxProps<Theme> = {
   textTransform: 'none',
   fontWeight: 600,
   color: colors.error,

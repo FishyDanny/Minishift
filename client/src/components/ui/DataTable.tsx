@@ -1,5 +1,13 @@
 import { type ReactNode } from 'react';
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box } from '@mui/material';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Box,
+} from '@mui/material';
 import { colors } from '../../theme/colors';
 
 export interface Column<Row> {
@@ -13,24 +21,42 @@ export interface Column<Row> {
 
 // `.table` — hairline data table. Pass columns + rows; render cells via
 // column.render or fall back to row[column.key].
-export default function DataTable<Row extends Record<string, unknown>>({
+// `Row` is only constrained to `object` so plain interfaces (which have no
+// index signature) can be passed without being widened at every call site.
+// Key lookup for the no-render fallback is narrowed inside the cell instead.
+export default function DataTable<Row extends object>({
   columns,
   rows,
   empty,
   onRowClick,
   rowKey,
+  'data-testid': testId,
 }: {
   columns: Column<Row>[];
   rows: Row[];
   empty?: ReactNode;
   onRowClick?: (row: Row) => void;
   rowKey?: (row: Row, index: number) => string;
+  // Stays on the wrapper whether the table has rows or is showing its empty
+  // state, so a test can assert on either without a second selector.
+  'data-testid'?: string;
 }) {
   if (rows.length === 0 && empty) {
-    return <Box sx={{ padding: '24px 14px', color: colors.secondary, fontSize: 13 }}>{empty}</Box>;
+    return (
+      <Box
+        data-testid={testId}
+        sx={{ padding: '24px 14px', color: colors.secondary, fontSize: 13 }}
+      >
+        {empty}
+      </Box>
+    );
   }
   return (
-    <TableContainer component={Box} sx={{ border: 'none' }}>
+    <TableContainer
+      component={Box}
+      data-testid={testId}
+      sx={{ border: 'none' }}
+    >
       <Table size="small" sx={{ borderCollapse: 'collapse' }}>
         <TableHead>
           <TableRow>
@@ -57,9 +83,16 @@ export default function DataTable<Row extends Record<string, unknown>>({
                 <TableCell
                   key={c.key}
                   align={c.align ?? 'left'}
-                  sx={c.mono ? { fontFamily: colors.fontMono, color: colors.heading } : undefined}
+                  sx={
+                    c.mono
+                      ? { fontFamily: colors.fontMono, color: colors.heading }
+                      : undefined
+                  }
                 >
-                  {c.render ? c.render(row, i) : ((row[c.key] as ReactNode) ?? '—')}
+                  {c.render
+                    ? c.render(row, i)
+                    : (((row as Record<string, unknown>)[c.key] as ReactNode) ??
+                      '—')}
                 </TableCell>
               ))}
             </TableRow>

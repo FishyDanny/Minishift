@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import { AuthProvider } from './context/AuthContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import { theme } from './theme/theme';
 
 // Root element: providers + theme only. Layout (app shell vs public) is
@@ -11,7 +12,9 @@ export default function App() {
     <ThemeProvider theme={theme}>
       <AuthProvider>
         <CssBaseline />
-        <Outlet />
+        <ErrorBoundary>
+          <Outlet />
+        </ErrorBoundary>
       </AuthProvider>
     </ThemeProvider>
   );

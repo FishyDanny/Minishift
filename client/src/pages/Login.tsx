@@ -2,15 +2,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-import {
-  Container,
-  Typography,
-  TextField,
-  Button,
-  Stack,
-  Alert,
-} from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import { TextField, Button, Stack, Alert } from '@mui/material';
 
+import AuthLayout from '../components/AuthLayout';
 import { BACKEND_URL } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { getUser } from '../utils/sessionUtils';
@@ -77,11 +72,18 @@ export default function Login() {
   };
 
   return (
-    <Container sx={{ py: 6, maxWidth: 560 }}>
-      <Typography variant="h4" gutterBottom>
-        Log in
-      </Typography>
-
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to see your roster."
+      foot={
+        <>
+          No account yet?{' '}
+          <RouterLink to="/register" style={{ color: 'inherit' }}>
+            Start a 14-day trial
+          </RouterLink>
+        </>
+      }
+    >
       {msg && (
         <Alert severity={msg.type} sx={{ mb: 2 }}>
           {msg.text}
@@ -109,11 +111,16 @@ export default function Login() {
             fullWidth
           />
 
-          <Button type="submit" variant="contained" disabled={loading}>
-            {loading ? 'Logging in…' : 'Login'}
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            disabled={loading}
+          >
+            {loading ? 'Signing in…' : 'Sign in'}
           </Button>
         </Stack>
       </form>
-    </Container>
+    </AuthLayout>
   );
 }

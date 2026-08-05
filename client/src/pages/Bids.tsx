@@ -3,10 +3,8 @@ import {
   Box,
   Button,
   Checkbox,
-  IconButton,
   MenuItem,
   Radio,
-  RadioGroup,
   Select,
   TextField,
   Typography,
@@ -110,9 +108,20 @@ function shiftDurationLabel(start: Date, end: Date): string {
 // Priority pill (matches .priority-pill in the mockup)
 // ---------------------------------------------------------------------------
 
-const PRIORITY_STYLE: Record<Priority, { bg: string; color: string; label: string }> = {
-  interested: { bg: colors.surface2, color: colors.secondary, label: 'Interested' },
-  really: { bg: colors.primarySoft, color: colors.primaryHover, label: 'Really want it' },
+const PRIORITY_STYLE: Record<
+  Priority,
+  { bg: string; color: string; label: string }
+> = {
+  interested: {
+    bg: colors.surface2,
+    color: colors.secondary,
+    label: 'Interested',
+  },
+  really: {
+    bg: colors.primarySoft,
+    color: colors.primaryHover,
+    label: 'Really want it',
+  },
   urgent: { bg: colors.errorSoft, color: colors.errorText, label: 'Urgent' },
 };
 
@@ -235,9 +244,35 @@ const SAMPLE_BIDDERS: Array<{
   tone: number;
   flag?: string;
 }> = [
-  { id: 'ab', name: 'Alex B.', roleLine: 'All-rounder', note: 'Available all day, no conflicting shifts.', priority: 'really', fit: 92, tone: 0, flag: 'Best fit' },
-  { id: 'sw', name: 'Sam W.', roleLine: 'All-rounder', note: 'Can cover if needed.', priority: 'interested', fit: 78, tone: 3 },
-  { id: 'mr', name: 'Mia R.', roleLine: 'Barista (cross-role)', note: 'Happy to help.', priority: 'urgent', fit: 64, tone: 2, flag: 'Cross-role' },
+  {
+    id: 'ab',
+    name: 'Alex B.',
+    roleLine: 'All-rounder',
+    note: 'Available all day, no conflicting shifts.',
+    priority: 'really',
+    fit: 92,
+    tone: 0,
+    flag: 'Best fit',
+  },
+  {
+    id: 'sw',
+    name: 'Sam W.',
+    roleLine: 'All-rounder',
+    note: 'Can cover if needed.',
+    priority: 'interested',
+    fit: 78,
+    tone: 3,
+  },
+  {
+    id: 'mr',
+    name: 'Mia R.',
+    roleLine: 'Barista (cross-role)',
+    note: 'Happy to help.',
+    priority: 'urgent',
+    fit: 64,
+    tone: 2,
+    flag: 'Cross-role',
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -269,9 +304,16 @@ function OpenShiftCard({
   return (
     <SectionCard
       pad={14}
-      sx={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
+      }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
+      >
         {bulkMode && (
           <Checkbox
             checked={selected}
@@ -303,7 +345,16 @@ function OpenShiftCard({
         </Typography>
       </Box>
 
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: colors.secondary, gap: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          fontSize: 12,
+          color: colors.secondary,
+          gap: 1,
+        }}
+      >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <Icon name="clock" size={13} />
           {start && end ? `${shiftDurationLabel(start, end)} shift` : '—'}
@@ -337,7 +388,10 @@ function OpenShiftCard({
 // My-bid row (employee view)
 // ---------------------------------------------------------------------------
 
-const STATUS_BADGE: Record<MyBidShift['derivedStatus'], { tone: 'warning' | 'success' | 'neutral'; label: string }> = {
+const STATUS_BADGE: Record<
+  MyBidShift['derivedStatus'],
+  { tone: 'warning' | 'success' | 'neutral'; label: string }
+> = {
   pending: { tone: 'warning', label: 'Pending' },
   accepted: { tone: 'success', label: 'Won' },
   lost: { tone: 'neutral', label: 'Lost' },
@@ -399,7 +453,12 @@ function MyBidRow({
       </Box>
       <Badge tone={status.tone}>{status.label}</Badge>
       {isPending && !bulkWithdrawMode && (
-        <Button size="small" color="error" variant="text" onClick={() => onWithdraw(shift.id)}>
+        <Button
+          size="small"
+          color="error"
+          variant="text"
+          onClick={() => onWithdraw(shift.id)}
+        >
           Withdraw
         </Button>
       )}
@@ -455,7 +514,15 @@ function ManagerShiftRow({
           {shift.bid_count} {shift.bid_count === 1 ? 'bid' : 'bids'}
         </Badge>
         {shift.bid_count > 0 && (
-          <Button size="small" variant="contained" onClick={(e) => { e.stopPropagation(); onReview(); }} sx={{ backgroundColor: colors.primary }}>
+          <Button
+            size="small"
+            variant="contained"
+            onClick={(e) => {
+              e.stopPropagation();
+              onReview();
+            }}
+            sx={{ backgroundColor: colors.primary }}
+          >
             Review bids
           </Button>
         )}
@@ -501,7 +568,11 @@ function BidModal({
       foot={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="contained" onClick={() => onSubmit(shift)} sx={{ backgroundColor: colors.primary }}>
+          <Button
+            variant="contained"
+            onClick={() => onSubmit(shift)}
+            sx={{ backgroundColor: colors.primary }}
+          >
             Place bid
           </Button>
         </>
@@ -511,14 +582,22 @@ function BidModal({
         You're bidding on{' '}
         <b>
           {start ? `${fmtDate(start)} · ` : ''}
-          {start && end ? fmtTimeRange(start, end) : ''} {windowLabel} · {shift.role_tag}
+          {start && end ? fmtTimeRange(start, end) : ''} {windowLabel} ·{' '}
+          {shift.role_tag}
         </b>{' '}
         at {shift.location || 'your venue'}.
       </Callout>
 
       {start && end && (
         <Field label="Shift summary">
-          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+              alignItems: 'center',
+              flexWrap: 'wrap',
+            }}
+          >
             <ShiftChip state="unassigned">
               {fmtTimeRange(start, end)} · {shiftDurationLabel(start, end)}
             </ShiftChip>
@@ -535,7 +614,10 @@ function BidModal({
         />
       </Field>
 
-      <Field label="Priority" hint="Higher priority is visible to the manager but doesn't guarantee assignment.">
+      <Field
+        label="Priority"
+        hint="Higher priority is visible to the manager but doesn't guarantee assignment."
+      >
         <Select<Priority>
           size="small"
           fullWidth
@@ -597,7 +679,6 @@ function AssignModal({
 }) {
   if (!shift) return null;
   const start = toDate(shift.time_start);
-  const end = toDate(shift.time_end);
   const windowLabel = start ? shiftWindowLabel(start) : '';
   const count = bidders.length;
 
@@ -621,61 +702,91 @@ function AssignModal({
         </>
       }
     >
-        <Typography sx={{ color: colors.secondary, fontSize: 13, mb: 2 }}>
-          Bids are ranked by fit score — a blend of availability match, hours balance, role competency and recent shift history.
-        </Typography>
+      <Typography sx={{ color: colors.secondary, fontSize: 13, mb: 2 }}>
+        Bids are ranked by fit score — a blend of availability match, hours
+        balance, role competency and recent shift history.
+      </Typography>
 
-        {loadingBidders ? (
-          <LoadingState label="Loading bidders…" />
-        ) : bidders.length === 0 ? (
-          <EmptyState icon="users" title="No bids yet" body="Bidders will appear here once staff place bids on this shift." />
-        ) : (
-          <Box>
-            {bidders.map((b, idx) => {
-              const fit = b.fit ?? null;
-              return (
-                <Box
-                  key={b.id}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1.5,
-                    padding: '12px 0',
-                    borderBottom: idx === bidders.length - 1 ? '0' : `1px solid ${colors.border}`,
-                  }}
-                >
-                  <Radio
-                    checked={selectedBidder === b.id}
-                    onChange={() => onSelectBidder(b.id)}
-                  />
-                  <Avatar name={b.name} size={36} tone={b.tone} />
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
-                      {b.name} · {b.roleLine ?? '—'}
-                    </Typography>
-                    <Typography sx={{ fontSize: 12, color: colors.secondary, display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
-                      {b.note && <span>{b.note} · </span>}
-                      {b.priority && <PriorityPill priority={b.priority} />}
-                    </Typography>
-                  </Box>
-                  {fit != null && (
-                    <Box sx={{ width: 140 }}>
-                      <Typography sx={{ fontSize: 11, color: colors.secondary, fontFamily: colors.fontMono }}>
-                        Fit score {fit}%
-                      </Typography>
-                      <Box sx={{ mt: 0.5 }}>
-                        <Progress value={fit} tone={fit >= 85 ? 'success' : fit >= 70 ? 'primary' : 'warn'} />
-                      </Box>
-                    </Box>
-                  )}
-                  {b.flag && (
-                    <Badge tone={b.flag === 'Best fit' ? 'success' : 'warning'}>{b.flag}</Badge>
-                  )}
+      {loadingBidders ? (
+        <LoadingState label="Loading bidders…" />
+      ) : bidders.length === 0 ? (
+        <EmptyState
+          icon="users"
+          title="No bids yet"
+          body="Bidders will appear here once staff place bids on this shift."
+        />
+      ) : (
+        <Box>
+          {bidders.map((b, idx) => {
+            const fit = b.fit ?? null;
+            return (
+              <Box
+                key={b.id}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.5,
+                  padding: '12px 0',
+                  borderBottom:
+                    idx === bidders.length - 1
+                      ? '0'
+                      : `1px solid ${colors.border}`,
+                }}
+              >
+                <Radio
+                  checked={selectedBidder === b.id}
+                  onChange={() => onSelectBidder(b.id)}
+                />
+                <Avatar name={b.name} size={36} tone={b.tone} />
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
+                    {b.name} · {b.roleLine ?? '—'}
+                  </Typography>
+                  <Typography
+                    sx={{
+                      fontSize: 12,
+                      color: colors.secondary,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.5,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    {b.note && <span>{b.note} · </span>}
+                    {b.priority && <PriorityPill priority={b.priority} />}
+                  </Typography>
                 </Box>
-              );
-            })}
-          </Box>
-        )}
+                {fit != null && (
+                  <Box sx={{ width: 140 }}>
+                    <Typography
+                      sx={{
+                        fontSize: 11,
+                        color: colors.secondary,
+                        fontFamily: colors.fontMono,
+                      }}
+                    >
+                      Fit score {fit}%
+                    </Typography>
+                    <Box sx={{ mt: 0.5 }}>
+                      <Progress
+                        value={fit}
+                        tone={
+                          fit >= 85 ? 'success' : fit >= 70 ? 'primary' : 'warn'
+                        }
+                      />
+                    </Box>
+                  </Box>
+                )}
+                {b.flag && (
+                  <Badge tone={b.flag === 'Best fit' ? 'success' : 'warning'}>
+                    {b.flag}
+                  </Badge>
+                )}
+              </Box>
+            );
+          })}
+        </Box>
+      )}
     </Modal>
   );
 }
@@ -706,16 +817,18 @@ function ResultsModal({
       foot={<Button onClick={onClose}>Close</Button>}
     >
       <Callout tone={summary.failed === 0 ? 'success' : 'info'} sx={{ mb: 2 }}>
-        Successfully {verb} <b>{summary.successful}</b> of <b>{summary.total}</b> {noun}
+        Successfully {verb} <b>{summary.successful}</b> of{' '}
+        <b>{summary.total}</b> {noun}
         {summary.failed > 0 && ` (${summary.failed} failed)`}.
       </Callout>
       <Box>
         {summary.results.map((r) => (
-          <Box key={r.shiftId} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.75 }}>
+          <Box
+            key={r.shiftId}
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.75 }}
+          >
             <Icon name={r.success ? 'check' : 'alert'} size={16} />
-            <Typography sx={{ fontSize: 13 }}>
-              Shift #{r.shiftId}
-            </Typography>
+            <Typography sx={{ fontSize: 13 }}>Shift #{r.shiftId}</Typography>
             {!r.success && r.error && (
               <Typography sx={{ fontSize: 12, color: colors.error }}>
                 {r.error}
@@ -750,7 +863,9 @@ export default function Bids() {
   const [selectedMyBids, setSelectedMyBids] = useState<Set<number>>(new Set());
 
   // Modals
-  const [bidModalShift, setBidModalShift] = useState<AvailableShift | null>(null);
+  const [bidModalShift, setBidModalShift] = useState<AvailableShift | null>(
+    null,
+  );
   const [assignShift, setAssignShift] = useState<AvailableShift | null>(null);
   const [assignBidders, setAssignBidders] = useState<AssignBidder[]>([]);
   const [loadingBidders, setLoadingBidders] = useState(false);
@@ -762,8 +877,12 @@ export default function Bids() {
 
   // Manager expandable rows
   const [expandedShifts, setExpandedShifts] = useState<Set<number>>(new Set());
-  const [rowBidders, setRowBidders] = useState<Record<number, BidderInfo[]>>({});
-  const [rowBiddersLoading, setRowBiddersLoading] = useState<Set<number>>(new Set());
+  const [rowBidders, setRowBidders] = useState<Record<number, BidderInfo[]>>(
+    {},
+  );
+  const [rowBiddersLoading, setRowBiddersLoading] = useState<Set<number>>(
+    new Set(),
+  );
 
   const isEmployeeView = !isManager;
   const tabs = useMemo(() => {
@@ -820,20 +939,24 @@ export default function Bids() {
   }, [tab, isEmployeeView]);
 
   // Resolve bidder ids to names via the auth profile endpoint.
-  const resolveBidders = useCallback(async (shiftId: number): Promise<BidderInfo[]> => {
-    const ids = await listBiddersForShift(shiftId);
-    const results = await Promise.allSettled(
-      ids.map(async (id): Promise<BidderInfo> => {
-        const res = await getProfileFromId(id);
-        const p = res.data as EmployeeProfile;
-        const name = `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim() || id;
-        return { id, name };
-      }),
-    );
-    return results.map((r, i) =>
-      r.status === 'fulfilled' ? r.value : { id: ids[i], name: ids[i] },
-    );
-  }, []);
+  const resolveBidders = useCallback(
+    async (shiftId: number): Promise<BidderInfo[]> => {
+      const ids = await listBiddersForShift(shiftId);
+      const results = await Promise.allSettled(
+        ids.map(async (id): Promise<BidderInfo> => {
+          const res = await getProfileFromId(id);
+          const p = res.data as EmployeeProfile;
+          const name =
+            `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim() || id;
+          return { id, name };
+        }),
+      );
+      return results.map((r, i) =>
+        r.status === 'fulfilled' ? r.value : { id: ids[i], name: ids[i] },
+      );
+    },
+    [],
+  );
 
   const handleBid = async (shift: AvailableShift) => {
     setBidModalShift(null);
@@ -892,14 +1015,21 @@ export default function Bids() {
         total: shiftIds.length,
         successful: results.filter((r) => r.status === 'fulfilled').length,
         failed: results.filter((r) => r.status === 'rejected').length,
-        results: shiftIds.map((id, i) => ({
-          shiftId: id,
-          success: results[i].status === 'fulfilled',
-          error:
-            results[i].status === 'rejected'
-              ? (results[i].reason instanceof Error ? results[i].reason.message : 'Failed to withdraw')
-              : undefined,
-        })),
+        // Bind the settled result to a local so TypeScript can narrow it;
+        // repeated `results[i]` indexing discards the narrowing.
+        results: shiftIds.map((id, i) => {
+          const settled = results[i];
+          return {
+            shiftId: id,
+            success: settled.status === 'fulfilled',
+            error:
+              settled.status === 'rejected'
+                ? settled.reason instanceof Error
+                  ? settled.reason.message
+                  : 'Failed to withdraw'
+                : undefined,
+          };
+        }),
       };
       setBulkSummary(summary);
       setResultsIsWithdrawal(true);
@@ -1004,7 +1134,8 @@ export default function Bids() {
   // ----- Render helpers ----------------------------------------------------
 
   const renderOpenShifts = () => {
-    const list = available.length > 0 ? available : usedSample ? SAMPLE_OPEN_SHIFTS : [];
+    const list =
+      available.length > 0 ? available : usedSample ? SAMPLE_OPEN_SHIFTS : [];
     if (list.length === 0) {
       return (
         <SectionCard>
@@ -1081,7 +1212,11 @@ export default function Bids() {
     if (list.length === 0) {
       return (
         <SectionCard>
-          <EmptyState icon="target" title="You haven't placed any bids yet." body="Open shifts you bid on will appear here with their status." />
+          <EmptyState
+            icon="target"
+            title="You haven't placed any bids yet."
+            body="Open shifts you bid on will appear here with their status."
+          />
         </SectionCard>
       );
     }
@@ -1108,7 +1243,15 @@ export default function Bids() {
             />
           ))}
         </Box>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1.5, borderTop: `1px solid ${colors.border}` }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            py: 1.5,
+            borderTop: `1px solid ${colors.border}`,
+          }}
+        >
           {eligibleForWithdraw.length > 0 && (
             <Button
               size="small"
@@ -1138,7 +1281,8 @@ export default function Bids() {
   };
 
   const renderManagerBids = () => {
-    const list = available.length > 0 ? available : usedSample ? SAMPLE_OPEN_SHIFTS : [];
+    const list =
+      available.length > 0 ? available : usedSample ? SAMPLE_OPEN_SHIFTS : [];
     if (list.length === 0) {
       return (
         <SectionCard>
@@ -1157,7 +1301,11 @@ export default function Bids() {
             Showing sample data — connect a backend to see live shifts.
           </Typography>
         )}
-        <SectionCard title="Bids received" actions={<Badge tone="primary">{list.length} open</Badge>} pad="0 18px">
+        <SectionCard
+          title="Bids received"
+          actions={<Badge tone="primary">{list.length} open</Badge>}
+          pad="0 18px"
+        >
           {list.map((shift) => {
             const expanded = expandedShifts.has(shift.id);
             const bidders = rowBidders[shift.id];
@@ -1175,16 +1323,33 @@ export default function Bids() {
                     {isLoadingRow ? (
                       <LoadingState label="Loading bidders…" size={20} />
                     ) : !bidders || bidders.length === 0 ? (
-                      <Typography sx={{ fontSize: 12, color: colors.secondary }}>
+                      <Typography
+                        sx={{ fontSize: 12, color: colors.secondary }}
+                      >
                         No bidders yet.
                       </Typography>
                     ) : (
                       bidders.map((b) => (
-                        <Box key={b.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, padding: '8px 0', borderBottom: `1px solid ${colors.border}` }}>
+                        <Box
+                          key={b.id}
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1.5,
+                            padding: '8px 0',
+                            borderBottom: `1px solid ${colors.border}`,
+                          }}
+                        >
                           <Avatar name={b.name} size={30} />
                           <Box sx={{ flex: 1, minWidth: 0 }}>
-                            <Typography sx={{ fontSize: 13, fontWeight: 600 }}>{b.name}</Typography>
-                            <Typography sx={{ fontSize: 11, color: colors.secondary }}>Bid placed</Typography>
+                            <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                              {b.name}
+                            </Typography>
+                            <Typography
+                              sx={{ fontSize: 11, color: colors.secondary }}
+                            >
+                              Bid placed
+                            </Typography>
                           </Box>
                         </Box>
                       ))
@@ -1207,17 +1372,27 @@ export default function Bids() {
         title="Shift Bidding"
         subtitle="Open shifts go out to eligible staff. Bids are ranked by fit score — assign the best match in one click."
         actions={
-          <Button variant="contained" href="/roster" sx={{ backgroundColor: colors.primary }}>
+          <Button
+            variant="contained"
+            href="/roster"
+            sx={{ backgroundColor: colors.primary }}
+          >
             Open a shift
           </Button>
         }
       />
 
       <Callout tone="info" sx={{ mb: 2 }}>
-        Winning bidders are notified by <b>email + push</b> the moment you assign. Losers get a quiet &quot;better luck next time&quot; email.
+        Winning bidders are notified by <b>email + push</b> the moment you
+        assign. Losers get a quiet &quot;better luck next time&quot; email.
       </Callout>
 
-      {error && <ErrorAlert message={error} onRetry={isEmployeeView ? loadMine : loadAvailable} />}
+      {error && (
+        <ErrorAlert
+          message={error}
+          onRetry={isEmployeeView ? loadMine : loadAvailable}
+        />
+      )}
 
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
 
@@ -1234,7 +1409,12 @@ export default function Bids() {
       {/* Bulk action toolbar for the employee open-shifts tab */}
       {!isManager && tab === 0 && bulkMode && (
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
-          <Button variant="contained" disabled={!canBulkBid || loading} onClick={handleBulkBid} sx={{ backgroundColor: colors.primary }}>
+          <Button
+            variant="contained"
+            disabled={!canBulkBid || loading}
+            onClick={handleBulkBid}
+            sx={{ backgroundColor: colors.primary }}
+          >
             Bid all ({selectedShifts.size})
           </Button>
         </Box>

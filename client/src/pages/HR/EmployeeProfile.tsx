@@ -40,7 +40,6 @@ const STATUS_COLORS: Record<
 export default function EmployeeProfile({ profileId }: { profileId: string }) {
   const user = getUser();
   const isManager = user?.role === Role.Manager || user?.role === Role.Admin;
-  const isAdmin = user?.role === Role.Admin;
   const [profile, setProfile] = useState<EnrichedProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
