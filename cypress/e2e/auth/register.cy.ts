@@ -100,7 +100,7 @@ describe('User Registration', () => {
   });
 
   it('should navigate to login page from registration', () => {
-    cy.contains('Log In').click();
+    cy.contains('Sign in').click();
     cy.url().should('include', '/login');
   });
 });

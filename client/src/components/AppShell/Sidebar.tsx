@@ -1,8 +1,10 @@
+import type React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Box, Stack, Typography } from '@mui/material';
 import { Role } from '@shared/types/user.types';
 import { colors } from '../../theme/colors';
 import { getUser } from '../../utils/sessionUtils';
+import { formatShortcut } from '../../utils/platform';
 import Icon from '../ui/Icon';
 import { NAV_GROUPS, type NavItem, type NavTag } from './navConfig';
 
@@ -18,12 +20,17 @@ function itemAllowed(item: NavItem, role: Role): boolean {
 export interface SidebarProps {
   /** Days remaining in the trial, or null when not on trial / unknown. */
   trialDaysRemaining: number | null;
+  /** Called after any navigation, so the mobile drawer can close itself. */
+  onNavigate?: () => void;
 }
 
 // `.sidebar` — sticky brand + grouped nav + trial foot. Active item is
 // derived from the current location. Items outside the user's role are
 // hidden so employees never see manager/admin surfaces.
-export default function Sidebar({ trialDaysRemaining }: SidebarProps) {
+export default function Sidebar({
+  trialDaysRemaining,
+  onNavigate,
+}: SidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const user = getUser();
@@ -68,10 +75,26 @@ export default function Sidebar({ trialDaysRemaining }: SidebarProps) {
           <Icon name="brand" size={16} />
         </Box>
         <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 600, color: colors.heading, fontSize: 14, letterSpacing: '-0.01em' }}>
-            Minishift<sup style={{ fontSize: 9, color: colors.tertiary, marginLeft: 1 }}>®</sup>
+          <Typography
+            sx={{
+              fontWeight: 600,
+              color: colors.heading,
+              fontSize: 14,
+              letterSpacing: '-0.01em',
+            }}
+          >
+            Minishift
+            <sup style={{ fontSize: 9, color: colors.tertiary, marginLeft: 1 }}>
+              ®
+            </sup>
           </Typography>
-          <Typography sx={{ fontSize: 11.5, color: colors.secondary, fontFamily: colors.fontMono }}>
+          <Typography
+            sx={{
+              fontSize: 11.5,
+              color: colors.secondary,
+              fontFamily: colors.fontMono,
+            }}
+          >
             {user?.company_name ?? 'Your workspace'}
           </Typography>
         </Box>
@@ -101,11 +124,30 @@ export default function Sidebar({ trialDaysRemaining }: SidebarProps) {
               </Typography>
               <Stack spacing={0}>
                 {items.map((item) => {
-                  const active = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
+                  const active =
+                    location.pathname === item.path ||
+                    location.pathname.startsWith(item.path + '/');
+                  const go = () => {
+                    navigate(item.path);
+                    onNavigate?.();
+                  };
                   return (
                     <Box
                       key={item.path}
-                      onClick={() => navigate(item.path)}
+                      // A click-only div left the whole sidebar unreachable by
+                      // keyboard. Announce it as a link and act on Enter/Space
+                      // the way a real one does.
+                      role="link"
+                      tabIndex={0}
+                      aria-current={active ? 'page' : undefined}
+                      data-testid={`nav-${item.path.replace(/^\//, '')}`}
+                      onClick={go}
+                      onKeyDown={(e: React.KeyboardEvent) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          go();
+                        }
+                      }}
                       sx={{
                         display: 'flex',
                         alignItems: 'center',
@@ -116,15 +158,25 @@ export default function Sidebar({ trialDaysRemaining }: SidebarProps) {
                         fontSize: 13,
                         fontWeight: active ? 600 : 500,
                         cursor: 'pointer',
-                        backgroundColor: active ? colors.surface2 : 'transparent',
+                        backgroundColor: active
+                          ? colors.surface2
+                          : 'transparent',
                         transition: `background ${colors.motion}, color ${colors.motion}`,
                         '&:hover': {
                           backgroundColor: colors.surface2,
                           color: colors.heading,
                         },
+                        '&:focus-visible': {
+                          outline: `2px solid ${colors.heading}`,
+                          outlineOffset: 1,
+                        },
                       }}
                     >
-                      <Icon name={item.icon} size={16} color={active ? colors.heading : colors.secondary} />
+                      <Icon
+                        name={item.icon}
+                        size={16}
+                        color={active ? colors.heading : colors.secondary}
+                      />
                       <Box sx={{ flex: 1, minWidth: 0 }}>{item.label}</Box>
                       {item.tag && (
                         <Typography
@@ -144,9 +196,13 @@ export default function Sidebar({ trialDaysRemaining }: SidebarProps) {
                       {item.kbd && (
                         <Typography
                           component="span"
-                          sx={{ fontFamily: colors.fontMono, fontSize: 10.5, color: colors.tertiary }}
+                          sx={{
+                            fontFamily: colors.fontMono,
+                            fontSize: 10.5,
+                            color: colors.tertiary,
+                          }}
                         >
-                          {item.kbd}
+                          {formatShortcut(item.kbd)}
                         </Typography>
                       )}
                     </Box>
@@ -170,14 +226,26 @@ export default function Sidebar({ trialDaysRemaining }: SidebarProps) {
           gap: '8px',
         }}
       >
-        <Box sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: colors.warning, flex: 'none' }} />
+        <Box
+          sx={{
+            width: 6,
+            height: 6,
+            borderRadius: '50%',
+            backgroundColor: colors.warning,
+            flex: 'none',
+          }}
+        />
         {trialDaysRemaining !== null ? (
           <Box>
             Trial · {trialDaysRemaining} days left ·{' '}
             <Box
               component="span"
               onClick={() => navigate('/billing')}
-              sx={{ color: colors.primary, cursor: 'pointer', '&:hover': { color: colors.primaryHover } }}
+              sx={{
+                color: colors.primary,
+                cursor: 'pointer',
+                '&:hover': { color: colors.primaryHover },
+              }}
             >
               Upgrade
             </Box>

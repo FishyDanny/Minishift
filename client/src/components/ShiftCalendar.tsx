@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 
 import {
@@ -101,11 +101,11 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
   const [searchInput, setSearchInput] = useState('');
   const user = getUser();
 
-  useEffect(() => {
-    fetchShifts();
-  }, [calendarMode, searchQuery]);
-
-  const fetchShifts = async () => {
+  // useCallback + an honest dependency array rather than a lint suppression:
+  // an unstable function identity here is exactly what put the roster page
+  // into an infinite fetch loop. `user` is stable because getUser caches its
+  // parse.
+  const fetchShifts = useCallback(async () => {
     if (!user) {
       return;
     }
@@ -142,7 +142,11 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, calendarMode, searchQuery]);
+
+  useEffect(() => {
+    void fetchShifts();
+  }, [fetchShifts]);
 
   const handleViewChange = (
     _: React.MouseEvent<HTMLElement>,
@@ -371,7 +375,7 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
     }
 
     return (
-      <TableContainer component={Paper} sx={{ bgcolor: colors.light.surface }}>
+      <TableContainer component={Paper} sx={{ bgcolor: colors.surface }}>
         <Table>
           <TableHead>
             <TableRow>
@@ -422,9 +426,7 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                         variant="body2"
                         fontWeight={today ? 'bold' : 'normal'}
                         color={
-                          today
-                            ? colors.calendar.todayText
-                            : colors.light.secondaryText
+                          today ? colors.calendar.todayText : colors.secondary
                         }
                         sx={{ mb: 0.5 }}
                       >
@@ -451,8 +453,8 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                                 bgcolor: getShiftColor(),
                                 color:
                                   isPast || shift.status === 'cancelled'
-                                    ? colors.light.background
-                                    : colors.light.heading,
+                                    ? colors.bg
+                                    : colors.heading,
                                 p: 0.5,
                                 borderRadius: 0.5,
                                 fontSize: '0.7rem',
@@ -503,7 +505,7 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
 
   const renderDayViews = () => {
     return (
-      <TableContainer component={Paper} sx={{ bgcolor: colors.light.surface }}>
+      <TableContainer component={Paper} sx={{ bgcolor: colors.surface }}>
         <Table>
           <TableHead>
             <TableRow>
@@ -563,7 +565,7 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                     {dayShifts.length === 0 ? (
                       <Typography
                         variant="body2"
-                        color={colors.light.secondaryText}
+                        color={colors.secondary}
                         sx={{ py: 2, textAlign: 'center' }}
                       >
                         No shifts
@@ -591,12 +593,12 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                               >
                                 <AccessTime
                                   fontSize="small"
-                                  sx={{ color: colors.light.secondaryText }}
+                                  sx={{ color: colors.secondary }}
                                 />
                                 <Typography
                                   variant="body2"
                                   fontWeight="medium"
-                                  color={colors.light.heading}
+                                  color={colors.heading}
                                 >
                                   {formatTime(shift.time_start)} -{' '}
                                   {formatTime(shift.time_end)}
@@ -610,11 +612,11 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                               >
                                 <LocationOn
                                   fontSize="small"
-                                  sx={{ color: colors.light.secondaryText }}
+                                  sx={{ color: colors.secondary }}
                                 />
                                 <Typography
                                   variant="body2"
-                                  color={colors.light.heading}
+                                  color={colors.heading}
                                 >
                                   {shift.location}
                                 </Typography>
@@ -627,11 +629,11 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                               >
                                 <Work
                                   fontSize="small"
-                                  sx={{ color: colors.light.secondaryText }}
+                                  sx={{ color: colors.secondary }}
                                 />
                                 <Typography
                                   variant="body2"
-                                  color={colors.light.heading}
+                                  color={colors.heading}
                                 >
                                   {shift.role_tag}
                                 </Typography>
@@ -645,11 +647,11 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                                 >
                                   <Person
                                     fontSize="small"
-                                    sx={{ color: colors.light.secondaryText }}
+                                    sx={{ color: colors.secondary }}
                                   />
                                   <Typography
                                     variant="body2"
-                                    color={colors.light.heading}
+                                    color={colors.heading}
                                   >
                                     {shift.employee.first_name}{' '}
                                     {shift.employee.last_name}
@@ -789,7 +791,7 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                 position: 'absolute',
                 top: 8,
                 right: 8,
-                color: colors.light.secondaryText,
+                color: colors.secondary,
               }}
             >
               ×
@@ -957,10 +959,10 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
                         startIcon={<Edit />}
                         onClick={handleEditShift}
                         sx={{
-                          bgcolor: colors.light.primary,
-                          color: colors.light.background,
+                          bgcolor: colors.primary,
+                          color: colors.bg,
                           '&:hover': {
-                            bgcolor: colors.light.primaryHover,
+                            bgcolor: colors.primaryHover,
                           },
                         }}
                       >

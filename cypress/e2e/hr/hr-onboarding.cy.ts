@@ -48,48 +48,25 @@ describe('HR Onboarding Flow', () => {
   it('admin can log in and generate an invite code', () => {
     cy.login(adminUser.email, adminUser.password);
 
-    // Navigate to the employees/users page where invite codes are managed.
     cy.visit('/employees');
-    cy.contains('Invite', { timeout: 5000 }).should('exist');
+    cy.contains('button', 'Invite staff').click();
+    cy.contains('button', 'Generate code').click();
 
-    // Generate an invite code via the API for reliability.
-    cy.request({
-      method: 'POST',
-      url: `${Cypress.env('apiUrl')}/auth/invite-code`,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: {
-        email: adminUser.email,
-        password: adminUser.password,
-      },
-    }).then((response) => {
-      // The invite code endpoint may require auth; use the login approach.
-      // Fallback: generate code via UI interaction.
-      cy.contains('Generate').click();
-      cy.contains(/code|invite/i, { timeout: 5000 }).should('be.visible');
-    });
+    cy.get('[data-testid="invite-code"]', { timeout: 10000 })
+      .should('be.visible')
+      .invoke('text')
+      .should('have.length.greaterThan', 0);
   });
 
   it('employee can join via invite code and land on onboarding', () => {
-    // First, get an invite code via the API.
-    cy.loginByApi(adminUser.email, adminUser.password);
-
-    cy.request({
-      method: 'POST',
-      url: `${Cypress.env('apiUrl')}/auth/generate-invite`,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    }).then((response) => {
-      if (response.status === 200 && response.body?.code) {
-        inviteCode = response.body.code;
-      }
+    // A code is single-use, so this test mints its own rather than reusing the
+    // one the previous test displayed.
+    cy.inviteCodeByApi(adminUser.email, adminUser.password).then((code) => {
+      inviteCode = code;
     });
 
     cy.clearSession();
 
-    // Register with the invite code.
     cy.visit('/register');
     cy.get('input[value="join"]').check();
     cy.get('input[type="text"]').first().type(employeeUser.firstName);
@@ -97,9 +74,12 @@ describe('HR Onboarding Flow', () => {
     cy.get('input[type="email"]').type(employeeUser.email);
     cy.get('input[type="password"]').type(employeeUser.password);
 
-    if (inviteCode) {
-      cy.contains('Invite Code').parent().find('input').type(inviteCode);
-    }
+    cy.then(() => {
+      cy.contains('Organisation Invite Code')
+        .parent()
+        .find('input')
+        .type(inviteCode);
+    });
 
     cy.get('button[type="submit"]').click();
     cy.contains(/registered|log in/i, { timeout: 10000 }).should('be.visible');

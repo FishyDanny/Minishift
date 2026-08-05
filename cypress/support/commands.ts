@@ -72,6 +72,9 @@ Cypress.Commands.add('register', (userData) => {
 
 // register via API
 Cypress.Commands.add('registerByApi', (userData) => {
+  // The API takes either a companyName (creates a workspace) or an inviteCode
+  // (joins an existing one) and rejects a body with neither, so only the field
+  // that was supplied is sent.
   cy.request({
     method: 'POST',
     url: `${Cypress.env('apiUrl')}/auth/register`,
@@ -80,15 +83,44 @@ Cypress.Commands.add('registerByApi', (userData) => {
       lastName: userData.lastName,
       email: userData.email,
       password: userData.password,
-      companyName: userData.companyName,
+      ...(userData.companyName ? { companyName: userData.companyName } : {}),
+      ...(userData.inviteCode ? { inviteCode: userData.inviteCode } : {}),
     },
   }).then((response) => {
     expect(response.status).to.eq(200);
   });
 });
 
+// Mints a single-use invite code as the given admin and yields the code
+// string. Session auth is cookie-based, so logging in by API leaves the
+// cookie on the jar that the follow-up request reuses.
+Cypress.Commands.add(
+  'inviteCodeByApi',
+  (email, password, role = 'employee') => {
+    cy.request({
+      method: 'POST',
+      url: `${Cypress.env('apiUrl')}/auth/login`,
+      body: { email, password },
+    });
+
+    return cy
+      .request({
+        method: 'POST',
+        url: `${Cypress.env('apiUrl')}/auth/generate-code`,
+        body: { role },
+      })
+      .then((response) => {
+        expect(response.status).to.eq(200);
+        expect(response.body.code).to.be.a('string');
+        expect(response.body.code).to.have.length.greaterThan(0);
+        return response.body.code as string;
+      });
+  },
+);
+
 Cypress.Commands.add('logout', () => {
-  cy.contains('Logout').click();
+  cy.visit('/profile');
+  cy.contains('button', 'Sign out').click();
   cy.url().should('include', '/login');
 });
 
@@ -121,8 +153,15 @@ declare global {
         lastName: string;
         email: string;
         password: string;
-        companyName: string;
+        companyName?: string;
+        inviteCode?: string;
       }): Chainable<void>;
+
+      inviteCodeByApi(
+        _email: string,
+        _password: string,
+        _role?: string,
+      ): Chainable<string>;
 
       logout(): Chainable<void>;
 

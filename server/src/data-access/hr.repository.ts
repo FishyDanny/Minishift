@@ -1,4 +1,6 @@
 import { pool } from '../utils/database';
+import { getCompanySettings } from './settings.repository';
+import type { ComplianceLimits } from '../../../shared/types/settings.types';
 import type {
   Policy,
   PolicyAcknowledgement,
@@ -492,48 +494,93 @@ interface ShiftBreachRow {
 }
 
 /**
- * Compute recent shift-compliance breaches (12h daily cap, 10h rest, 152h
- * monthly cap) directly from the shifts table. There is no persisted
- * violations table; this is the live view the HR violation feed serves.
+ * Compute recent shift-compliance breaches directly from the shifts table.
+ * There is no persisted violations table; this is the live view the HR
+ * violation feed serves.
+ *
+ * The thresholds come from the company's own settings so the feed reports
+ * against the same limits the auto-scheduler solves against — otherwise a
+ * venue that tightened its daily cap would see no violations for shifts the
+ * scheduler would now refuse to publish.
  */
 const recentShiftBreaches = async (
   companyId: string,
 ): Promise<ShiftBreachRow[]> => {
-  // Daily >12h and rest <10h (window over the same profile's shift timeline).
+  const limits = await getCompanySettings(companyId);
+  // Rest breaches only. The daily cap is owned entirely by the day-total query
+  // below: a single over-long shift necessarily puts its day's total over the
+  // cap too, so checking it here as well reported one breach twice.
   const perShift = await pool.query(
+    // shifts stores the assignee as employee_id; the violation feed speaks
+    // profile_id, so alias it here. Unassigned shifts cannot breach anyone's
+    // limits, so they are excluded.
     `WITH ordered AS (
-       SELECT id, profile_id, company_id, time_start, time_end,
-              LAG(time_end) OVER (PARTITION BY profile_id ORDER BY time_start) AS prev_end
+       SELECT id, employee_id AS profile_id, company_id, time_start, time_end,
+              LAG(time_end) OVER (PARTITION BY employee_id ORDER BY time_start) AS prev_end
        FROM shifts
-       WHERE company_id = $1 AND time_start >= now() - interval '30 days'
+       WHERE company_id = $1
+         AND employee_id IS NOT NULL
+         AND time_start >= now() - interval '30 days'
      )
      SELECT id, profile_id, company_id, time_start AS ts,
-            EXTRACT(EPOCH FROM (time_end - time_start)) / 3600.0 AS hours,
-            CASE
-              WHEN EXTRACT(EPOCH FROM (time_end - time_start)) > 12 * 3600 THEN 'daily_cap'
-              ELSE 'rest'
-            END AS kind
+            EXTRACT(EPOCH FROM (time_start - prev_end)) / 3600.0 AS hours,
+            'rest' AS kind
      FROM ordered
-     WHERE EXTRACT(EPOCH FROM (time_end - time_start)) > 12 * 3600
-        OR (prev_end IS NOT NULL AND time_start - prev_end < interval '10 hours')`,
-    [companyId],
+     WHERE prev_end IS NOT NULL
+       AND time_start - prev_end < make_interval(mins => ($2 * 60)::int)
+       -- Same rule as the solver: the rest period applies between shifts
+       -- on different days in the venue's timezone. A split shift inside
+       -- one trading day is not a rest breach, and flagging it would
+       -- report violations in rosters the scheduler itself produced.
+       AND (prev_end AT TIME ZONE $3)::date
+           <> (time_start AT TIME ZONE $3)::date`,
+    [companyId, limits.minRestHours, limits.timezone],
   );
 
-  // Monthly >152h per profile.
+  // Daily hours over the cap, summed across a profile's shifts in one local
+  // day. This covers both a single over-long shift and a split shift whose
+  // parts add up past the cap, which is exactly what the solver constrains.
+  const daily = await pool.query(
+    `SELECT employee_id AS profile_id, company_id,
+            (time_start AT TIME ZONE $3)::date AS local_day,
+            SUM(EXTRACT(EPOCH FROM (time_end - time_start)) / 3600.0) AS hours,
+            MIN(time_start) AS ts
+     FROM shifts
+     WHERE company_id = $1
+       AND employee_id IS NOT NULL
+       AND time_start >= now() - interval '30 days'
+     GROUP BY employee_id, company_id, local_day
+     HAVING SUM(EXTRACT(EPOCH FROM (time_end - time_start)) / 3600.0) > $2`,
+    [companyId, limits.maxDailyHours, limits.timezone],
+  );
+
+  // Monthly hours over the company's cap, per profile.
   const monthly = await pool.query(
-    `SELECT profile_id, company_id,
+    `SELECT employee_id AS profile_id, company_id,
             date_trunc('month', time_start) AS month,
             SUM(EXTRACT(EPOCH FROM (time_end - time_start)) / 3600.0) AS hours,
             MAX(time_start) AS ts
      FROM shifts
-     WHERE company_id = $1 AND time_start >= now() - interval '60 days'
-     GROUP BY profile_id, company_id, month
-     HAVING SUM(EXTRACT(EPOCH FROM (time_end - time_start)) / 3600.0) > 152`,
-    [companyId],
+     WHERE company_id = $1
+       AND employee_id IS NOT NULL
+       AND time_start >= now() - interval '60 days'
+     GROUP BY employee_id, company_id, month
+     HAVING SUM(EXTRACT(EPOCH FROM (time_end - time_start)) / 3600.0) > $2`,
+    [companyId, limits.maxMonthlyHours],
   );
 
   const out: ShiftBreachRow[] = [];
   for (const r of perShift.rows) out.push(r as ShiftBreachRow);
+  for (const r of daily.rows) {
+    out.push({
+      id: `daily-${r.profile_id}-${r.local_day}`,
+      profile_id: r.profile_id,
+      company_id: r.company_id,
+      kind: 'daily_cap',
+      hours: Number(r.hours),
+      ts: r.ts,
+    });
+  }
   for (const r of monthly.rows) {
     out.push({
       id: `monthly-${r.profile_id}-${r.month}`,
@@ -576,20 +623,59 @@ const SEVERITY_FOR: Record<string, Violation['severity']> = {
   monitor: 'medium',
 };
 
-const TITLE_FOR: Record<string, string> = {
-  daily_cap: 'Shift exceeds 12-hour daily cap',
-  rest: 'Less than 10 hours rest between shifts',
-  monthly_cap: 'Exceeds 152-hour monthly cap',
-  monitor: 'Flagged site (Monitor)',
+// The limits are configurable per company, so the wording has to quote the
+// company's own numbers. A venue on an 8-hour cap being told it breached a
+// 12-hour one is a contradiction the manager cannot act on.
+const titleFor = (
+  kind: string,
+  limits: Pick<
+    ComplianceLimits,
+    'maxDailyHours' | 'maxMonthlyHours' | 'minRestHours'
+  >,
+): string => {
+  switch (kind) {
+    case 'daily_cap':
+      return `Daily hours exceed ${limits.maxDailyHours}-hour cap`;
+    case 'rest':
+      return `Less than ${limits.minRestHours} hours rest between shifts`;
+    case 'monthly_cap':
+      return `Exceeds ${limits.maxMonthlyHours}-hour monthly cap`;
+    case 'monitor':
+      return 'Flagged site (Monitor)';
+    default:
+      return 'Shift compliance breach';
+  }
+};
+
+const detailFor = (
+  kind: string,
+  hours: number,
+  limits: Pick<
+    ComplianceLimits,
+    'maxDailyHours' | 'maxMonthlyHours' | 'minRestHours'
+  >,
+): string => {
+  switch (kind) {
+    case 'daily_cap':
+      return `${hours.toFixed(1)}h rostered in one day, cap is ${limits.maxDailyHours}h`;
+    case 'rest':
+      // hours here is the gap between shifts, not a shift length.
+      return `${hours.toFixed(1)}h break, minimum is ${limits.minRestHours}h`;
+    case 'monthly_cap':
+      return `Monthly hours ${hours.toFixed(1)}h exceeds ${limits.maxMonthlyHours}h cap`;
+    default:
+      return `${hours.toFixed(1)}h`;
+  }
 };
 
 export const listViolations = async (
   companyId: string,
   filter: ViolationFilter,
 ): Promise<Violation[]> => {
-  const [shifts, flags] = await Promise.all([
+  const [shifts, flags, limits] = await Promise.all([
     recentShiftBreaches(companyId),
     monitorFlags(companyId),
+    getCompanySettings(companyId),
   ]);
 
   const out: Violation[] = [];
@@ -601,11 +687,8 @@ export const listViolations = async (
       profile_id: r.profile_id,
       source: 'shift_compliance',
       severity: SEVERITY_FOR[r.kind] ?? 'medium',
-      title: TITLE_FOR[r.kind] ?? 'Shift compliance breach',
-      detail:
-        r.kind === 'monthly_cap'
-          ? `Monthly hours ${Number(r.hours).toFixed(1)}h exceeds 152h cap`
-          : `${Number(r.hours).toFixed(1)}h shift`,
+      title: titleFor(r.kind, limits),
+      detail: detailFor(r.kind, Number(r.hours), limits),
       ts: r.ts,
     });
   }
@@ -618,7 +701,7 @@ export const listViolations = async (
       source: 'monitor',
       severity:
         (f as { severity?: Violation['severity'] }).severity ?? 'medium',
-      title: TITLE_FOR.monitor,
+      title: titleFor('monitor', limits),
       detail: 'Flagged activity site',
       ts: f.ts,
     });

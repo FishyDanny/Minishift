@@ -17,6 +17,11 @@ RUN npm install
 # Source mounted via compose; copy here for stand-alone builds
 COPY server ./
 
+# Schema files, applied on boot by utils/migrate.ts.
+WORKDIR /app
+COPY db ./db
+WORKDIR /app/server
+
 EXPOSE 3080
 CMD ["npm", "run", "dev"]
 
@@ -54,6 +59,10 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 # Built artifacts from builder
 COPY --from=builder /app/server/dist ./dist
+
+# Schema files. The server applies these on boot (utils/migrate.ts) — the
+# managed-database deploy has no separate migration step.
+COPY db ./db
 
 # Run as the non-root node user (provided by node:alpine)
 USER node

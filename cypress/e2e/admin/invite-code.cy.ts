@@ -1,5 +1,8 @@
 /// <reference types="cypress" />
 
+// Covers the self-onboarding path the marketing site sells: an admin generates
+// a code, a new starter redeems it during sign-up, and both accounts end up in
+// the same workspace with the roles the admin chose.
 describe('Admin Invite Code Workflow', () => {
   let adminUser: {
     email: string;
@@ -15,6 +18,27 @@ describe('Admin Invite Code Workflow', () => {
     password: string;
     firstName: string;
     lastName: string;
+  };
+
+  // Generates a code for `role` from the Employees page and yields it.
+  const generateCode = (role: string) => {
+    cy.visit('/employees');
+    cy.contains('button', 'Invite staff').click();
+
+    cy.contains('Role they will join as')
+      .parents('[class*="MuiBox-root"]')
+      .first()
+      .find('[role="combobox"]')
+      .click();
+    cy.contains('li[role="option"]', role).click();
+
+    cy.contains('button', 'Generate code').click();
+
+    return cy
+      .get('[data-testid="invite-code"]', { timeout: 10000 })
+      .should('be.visible')
+      .invoke('text')
+      .then((text) => text.trim());
   };
 
   before(() => {
@@ -42,63 +66,32 @@ describe('Admin Invite Code Workflow', () => {
   });
 
   describe('Admin generates invite code', () => {
-    it('should navigate to Manage Users page from sidebar', () => {
+    it('should navigate to the Employees page from the sidebar', () => {
       cy.login(adminUser.email, adminUser.password);
 
-      cy.get('[data-testid="MenuIcon"]').first().click();
+      cy.get('[data-testid="nav-employees"]').click();
 
-      cy.contains('button', 'Manage Users').click();
-
-      cy.url().should('include', '/manage-users');
-      cy.contains('h4', 'Manage Users').should('be.visible');
+      cy.url().should('include', '/employees');
+      cy.contains('Employees').should('be.visible');
+      cy.get('[data-testid="employee-directory"]').should('exist');
     });
 
-    it('should generate an invite code for employee role', () => {
+    it('should generate an invite code for the employee role', () => {
       cy.login(adminUser.email, adminUser.password);
-      cy.visit('/manage-users');
 
-      cy.contains('h6', 'Generate Invite Code').should('be.visible');
-
-      cy.contains('Role for New User')
-        .parent()
-        .find('input')
-        .should('have.value', 'employee');
-
-      cy.contains('button', 'Generate Invite Code').click();
-
-      cy.get('[role="alert"]', { timeout: 10000 })
-        .should('be.visible')
-        .and('contain', 'Invite Code:')
-        .and('contain', 'Role:')
-        .and('contain', 'employee');
-
-      cy.get('[role="alert"]')
-        .find('b')
-        .first()
-        .invoke('text')
-        .then((code) => {
-          inviteCode = code;
-          expect(code).to.have.length.greaterThan(0);
-          cy.log(`Generated invite code: ${code}`);
-        });
+      generateCode('Employee').then((code) => {
+        inviteCode = code;
+        expect(code).to.have.length.greaterThan(0);
+      });
     });
 
-    it('should generate different codes for different roles', () => {
+    it('should generate a different code for the manager role', () => {
       cy.login(adminUser.email, adminUser.password);
-      cy.visit('/manage-users');
 
-      cy.contains('Role for New User')
-        .parent()
-        .find('[role="combobox"]')
-        .click();
-      cy.contains('li[role="option"]', 'manager').click();
-
-      cy.contains('button', 'Generate Invite Code').click();
-
-      cy.get('[role="alert"]', { timeout: 10000 })
-        .should('be.visible')
-        .and('contain', 'Role:')
-        .and('contain', 'manager');
+      generateCode('Manager').then((code) => {
+        expect(code).to.have.length.greaterThan(0);
+        expect(code).to.not.eq(inviteCode);
+      });
     });
   });
 
@@ -106,39 +99,26 @@ describe('Admin Invite Code Workflow', () => {
     before(() => {
       cy.clearSession();
       cy.login(adminUser.email, adminUser.password);
-      cy.visit('/manage-users');
 
-      cy.contains('Role for New User')
-        .parent()
-        .find('[role="combobox"]')
-        .click();
-      cy.contains('li[role="option"]', 'employee').click();
-
-      cy.contains('button', 'Generate Invite Code').click();
-
-      cy.get('[role="alert"]', { timeout: 10000 })
-        .find('b')
-        .first()
-        .invoke('text')
-        .then((code) => {
-          inviteCode = code;
-          cy.log(`Invite code for employee registration: ${code}`);
-        });
+      // A code is single-use, so the one redeemed below has to be minted here
+      // rather than reused from the assertions above.
+      generateCode('Employee').then((code) => {
+        inviteCode = code;
+      });
 
       cy.clearSession();
     });
 
-    it('should show invite code option on registration page', () => {
+    it('should show the invite code field on the registration page', () => {
       cy.visit('/register');
 
       cy.get('input[value="join"]').check();
 
       cy.contains('Organisation Invite Code').should('be.visible');
-
       cy.contains('Organisation Name').should('not.exist');
     });
 
-    it('should successfully register employee with invite code', () => {
+    it('should successfully register an employee with the invite code', () => {
       cy.visit('/register');
 
       cy.get('input[type="text"]').first().type(employeeUser.firstName);
@@ -155,107 +135,101 @@ describe('Admin Invite Code Workflow', () => {
 
       cy.get('button[type="submit"]').click();
 
-      cy.get('[role="alert"]', { timeout: 10000 })
-        .should('be.visible')
-        .and('contain', 'Registered');
-
+      cy.contains('Registered', { timeout: 10000 }).should('be.visible');
       cy.url({ timeout: 10000 }).should('include', '/login');
     });
   });
 
-  describe('Verify both users are in same company', () => {
-    it('should show admin and employee have the same company name', () => {
+  describe('Verify both users are in the same company', () => {
+    it('should show the admin and employee in the same workspace', () => {
+      // Held in a closure rather than a Cypress alias: an alias built from a
+      // query chain is re-run when it is read, so reading it after signing in
+      // as the employee would re-query the employee's own page and the
+      // comparison would pass against itself.
+      let adminWorkspace = '';
+
       cy.clearSession();
       cy.login(adminUser.email, adminUser.password);
+      cy.visit('/profile');
 
-      cy.contains('My Profile').click();
-
-      cy.get('svg[data-testid="BusinessIcon"]')
-        .parent()
-        .find('p')
+      cy.get('[data-testid="profile-workspace"]')
         .invoke('text')
-        .as('adminCompanyName');
+        .then((text) => {
+          adminWorkspace = text.trim();
+          expect(adminWorkspace).to.eq(adminUser.companyName);
+        });
 
       cy.clearSession();
-
       cy.login(employeeUser.email, employeeUser.password);
+      cy.visit('/profile');
 
-      cy.contains('My Profile').click();
-
-      cy.get('@adminCompanyName').then((adminCompany) => {
-        cy.get('svg[data-testid="BusinessIcon"]')
-          .parent()
-          .find('p')
-          .should('have.text', adminCompany);
-
-        cy.log(`Both users are in company: ${adminCompany}`);
+      cy.get('[data-testid="profile-workspace"]').should(($el) => {
+        expect($el.text().trim()).to.eq(adminWorkspace);
       });
     });
 
-    it('should verify employee has correct role in profile', () => {
+    it('should show the employee joined with the employee role', () => {
       cy.clearSession();
       cy.login(employeeUser.email, employeeUser.password);
+      cy.visit('/profile');
 
-      cy.contains('My Profile').click();
-
-      cy.get('svg[data-testid="WorkIcon"]')
-        .parent()
-        .find('p')
-        .should('have.text', 'employee');
+      cy.get('[data-testid="profile-role"]').should('have.text', 'Employee');
     });
 
-    it('should verify admin has correct role in profile', () => {
+    it('should show the admin has the admin role', () => {
       cy.clearSession();
       cy.login(adminUser.email, adminUser.password);
+      cy.visit('/profile');
 
-      cy.contains('My Profile').click();
-
-      cy.get('svg[data-testid="WorkIcon"]')
-        .parent()
-        .find('p')
-        .should('have.text', 'admin');
-    });
-  });
-
-  describe('Admin can see employee in company', () => {
-    it('should display employee in the employee list', () => {
-      cy.clearSession();
-      cy.login(adminUser.email, adminUser.password);
-      cy.visit('/manage-users');
-
-      cy.contains('h6', 'Change Employee Role').should('be.visible');
-
-      cy.contains('Select Employee').parent().find('[role="combobox"]').click();
-
-      cy.contains(
-        'li[role="option"]',
-        `${employeeUser.firstName} ${employeeUser.lastName}`,
-      ).should('be.visible');
-
-      cy.contains('li[role="option"]', 'Current: employee').should(
-        'be.visible',
+      cy.get('[data-testid="profile-role"]').should(
+        'have.text',
+        'Owner / Admin',
       );
     });
   });
 
-  describe('Invite code security', () => {
-    it('should not allow non-admin users to access manage users page', () => {
+  describe('Admin can see the employee in the directory', () => {
+    it('should list the new employee', () => {
       cy.clearSession();
-      cy.login(employeeUser.email, employeeUser.password);
+      cy.login(adminUser.email, adminUser.password);
+      cy.visit('/employees');
 
-      cy.visit('/manage-users');
-
-      cy.url().should('include', '/dashboard');
-      cy.url().should('not.include', '/manage-users');
+      cy.get('[data-testid="employee-directory"]')
+        .should('contain', `${employeeUser.firstName} ${employeeUser.lastName}`)
+        .and('contain', employeeUser.email);
     });
 
-    it('should not show "Manage Users" in employee sidebar', () => {
+    it('should let the admin search the directory', () => {
+      cy.clearSession();
+      cy.login(adminUser.email, adminUser.password);
+      cy.visit('/employees');
+
+      cy.get('input[placeholder="Search name or email"]').type(
+        employeeUser.firstName,
+      );
+
+      cy.get('[data-testid="employee-directory"]')
+        .should('contain', employeeUser.firstName)
+        .and('not.contain', adminUser.email);
+    });
+  });
+
+  describe('Invite code security', () => {
+    it('should not let a non-admin reach the Employees page', () => {
       cy.clearSession();
       cy.login(employeeUser.email, employeeUser.password);
 
-      cy.get('[data-testid="MenuIcon"]').first().click();
+      cy.visit('/employees');
 
-      cy.contains('button', 'Manage Users').should('not.exist');
+      cy.url().should('include', '/dashboard');
+      cy.url().should('not.include', '/employees');
+    });
+
+    it('should not show Employees in the employee sidebar', () => {
+      cy.clearSession();
+      cy.login(employeeUser.email, employeeUser.password);
+
+      cy.get('[data-testid="nav-employees"]').should('not.exist');
     });
   });
 });

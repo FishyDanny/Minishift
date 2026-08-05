@@ -6,13 +6,14 @@
     "test": "tests"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "start": "node dist/server/src/app.js",
     "dev": "ts-node-dev --respawn --transpile-only src/app.ts",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "seed:demo": "ts-node --transpile-only scripts/seed-demo.ts"
   },
   "author": "",
   "license": "ISC",

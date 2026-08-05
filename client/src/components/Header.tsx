@@ -101,7 +101,7 @@ export default function Header() {
                     onClick={() => toggleSidebar(false)}
                   ></MenuIcon>
                   <Typography
-                    sx={{ marginX: 2, color: colors.light.background }}
+                    sx={{ marginX: 2, color: colors.bg }}
                     variant="h6"
                   >
                     Minishift

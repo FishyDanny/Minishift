@@ -49,7 +49,6 @@ import {
   getDate,
   getDatesBetween,
   getMonthRangeWithPadding,
-  getShiftTimestamps,
   getTime,
   isToday as isDateToday,
   parseDateFromInput,
@@ -117,6 +116,11 @@ const Availability = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalDate, setModalDate] = useState<Date | null>(null);
   const [editing, setEditing] = useState<AvailabilityEntry | null>(null);
+  // Entry queued for the delete-with-recurrence confirmation. Null when the
+  // confirmation is closed.
+  const [deleteTarget, setDeleteTarget] = useState<AvailabilityEntry | null>(
+    null,
+  );
 
   const fetchAvailabilities = useCallback(
     async (refDate: Date) => {
@@ -217,10 +221,7 @@ const Availability = () => {
     const now = new Date();
     return availabilities
       .filter((a) => endOfDay(new Date(getDate(a.end))) >= now)
-      .sort(
-        (a, b) =>
-          new Date(a.start).getTime() - new Date(b.start).getTime(),
-      )
+      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
       .slice(0, 8);
   }, [availabilities]);
 
@@ -235,7 +236,14 @@ const Availability = () => {
         title="Availability"
         subtitle="Set when you can work, manage time-off, and review the team's weekly availability."
         actions={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              flexWrap: 'wrap',
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
@@ -248,7 +256,12 @@ const Availability = () => {
                 bgcolor: colors.surface,
               }}
             >
-              <IconButton size="small" onClick={() => navigateMonth('prev')} sx={{ color: colors.secondary }} aria-label="Previous month">
+              <IconButton
+                size="small"
+                onClick={() => navigateMonth('prev')}
+                sx={{ color: colors.secondary }}
+                aria-label="Previous month"
+              >
                 <Icon name="chevron-left" size={18} />
               </IconButton>
               <Typography
@@ -263,20 +276,19 @@ const Availability = () => {
               >
                 {monthLabel}
               </Typography>
-              <IconButton size="small" onClick={() => navigateMonth('next')} sx={{ color: colors.secondary }} aria-label="Next month">
+              <IconButton
+                size="small"
+                onClick={() => navigateMonth('next')}
+                sx={{ color: colors.secondary }}
+                aria-label="Next month"
+              >
                 <Icon name="chevron-right" size={18} />
               </IconButton>
             </Box>
-            <Button
-              onClick={goToThisMonth}
-              sx={ghostButtonSx}
-            >
+            <Button onClick={goToThisMonth} sx={ghostButtonSx}>
               This month
             </Button>
-            <Button
-              onClick={openAddBlank}
-              sx={primaryButtonSx}
-            >
+            <Button onClick={openAddBlank} sx={primaryButtonSx}>
               <Icon name="plus" size={16} sx={{ mr: 0.5 }} />
               Add availability
             </Button>
@@ -304,7 +316,9 @@ const Availability = () => {
           title="My availability"
           actions={
             <Badge tone="primary">
-              {user ? `${user.first_name} ${user.last_name?.charAt(0)}`.trim() : 'Me'}
+              {user
+                ? `${user.first_name} ${user.last_name?.charAt(0)}`.trim()
+                : 'Me'}
             </Badge>
           }
           pad={0}
@@ -389,7 +403,13 @@ const Availability = () => {
                       >
                         {day.getDate()}
                       </Typography>
-                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '3px',
+                        }}
+                      >
                         {avails.slice(0, 3).map((a) => {
                           const isCellPast = past;
                           const s = pillStyleFor(a, isCellPast);
@@ -472,15 +492,35 @@ const Availability = () => {
                         ':last-child': { borderBottom: 'none' },
                       }}
                     >
-                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-                        <Typography sx={{ fontSize: 13, fontWeight: 600, color: colors.heading }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 0.25,
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontSize: 13,
+                            fontWeight: 600,
+                            color: colors.heading,
+                          }}
+                        >
                           {formatDate(getDate(a.start))}
                           {getDate(a.start) !== getDate(a.end)
                             ? ` – ${formatDate(getDate(a.end))}`
                             : ''}
                         </Typography>
-                        <Typography sx={{ fontSize: 12, color: colors.secondary, fontFamily: colors.fontMono }}>
-                          {a.full_day ? 'Full day' : `${getTime(a.start)} – ${getTime(a.end)}`}
+                        <Typography
+                          sx={{
+                            fontSize: 12,
+                            color: colors.secondary,
+                            fontFamily: colors.fontMono,
+                          }}
+                        >
+                          {a.full_day
+                            ? 'Full day'
+                            : `${getTime(a.start)} – ${getTime(a.end)}`}
                         </Typography>
                       </Box>
                       {recurring ? (
@@ -499,7 +539,18 @@ const Availability = () => {
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
               <LegendRow
                 swatch={
-                  <Box sx={{ ...pillStyleFor({ repeat: RepeatOptions.Weekly } as AvailabilityEntry, false), borderRadius: colors.radii.sm, padding: '2px 8px', fontSize: 11, fontFamily: colors.fontMono }}>
+                  <Box
+                    sx={{
+                      ...pillStyleFor(
+                        { repeat: RepeatOptions.Weekly } as AvailabilityEntry,
+                        false,
+                      ),
+                      borderRadius: colors.radii.sm,
+                      padding: '2px 8px',
+                      fontSize: 11,
+                      fontFamily: colors.fontMono,
+                    }}
+                  >
                     06:00 – 16:00
                   </Box>
                 }
@@ -507,7 +558,18 @@ const Availability = () => {
               />
               <LegendRow
                 swatch={
-                  <Box sx={{ ...pillStyleFor({ repeat: RepeatOptions.None } as AvailabilityEntry, false), borderRadius: colors.radii.sm, padding: '2px 8px', fontSize: 11, fontFamily: colors.fontMono }}>
+                  <Box
+                    sx={{
+                      ...pillStyleFor(
+                        { repeat: RepeatOptions.None } as AvailabilityEntry,
+                        false,
+                      ),
+                      borderRadius: colors.radii.sm,
+                      padding: '2px 8px',
+                      fontSize: 11,
+                      fontFamily: colors.fontMono,
+                    }}
+                  >
                     06:00 – 16:00
                   </Box>
                 }
@@ -515,7 +577,18 @@ const Availability = () => {
               />
               <LegendRow
                 swatch={
-                  <Box sx={{ ...pillStyleFor({ repeat: RepeatOptions.None } as AvailabilityEntry, true), borderRadius: colors.radii.sm, padding: '2px 8px', fontSize: 11, fontFamily: colors.fontMono }}>
+                  <Box
+                    sx={{
+                      ...pillStyleFor(
+                        { repeat: RepeatOptions.None } as AvailabilityEntry,
+                        true,
+                      ),
+                      borderRadius: colors.radii.sm,
+                      padding: '2px 8px',
+                      fontSize: 11,
+                      fontFamily: colors.fontMono,
+                    }}
+                  >
                     06:00 – 16:00
                   </Box>
                 }
@@ -542,7 +615,9 @@ const Availability = () => {
           setModalDate(null);
         }}
         onSaved={handleSaved}
-        onDeleteAvailability={(id, deleteAll) => void handleDelete(id, deleteAll)}
+        onDeleteAvailability={(id, deleteAll) =>
+          void handleDelete(id, deleteAll)
+        }
         onEditExisting={(a) => {
           const parent = a.parent_id
             ? availabilities.find((x) => x.id === a.parent_id)
@@ -732,7 +807,10 @@ const AddAvailabilityModal = ({
     '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
       borderColor: colors.primary,
     },
-    '& .MuiOutlinedInput-input': { color: colors.heading, fontFamily: colors.fontMono },
+    '& .MuiOutlinedInput-input': {
+      color: colors.heading,
+      fontFamily: colors.fontMono,
+    },
     '& .MuiInputLabel-root': { color: colors.secondary },
   };
 
@@ -753,7 +831,11 @@ const AddAvailabilityModal = ({
               disabled={saving}
               sx={primaryButtonSx}
             >
-              {saving ? 'Saving…' : isEditMode ? 'Save changes' : 'Add availability'}
+              {saving
+                ? 'Saving…'
+                : isEditMode
+                  ? 'Save changes'
+                  : 'Add availability'}
             </Button>
           </>
         }
@@ -793,8 +875,16 @@ const AddAvailabilityModal = ({
                         flexWrap: 'wrap',
                       }}
                     >
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography sx={{ fontSize: 13, color: colors.heading, fontFamily: colors.fontMono }}>
+                      <Box
+                        sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                      >
+                        <Typography
+                          sx={{
+                            fontSize: 13,
+                            color: colors.heading,
+                            fontFamily: colors.fontMono,
+                          }}
+                        >
                           {a.full_day
                             ? 'Full day'
                             : `${getTime(a.start)} – ${getTime(a.end)}`}
@@ -903,7 +993,10 @@ const AddAvailabilityModal = ({
               fullWidth
               sx={{
                 ...inputSx,
-                '& .MuiSelect-select': { color: colors.heading, fontFamily: colors.fontMono },
+                '& .MuiSelect-select': {
+                  color: colors.heading,
+                  fontFamily: colors.fontMono,
+                },
               }}
             >
               {Object.values(RepeatOptions).map((option) => (
@@ -915,7 +1008,10 @@ const AddAvailabilityModal = ({
           </Field>
 
           {repeat !== RepeatOptions.None && (
-            <Field label="Repeat ends on" hint="Series repeats until this date.">
+            <Field
+              label="Repeat ends on"
+              hint="Series repeats until this date."
+            >
               <TextField
                 type="date"
                 value={repeatEndStr}
@@ -981,10 +1077,7 @@ const DeleteRecurrenceModal = ({
           <Button onClick={onClose} sx={ghostButtonSx}>
             Cancel
           </Button>
-          <Button
-            onClick={() => onConfirm(deleteAll)}
-            sx={dangerButtonSx}
-          >
+          <Button onClick={() => onConfirm(deleteAll)} sx={dangerButtonSx}>
             Confirm delete
           </Button>
         </>
@@ -1009,10 +1102,7 @@ const DeleteRecurrenceModal = ({
         >
           Delete this one
         </ToggleButton>
-        <ToggleButton
-          value="all"
-          sx={recurrenceToggleSx(deleteAll === true)}
-        >
+        <ToggleButton value="all" sx={recurrenceToggleSx(deleteAll === true)}>
           Delete all in series
         </ToggleButton>
       </ToggleButtonGroup>

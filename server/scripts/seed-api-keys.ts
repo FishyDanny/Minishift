@@ -15,7 +15,7 @@ import bcrypt from 'bcryptjs';
 const BCRYPT_ROUNDS = 10;
 
 // --- Seed company (must match init.sql seed) ---
-const SEED_COMPANY_NAME = "Brew & Co Cafe";
+const SEED_COMPANY_NAME = 'Brew & Co Cafe';
 
 // --- Seed admin user ---
 const SEED_ADMIN = {
@@ -35,7 +35,8 @@ const KEY_DEFS = [
     label: 'AI Agent (full access)',
     scope_role: null,
     expires_at: null,
-    raw_key: 'msk_b5b9b612a4f4924c59fd8a5efc41da02df8e646e555863046da368dcae905f16',
+    raw_key:
+      'msk_b5b9b612a4f4924c59fd8a5efc41da02df8e646e555863046da368dcae905f16',
     key_prefix: 'msk_b5b9b61',
     key_hash: '$2a$10$S2ge1cQY6jtrYITcSYL5..q9sC73rxDRcEvzBz5WD9nBwchYqouwq',
   },
@@ -43,7 +44,8 @@ const KEY_DEFS = [
     label: 'Development (full access)',
     scope_role: null,
     expires_at: null,
-    raw_key: 'msk_7fb6a88a0a620e658599680bfb8992ee21ca38ecae2461e71e2ac750e60a22cf',
+    raw_key:
+      'msk_7fb6a88a0a620e658599680bfb8992ee21ca38ecae2461e71e2ac750e60a22cf',
     key_prefix: 'msk_7fb6a88',
     key_hash: '$2a$10$d0y7g7KKVi5cahHzMMN.DOR3y.719KwKnV7Kf7TPsLqm8wJYvHG.i',
   },
@@ -53,7 +55,7 @@ async function main(): Promise<void> {
   console.log('Connecting to database...');
 
   // 1. Find or create the seed company
-  let { rows: companies } = await pool.query<{ id: string; name: string }>(
+  const { rows: companies } = await pool.query<{ id: string; name: string }>(
     `SELECT id, name FROM companies WHERE name = $1`,
     [SEED_COMPANY_NAME],
   );
@@ -72,7 +74,7 @@ async function main(): Promise<void> {
   }
 
   // 2. Find or create the seed admin user
-  let { rows: profiles } = await pool.query<{ id: string; email: string }>(
+  const { rows: profiles } = await pool.query<{ id: string; email: string }>(
     `SELECT id, email FROM profiles WHERE email = $1`,
     [SEED_ADMIN.email],
   );

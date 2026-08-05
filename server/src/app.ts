@@ -14,7 +14,9 @@ import hrRoutes from './routes/hr.routes';
 import monitorRoutes from './routes/monitor.routes';
 import apiKeyRoutes from './routes/api-keys.routes';
 import apiDocsRoutes from './routes/api-docs.routes';
+import settingsRoutes from './routes/settings.routes';
 import { loadRequiredEnv } from './utils/env';
+import { runMigrations } from './utils/migrate';
 import { pool, redis } from './utils/database';
 import { WebhookRequest } from './types/webhook-request';
 
@@ -83,6 +85,7 @@ app.use('/billing', billingRoutes);
 app.use('/hr', hrRoutes);
 app.use('/monitor', monitorRoutes);
 app.use('/api-keys', apiKeyRoutes);
+app.use('/settings', settingsRoutes);
 
 // Also mount under /api prefix for Vercel serverless deployment
 app.use('/api/auth', authRoutes);
@@ -97,13 +100,24 @@ app.use('/api/billing', billingRoutes);
 app.use('/api/hr', hrRoutes);
 app.use('/api/monitor', monitorRoutes);
 app.use('/api/api-keys', apiKeyRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Only listen when running locally (not on Vercel)
 if (!process.env.VERCEL) {
   loadRequiredEnv(); // fail fast on missing config in container/standalone boot
-  app.listen(port, () =>
-    console.log(`Server running on http://localhost:${port}`),
-  );
+  // Bring the schema up to date before accepting traffic. A migration failure
+  // is fatal: serving requests against a half-built schema produces the
+  // "column does not exist" errors this is here to prevent.
+  runMigrations()
+    .then(() => {
+      app.listen(port, () =>
+        console.log(`Server running on http://localhost:${port}`),
+      );
+    })
+    .catch((err: unknown) => {
+      console.error('[migrate] schema sync failed, refusing to start:', err);
+      process.exit(1);
+    });
 }
 
 export default app;

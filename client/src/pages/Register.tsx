@@ -3,18 +3,16 @@ import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 
 import {
-  Box,
   Button,
   TextField,
-  Typography,
   RadioGroup,
   FormControlLabel,
   Radio,
   Stack,
-  Container,
   Alert,
 } from '@mui/material';
 
+import AuthLayout from '../components/AuthLayout';
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 
@@ -65,10 +63,18 @@ export default function Register() {
   };
 
   return (
-    <Container sx={{ py: 6, maxWidth: 560 }}>
-      <Typography variant="h4" gutterBottom>
-        Create your account
-      </Typography>
+    <AuthLayout
+      title="Create your account"
+      subtitle="14 days free. No card required."
+      foot={
+        <>
+          Already have an account?{' '}
+          <Link to="/login" style={{ color: 'inherit' }}>
+            Sign in
+          </Link>
+        </>
+      }
+    >
       {msg && (
         <Alert severity={msg.type} sx={{ mb: 2 }}>
           {msg.text}
@@ -143,22 +149,16 @@ export default function Register() {
               fullWidth
             />
           )}
-          <Button type="submit" variant="contained" disabled={loading}>
-            {loading ? 'Registering…' : 'Register'}
-          </Button>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-            }}
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            disabled={loading}
           >
-            <Typography>Already have an account?</Typography>
-            <Button component={Link} to="/login" variant="text">
-              Log In
-            </Button>
-          </Box>
+            {loading ? 'Creating your account…' : 'Start free trial'}
+          </Button>
         </Stack>
       </form>
-    </Container>
+    </AuthLayout>
   );
 }

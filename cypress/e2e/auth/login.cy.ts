@@ -26,7 +26,8 @@ describe('User Login', () => {
   });
 
   it('should display the login form', () => {
-    cy.contains('Log in').should('be.visible');
+    cy.contains('Welcome back').should('be.visible');
+    cy.contains('button', 'Sign in').should('be.visible');
     cy.get('input[name="email"]').should('be.visible');
     cy.get('input[name="password"]').should('be.visible');
     cy.get('button[type="submit"]').should('be.visible');

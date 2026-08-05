@@ -1,8 +1,9 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Box, Typography } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 import { Role } from '@shared/types/user.types';
 import { colors } from '../../theme/colors';
 import { getUser } from '../../utils/sessionUtils';
+import { formatShortcut } from '../../utils/platform';
 import Icon from '../ui/Icon';
 import Avatar from '../ui/Avatar';
 import { titleForPath } from './navConfig';
@@ -16,17 +17,20 @@ const ROLE_LABEL: Record<Role, string> = {
 
 export interface TopbarProps {
   onOpenCommand: () => void;
+  /** Opens the mobile nav drawer. Only rendered below the md breakpoint. */
+  onOpenNav?: () => void;
 }
 
 // `.topbar` — sticky page title + ⌘K search trigger + notifications + user chip.
-export default function Topbar({ onOpenCommand }: TopbarProps) {
+export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const user = getUser();
   const role = (user?.role ?? Role.Employee) as Role;
   const title = titleForPath(location.pathname);
-  const name = user ? `${user.first_name} ${user.last_name?.charAt(0) ?? ''}`.trim() : 'Account';
-  const initials = user ? `${user.first_name?.charAt(0) ?? ''}${user.last_name?.charAt(0) ?? ''}`.toUpperCase() : '—';
+  const name = user
+    ? `${user.first_name} ${user.last_name?.charAt(0) ?? ''}`.trim()
+    : 'Account';
 
   return (
     <Box
@@ -44,7 +48,24 @@ export default function Topbar({ onOpenCommand }: TopbarProps) {
         zIndex: 20,
       }}
     >
-      <Typography sx={{ fontSize: 14.5, fontWeight: 600, color: colors.heading, letterSpacing: '-0.01em' }}>
+      {onOpenNav && (
+        <IconButton
+          onClick={onOpenNav}
+          aria-label="Open navigation"
+          size="small"
+          sx={{ display: { xs: 'inline-flex', md: 'none' }, ml: '-6px' }}
+        >
+          <Icon name="menu" size={18} />
+        </IconButton>
+      )}
+      <Typography
+        sx={{
+          fontSize: 14.5,
+          fontWeight: 600,
+          color: colors.heading,
+          letterSpacing: '-0.01em',
+        }}
+      >
         {title}
       </Typography>
       <Box sx={{ flex: 1 }} />
@@ -62,12 +83,25 @@ export default function Topbar({ onOpenCommand }: TopbarProps) {
           color: colors.secondary,
           cursor: 'pointer',
           transition: `border-color ${colors.motion}, background ${colors.motion}`,
-          '&:hover': { borderColor: colors.borderStrong, backgroundColor: colors.surface },
+          '&:hover': {
+            borderColor: colors.borderStrong,
+            backgroundColor: colors.surface,
+          },
         }}
       >
         <Icon name="search" size={16} />
-        <Typography component="span" sx={{ flex: 1, fontSize: 12.5, color: colors.text }}>
-          Search or type a command…
+        <Typography
+          component="span"
+          sx={{
+            flex: 1,
+            fontSize: 12.5,
+            color: colors.text,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          Search or run a command
         </Typography>
         <Typography
           component="span"
@@ -82,7 +116,7 @@ export default function Topbar({ onOpenCommand }: TopbarProps) {
             color: colors.secondary,
           }}
         >
-          ⌘K
+          {formatShortcut('⌘K')}
         </Typography>
       </Box>
       <Box
@@ -99,7 +133,10 @@ export default function Topbar({ onOpenCommand }: TopbarProps) {
           position: 'relative',
           color: colors.secondary,
           transition: `background ${colors.motion}, color ${colors.motion}`,
-          '&:hover': { backgroundColor: colors.surface2, color: colors.heading },
+          '&:hover': {
+            backgroundColor: colors.surface2,
+            color: colors.heading,
+          },
         }}
       >
         <Icon name="bell" size={16} />
@@ -131,11 +168,23 @@ export default function Topbar({ onOpenCommand }: TopbarProps) {
         }}
       >
         <Avatar name={name} size={26} />
-        <Box sx={{ display: { xs: 'none', sm: 'flex' }, flexDirection: 'column', lineHeight: 1.1 }}>
-          <Typography component="b" sx={{ color: colors.heading, fontSize: 12.5, fontWeight: 600 }}>
+        <Box
+          sx={{
+            display: { xs: 'none', sm: 'flex' },
+            flexDirection: 'column',
+            lineHeight: 1.1,
+          }}
+        >
+          <Typography
+            component="b"
+            sx={{ color: colors.heading, fontSize: 12.5, fontWeight: 600 }}
+          >
             {name}
           </Typography>
-          <Typography component="span" sx={{ color: colors.secondary, fontSize: 11 }}>
+          <Typography
+            component="span"
+            sx={{ color: colors.secondary, fontSize: 11 }}
+          >
             {ROLE_LABEL[role]}
           </Typography>
         </Box>

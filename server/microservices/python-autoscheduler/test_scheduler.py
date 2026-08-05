@@ -3,22 +3,43 @@ Comprehensive tests for the shift auto-scheduler with timezone offset handling.
 
 IMPORTANT: Timezone Offset Behavior
 -----------------------------------
-- Availabilities are stored CORRECTLY in the database (13:00 means 13:00)
-- Shifts are stored WITH OFFSET in the database (13:00 is stored when it's actually 2:00 local time)
-- The timezone_offset_hours parameter (default 11 for Sydney) corrects this:
-  * Applied to shifts to convert them to the correct local time
-  * NOT applied to availabilities (they're already correct)
+Postgres stores every timestamp as a real instant (TIMESTAMPTZ), so shifts and
+availabilities arrive in the same frame — UTC. timezone_offset_hours is the
+venue's offset east of UTC (11 for Sydney in November) and is applied to
+shifts, availabilities and existing shifts alike, converting them all to local
+wall-clock time before anything is compared.
+
+That conversion matters for more than matching: the 12-hour daily cap groups
+shifts by calendar day, and that has to be the venue's day, not a UTC day.
 
 Test Strategy:
-- Create shifts with times that appear "wrong" (off by 11 hours) to simulate database storage
-- Create availabilities with correct times
-- Verify the scheduler applies the offset and assigns correctly
+- Shifts are written as the UTC instants the database would hold, with a
+  comment giving the local time they correspond to
+- Availabilities use the `local()` helper, which does the same conversion
+- Verify the scheduler lines both up and assigns correctly
 """
 
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from scheduler import ShiftAutoScheduler
+
+# The offset the tests schedule against (Sydney daylight time in November).
+LOCAL_OFFSET = timedelta(hours=11)
+
+
+def local(year, month, day, hour, minute=0, second=0):
+    """
+    A local wall-clock time expressed as the UTC instant the database stores.
+
+    Shifts and availabilities are both real instants in Postgres, and the
+    solver converts both into local time before comparing them, so test
+    fixtures have to be written the same way round.
+    """
+    return (
+        datetime(year, month, day, hour, minute, second, tzinfo=timezone.utc)
+        - LOCAL_OFFSET
+    )
 
 
 class TestShiftAutoSchedulerBasic(unittest.TestCase):
@@ -61,8 +82,8 @@ class TestShiftAutoSchedulerBasic(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 15, 12, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 22, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 1, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 11, 0, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -107,8 +128,8 @@ class TestShiftAutoSchedulerBasic(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 15, 8, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 12, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 21, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 1, 0, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -161,14 +182,14 @@ class TestAvailabilityConstraints(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 15, 12, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 17, 30, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 1, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 6, 30, 0, tzinfo=timezone.utc),
                 )
             ],
             "emp2": [
                 (
-                    datetime(2024, 11, 15, 17, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 6, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 12, 0, 0, tzinfo=timezone.utc),
                 )
             ],
         }
@@ -261,8 +282,8 @@ class TestHourLimitConstraints(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -306,8 +327,8 @@ class TestHourLimitConstraints(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 30, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 10, 31, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 30, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -363,8 +384,8 @@ class TestRestPeriodConstraints(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 16, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 16, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -409,8 +430,8 @@ class TestRestPeriodConstraints(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 16, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 16, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -450,8 +471,8 @@ class TestRoleBasedAssignment(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -486,8 +507,8 @@ class TestRoleBasedAssignment(unittest.TestCase):
         availabilities = {
             "manager1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -522,8 +543,8 @@ class TestRoleBasedAssignment(unittest.TestCase):
         availabilities = {
             "admin1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -578,20 +599,20 @@ class TestRoleBasedAssignment(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ],
             "tl1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ],
             "mgr1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ],
         }
@@ -644,8 +665,8 @@ class TestOverlappingShifts(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -689,8 +710,8 @@ class TestOverlappingShifts(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 15, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 15, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 14, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 15, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -744,8 +765,8 @@ class TestExistingShiftsConstraints(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 10, 31, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 1, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -797,8 +818,8 @@ class TestExistingShiftsConstraints(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 10, 31, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 1, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -850,14 +871,14 @@ class TestExistingShiftsConstraints(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 10, 31, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 1, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ],
             "emp2": [
                 (
-                    datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 10, 31, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 1, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ],
         }
@@ -891,8 +912,8 @@ class TestEdgeCases(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 30, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 10, 31, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 30, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -967,8 +988,8 @@ class TestEdgeCases(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 10, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 12, 31, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 9, 30, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 12, 31, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -1049,8 +1070,8 @@ class TestEdgeCases(unittest.TestCase):
         availabilities = {
             "emp1": [
                 (
-                    datetime(2024, 11, 1, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, 1, 23, 59, 0, tzinfo=timezone.utc),
+                    datetime(2024, 10, 31, 13, 0, 0, tzinfo=timezone.utc),
+                    datetime(2024, 11, 1, 12, 59, 0, tzinfo=timezone.utc),
                 )
             ]
         }
@@ -1121,36 +1142,31 @@ class TestComplexScenarios(unittest.TestCase):
                 "role_tag": "employee",
             }
 
+        # Windows are written as local wall-clock times and converted to the
+        # UTC instants the database would hold, matching how the shifts above
+        # are expressed.
         availabilities = {
             # Employee 1: Available mornings only
             "emp1": [
                 (
-                    datetime(2024, 11, day, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, day, 18, 0, 0, tzinfo=timezone.utc),
+                    local(2024, 11, day, 0, 0),
+                    local(2024, 11, day, 18, 0),
                 )
                 for day in range(1, 6)
             ],
             # Team leader: Available evenings only
             "tl1": [
                 (
-                    datetime(2024, 11, day, 16, 0, 0, tzinfo=timezone.utc),
-                    datetime(
-                        2024,
-                        11,
-                        day + 1 if day < 5 else day,
-                        2,
-                        0,
-                        0,
-                        tzinfo=timezone.utc,
-                    ),
+                    local(2024, 11, day, 16, 0),
+                    local(2024, 11, day + 1 if day < 5 else day, 2, 0),
                 )
                 for day in range(1, 6)
             ],
             # Manager: Available all day but prefers to work minimally
             "mgr1": [
                 (
-                    datetime(2024, 11, day, 0, 0, 0, tzinfo=timezone.utc),
-                    datetime(2024, 11, day, 23, 59, 0, tzinfo=timezone.utc),
+                    local(2024, 11, day, 0, 0),
+                    local(2024, 11, day, 23, 59),
                 )
                 for day in range(1, 6)
             ],

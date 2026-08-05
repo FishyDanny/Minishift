@@ -1,4 +1,4 @@
-import { addDays } from 'date-fns';
+import { addDays } from 'date-fns/addDays';
 import { ViewMode } from '@shared/types/shift.types';
 import { RepeatOptions } from '@shared/types/availability.types';
 

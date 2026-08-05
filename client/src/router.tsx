@@ -24,13 +24,13 @@ import ShiftTemplate from './pages/ShiftTemplate';
 import Employees from './pages/Employees';
 import HRDashboard from './pages/HR/HRDashboard';
 import OnboardingPortal from './pages/HR/OnboardingPortal';
-import Policies from './pages/Policies';
+import PolicyManager from './pages/HR/PolicyManager';
 import Profile from './pages/Profile';
 
 // Monitor
 import MonitorDashboard from './pages/Monitor/MonitorDashboard';
 import EmployeeMonitorView from './pages/Monitor/EmployeeMonitorView';
-import BlocklistManager from './pages/BlocklistManager';
+import BlocklistManager from './pages/Monitor/BlocklistManager';
 
 // Account
 import Billing from './pages/Billing';
@@ -80,19 +80,61 @@ export const router = createBrowserRouter([
           { path: '/availability', element: <Availability /> },
           { path: '/shift-templates', element: <ShiftTemplate /> },
 
-          { path: '/employees', element: <RoleRoute allow={managerUp}><Employees /></RoleRoute> },
-          { path: '/hr', element: <RoleRoute allow={managerUp}><HRDashboard /></RoleRoute> },
+          {
+            path: '/employees',
+            element: (
+              <RoleRoute allow={managerUp}>
+                <Employees />
+              </RoleRoute>
+            ),
+          },
+          {
+            path: '/hr',
+            element: (
+              <RoleRoute allow={managerUp}>
+                <HRDashboard />
+              </RoleRoute>
+            ),
+          },
           { path: '/onboarding', element: <OnboardingPortal /> },
-          { path: '/policies', element: <Policies /> },
+          { path: '/policies', element: <PolicyManager /> },
           { path: '/profile', element: <Profile /> },
 
-          { path: '/monitor', element: <RoleRoute allow={managerUp}><MonitorDashboard /></RoleRoute> },
-          { path: '/blocklist', element: <RoleRoute allow={managerUp}><BlocklistManager /></RoleRoute> },
+          {
+            path: '/monitor',
+            element: (
+              <RoleRoute allow={managerUp}>
+                <MonitorDashboard />
+              </RoleRoute>
+            ),
+          },
+          {
+            path: '/blocklist',
+            element: (
+              <RoleRoute allow={managerUp}>
+                <BlocklistManager />
+              </RoleRoute>
+            ),
+          },
           { path: '/my-monitor', element: <EmployeeMonitorView /> },
 
-          { path: '/billing', element: <RoleRoute allow={[Role.Admin]}><Billing /></RoleRoute> },
+          {
+            path: '/billing',
+            element: (
+              <RoleRoute allow={[Role.Admin]}>
+                <Billing />
+              </RoleRoute>
+            ),
+          },
           { path: '/settings', element: <Settings /> },
-          { path: '/modals', element: <RoleRoute allow={[Role.Admin]}><ModalsReference /></RoleRoute> },
+          {
+            path: '/modals',
+            element: (
+              <RoleRoute allow={[Role.Admin]}>
+                <ModalsReference />
+              </RoleRoute>
+            ),
+          },
         ],
       },
 

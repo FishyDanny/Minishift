@@ -338,7 +338,7 @@ export default function ShiftTemplate() {
         ) : undefined}
       </Snackbar>
 
-      <Box sx={{ backgroundColor: colors.light.background, width: '100%' }}>
+      <Box sx={{ backgroundColor: colors.bg, width: '100%' }}>
         <Tabs
           value={status}
           onChange={(_, value) => setStatus(value)}
@@ -359,7 +359,7 @@ export default function ShiftTemplate() {
                 flexDirection: 'column',
                 borderRadius: 2,
                 border: '1px solid',
-                borderColor: colors.light.divider,
+                borderColor: colors.border,
               }}
             >
               <Typography variant="h6" sx={{ fontWeight: '600' }}>
@@ -403,8 +403,8 @@ export default function ShiftTemplate() {
                         key={template.id}
                         sx={{
                           border: isExpanded ? '2px solid' : '1px solid',
-                          borderColor: colors.light.primary,
-                          bgcolor: colors.template.bg,
+                          borderColor: colors.primary,
+                          bgcolor: colors.surface2,
                           marginLeft: '1vw',
                           marginRight: '1vw',
                         }}
@@ -439,7 +439,7 @@ export default function ShiftTemplate() {
                                     <IconButton
                                       sx={{
                                         '&:hover': {
-                                          bgcolor: colors.light.primaryHover,
+                                          bgcolor: colors.primaryHover,
                                         },
                                       }}
                                       size="small"
@@ -459,8 +459,7 @@ export default function ShiftTemplate() {
                                         <IconButton
                                           sx={{
                                             '&:hover': {
-                                              bgcolor:
-                                                colors.light.primaryHover,
+                                              bgcolor: colors.primaryHover,
                                             },
                                           }}
                                           size="small"
@@ -478,8 +477,7 @@ export default function ShiftTemplate() {
                                         <IconButton
                                           sx={{
                                             '&:hover': {
-                                              bgcolor:
-                                                colors.light.primaryHover,
+                                              bgcolor: colors.primaryHover,
                                             },
                                           }}
                                           size="small"
@@ -503,7 +501,7 @@ export default function ShiftTemplate() {
                               <IconButton
                                 sx={{
                                   '&:hover': {
-                                    bgcolor: colors.light.primaryHover,
+                                    bgcolor: colors.primaryHover,
                                   },
                                 }}
                                 size="small"
@@ -518,8 +516,8 @@ export default function ShiftTemplate() {
                             <Box
                               sx={{
                                 p: 2,
-                                color: colors.light.heading,
-                                backgroundColor: colors.template.bg,
+                                color: colors.heading,
+                                backgroundColor: colors.surface2,
                                 minHeight: '65vh',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -533,10 +531,10 @@ export default function ShiftTemplate() {
                                     sx={{
                                       display: 'flex',
                                       flexDirection: 'column',
-                                      backgroundColor: colors.light.surface,
+                                      backgroundColor: colors.surface,
                                       borderRadius: 2,
                                       border: '1px solid',
-                                      borderColor: colors.template.border,
+                                      borderColor: colors.borderStrong,
                                       minHeight: '20vh',
                                       gap: '1vh',
                                     }}
@@ -551,7 +549,7 @@ export default function ShiftTemplate() {
                                         variant="h5"
                                         sx={{
                                           fontWeight: 600,
-                                          color: colors.light.heading,
+                                          color: colors.heading,
                                           paddingLeft: '2vw',
                                           paddingTop: '1vh',
                                         }}
@@ -565,11 +563,9 @@ export default function ShiftTemplate() {
                                       (shift: DraftShift) => (
                                         <Box
                                           sx={{
-                                            backgroundColor:
-                                              colors.shift.assigned.bg,
+                                            backgroundColor: colors.assigned.bg,
                                             border: '1px solid',
-                                            borderColor:
-                                              colors.shift.assigned.border,
+                                            borderColor: colors.assigned.border,
                                             borderRadius: 1,
                                             cursor: 'pointer',
                                             display: 'flex',
@@ -595,14 +591,14 @@ export default function ShiftTemplate() {
                                               }
                                               size="small"
                                               sx={{
-                                                color: colors.light.heading,
+                                                color: colors.heading,
                                                 fontWeight: 600,
                                               }}
                                             />
                                             <Typography
                                               sx={{
                                                 fontWeight: 600,
-                                                color: colors.light.heading,
+                                                color: colors.heading,
                                               }}
                                             >
                                               {shift.time_start} -{' '}
@@ -633,7 +629,7 @@ export default function ShiftTemplate() {
                 flexDirection: 'column',
                 borderRadius: 2,
                 border: '1px solid',
-                borderColor: colors.light.divider,
+                borderColor: colors.border,
               }}
             >
               <Typography variant="h6" sx={{ fontWeight: '600' }}>
@@ -677,8 +673,8 @@ export default function ShiftTemplate() {
                         key={template.id}
                         sx={{
                           border: isExpanded ? '2px solid' : '1px solid',
-                          borderColor: colors.light.primary,
-                          bgcolor: colors.template.bg,
+                          borderColor: colors.primary,
+                          bgcolor: colors.surface2,
                           marginLeft: '1vw',
                           marginRight: '1vw',
                         }}
@@ -713,7 +709,7 @@ export default function ShiftTemplate() {
                                     <IconButton
                                       sx={{
                                         '&:hover': {
-                                          bgcolor: colors.light.primaryHover,
+                                          bgcolor: colors.primaryHover,
                                         },
                                       }}
                                       onClick={(e) => {
@@ -730,7 +726,7 @@ export default function ShiftTemplate() {
                                     <IconButton
                                       sx={{
                                         '&:hover': {
-                                          bgcolor: colors.light.primaryHover,
+                                          bgcolor: colors.primaryHover,
                                         },
                                       }}
                                       onClick={(e) => {
@@ -749,7 +745,7 @@ export default function ShiftTemplate() {
                                     <IconButton
                                       sx={{
                                         '&:hover': {
-                                          bgcolor: colors.light.primaryHover,
+                                          bgcolor: colors.primaryHover,
                                         },
                                       }}
                                       size="small"
@@ -771,7 +767,7 @@ export default function ShiftTemplate() {
                               <IconButton
                                 sx={{
                                   '&:hover': {
-                                    bgcolor: colors.light.primaryHover,
+                                    bgcolor: colors.primaryHover,
                                   },
                                 }}
                                 size="small"
@@ -786,8 +782,8 @@ export default function ShiftTemplate() {
                             <Box
                               sx={{
                                 p: 2,
-                                color: colors.light.heading,
-                                backgroundColor: colors.template.bg,
+                                color: colors.heading,
+                                backgroundColor: colors.surface2,
                                 minHeight: '65vh',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -801,10 +797,10 @@ export default function ShiftTemplate() {
                                     sx={{
                                       display: 'flex',
                                       flexDirection: 'column',
-                                      backgroundColor: colors.light.surface,
+                                      backgroundColor: colors.surface,
                                       borderRadius: 2,
                                       border: '1px solid',
-                                      borderColor: colors.template.border,
+                                      borderColor: colors.borderStrong,
                                       minHeight: '20vh',
                                       gap: '1vh',
                                     }}
@@ -819,7 +815,7 @@ export default function ShiftTemplate() {
                                         variant="h5"
                                         sx={{
                                           fontWeight: 600,
-                                          color: colors.light.heading,
+                                          color: colors.heading,
                                           paddingLeft: '2vw',
                                           paddingTop: '1vh',
                                         }}
@@ -832,8 +828,7 @@ export default function ShiftTemplate() {
                                           <IconButton
                                             sx={{
                                               '&:hover': {
-                                                bgcolor:
-                                                  colors.light.primaryHover,
+                                                bgcolor: colors.primaryHover,
                                               },
                                             }}
                                             size="small"
@@ -853,8 +848,7 @@ export default function ShiftTemplate() {
                                           <IconButton
                                             sx={{
                                               '&:hover': {
-                                                bgcolor:
-                                                  colors.light.primaryHover,
+                                                bgcolor: colors.primaryHover,
                                               },
                                             }}
                                             onClick={() => {
@@ -874,11 +868,9 @@ export default function ShiftTemplate() {
                                       (shift: DraftShift) => (
                                         <Box
                                           sx={{
-                                            backgroundColor:
-                                              colors.shift.assigned.bg,
+                                            backgroundColor: colors.assigned.bg,
                                             border: '1px solid',
-                                            borderColor:
-                                              colors.shift.assigned.border,
+                                            borderColor: colors.assigned.border,
                                             borderRadius: 1,
                                             cursor: 'pointer',
                                             display: 'flex',
@@ -904,14 +896,14 @@ export default function ShiftTemplate() {
                                               }
                                               size="small"
                                               sx={{
-                                                color: colors.light.heading,
+                                                color: colors.heading,
                                                 fontWeight: 600,
                                               }}
                                             />
                                             <Typography
                                               sx={{
                                                 fontWeight: 600,
-                                                color: colors.light.heading,
+                                                color: colors.heading,
                                               }}
                                             >
                                               {shift.time_start} -{' '}
@@ -924,7 +916,7 @@ export default function ShiftTemplate() {
                                                 sx={{
                                                   '&:hover': {
                                                     bgcolor:
-                                                      colors.light.primaryHover,
+                                                      colors.primaryHover,
                                                   },
                                                 }}
                                                 size="small"
@@ -954,7 +946,7 @@ export default function ShiftTemplate() {
                             >
                               <DialogTitle
                                 sx={{
-                                  color: colors.light.heading,
+                                  color: colors.heading,
                                   fontWeight: 600,
                                 }}
                               >
@@ -986,9 +978,9 @@ export default function ShiftTemplate() {
                                     type="submit"
                                     variant="contained"
                                     sx={{
-                                      bgcolor: colors.light.primary,
+                                      bgcolor: colors.primary,
                                       '&:hover': {
-                                        bgcolor: colors.light.primaryHover,
+                                        bgcolor: colors.primaryHover,
                                       },
                                     }}
                                   >
@@ -1002,13 +994,13 @@ export default function ShiftTemplate() {
                               open={createShift}
                               onClose={() => openShift(false)}
                               sx={{
-                                color: colors.light.heading,
+                                color: colors.heading,
                                 fontWeight: 600,
                               }}
                             >
                               <DialogTitle
                                 sx={{
-                                  color: colors.light.heading,
+                                  color: colors.heading,
                                   fontWeight: 600,
                                 }}
                               >
@@ -1069,9 +1061,9 @@ export default function ShiftTemplate() {
                                     type="submit"
                                     variant="contained"
                                     sx={{
-                                      bgcolor: colors.light.primary,
+                                      bgcolor: colors.primary,
                                       '&:hover': {
-                                        bgcolor: colors.light.primaryHover,
+                                        bgcolor: colors.primaryHover,
                                       },
                                     }}
                                   >
@@ -1097,7 +1089,7 @@ export default function ShiftTemplate() {
                 flexDirection: 'column',
                 borderRadius: 2,
                 border: '1px solid',
-                borderColor: colors.light.divider,
+                borderColor: colors.border,
               }}
             >
               <Typography variant="h6" sx={{ fontWeight: '600' }}>
@@ -1141,8 +1133,8 @@ export default function ShiftTemplate() {
                         key={template.id}
                         sx={{
                           border: isExpanded ? '2px solid' : '1px solid',
-                          borderColor: colors.light.primary,
-                          bgcolor: colors.template.bg,
+                          borderColor: colors.primary,
+                          bgcolor: colors.surface2,
                           marginLeft: '1vw',
                           marginRight: '1vw',
                         }}
@@ -1176,7 +1168,7 @@ export default function ShiftTemplate() {
                                   <IconButton
                                     sx={{
                                       '&:hover': {
-                                        bgcolor: colors.light.primaryHover,
+                                        bgcolor: colors.primaryHover,
                                       },
                                     }}
                                     size="small"
@@ -1197,7 +1189,7 @@ export default function ShiftTemplate() {
                               <IconButton
                                 sx={{
                                   '&:hover': {
-                                    bgcolor: colors.light.primaryHover,
+                                    bgcolor: colors.primaryHover,
                                   },
                                 }}
                                 size="small"
@@ -1212,8 +1204,8 @@ export default function ShiftTemplate() {
                             <Box
                               sx={{
                                 p: 2,
-                                color: colors.light.heading,
-                                backgroundColor: colors.template.bg,
+                                color: colors.heading,
+                                backgroundColor: colors.surface2,
                                 minHeight: '65vh',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -1227,10 +1219,10 @@ export default function ShiftTemplate() {
                                     sx={{
                                       display: 'flex',
                                       flexDirection: 'column',
-                                      backgroundColor: colors.light.surface,
+                                      backgroundColor: colors.surface,
                                       borderRadius: 2,
                                       border: '1px solid',
-                                      borderColor: colors.template.border,
+                                      borderColor: colors.borderStrong,
                                       minHeight: '20vh',
                                       gap: '1vh',
                                     }}
@@ -1245,7 +1237,7 @@ export default function ShiftTemplate() {
                                         variant="h5"
                                         sx={{
                                           fontWeight: 600,
-                                          color: colors.light.heading,
+                                          color: colors.heading,
                                           paddingLeft: '2vw',
                                           paddingTop: '1vh',
                                         }}
@@ -1259,11 +1251,9 @@ export default function ShiftTemplate() {
                                       (shift: DraftShift) => (
                                         <Box
                                           sx={{
-                                            backgroundColor:
-                                              colors.shift.assigned.bg,
+                                            backgroundColor: colors.assigned.bg,
                                             border: '1px solid',
-                                            borderColor:
-                                              colors.shift.assigned.border,
+                                            borderColor: colors.assigned.border,
                                             borderRadius: 1,
                                             cursor: 'pointer',
                                             display: 'flex',
@@ -1289,14 +1279,14 @@ export default function ShiftTemplate() {
                                               }
                                               size="small"
                                               sx={{
-                                                color: colors.light.heading,
+                                                color: colors.heading,
                                                 fontWeight: 600,
                                               }}
                                             />
                                             <Typography
                                               sx={{
                                                 fontWeight: 600,
-                                                color: colors.light.heading,
+                                                color: colors.heading,
                                               }}
                                             >
                                               {shift.time_start} -{' '}
@@ -1327,7 +1317,7 @@ export default function ShiftTemplate() {
                 flexDirection: 'column',
                 borderRadius: 2,
                 border: '1px solid',
-                borderColor: colors.light.divider,
+                borderColor: colors.border,
               }}
             >
               <Box
@@ -1349,7 +1339,7 @@ export default function ShiftTemplate() {
                 {!creatingTemplate && (
                   <Tooltip title="Create">
                     <IconButton
-                      sx={{ '&:hover': { bgcolor: colors.light.primaryHover } }}
+                      sx={{ '&:hover': { bgcolor: colors.primaryHover } }}
                       size="small"
                       onClick={(_e) => {
                         openCreate(true);
@@ -1373,9 +1363,9 @@ export default function ShiftTemplate() {
                     sx={{
                       p: 2,
                       border: '2px solid',
-                      borderColor: colors.light.primary,
-                      color: colors.light.heading,
-                      backgroundColor: colors.template.bg,
+                      borderColor: colors.primary,
+                      color: colors.heading,
+                      backgroundColor: colors.surface2,
                       minHeight: '65vh',
                       display: 'flex',
                       flexDirection: 'column',
@@ -1403,7 +1393,7 @@ export default function ShiftTemplate() {
                         <Tooltip title="Add Roster">
                           <IconButton
                             sx={{
-                              '&:hover': { bgcolor: colors.light.primaryHover },
+                              '&:hover': { bgcolor: colors.primaryHover },
                             }}
                             onClick={() => {
                               openRoster(true);
@@ -1416,7 +1406,7 @@ export default function ShiftTemplate() {
                         <Tooltip title="Discard">
                           <IconButton
                             sx={{
-                              '&:hover': { bgcolor: colors.light.primaryHover },
+                              '&:hover': { bgcolor: colors.primaryHover },
                             }}
                             size="small"
                             onClick={(e) => {
@@ -1431,7 +1421,7 @@ export default function ShiftTemplate() {
                         <Tooltip title="Save as Draft">
                           <IconButton
                             sx={{
-                              '&:hover': { bgcolor: colors.light.primaryHover },
+                              '&:hover': { bgcolor: colors.primaryHover },
                             }}
                             size="small"
                             onClick={(e) => {
@@ -1445,7 +1435,7 @@ export default function ShiftTemplate() {
                         <Tooltip title="Publish">
                           <IconButton
                             sx={{
-                              '&:hover': { bgcolor: colors.light.primaryHover },
+                              '&:hover': { bgcolor: colors.primaryHover },
                             }}
                             size="small"
                             onClick={(e) => {
@@ -1464,10 +1454,10 @@ export default function ShiftTemplate() {
                           sx={{
                             display: 'flex',
                             flexDirection: 'column',
-                            backgroundColor: colors.light.surface,
+                            backgroundColor: colors.surface,
                             borderRadius: 2,
                             border: '1px solid',
-                            borderColor: colors.template.border,
+                            borderColor: colors.borderStrong,
                             minHeight: '20vh',
                             gap: '1vh',
                           }}
@@ -1482,7 +1472,7 @@ export default function ShiftTemplate() {
                               variant="h5"
                               sx={{
                                 fontWeight: 600,
-                                color: colors.light.heading,
+                                color: colors.heading,
                                 paddingLeft: '2vw',
                                 paddingTop: '1vh',
                               }}
@@ -1495,7 +1485,7 @@ export default function ShiftTemplate() {
                               <IconButton
                                 sx={{
                                   '&:hover': {
-                                    bgcolor: colors.light.primaryHover,
+                                    bgcolor: colors.primaryHover,
                                   },
                                 }}
                                 onClick={() => {
@@ -1511,9 +1501,9 @@ export default function ShiftTemplate() {
                           {roster.shifts.map((shift, _) => (
                             <Box
                               sx={{
-                                backgroundColor: colors.shift.assigned.bg,
+                                backgroundColor: colors.assigned.bg,
                                 border: '1px solid',
-                                borderColor: colors.shift.assigned.border,
+                                borderColor: colors.assigned.border,
                                 borderRadius: 1,
                                 cursor: 'pointer',
                                 display: 'flex',
@@ -1537,14 +1527,14 @@ export default function ShiftTemplate() {
                                   }
                                   size="small"
                                   sx={{
-                                    color: colors.light.heading,
+                                    color: colors.heading,
                                     fontWeight: 600,
                                   }}
                                 />
                                 <Typography
                                   sx={{
                                     fontWeight: 600,
-                                    color: colors.light.heading,
+                                    color: colors.heading,
                                   }}
                                 >
                                   {shift.time_start} - {shift.time_end}
@@ -1586,9 +1576,7 @@ export default function ShiftTemplate() {
               </Dialog>
               {/*Dialog for creating new roster*/}
               <Dialog open={createRoster} onClose={() => openRoster(false)}>
-                <DialogTitle
-                  sx={{ color: colors.light.heading, fontWeight: 600 }}
-                >
+                <DialogTitle sx={{ color: colors.heading, fontWeight: 600 }}>
                   {' '}
                   Create Roster{' '}
                 </DialogTitle>
@@ -1615,8 +1603,8 @@ export default function ShiftTemplate() {
                       type="submit"
                       variant="contained"
                       sx={{
-                        bgcolor: colors.light.primary,
-                        '&:hover': { bgcolor: colors.light.primaryHover },
+                        bgcolor: colors.primary,
+                        '&:hover': { bgcolor: colors.primaryHover },
                       }}
                     >
                       Submit
@@ -1629,7 +1617,7 @@ export default function ShiftTemplate() {
               <Dialog
                 open={createShift}
                 onClose={() => openShift(false)}
-                sx={{ color: colors.light.heading, fontWeight: 600 }}
+                sx={{ color: colors.heading, fontWeight: 600 }}
               >
                 <DialogTitle> </DialogTitle>
                 <DialogContent>
@@ -1676,8 +1664,8 @@ export default function ShiftTemplate() {
                       type="submit"
                       variant="contained"
                       sx={{
-                        bgcolor: colors.light.primary,
-                        '&:hover': { bgcolor: colors.light.primaryHover },
+                        bgcolor: colors.primary,
+                        '&:hover': { bgcolor: colors.primaryHover },
                       }}
                     >
                       Submit

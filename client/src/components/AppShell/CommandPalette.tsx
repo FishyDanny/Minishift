@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, Typography, InputBase, Stack } from '@mui/material';
 import { colors } from '../../theme/colors';
+import { formatShortcut } from '../../utils/platform';
 import Icon from '../ui/Icon';
 import Kbd from '../ui/Kbd';
 import { COMMANDS, type CommandEntry } from './navConfig';
@@ -127,7 +128,13 @@ export default function CommandPalette({
         </Box>
         <Box sx={{ maxHeight: 360, overflowY: 'auto', padding: '6px' }}>
           {groups.length === 0 && (
-            <Box sx={{ padding: '16px 10px', color: colors.secondary, fontSize: 13 }}>
+            <Box
+              sx={{
+                padding: '16px 10px',
+                color: colors.secondary,
+                fontSize: 13,
+              }}
+            >
               No commands match “{query}”.
             </Box>
           )}
@@ -163,19 +170,35 @@ export default function CommandPalette({
                       cursor: 'pointer',
                       fontSize: 13,
                       color: isActive ? colors.heading : colors.text,
-                      backgroundColor: isActive ? colors.surface2 : 'transparent',
+                      backgroundColor: isActive
+                        ? colors.surface2
+                        : 'transparent',
                     }}
                   >
-                    <Icon name={entry.icon} size={16} color={isActive ? colors.heading : colors.secondary} />
+                    <Icon
+                      name={entry.icon}
+                      size={16}
+                      color={isActive ? colors.heading : colors.secondary}
+                    />
                     <Box sx={{ flex: 1 }}>{entry.label}</Box>
                     {entry.hint && (
-                      <Typography component="span" sx={{ color: colors.tertiary, fontSize: 11 }}>
+                      <Typography
+                        component="span"
+                        sx={{ color: colors.tertiary, fontSize: 11 }}
+                      >
                         {entry.hint}
                       </Typography>
                     )}
                     {entry.kbd && (
-                      <Typography component="span" sx={{ fontFamily: colors.fontMono, fontSize: 10.5, color: colors.tertiary }}>
-                        {entry.kbd}
+                      <Typography
+                        component="span"
+                        sx={{
+                          fontFamily: colors.fontMono,
+                          fontSize: 10.5,
+                          color: colors.tertiary,
+                        }}
+                      >
+                        {formatShortcut(entry.kbd)}
                       </Typography>
                     )}
                   </Box>

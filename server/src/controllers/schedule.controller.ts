@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import axios from 'axios';
 import { ShiftService } from '../services/shift.service';
 import { AvailabilityService } from '../services/availability.service';
+import { getCompanySettings } from '../data-access/settings.repository';
+import { utcOffsetHoursFor } from '../utils/timezone';
 
 const SCHEDULER_URL = process.env.SCHEDULER_URL || 'http://localhost:3081';
 
@@ -15,8 +17,16 @@ export async function autogenerateSchedule(req: Request, res: Response) {
       });
     }
 
-    // Get timezone offset from the client's Date object
-    const timezone = new Date().getTimezoneOffset() / 60;
+    const settings = await getCompanySettings(company_id);
+
+    // The venue's offset, not the server's. Reading it from the Node process
+    // meant the same roster was scheduled differently depending on where the
+    // backend happened to run — a container in UTC would place an Australian
+    // venue's days ten hours out.
+    const utcOffsetHours = utcOffsetHoursFor(settings.timezone);
+    // The shift queries use the opposite (JS getTimezoneOffset) convention,
+    // where east of Greenwich is negative.
+    const timezone = -utcOffsetHours;
 
     // Fetch unassigned shifts for the month
     const shifts = await ShiftService.getUnassignedShiftsForMonth(
@@ -86,7 +96,14 @@ export async function autogenerateSchedule(req: Request, res: Response) {
         availabilities,
         employee_roles: employeeRoles,
         existing_shifts: existingShifts,
-        timezone: timezone,
+        // The solver's field name. Sending `timezone` silently fell through to
+        // the service's hardcoded default of 11 hours.
+        timezone_offset_hours: utcOffsetHours,
+        // The company's own thresholds, so what Settings shows is what the
+        // solver actually enforces.
+        max_daily_hours: settings.maxDailyHours,
+        max_monthly_hours: settings.maxMonthlyHours,
+        min_rest_hours: settings.minRestHours,
       },
     );
 

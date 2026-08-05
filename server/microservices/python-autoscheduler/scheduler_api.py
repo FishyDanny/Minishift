@@ -8,7 +8,7 @@ including request validation, data transformation, and response formatting.
 """
 
 from datetime import datetime
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -40,9 +40,14 @@ class ScheduleRequest(BaseModel):
     availabilities: Dict[str, List[Dict[str, str]]]
     employee_roles: Dict[str, str]  # Map of employee_id -> role
     existing_shifts: List[Dict[str, Any]] = []
-    timezone_offset_hours: int = (
-        11  # Offset to correct Supabase timestamps (11 for Sydney/AEDT)
-    )
+    # Venue offset east of UTC, used to convert every timestamp to local
+    # wall-clock time (11 for Sydney/AEDT, 10 for AEST).
+    timezone_offset_hours: int = 11
+    # Per-company compliance thresholds. Omitted means the statutory defaults
+    # in LABOUR_LAW_CONFIG.
+    max_daily_hours: Optional[float] = None
+    max_monthly_hours: Optional[float] = None
+    min_rest_hours: Optional[float] = None
 
 
 @router.post("/generate-schedule")
@@ -107,6 +112,9 @@ async def generate_schedule(request: ScheduleRequest):
             year=year,
             existing_shifts=existing_shifts,
             timezone_offset_hours=timezone_offset_hours,
+            max_daily_hours=request_data.get("max_daily_hours"),
+            max_monthly_hours=request_data.get("max_monthly_hours"),
+            min_rest_hours=request_data.get("min_rest_hours"),
         )
 
         result = scheduler.generate_schedule(

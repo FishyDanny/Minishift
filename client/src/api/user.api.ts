@@ -42,15 +42,21 @@ const unwrap = async <T>(
 export const getEmployees = async (): Promise<Employee[]> => {
   const user = getUser();
   if (!user?.company_id || !user?.id) return [];
-  const { data } = await axios.get<Employee[]>(`${BACKEND_URL}/user/get-employees`, {
-    params: { companyId: user.company_id, userId: user.id },
-    headers: authHeaders(),
-  });
+  const { data } = await axios.get<Employee[]>(
+    `${BACKEND_URL}/user/get-employees`,
+    {
+      params: { companyId: user.company_id, userId: user.id },
+      headers: authHeaders(),
+    },
+  );
   return Array.isArray(data) ? data : [];
 };
 
 /** Change a user's role (admin only). Returns the updated employee. */
-export const changeUserRole = async (userId: string, role: Role): Promise<Employee> =>
+export const changeUserRole = async (
+  userId: string,
+  role: Role,
+): Promise<Employee> =>
   unwrap(
     axios.patch(
       `${BACKEND_URL}/user/${userId}/change-role`,
@@ -69,11 +75,23 @@ export const generateInviteCode = async (role: Role): Promise<InviteCode> => {
   return data;
 };
 
+/** POST /auth/logout — revoke the server session and clear the cookie. */
+export const logout = async (): Promise<void> => {
+  await axios.post(
+    `${BACKEND_URL}/auth/logout`,
+    {},
+    { headers: authHeaders() },
+  );
+};
+
 /** Fetch a profile by id (defaults to the authed user). */
 export const getProfile = async (userId?: string): Promise<UserProfile> => {
   const id = userId ?? getUser()?.id;
-  const { data } = await axios.get<UserProfile>(`${BACKEND_URL}/auth/profile/${id ?? ''}`, {
-    headers: authHeaders(),
-  });
+  const { data } = await axios.get<UserProfile>(
+    `${BACKEND_URL}/auth/profile/${id ?? ''}`,
+    {
+      headers: authHeaders(),
+    },
+  );
   return data;
 };
