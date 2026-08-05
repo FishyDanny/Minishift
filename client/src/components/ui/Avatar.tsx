@@ -28,7 +28,7 @@ export default function Avatar({
   /** Force a tone (0-3); defaults to a hash of the name. */
   tone?: number;
 }) {
-  const t = tone ?? (Math.abs(hash(name ?? '')) % TONES.length);
+  const t = tone ?? Math.abs(hash(name ?? '')) % TONES.length;
   const styled = TONES[t] ?? TONES[0];
   return (
     <MuiAvatar

@@ -31,7 +31,12 @@ import { Role } from '../../../shared/types/user.types';
 
 const router = Router();
 
-router.get('/my-shifts', requireApiAuth, requireActiveSubscription, getMyShifts);
+router.get(
+  '/my-shifts',
+  requireApiAuth,
+  requireActiveSubscription,
+  getMyShifts,
+);
 router.get(
   '/department',
   requireApiAuth,
@@ -59,7 +64,12 @@ router.get(
   requireActiveSubscription,
   getShiftById,
 );
-router.post('/post-shift', requireApiAuth, requireActiveSubscription, postShift);
+router.post(
+  '/post-shift',
+  requireApiAuth,
+  requireActiveSubscription,
+  postShift,
+);
 router.get(
   '/my-posted-shifts',
   requireApiAuth,

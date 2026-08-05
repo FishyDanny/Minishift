@@ -39,7 +39,9 @@ describe('Test helpers — subscription gate (#9)', () => {
     });
 
     it('accepts a trial override with a future trial_ends_at', () => {
-      const future = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      const future = new Date(
+        Date.now() + 7 * 24 * 60 * 60 * 1000,
+      ).toISOString();
       const company = createTestCompany({
         plan: 'trial',
         subscription_status: 'trialing',
@@ -64,7 +66,9 @@ describe('Test helpers — subscription gate (#9)', () => {
     });
 
     it('passes for a trial company with a future trial_ends_at', () => {
-      const future = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      const future = new Date(
+        Date.now() + 7 * 24 * 60 * 60 * 1000,
+      ).toISOString();
       const company = createTestCompany({
         plan: 'trial',
         subscription_status: 'trialing',

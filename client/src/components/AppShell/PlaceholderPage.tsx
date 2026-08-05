@@ -33,7 +33,11 @@ export default function PlaceholderPage({
           title="This screen is being built out"
           body={note}
           action={
-            <Button variant="text" onClick={() => navigate('/dashboard')} sx={{ color: colors.primary }}>
+            <Button
+              variant="text"
+              onClick={() => navigate('/dashboard')}
+              sx={{ color: colors.primary }}
+            >
               Back to dashboard
             </Button>
           }

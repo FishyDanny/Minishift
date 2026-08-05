@@ -50,7 +50,9 @@ export default function AddShiftModal({
   onSubmit,
   submitting,
 }: AddShiftModalProps) {
-  const [values, setValues] = useState<AddShiftValues>(blankForm(toInputDate(weekStart)));
+  const [values, setValues] = useState<AddShiftValues>(
+    blankForm(toInputDate(weekStart)),
+  );
   const [options, setOptions] = useState<AssignableOption[]>([]);
   const [optionsLoading, setOptionsLoading] = useState(false);
 
@@ -118,7 +120,10 @@ export default function AddShiftModal({
       size="lg"
       title={
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          Add shift — <span style={{ fontFamily: colors.fontMono }}>Week {weekNumber(weekStart)}</span>
+          Add shift —{' '}
+          <span style={{ fontFamily: colors.fontMono }}>
+            Week {weekNumber(weekStart)}
+          </span>
         </Box>
       }
       foot={
@@ -132,18 +137,25 @@ export default function AddShiftModal({
             sx={primaryBtn}
             startIcon={<Icon name="plus" size={16} />}
           >
-            {submitting ? 'Adding…' : 'Add shift'} <Kbd sx={{ ml: 0.5 }}>⌘N</Kbd>
+            {submitting ? 'Adding…' : 'Add shift'}{' '}
+            <Kbd sx={{ ml: 0.5 }}>⌘N</Kbd>
           </Button>
         </>
       }
     >
-      <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+      >
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
           <Field label="Role" required>
             <FormControl fullWidth size="small">
               <Select
                 value={values.role}
-                onChange={(e) => setValues({ ...values, role: e.target.value, employeeId: '' })}
+                onChange={(e) =>
+                  setValues({ ...values, role: e.target.value, employeeId: '' })
+                }
               >
                 {ROLE_OPTIONS.map((r) => (
                   <MenuItem key={r.value} value={r.value}>
@@ -158,7 +170,9 @@ export default function AddShiftModal({
             <FormControl fullWidth size="small">
               <Select
                 value={values.date}
-                onChange={(e) => setValues({ ...values, date: e.target.value, employeeId: '' })}
+                onChange={(e) =>
+                  setValues({ ...values, date: e.target.value, employeeId: '' })
+                }
               >
                 {buildDayOptions(weekStart)}
               </Select>
@@ -172,7 +186,9 @@ export default function AddShiftModal({
               size="small"
               inputProps={{ sx: { fontFamily: colors.fontMono } }}
               value={values.startTime}
-              onChange={(e) => setValues({ ...values, startTime: e.target.value })}
+              onChange={(e) =>
+                setValues({ ...values, startTime: e.target.value })
+              }
             />
           </Field>
 
@@ -183,7 +199,9 @@ export default function AddShiftModal({
               size="small"
               inputProps={{ sx: { fontFamily: colors.fontMono } }}
               value={values.endTime}
-              onChange={(e) => setValues({ ...values, endTime: e.target.value })}
+              onChange={(e) =>
+                setValues({ ...values, endTime: e.target.value })
+              }
             />
           </Field>
 
@@ -191,7 +209,9 @@ export default function AddShiftModal({
             <FormControl fullWidth size="small">
               <Select
                 value={values.breakLength}
-                onChange={(e) => setValues({ ...values, breakLength: e.target.value })}
+                onChange={(e) =>
+                  setValues({ ...values, breakLength: e.target.value })
+                }
               >
                 {BREAK_OPTIONS.map((b) => (
                   <MenuItem key={b} value={b}>
@@ -210,14 +230,17 @@ export default function AddShiftModal({
                 label="Employee"
                 value={values.employeeId}
                 disabled={optionsLoading}
-                onChange={(e) => setValues({ ...values, employeeId: e.target.value })}
+                onChange={(e) =>
+                  setValues({ ...values, employeeId: e.target.value })
+                }
               >
                 <MenuItem value="">
                   <em>Leave unassigned</em>
                 </MenuItem>
                 {options.map((o) => (
                   <MenuItem key={o.value} value={o.value}>
-                    {o.label} — {o.role === 'team_leader' ? 'Team Leader' : 'Team Member'}
+                    {o.label} —{' '}
+                    {o.role === 'team_leader' ? 'Team Leader' : 'Team Member'}
                   </MenuItem>
                 ))}
               </Select>
@@ -229,7 +252,9 @@ export default function AddShiftModal({
           <FormControl fullWidth size="small">
             <Select
               value={values.location}
-              onChange={(e) => setValues({ ...values, location: e.target.value })}
+              onChange={(e) =>
+                setValues({ ...values, location: e.target.value })
+              }
             >
               {LOCATION_OPTIONS.map((l) => (
                 <MenuItem key={l} value={l}>
@@ -240,7 +265,10 @@ export default function AddShiftModal({
           </FormControl>
         </Field>
 
-        <Callout tone="success" title={complianceOk ? 'OK — no rest breach.' : 'Check shift length'}>
+        <Callout
+          tone="success"
+          title={complianceOk ? 'OK — no rest breach.' : 'Check shift length'}
+        >
           {hours > 0
             ? `${hours.toFixed(1)}h shift, ${values.breakLength.toLowerCase()} meets Hospitality Award requirements.`
             : 'End time must be after start time.'}

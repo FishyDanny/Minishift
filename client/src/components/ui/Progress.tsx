@@ -10,7 +10,11 @@ export default function Progress({
   tone?: 'primary' | 'success' | 'warn';
 }) {
   const fill =
-    tone === 'success' ? colors.success : tone === 'warn' ? colors.warning : colors.primary;
+    tone === 'success'
+      ? colors.success
+      : tone === 'warn'
+        ? colors.warning
+        : colors.primary;
   return (
     <Box
       sx={{
@@ -21,7 +25,15 @@ export default function Progress({
         overflow: 'hidden',
       }}
     >
-      <Box sx={{ height: '100%', width: `${Math.max(0, Math.min(100, value))}%`, backgroundColor: fill, borderRadius: colors.radii.pill, transition: `width ${colors.motion}` }} />
+      <Box
+        sx={{
+          height: '100%',
+          width: `${Math.max(0, Math.min(100, value))}%`,
+          backgroundColor: fill,
+          borderRadius: colors.radii.pill,
+          transition: `width ${colors.motion}`,
+        }}
+      />
     </Box>
   );
 }

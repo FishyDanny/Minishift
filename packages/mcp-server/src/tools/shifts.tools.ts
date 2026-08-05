@@ -65,7 +65,10 @@ export function registerShiftTools(
       time_start: z.string().describe('ISO 8601 start time of the shift'),
       time_end: z.string().describe('ISO 8601 end time of the shift'),
       role_tag: z.string().optional().describe('Role tag for the shift'),
-      roster_id: z.number().optional().describe('ID of the roster this shift belongs to'),
+      roster_id: z
+        .number()
+        .optional()
+        .describe('ID of the roster this shift belongs to'),
       creator_id: z.string().describe('UUID of the user creating the shift'),
       company_id: z.string().describe('UUID of the company'),
     },
@@ -204,7 +207,9 @@ export function registerShiftTools(
     'Make a trade offer: offer one of your shifts in exchange for a posted shift.',
     {
       posted_shift_id: z.number().describe('ID of the posted shift you want'),
-      offered_shift_id: z.number().describe('ID of your shift you are offering in exchange'),
+      offered_shift_id: z
+        .number()
+        .describe('ID of your shift you are offering in exchange'),
     },
     async (params) => {
       const result = await getClient().shifts.offerTrade(params);
@@ -235,7 +240,10 @@ export function registerShiftTools(
     {
       trade_id: z.number().describe('ID of the trade'),
       approved: z.boolean().describe('True to approve, false to reject'),
-      reason: z.string().optional().describe('Optional reason for the decision'),
+      reason: z
+        .string()
+        .optional()
+        .describe('Optional reason for the decision'),
     },
     async (params) => {
       const result = await getClient().shifts.managerRespondToTrade(params);

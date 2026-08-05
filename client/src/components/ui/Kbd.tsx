@@ -3,7 +3,13 @@ import { Box, type SxProps, type Theme } from '@mui/material';
 import { colors } from '../../theme/colors';
 
 // `.kbd` — mono keyboard shortcut chip.
-export default function Kbd({ children, sx }: { children: ReactNode; sx?: SxProps<Theme> }) {
+export default function Kbd({
+  children,
+  sx,
+}: {
+  children: ReactNode;
+  sx?: SxProps<Theme>;
+}) {
   return (
     <Box
       component="kbd"

@@ -20,7 +20,11 @@ export default function KpiTile({
   return (
     <Stack spacing={0.5}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography sx={{ fontSize: 11.5, fontWeight: 500, color: colors.secondary }}>{label}</Typography>
+        <Typography
+          sx={{ fontSize: 11.5, fontWeight: 500, color: colors.secondary }}
+        >
+          {label}
+        </Typography>
         {icon && <Icon name={icon} size={16} sx={{ color: colors.tertiary }} />}
       </Stack>
       <Typography
@@ -40,7 +44,12 @@ export default function KpiTile({
           sx={{
             fontSize: 11.5,
             fontFamily: colors.fontMono,
-            color: deltaDir === 'down' ? colors.errorText : deltaDir === 'up' ? colors.successText : colors.secondary,
+            color:
+              deltaDir === 'down'
+                ? colors.errorText
+                : deltaDir === 'up'
+                  ? colors.successText
+                  : colors.secondary,
           }}
         >
           {delta}

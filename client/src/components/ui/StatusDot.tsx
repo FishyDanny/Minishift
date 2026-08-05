@@ -22,7 +22,12 @@ export default function StatusDot({
   size?: number;
 }) {
   return (
-    <Stack direction="row" spacing={0.75} alignItems="center" sx={{ fontSize: 12, color: colors.text }}>
+    <Stack
+      direction="row"
+      spacing={0.75}
+      alignItems="center"
+      sx={{ fontSize: 12, color: colors.text }}
+    >
       <Box
         sx={{
           width: size,
@@ -32,7 +37,11 @@ export default function StatusDot({
           flexShrink: 0,
         }}
       />
-      {label != null && <Typography component="span" sx={{ fontSize: 12 }}>{label}</Typography>}
+      {label != null && (
+        <Typography component="span" sx={{ fontSize: 12 }}>
+          {label}
+        </Typography>
+      )}
     </Stack>
   );
 }

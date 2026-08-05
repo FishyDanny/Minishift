@@ -28,9 +28,7 @@ export class MonitorResource {
     return data;
   }
 
-  async updateRetention(params: {
-    days: number;
-  }): Promise<ApiResponse<void>> {
+  async updateRetention(params: { days: number }): Promise<ApiResponse<void>> {
     const { data } = await this.client.http.patch(
       '/api/monitor/retention',
       params,
@@ -82,9 +80,7 @@ export class MonitorResource {
   }
 
   async revokeConsent(): Promise<ApiResponse<void>> {
-    const { data } = await this.client.http.post(
-      '/api/monitor/consent/revoke',
-    );
+    const { data } = await this.client.http.post('/api/monitor/consent/revoke');
     return data;
   }
 

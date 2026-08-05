@@ -41,14 +41,23 @@ export default function Badge({
   size?: 'small' | 'medium';
 }) {
   const customVariant =
-    tone === 'pro' || tone === 'premium' || tone === 'mono' || tone === 'outline' ? tone : undefined;
+    tone === 'pro' ||
+    tone === 'premium' ||
+    tone === 'mono' ||
+    tone === 'outline'
+      ? tone
+      : undefined;
   return (
     <Chip
       label={children}
       size={size === 'small' ? 'small' : 'medium'}
       color={COLOR_MAP[tone]}
       variant={customVariant}
-      sx={tone === 'neutral' ? { backgroundColor: colors.surface2, color: colors.secondary } : undefined}
+      sx={
+        tone === 'neutral'
+          ? { backgroundColor: colors.surface2, color: colors.secondary }
+          : undefined
+      }
     />
   );
 }

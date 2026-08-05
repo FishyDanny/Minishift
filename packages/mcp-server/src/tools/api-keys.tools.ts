@@ -26,7 +26,9 @@ export function registerApiKeyTools(
       scope_role: z
         .string()
         .optional()
-        .describe('Role scope: Employee, TeamLeader, Manager, Admin. Omit for full company access.'),
+        .describe(
+          'Role scope: Employee, TeamLeader, Manager, Admin. Omit for full company access.',
+        ),
       expires_at: z
         .string()
         .optional()

@@ -49,7 +49,10 @@ export function registerBidTools(
     'Place a bid on an available shift.',
     {
       shift_id: z.number().describe('The numeric ID of the shift to bid on'),
-      priority: z.string().optional().describe('Priority: Interested, Really want it, Urgent'),
+      priority: z
+        .string()
+        .optional()
+        .describe('Priority: Interested, Really want it, Urgent'),
       note: z.string().optional().describe('Optional note for the manager'),
     },
     async (params) => {
@@ -80,7 +83,9 @@ export function registerBidTools(
     'bids_withdraw',
     'Withdraw a previously placed bid.',
     {
-      shiftId: z.number().describe('The numeric ID of the shift to withdraw the bid from'),
+      shiftId: z
+        .number()
+        .describe('The numeric ID of the shift to withdraw the bid from'),
     },
     async ({ shiftId }) => {
       const result = await getClient().bids.withdrawBid(shiftId);

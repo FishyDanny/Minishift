@@ -69,10 +69,7 @@ describe('PolicyService', () => {
       const result = await PolicyService.publish('pol-1', companyId);
 
       expect(result).toEqual(policy);
-      expect(mockPublishPolicyVersion).toHaveBeenCalledWith(
-        'pol-1',
-        companyId,
-      );
+      expect(mockPublishPolicyVersion).toHaveBeenCalledWith('pol-1', companyId);
     });
   });
 
@@ -107,10 +104,7 @@ describe('PolicyService', () => {
       const result = await PolicyService.pending(companyId, profileId);
 
       expect(result).toEqual(policies);
-      expect(mockPendingPolicyAcks).toHaveBeenCalledWith(
-        companyId,
-        profileId,
-      );
+      expect(mockPendingPolicyAcks).toHaveBeenCalledWith(companyId, profileId);
     });
   });
 

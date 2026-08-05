@@ -40,15 +40,15 @@
 
 ### Recommendation: Tauri v2
 
-| Criterion | Tauri | Electron |
-|-----------|-------|----------|
-| Bundle size | ~5 MB | ~150 MB |
-| Memory (idle) | ~20 MB | ~100 MB |
-| Language | Rust (backend) + React (frontend) | JS/TS |
-| Auto-update | Built-in | electron-updater |
-| System tray | Built-in | electron-tray |
-| Screenshot API | Via Rust `screenshots` crate | `desktopCapturer` |
-| Active window | Via Rust `active-win-pos-rs` | `powerMonitor` + native module |
+| Criterion      | Tauri                             | Electron                       |
+| -------------- | --------------------------------- | ------------------------------ |
+| Bundle size    | ~5 MB                             | ~150 MB                        |
+| Memory (idle)  | ~20 MB                            | ~100 MB                        |
+| Language       | Rust (backend) + React (frontend) | JS/TS                          |
+| Auto-update    | Built-in                          | electron-updater               |
+| System tray    | Built-in                          | electron-tray                  |
+| Screenshot API | Via Rust `screenshots` crate      | `desktopCapturer`              |
+| Active window  | Via Rust `active-win-pos-rs`      | `powerMonitor` + native module |
 
 **Tauri** is the right choice for a lightweight, always-running agent that employees won't resent. The Rust backend gives direct OS access for screenshots and active-window polling without the overhead of a Chromium instance.
 
@@ -123,6 +123,7 @@ The monorepo already contains two packages that form the foundation:
 ### `packages/agent-sdk/`
 
 A TypeScript SDK for the agent → server communication. Provides typed clients for:
+
 - `POST /api/monitor/consent` — bootstrap consent + get token
 - `GET /api/monitor/active-shift` — check if on-shift
 - `POST /api/monitor/agent/token` — rotate token

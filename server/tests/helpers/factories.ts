@@ -251,8 +251,12 @@ export const createTestTrade = (overrides: Partial<Trade> = {}): Trade => {
  * Create a test company with an active Pro plan by default so tests pass the
  * subscription gate (#9). Override plan/status to test the 402 path.
  */
-export const createTestCompany = (overrides: Partial<Company> = {}): Company => {
-  const id = overrides.id ?? `company-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+export const createTestCompany = (
+  overrides: Partial<Company> = {},
+): Company => {
+  const id =
+    overrides.id ??
+    `company-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   const company: Company = {
     id,
     name: 'Test Company',

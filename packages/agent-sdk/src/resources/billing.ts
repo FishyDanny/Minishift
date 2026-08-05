@@ -1,6 +1,10 @@
 import type { MinishiftClient } from '../client';
 import type { ApiResponse } from '../types';
-import type { SubscriptionInfo, CheckoutResponse, PortalResponse } from '@minishift/shared';
+import type {
+  SubscriptionInfo,
+  CheckoutResponse,
+  PortalResponse,
+} from '@minishift/shared';
 
 export class BillingResource {
   constructor(private client: MinishiftClient) {}

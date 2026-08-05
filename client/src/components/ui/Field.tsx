@@ -15,15 +15,24 @@ export default function Field({
   children: ReactNode;
 }) {
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '5px', mb: '12px' }}>
+    <Box
+      sx={{ display: 'flex', flexDirection: 'column', gap: '5px', mb: '12px' }}
+    >
       {label && (
-        <Typography component="label" sx={{ fontSize: 12, fontWeight: 500, color: colors.heading }}>
+        <Typography
+          component="label"
+          sx={{ fontSize: 12, fontWeight: 500, color: colors.heading }}
+        >
           {label}
           {required && <span style={{ color: colors.error }}> *</span>}
         </Typography>
       )}
       {children}
-      {hint && <Typography sx={{ fontSize: 11, color: colors.secondary }}>{hint}</Typography>}
+      {hint && (
+        <Typography sx={{ fontSize: 11, color: colors.secondary }}>
+          {hint}
+        </Typography>
+      )}
     </Box>
   );
 }

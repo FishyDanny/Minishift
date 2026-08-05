@@ -2,10 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { Employee } from '../../../shared/types/user.types';
 import { pool } from '../utils/database';
-import {
-  verifyAccessToken,
-  sessionExists,
-} from '../utils/auth';
+import { verifyAccessToken, sessionExists } from '../utils/auth';
 
 export async function requireAuth(
   req: AuthRequest,
@@ -47,9 +44,7 @@ export async function requireAuth(
     );
 
     if (rows.length === 0) {
-      return res
-        .status(401)
-        .json({ error: 'Unauthorized: Profile not found' });
+      return res.status(401).json({ error: 'Unauthorized: Profile not found' });
     }
 
     req.user = rows[0] as Employee;
