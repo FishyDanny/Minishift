@@ -40,9 +40,20 @@ export function registerAvailabilityTools(
     {
       start: z.string().describe('ISO 8601 start time'),
       end: z.string().describe('ISO 8601 end time'),
-      full_day: z.boolean().optional().describe('Whether this is a full-day entry'),
-      repeat: z.string().optional().describe('Recurrence: None, Daily, Weekly, Fortnightly, Monthly, Weekday, Weekend'),
-      repeat_end: z.string().optional().describe('ISO 8601 end date for recurrence'),
+      full_day: z
+        .boolean()
+        .optional()
+        .describe('Whether this is a full-day entry'),
+      repeat: z
+        .string()
+        .optional()
+        .describe(
+          'Recurrence: None, Daily, Weekly, Fortnightly, Monthly, Weekday, Weekend',
+        ),
+      repeat_end: z
+        .string()
+        .optional()
+        .describe('ISO 8601 end date for recurrence'),
     },
     async (params) => {
       const result =
@@ -65,8 +76,10 @@ export function registerAvailabilityTools(
       repeat_end: z.string().optional(),
     },
     async ({ id, ...params }) => {
-      const result =
-        await getClient().availabilities.updateAvailability(id, params);
+      const result = await getClient().availabilities.updateAvailability(
+        id,
+        params,
+      );
       return {
         content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
       };

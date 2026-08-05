@@ -7,8 +7,7 @@ const mockUpdateOffboardingTask = jest.fn();
 jest.mock('../../../src/data-access/hr.repository', () => ({
   generateOffboardingTasks: (...args: unknown[]) =>
     mockGenerateOffboardingTasks(...args),
-  getOffboardingTasks: (...args: unknown[]) =>
-    mockGetOffboardingTasks(...args),
+  getOffboardingTasks: (...args: unknown[]) => mockGetOffboardingTasks(...args),
   updateOffboardingTask: (...args: unknown[]) =>
     mockUpdateOffboardingTask(...args),
 }));

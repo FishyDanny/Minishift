@@ -44,11 +44,11 @@ The project already has CI/CD via GitHub Actions (`.github/workflows/`). Images 
 
 ### Images
 
-| Image | Dockerfile | Purpose |
-|-------|-----------|---------|
-| `minishift-server` | `server/Dockerfile` | Express API server |
-| `minishift-client` | `client/Dockerfile` | CRA static build (served by nginx or Vercel) |
-| `minishift-scheduler` | `server/microservices/python-autoscheduler/Dockerfile` | Python OR-Tools scheduler |
+| Image                 | Dockerfile                                             | Purpose                                      |
+| --------------------- | ------------------------------------------------------ | -------------------------------------------- |
+| `minishift-server`    | `server/Dockerfile`                                    | Express API server                           |
+| `minishift-client`    | `client/Dockerfile`                                    | CRA static build (served by nginx or Vercel) |
+| `minishift-scheduler` | `server/microservices/python-autoscheduler/Dockerfile` | Python OR-Tools scheduler                    |
 
 ### Local dev
 
@@ -76,9 +76,7 @@ The CRA client + Express server can deploy to Vercel as a single project using s
 {
   "buildCommand": "cd client && npm install && npm run build",
   "outputDirectory": "client/build",
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" }
-  ],
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/$1" }],
   "functions": {
     "api/**/*.ts": {
       "runtime": "nodejs20.x"
@@ -131,6 +129,7 @@ VITE_APP_URL=https://minishift.app
 ### Domain
 
 Both Vercel projects can share a domain:
+
 - App: `app.minishift.app` or `minishift.app`
 - Site: `minishift.app` (root domain)
 
@@ -191,13 +190,13 @@ This prints a `whsec_...` key — use it as `STRIPE_WEBHOOK_SECRET` in local `.e
 
 ### Managed options
 
-| Provider | Postgres | Redis | Notes |
-|----------|----------|-------|-------|
-| Railway | Yes | Yes | Simplest — one platform for scheduler + DB |
-| Render | Yes | Yes | Free tier available |
-| Fly.io | Yes | Via Upstash | — |
-| Supabase | Yes | No (use Upstash) | Managed Postgres with connection pooling |
-| Aiven | Yes | Yes | — |
+| Provider | Postgres | Redis            | Notes                                      |
+| -------- | -------- | ---------------- | ------------------------------------------ |
+| Railway  | Yes      | Yes              | Simplest — one platform for scheduler + DB |
+| Render   | Yes      | Yes              | Free tier available                        |
+| Fly.io   | Yes      | Via Upstash      | —                                          |
+| Supabase | Yes      | No (use Upstash) | Managed Postgres with connection pooling   |
+| Aiven    | Yes      | Yes              | —                                          |
 
 **Recommendation for M1:** Railway (scheduler + Postgres + Redis on one platform) or Render (free tier to start).
 

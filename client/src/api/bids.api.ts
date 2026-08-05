@@ -24,9 +24,7 @@ const base = `${BACKEND_URL}/bids`;
 // --- Open shifts (employee) -------------------------------------------------
 /** Shifts open for bidding in the authed employee's company, with bid counts. */
 export const listAvailableShifts = (): Promise<AvailableShift[]> =>
-  unwrap(
-    axios.get(`${base}/available`, { headers: authHeaders() }),
-  );
+  unwrap(axios.get(`${base}/available`, { headers: authHeaders() }));
 
 // --- My bids (employee) -----------------------------------------------------
 /** Shifts the authed employee has bid on, with derived status (pending/accepted/lost). */

@@ -15,9 +15,7 @@ export class BidsResource {
     return data;
   }
 
-  async getBiddersForShift(
-    shiftId: number,
-  ): Promise<ApiResponse<ShiftBid[]>> {
+  async getBiddersForShift(shiftId: number): Promise<ApiResponse<ShiftBid[]>> {
     const { data } = await this.client.http.get(
       `/api/bids/shift/${shiftId}/bidders`,
     );

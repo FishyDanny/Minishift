@@ -59,7 +59,11 @@ export { default as Timeline } from './Timeline';
 export type { TimelineEvent } from './Timeline';
 
 export { default as CoverageHeatmap } from './CoverageHeatmap';
-export type { CoverageLevel, CoverageRow, CoverageHeatmapProps } from './CoverageHeatmap';
+export type {
+  CoverageLevel,
+  CoverageRow,
+  CoverageHeatmapProps,
+} from './CoverageHeatmap';
 
 export { default as ShotGrid } from './ShotGrid';
 export type { ShotTile } from './ShotGrid';

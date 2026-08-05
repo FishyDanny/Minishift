@@ -11,7 +11,8 @@ import { Modal, Field, Callout, Badge, ShiftChip, Icon } from '../ui';
 const hhmm = (d: Date): string =>
   `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
-const toDate = (d: Date | string): Date => (typeof d === 'string' ? new Date(d) : d);
+const toDate = (d: Date | string): Date =>
+  typeof d === 'string' ? new Date(d) : d;
 
 export const dayLabel = (d: Date | string): string => {
   const date = toDate(d);
@@ -31,11 +32,15 @@ export const timeOfDay = (s: Date | string): string => {
   return 'Close';
 };
 
-export const fullName = (p?: { first_name: string; last_name: string }): string =>
-  p ? `${p.first_name} ${p.last_name}` : 'Unknown';
+export const fullName = (p?: {
+  first_name: string;
+  last_name: string;
+}): string => (p ? `${p.first_name} ${p.last_name}` : 'Unknown');
 
 interface ApiErrorShape {
-  response?: { data?: { error?: string; message?: string; warnings?: string[] } };
+  response?: {
+    data?: { error?: string; message?: string; warnings?: string[] };
+  };
   message?: string;
 }
 
@@ -58,8 +63,17 @@ function Btn({
   ...rest
 }: BtnTone extends never ? never : ButtonProps & { tone?: BtnTone }) {
   const tones: Record<BtnTone, Record<string, unknown>> = {
-    primary: { bgcolor: colors.primary, color: '#fff', '&:hover': { bgcolor: colors.primaryHover } },
-    ghost: { bgcolor: 'transparent', color: colors.secondary, border: `1px solid ${colors.border}`, '&:hover': { bgcolor: colors.surface2 } },
+    primary: {
+      bgcolor: colors.primary,
+      color: '#fff',
+      '&:hover': { bgcolor: colors.primaryHover },
+    },
+    ghost: {
+      bgcolor: 'transparent',
+      color: colors.secondary,
+      border: `1px solid ${colors.border}`,
+      '&:hover': { bgcolor: colors.surface2 },
+    },
   };
   return (
     <Button
@@ -155,7 +169,11 @@ export default function OfferTradeModal({
       <Stack spacing={2} sx={{ pt: 1 }}>
         <Callout tone="info">
           <Stack direction="row" spacing={1} alignItems="flex-start">
-            <Icon name="repeat" size={18} sx={{ color: colors.info, mt: '2px' }} />
+            <Icon
+              name="repeat"
+              size={18}
+              sx={{ color: colors.info, mt: '2px' }}
+            />
             <Box>
               You&apos;re offering one of your shifts in exchange for{' '}
               <b>
@@ -197,7 +215,9 @@ export default function OfferTradeModal({
           </Select>
         </Field>
 
-        <Field label={`Optional note to ${target.employee?.first_name ?? 'them'}`}>
+        <Field
+          label={`Optional note to ${target.employee?.first_name ?? 'them'}`}
+        >
           <TextField
             multiline
             rows={3}

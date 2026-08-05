@@ -11,7 +11,13 @@ export interface ShotTile {
 // `.shot-grid` — auto-filling tiles of 16:10 thumbnails. Each tile is a
 // placeholder gradient with a mono timestamp label; flagged tiles get a rose
 // border and an alert icon in the top-right corner.
-export default function ShotGrid({ tiles, onSelect }: { tiles: ShotTile[]; onSelect?: (tile: ShotTile) => void }) {
+export default function ShotGrid({
+  tiles,
+  onSelect,
+}: {
+  tiles: ShotTile[];
+  onSelect?: (tile: ShotTile) => void;
+}) {
   return (
     <Box
       sx={{

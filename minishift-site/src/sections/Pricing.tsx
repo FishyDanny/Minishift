@@ -52,7 +52,8 @@ const tiers: Tier[] = [
     name: 'Pro',
     price: '$69',
     period: '/mo',
-    description: 'For restaurants, gyms, and multi-role retail with up to 100 staff.',
+    description:
+      'For restaurants, gyms, and multi-role retail with up to 100 staff.',
     features: [
       'Everything in Small',
       'HR — policies + acknowledgements',

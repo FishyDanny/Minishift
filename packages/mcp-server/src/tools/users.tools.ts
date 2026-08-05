@@ -23,7 +23,9 @@ export function registerUserTools(
     'Change an employee role. Requires admin scope.',
     {
       userId: z.string().describe('UUID of the employee'),
-      role: z.string().describe('New role: Employee, TeamLeader, Manager, or Admin'),
+      role: z
+        .string()
+        .describe('New role: Employee, TeamLeader, Manager, or Admin'),
     },
     async ({ userId, role }) => {
       const result = await getClient().users.changeRole(userId, role);

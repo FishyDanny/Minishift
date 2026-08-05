@@ -214,10 +214,10 @@ export const updateShiftEmployee = async (
   shiftId: number,
   employeeId: string,
 ) => {
-  await pool.query(
-    `UPDATE shifts SET employee_id = $2 WHERE id = $1::bigint`,
-    [shiftId, employeeId],
-  );
+  await pool.query(`UPDATE shifts SET employee_id = $2 WHERE id = $1::bigint`, [
+    shiftId,
+    employeeId,
+  ]);
 };
 
 export const getAssignedShiftsByCompany = async (companyId: string) => {
@@ -239,10 +239,10 @@ export const updateShiftTradingStatus = async (
   shiftId: string,
   isTrading: boolean,
 ) => {
-  await pool.query(
-    `UPDATE shifts SET is_trading = $2 WHERE id = $1::bigint`,
-    [shiftId, isTrading],
-  );
+  await pool.query(`UPDATE shifts SET is_trading = $2 WHERE id = $1::bigint`, [
+    shiftId,
+    isTrading,
+  ]);
 };
 
 export const getShiftWithTradingStatus = async (shiftId: string) => {
@@ -517,14 +517,14 @@ export const swapShiftEmployees = async (
   offeringEmployeeId: string,
   shiftOwnerId: string,
 ) => {
-  await pool.query(
-    `UPDATE shifts SET employee_id = $2 WHERE id = $1::bigint`,
-    [postedShiftId, offeringEmployeeId],
-  );
-  await pool.query(
-    `UPDATE shifts SET employee_id = $2 WHERE id = $1::bigint`,
-    [offeredShiftId, shiftOwnerId],
-  );
+  await pool.query(`UPDATE shifts SET employee_id = $2 WHERE id = $1::bigint`, [
+    postedShiftId,
+    offeringEmployeeId,
+  ]);
+  await pool.query(`UPDATE shifts SET employee_id = $2 WHERE id = $1::bigint`, [
+    offeredShiftId,
+    shiftOwnerId,
+  ]);
 };
 
 export const rejectTradeRequest = async (

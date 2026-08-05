@@ -10,9 +10,7 @@ export function registerSchedulerTools(
     'scheduler_generate',
     'Auto-generate a balanced schedule using the OR-Tools CP-SAT solver. Requires manager or admin scope.',
     {
-      shifts: z
-        .array(z.unknown())
-        .describe('Array of shift templates to fill'),
+      shifts: z.array(z.unknown()).describe('Array of shift templates to fill'),
       availabilities: z
         .array(z.unknown())
         .describe('Array of employee availability entries'),

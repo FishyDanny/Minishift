@@ -26,8 +26,12 @@ export default function Icon({ name, size = 20, sx, color }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
-      sx={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0, ...sx }}
-      // eslint-disable-next-line react/no-danger -- static, local icon markup
+      sx={{
+        display: 'inline-block',
+        verticalAlign: 'middle',
+        flexShrink: 0,
+        ...sx,
+      }}
       dangerouslySetInnerHTML={{ __html: ICON_PATHS[name] ?? '' }}
     />
   );

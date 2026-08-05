@@ -26,7 +26,10 @@ export interface CoverageHeatmapProps {
 
 // `.coverage` — 40px label column + 7 day columns of hairline cells coloured
 // by staffing intensity (l1 light -> l4 peak). Cells at level 0 are dimmed.
-export default function CoverageHeatmap({ rows, dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] }: CoverageHeatmapProps) {
+export default function CoverageHeatmap({
+  rows,
+  dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+}: CoverageHeatmapProps) {
   return (
     <Box
       sx={{
@@ -40,7 +43,13 @@ export default function CoverageHeatmap({ rows, dayLabels = ['M', 'T', 'W', 'T',
         <Typography
           key={i}
           component="span"
-          sx={{ fontSize: '9.5px', color: colors.tertiary, fontFamily: colors.fontMono, textAlign: 'center', paddingBottom: '3px' }}
+          sx={{
+            fontSize: '9.5px',
+            color: colors.tertiary,
+            fontFamily: colors.fontMono,
+            textAlign: 'center',
+            paddingBottom: '3px',
+          }}
         >
           {d}
         </Typography>
@@ -49,7 +58,13 @@ export default function CoverageHeatmap({ rows, dayLabels = ['M', 'T', 'W', 'T',
         <Box key={r} sx={{ display: 'contents' }}>
           <Typography
             component="span"
-            sx={{ fontSize: '9px', color: colors.tertiary, fontFamily: colors.fontMono, display: 'grid', placeItems: 'center' }}
+            sx={{
+              fontSize: '9px',
+              color: colors.tertiary,
+              fontFamily: colors.fontMono,
+              display: 'grid',
+              placeItems: 'center',
+            }}
           >
             {row.hour}
           </Typography>

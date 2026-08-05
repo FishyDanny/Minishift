@@ -89,10 +89,7 @@ export class ShiftsResource {
     time_end?: string;
     role_tag?: string;
   }): Promise<ApiResponse<Shift>> {
-    const { data } = await this.client.http.patch(
-      '/api/shifts/update',
-      params,
-    );
+    const { data } = await this.client.http.patch('/api/shifts/update', params);
     return data;
   }
 
@@ -115,9 +112,7 @@ export class ShiftsResource {
 
   // --- Shift Trading ---
 
-  async postShift(params: {
-    shift_id: number;
-  }): Promise<ApiResponse<void>> {
+  async postShift(params: { shift_id: number }): Promise<ApiResponse<void>> {
     const { data } = await this.client.http.post(
       '/api/shifts/post-shift',
       params,
@@ -131,9 +126,7 @@ export class ShiftsResource {
   }
 
   async getAvailableShifts(): Promise<ApiResponse<unknown[]>> {
-    const { data } = await this.client.http.get(
-      '/api/shifts/available-shifts',
-    );
+    const { data } = await this.client.http.get('/api/shifts/available-shifts');
     return data;
   }
 
@@ -154,10 +147,9 @@ export class ShiftsResource {
   }
 
   async cancelPostShift(shiftId: number): Promise<ApiResponse<void>> {
-    const { data } = await this.client.http.delete(
-      '/api/shifts/cancel-post',
-      { data: { shift_id: shiftId } },
-    );
+    const { data } = await this.client.http.delete('/api/shifts/cancel-post', {
+      data: { shift_id: shiftId },
+    });
     return data;
   }
 

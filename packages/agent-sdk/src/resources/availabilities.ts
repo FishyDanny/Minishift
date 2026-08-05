@@ -27,10 +27,7 @@ export class AvailabilitiesResource {
     repeat?: string;
     repeat_end?: string;
   }): Promise<ApiResponse<AvailabilityEntry>> {
-    const { data } = await this.client.http.post(
-      '/api/availabilities',
-      params,
-    );
+    const { data } = await this.client.http.post('/api/availabilities', params);
     return data;
   }
 
@@ -52,9 +49,7 @@ export class AvailabilitiesResource {
   }
 
   async deleteAvailability(id: string): Promise<ApiResponse<void>> {
-    const { data } = await this.client.http.delete(
-      `/api/availabilities/${id}`,
-    );
+    const { data } = await this.client.http.delete(`/api/availabilities/${id}`);
     return data;
   }
 }

@@ -1,8 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import {
-  validateApiKey,
-  ApiKeyAuthError,
-} from '../services/api-key.service';
+import { validateApiKey, ApiKeyAuthError } from '../services/api-key.service';
 import type { ApiKeyAuth } from '../../../shared/types/api-key.types';
 
 /**

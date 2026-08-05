@@ -12,7 +12,12 @@ import {
 
 const router = Router();
 
-router.get('/available', requireApiAuth, requireActiveSubscription, getAvailable);
+router.get(
+  '/available',
+  requireApiAuth,
+  requireActiveSubscription,
+  getAvailable,
+);
 router.get('/mine', requireApiAuth, requireActiveSubscription, getMine);
 router.get(
   '/shift/:shiftId/bidders',
@@ -22,6 +27,11 @@ router.get(
 );
 router.post('/', requireApiAuth, requireActiveSubscription, postBid);
 router.post('/bulk', requireApiAuth, requireActiveSubscription, postBulkBids);
-router.delete('/:shiftId', requireApiAuth, requireActiveSubscription, deleteBid);
+router.delete(
+  '/:shiftId',
+  requireApiAuth,
+  requireActiveSubscription,
+  deleteBid,
+);
 
 export default router;

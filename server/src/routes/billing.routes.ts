@@ -18,7 +18,12 @@ router.post('/webhook', stripeWebhook);
 router.get('/subscription', requireApiAuth, getSubscription);
 
 // Only admins can start checkout / open the billing portal.
-router.post('/checkout', requireApiAuth, requireRole(Role.Admin), createCheckout);
+router.post(
+  '/checkout',
+  requireApiAuth,
+  requireRole(Role.Admin),
+  createCheckout,
+);
 router.post('/portal', requireApiAuth, requireRole(Role.Admin), createPortal);
 
 export default router;

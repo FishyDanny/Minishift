@@ -48,13 +48,34 @@ export default function Timeline({ events }: { events: TimelineEvent[] }) {
                 }}
               />
               <Stack direction="row" spacing={0.5} alignItems="center">
-                <Typography component="span" sx={{ fontSize: '10.5px', color: colors.tertiary, fontFamily: colors.fontMono }}>
+                <Typography
+                  component="span"
+                  sx={{
+                    fontSize: '10.5px',
+                    color: colors.tertiary,
+                    fontFamily: colors.fontMono,
+                  }}
+                >
                   {e.ts}
                 </Typography>
-                {tone !== 'neutral' && <Icon name="alert" size={12} sx={{ color: BORDER[tone] }} />}
+                {tone !== 'neutral' && (
+                  <Icon name="alert" size={12} sx={{ color: BORDER[tone] }} />
+                )}
               </Stack>
-              <Typography sx={{ fontSize: '12.5px', fontWeight: 500, color: colors.heading }}>{e.title}</Typography>
-              {e.meta && <Typography sx={{ fontSize: 11.5, color: colors.secondary }}>{e.meta}</Typography>}
+              <Typography
+                sx={{
+                  fontSize: '12.5px',
+                  fontWeight: 500,
+                  color: colors.heading,
+                }}
+              >
+                {e.title}
+              </Typography>
+              {e.meta && (
+                <Typography sx={{ fontSize: 11.5, color: colors.secondary }}>
+                  {e.meta}
+                </Typography>
+              )}
             </Box>
           );
         })}

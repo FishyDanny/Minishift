@@ -136,9 +136,7 @@ describe('MonitorIngestService', () => {
       expect(mockInsertActivityEvents).toHaveBeenCalledWith(
         agent.profileId,
         agent.consent.company_id,
-        expect.arrayContaining([
-          expect.objectContaining({ shift_id: 99 }),
-        ]),
+        expect.arrayContaining([expect.objectContaining({ shift_id: 99 })]),
       );
     });
   });

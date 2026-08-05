@@ -42,10 +42,7 @@ describe('ProfileService', () => {
       const result = await ProfileService.get(profileId, companyId);
 
       expect(result).toEqual(profile);
-      expect(mockGetEnrichedProfile).toHaveBeenCalledWith(
-        profileId,
-        companyId,
-      );
+      expect(mockGetEnrichedProfile).toHaveBeenCalledWith(profileId, companyId);
     });
 
     it('returns null when profile not found', async () => {

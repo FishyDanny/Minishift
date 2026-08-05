@@ -38,9 +38,7 @@ export class AuthResource {
   }
 
   async getAssignableUsers(): Promise<ApiResponse<Employee[]>> {
-    const { data } = await this.client.http.get(
-      '/api/auth/getAssignableUsers',
-    );
+    const { data } = await this.client.http.get('/api/auth/getAssignableUsers');
     return data;
   }
 }

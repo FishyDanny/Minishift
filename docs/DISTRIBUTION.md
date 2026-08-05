@@ -10,14 +10,14 @@
 
 ### ICP (Ideal Customer Profile)
 
-| Dimension | Target |
-|-----------|--------|
-| Industry | Hospitality (cafés, restaurants, bars), retail (boutiques, specialty shops), clinics (dental, physio, vet) |
-| Staff count | 5–50 shift-based employees |
-| Location | Australia (metro + regional) |
-| Current pain | Spreadsheet rostering, group-chat shift swaps, compliance anxiety |
-| Tech comfort | Uses a POS (Square/Kounta/Lightspeed), has a business email |
-| Decision maker | Owner-operator or venue manager |
+| Dimension      | Target                                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| Industry       | Hospitality (cafés, restaurants, bars), retail (boutiques, specialty shops), clinics (dental, physio, vet) |
+| Staff count    | 5–50 shift-based employees                                                                                 |
+| Location       | Australia (metro + regional)                                                                               |
+| Current pain   | Spreadsheet rostering, group-chat shift swaps, compliance anxiety                                          |
+| Tech comfort   | Uses a POS (Square/Kounta/Lightspeed), has a business email                                                |
+| Decision maker | Owner-operator or venue manager                                                                            |
 
 ### Weekly cadence
 
@@ -58,17 +58,17 @@ Danny
 
 ### Tracker fields
 
-| Field | Purpose |
-|-------|---------|
-| Company name | — |
-| Contact name + role | — |
-| Industry | hospo / retail / clinic |
-| Source | Google Maps / Instagram / referral / LinkedIn |
-| Touch 1–5 dates | Date each touch was sent |
-| Response? | yes/no + notes |
-| Trial started? | date |
-| Converted to paid? | date + tier |
-| Notes | — |
+| Field               | Purpose                                       |
+| ------------------- | --------------------------------------------- |
+| Company name        | —                                             |
+| Contact name + role | —                                             |
+| Industry            | hospo / retail / clinic                       |
+| Source              | Google Maps / Instagram / referral / LinkedIn |
+| Touch 1–5 dates     | Date each touch was sent                      |
+| Response?           | yes/no + notes                                |
+| Trial started?      | date                                          |
+| Converted to paid?  | date + tier                                   |
+| Notes               | —                                             |
 
 Track in a spreadsheet or a lightweight CRM (HubSpot free tier, Notion DB, or Google Sheets). Review weekly: which sources produce trials? Which touch converts?
 
@@ -100,13 +100,13 @@ Track in a spreadsheet or a lightweight CRM (HubSpot free tier, Notion DB, or Go
 
 ### Keywords to target
 
-| Keyword | Volume (AU) | Intent |
-|---------|-------------|--------|
-| rostering software australia | Low | Commercial |
-| employee roster app | Low–Med | Commercial |
-| shift trading app | Low | Commercial |
-| award compliance rostering | Very Low | Commercial |
-| free roster template | Med | Informational (lead magnet) |
+| Keyword                      | Volume (AU) | Intent                      |
+| ---------------------------- | ----------- | --------------------------- |
+| rostering software australia | Low         | Commercial                  |
+| employee roster app          | Low–Med     | Commercial                  |
+| shift trading app            | Low         | Commercial                  |
+| award compliance rostering   | Very Low    | Commercial                  |
+| free roster template         | Med         | Informational (lead magnet) |
 
 Volume is low — that's fine. At $29–$69/mo, 1–2 customers/month from organic is meaningful. The real SEO value is the GBP + content pages building trust for cold-outreach prospects who Google you.
 
@@ -156,16 +156,16 @@ Visitor → Landing page → Signup (trial) → First roster → First publish �
 
 ### Events to track
 
-| Event | Source | Tool |
-|-------|--------|------|
-| Landing page visit | Vercel Analytics or Plausible | Free tier |
-| Signup (trial start) | `companies` table, `plan='trial'` | DB query |
-| First roster created | `rosters` table, first row per company | DB query |
-| First roster published | `templates` table, `template_status='published'` | DB query |
-| First staff invited | `invite_codes` table | DB query |
-| Trial → paid | `companies.plan` transition trial→small/pro | DB query |
-| Churn | `subscription_events`, `customer.subscription.deleted` | DB query |
-| Trial expiry (no convert) | `companies.plan='trial'` AND `trial_ends_at < now()` | DB query |
+| Event                     | Source                                                 | Tool      |
+| ------------------------- | ------------------------------------------------------ | --------- |
+| Landing page visit        | Vercel Analytics or Plausible                          | Free tier |
+| Signup (trial start)      | `companies` table, `plan='trial'`                      | DB query  |
+| First roster created      | `rosters` table, first row per company                 | DB query  |
+| First roster published    | `templates` table, `template_status='published'`       | DB query  |
+| First staff invited       | `invite_codes` table                                   | DB query  |
+| Trial → paid              | `companies.plan` transition trial→small/pro            | DB query  |
+| Churn                     | `subscription_events`, `customer.subscription.deleted` | DB query  |
+| Trial expiry (no convert) | `companies.plan='trial'` AND `trial_ends_at < now()`   | DB query  |
 
 ### Weekly metrics review
 
@@ -179,16 +179,17 @@ Run these queries (or build a simple `/admin/metrics` view):
 
 ### Conversion targets
 
-| Metric | Target |
-|--------|--------|
-| Trial → paid | ≥ 10% |
-| CAC | ≤ 3 months MRR (≤ $90 Small, ≤ $210 Pro) |
-| Payback | ≤ 90 days |
-| Monthly churn | ≤ 5% |
+| Metric        | Target                                   |
+| ------------- | ---------------------------------------- |
+| Trial → paid  | ≥ 10%                                    |
+| CAC           | ≤ 3 months MRR (≤ $90 Small, ≤ $210 Pro) |
+| Payback       | ≤ 90 days                                |
+| Monthly churn | ≤ 5%                                     |
 
 ### Re-assessment gate
 
 After **20 trials**, review:
+
 - If conversion < 10%: the problem is positioning/value, not price. Revisit ICP and messaging before touching price.
 - If conversion ≥ 10% but churn > 5%: the product isn't sticky enough. Investigate the drop-off point (first roster? first publish? first invite?).
 - If both are healthy: scale outreach volume.

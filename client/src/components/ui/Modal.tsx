@@ -37,9 +37,15 @@ export default function Modal({
       PaperProps={{ sx: { width: '100%', maxWidth, margin: '20px' } }}
     >
       {title && (
-        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, pr: 1 }}>
+        <DialogTitle
+          sx={{ display: 'flex', alignItems: 'center', gap: 1, pr: 1 }}
+        >
           <Box sx={{ flex: 1, fontSize: 15, fontWeight: 600 }}>{title}</Box>
-          <IconButton onClick={onClose} size="small" sx={{ color: colors.secondary }}>
+          <IconButton
+            onClick={onClose}
+            size="small"
+            sx={{ color: colors.secondary }}
+          >
             <Icon name="x" size={18} />
           </IconButton>
         </DialogTitle>

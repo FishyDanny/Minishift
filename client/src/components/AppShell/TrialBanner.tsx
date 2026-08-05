@@ -44,7 +44,8 @@ export default function TrialBanner({ daysLeft, onUpgrade }: TrialBannerProps) {
         TRIAL
       </Typography>
       <Box>
-        <b>{daysLeft} days left</b> — upgrade to keep rosters publishing after the trial ends.
+        <b>{daysLeft} days left</b> — upgrade to keep rosters publishing after
+        the trial ends.
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }} />
       <Box

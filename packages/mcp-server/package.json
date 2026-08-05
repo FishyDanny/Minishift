@@ -6,7 +6,9 @@
   "bin": {
     "minishift-mcp": "dist/index.js"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
@@ -22,6 +24,12 @@
     "@types/node": "^24.10.1",
     "typescript": "^5.9.3"
   },
-  "keywords": ["minishift", "mcp", "agent", "ai", "model-context-protocol"],
+  "keywords": [
+    "minishift",
+    "mcp",
+    "agent",
+    "ai",
+    "model-context-protocol"
+  ],
   "license": "UNLICENSED"
 }

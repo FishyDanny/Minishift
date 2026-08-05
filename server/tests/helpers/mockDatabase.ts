@@ -8,7 +8,10 @@ import {
   TemplateRoster,
   TemplateShift,
 } from '../../../shared/types/template.types';
-import type { Plan, SubscriptionStatus } from '../../../shared/types/billing.types';
+import type {
+  Plan,
+  SubscriptionStatus,
+} from '../../../shared/types/billing.types';
 
 // Add Trade type
 export interface Trade {

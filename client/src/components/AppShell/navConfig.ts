@@ -28,19 +28,47 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Workforce',
     items: [
       { label: 'Dashboard', icon: 'home', path: '/dashboard', kbd: '⌘1' },
-      { label: 'Roster', icon: 'calendar', path: '/roster', kbd: '⌘2', roles: [Role.TeamLeader, Role.Manager, Role.Admin] },
-      { label: 'Auto-Scheduler', icon: 'zap', path: '/scheduler', kbd: '⌘G', roles: [Role.Manager, Role.Admin] },
+      {
+        label: 'Roster',
+        icon: 'calendar',
+        path: '/roster',
+        kbd: '⌘2',
+        roles: [Role.TeamLeader, Role.Manager, Role.Admin],
+      },
+      {
+        label: 'Auto-Scheduler',
+        icon: 'zap',
+        path: '/scheduler',
+        kbd: '⌘G',
+        roles: [Role.Manager, Role.Admin],
+      },
       { label: 'Shift Trading', icon: 'repeat', path: '/shift-trading' },
       { label: 'Shift Bidding', icon: 'target', path: '/bidding' },
       { label: 'Availability', icon: 'calendar-check', path: '/availability' },
-      { label: 'Templates', icon: 'list', path: '/shift-templates', roles: [Role.TeamLeader, Role.Manager, Role.Admin] },
+      {
+        label: 'Templates',
+        icon: 'list',
+        path: '/shift-templates',
+        roles: [Role.TeamLeader, Role.Manager, Role.Admin],
+      },
     ],
   },
   {
     label: 'People',
     items: [
-      { label: 'Employees', icon: 'users', path: '/employees', roles: [Role.Manager, Role.Admin] },
-      { label: 'HR Center', icon: 'briefcase', path: '/hr', tag: 'pro', roles: [Role.Manager, Role.Admin] },
+      {
+        label: 'Employees',
+        icon: 'users',
+        path: '/employees',
+        roles: [Role.Manager, Role.Admin],
+      },
+      {
+        label: 'HR Center',
+        icon: 'briefcase',
+        path: '/hr',
+        tag: 'pro',
+        roles: [Role.Manager, Role.Admin],
+      },
       { label: 'Onboarding Portal', icon: 'grad', path: '/onboarding' },
       { label: 'Policies', icon: 'doc', path: '/policies', tag: 'pro' },
       { label: 'My Profile', icon: 'id', path: '/profile' },
@@ -49,8 +77,20 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Monitor',
     items: [
-      { label: 'Monitor', icon: 'activity', path: '/monitor', tag: 'premium', roles: [Role.Manager, Role.Admin] },
-      { label: 'Blocklist & Consent', icon: 'ban', path: '/blocklist', tag: 'premium', roles: [Role.Manager, Role.Admin] },
+      {
+        label: 'Monitor',
+        icon: 'activity',
+        path: '/monitor',
+        tag: 'premium',
+        roles: [Role.Manager, Role.Admin],
+      },
+      {
+        label: 'Blocklist & Consent',
+        icon: 'ban',
+        path: '/blocklist',
+        tag: 'premium',
+        roles: [Role.Manager, Role.Admin],
+      },
       { label: 'My Monitoring Data', icon: 'eye', path: '/my-monitor' },
     ],
   },
@@ -59,7 +99,12 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Billing', icon: 'card', path: '/billing', roles: [Role.Admin] },
       { label: 'Settings', icon: 'gear', path: '/settings' },
-      { label: 'Modals & Elements', icon: 'blocks', path: '/modals', roles: [Role.Admin] },
+      {
+        label: 'Modals & Elements',
+        icon: 'blocks',
+        path: '/modals',
+        roles: [Role.Admin],
+      },
     ],
   },
 ];
@@ -72,9 +117,9 @@ export function titleForPath(pathname: string): string {
   const exact = ALL_NAV_ITEMS.find((i) => i.path === pathname);
   if (exact) return exact.label;
   // Match nested routes (e.g. /employees/123 -> Employees).
-  const prefix = ALL_NAV_ITEMS
-    .filter((i) => pathname.startsWith(i.path + '/'))
-    .sort((a, b) => b.path.length - a.path.length)[0];
+  const prefix = ALL_NAV_ITEMS.filter((i) =>
+    pathname.startsWith(i.path + '/'),
+  ).sort((a, b) => b.path.length - a.path.length)[0];
   if (prefix) return prefix.label;
   return 'Minishift';
 }
@@ -91,18 +136,75 @@ export interface CommandEntry {
 // Command palette entries. Navigate mirrors the sidebar; Actions are the
 // quick verbs from mockups/app.html command palette.
 export const COMMANDS: CommandEntry[] = [
-  { group: 'Navigate', label: 'Dashboard', icon: 'home', kbd: '⌘1', path: '/dashboard' },
-  { group: 'Navigate', label: 'Roster', icon: 'calendar', kbd: '⌘2', path: '/roster' },
-  { group: 'Navigate', label: 'Auto-Scheduler', icon: 'zap', kbd: '⌘G', path: '/scheduler' },
-  { group: 'Navigate', label: 'Shift Trading', icon: 'repeat', path: '/shift-trading' },
-  { group: 'Navigate', label: 'Shift Bidding', icon: 'target', path: '/bidding' },
-  { group: 'Navigate', label: 'HR Center', icon: 'briefcase', hint: 'Pro', path: '/hr' },
-  { group: 'Navigate', label: 'Monitor Dashboard', icon: 'activity', hint: 'Premium', path: '/monitor' },
+  {
+    group: 'Navigate',
+    label: 'Dashboard',
+    icon: 'home',
+    kbd: '⌘1',
+    path: '/dashboard',
+  },
+  {
+    group: 'Navigate',
+    label: 'Roster',
+    icon: 'calendar',
+    kbd: '⌘2',
+    path: '/roster',
+  },
+  {
+    group: 'Navigate',
+    label: 'Auto-Scheduler',
+    icon: 'zap',
+    kbd: '⌘G',
+    path: '/scheduler',
+  },
+  {
+    group: 'Navigate',
+    label: 'Shift Trading',
+    icon: 'repeat',
+    path: '/shift-trading',
+  },
+  {
+    group: 'Navigate',
+    label: 'Shift Bidding',
+    icon: 'target',
+    path: '/bidding',
+  },
+  {
+    group: 'Navigate',
+    label: 'HR Center',
+    icon: 'briefcase',
+    hint: 'Pro',
+    path: '/hr',
+  },
+  {
+    group: 'Navigate',
+    label: 'Monitor Dashboard',
+    icon: 'activity',
+    hint: 'Premium',
+    path: '/monitor',
+  },
   { group: 'Navigate', label: 'Billing', icon: 'card', path: '/billing' },
   { group: 'Navigate', label: 'Settings', icon: 'gear', path: '/settings' },
 
-  { group: 'Actions', label: "Generate next week's roster", icon: 'zap', kbd: '⌘G', path: '/scheduler' },
-  { group: 'Actions', label: 'Invite employee', icon: 'plus', kbd: '⌘I', path: '/employees' },
-  { group: 'Actions', label: 'Publish a policy', icon: 'doc', path: '/policies' },
+  {
+    group: 'Actions',
+    label: "Generate next week's roster",
+    icon: 'zap',
+    kbd: '⌘G',
+    path: '/scheduler',
+  },
+  {
+    group: 'Actions',
+    label: 'Invite employee',
+    icon: 'plus',
+    kbd: '⌘I',
+    path: '/employees',
+  },
+  {
+    group: 'Actions',
+    label: 'Publish a policy',
+    icon: 'doc',
+    path: '/policies',
+  },
   { group: 'Actions', label: 'Upgrade to Pro', icon: 'card', path: '/billing' },
 ];

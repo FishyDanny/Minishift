@@ -10,7 +10,9 @@ export function registerTemplateTools(
     'templates_get_by_status',
     'Get templates filtered by status. Requires manager or admin scope.',
     {
-      status: z.string().describe('Template status: draft, published, archived'),
+      status: z
+        .string()
+        .describe('Template status: draft, published, archived'),
     },
     async ({ status }) => {
       const result = await getClient().templates.getFromStatus(status);
@@ -39,7 +41,9 @@ export function registerTemplateTools(
     'templates_publish',
     'Publish a draft template. Requires manager or admin scope.',
     {
-      templateId: z.number().describe('The numeric ID of the template to publish'),
+      templateId: z
+        .number()
+        .describe('The numeric ID of the template to publish'),
     },
     async ({ templateId }) => {
       const result = await getClient().templates.publishDraft(templateId);
@@ -53,7 +57,9 @@ export function registerTemplateTools(
     'templates_archive',
     'Archive a template. Requires manager or admin scope.',
     {
-      templateId: z.number().describe('The numeric ID of the template to archive'),
+      templateId: z
+        .number()
+        .describe('The numeric ID of the template to archive'),
     },
     async ({ templateId }) => {
       const result = await getClient().templates.archiveTemplate(templateId);
@@ -67,7 +73,9 @@ export function registerTemplateTools(
     'templates_delete',
     'Delete a template. Requires manager or admin scope.',
     {
-      templateId: z.number().describe('The numeric ID of the template to delete'),
+      templateId: z
+        .number()
+        .describe('The numeric ID of the template to delete'),
     },
     async ({ templateId }) => {
       const result = await getClient().templates.deleteTemplate(templateId);

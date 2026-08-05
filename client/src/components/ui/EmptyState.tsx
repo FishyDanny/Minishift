@@ -16,10 +16,22 @@ export default function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <Box sx={{ textAlign: 'center', padding: '36px 20px', color: colors.secondary }}>
+    <Box
+      sx={{
+        textAlign: 'center',
+        padding: '36px 20px',
+        color: colors.secondary,
+      }}
+    >
       <Stack spacing={1} alignItems="center">
         {icon && <Icon name={icon} size={28} sx={{ color: colors.tertiary }} />}
-        {title && <Typography sx={{ color: colors.heading, fontSize: 14, fontWeight: 600 }}>{title}</Typography>}
+        {title && (
+          <Typography
+            sx={{ color: colors.heading, fontSize: 14, fontWeight: 600 }}
+          >
+            {title}
+          </Typography>
+        )}
         {body && <Typography variant="body2">{body}</Typography>}
         {action && <Box sx={{ mt: 1 }}>{action}</Box>}
       </Stack>

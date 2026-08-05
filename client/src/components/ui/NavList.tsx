@@ -29,13 +29,28 @@ export default function NavList({ items }: { items: NavItemData[] }) {
             fontWeight: item.active ? 600 : 400,
             backgroundColor: item.active ? colors.surface2 : 'transparent',
             cursor: 'pointer',
-            '&:hover': { backgroundColor: colors.surface2, color: colors.heading },
+            '&:hover': {
+              backgroundColor: colors.surface2,
+              color: colors.heading,
+            },
           }}
         >
           {item.icon && (
-            <Icon name={item.icon} size={16} sx={{ color: item.active ? colors.heading : colors.secondary }} />
+            <Icon
+              name={item.icon}
+              size={16}
+              sx={{ color: item.active ? colors.heading : colors.secondary }}
+            />
           )}
-          <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
             {item.label}
           </Box>
           {item.tag && (

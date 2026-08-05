@@ -12,10 +12,8 @@ const SESSION_TTL_SECONDS = 60 * 60 * 24; // 24h, mirrors the cookie maxAge
 export const hashPassword = (plain: string): Promise<string> =>
   bcrypt.hash(plain, 10);
 
-export const verifyPassword = (
-  plain: string,
-  hash: string,
-): Promise<boolean> => bcrypt.compare(plain, hash);
+export const verifyPassword = (plain: string, hash: string): Promise<boolean> =>
+  bcrypt.compare(plain, hash);
 
 /**
  * JWT helpers. The access token is a self-signed JWT carrying the
