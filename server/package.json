@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.37.0",
-    "@types/bcryptjs": "^2.4.6",
+    "@types/bcryptjs": "^3.0.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^4.17.23",
@@ -47,7 +47,7 @@
     "@date-fns/tz": "github:date-fns/tz",
     "@types/cookie-parser": "^1.4.10",
     "axios": "^1.12.2",
-    "bcryptjs": "^2.4.3",
+    "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "date-fns": "^4.1.0",
