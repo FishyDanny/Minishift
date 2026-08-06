@@ -9,7 +9,90 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="styles.css" />
+    <style>
+      .map {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+      .map th {
+        text-align: left;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--secondary);
+        font-weight: 600;
+        padding: 8px 10px;
+        border-bottom: var(--hairline);
+        white-space: nowrap;
+      }
+      .map td {
+        padding: 9px 10px;
+        border-bottom: var(--hairline);
+        vertical-align: top;
+      }
+      .map tr:last-child td {
+        border-bottom: 0;
+      }
+      .map .route,
+      .map .src {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+      }
+      .map .route {
+        color: var(--heading);
+        white-space: nowrap;
+      }
+      .map .src {
+        color: var(--secondary);
+        word-break: break-all;
+      }
+      .map a {
+        font-weight: 600;
+        color: var(--heading);
+      }
+      .map a:hover {
+        color: var(--primary-hover);
+      }
+      .map .n {
+        text-align: right;
+        font-family: var(--font-mono);
+        color: var(--tertiary);
+      }
+      .how {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+      }
+      .how .card-pad h3 {
+        margin-bottom: 6px;
+      }
+      .how p,
+      .how li {
+        color: var(--secondary);
+        font-size: 12.5px;
+      }
+      .how ul {
+        margin: 6px 0 0 16px;
+      }
+      .how li {
+        margin-bottom: 4px;
+      }
+      .how code {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        background: var(--surface-2);
+        border-radius: 3px;
+        padding: 1px 4px;
+        color: var(--heading);
+      }
+    </style>
   </head>
+
+  <!-- The map. Every app route, the file that mocks it, and the source it was
+       reconstructed from. Keep this table in step with client/src/router.tsx
+       and client/src/components/AppShell/navConfig.ts. -->
+
   <body class="public">
     <script src="icons.js"></script>
     <div class="gallery">
@@ -22,274 +105,468 @@
             <h1 style="margin: 0">Minishift — Mockups</h1>
           </div>
           <p class="lead">
-            A clickable walk-through of every page, modal and element across the
-            product — Rostering, Billing, HR and Monitor. Start from the
-            <a href="app.html"><b>Dashboard</b></a> or jump to any screen below.
+            Every screen in the product, in the design system, with each state
+            it can be in stacked down the page. Reconstructed from the app as it
+            stands, so an edit here is a change you can port back.
           </p>
         </div>
-        <a class="btn primary lg" href="app.html">Open the app →</a>
+        <a class="btn primary lg" href="app.html">Open the shell →</a>
       </div>
 
       <div class="mockup-note">
-        Static HTML mockups — no backend. Links work; buttons open modals where
-        shown. Sample company is <b>Brew &amp; Co Café</b> (Sydney).
-        <span class="badge success">Built</span>
-        <span class="badge primary">M1 Billing</span>
-        <span class="badge pro">M3 HR</span>
-        <span class="badge premium">M4 Monitor</span>
+        Static HTML — no backend. Sample workspace is
+        <b>Brew &amp; Co Café</b> (Sydney), the same one
+        <code>server/scripts/seed-demo.ts</code> creates. Use the
+        <b>Viewing as</b> control at the top of any signed-in screen to switch
+        role and watch the sidebar change.
       </div>
 
+      <!-- ============================================================
+           HOW THIS FITS TOGETHER
+           ============================================================ -->
       <div class="gal-group">
         <h2>
-          <svg class="ic"><use href="#i-globe" /></svg> Public &amp; Auth
+          <svg class="ic"><use href="#i-blocks" /></svg> How to edit this
         </h2>
         <div class="gdesc">
-          Marketing, pricing, and the signup/login flows that start a 14-day
-          trial.
+          Three files carry the design. Everything else is content.
         </div>
-        <div class="gal-grid">
-          <div class="gal-card">
-            <a href="landing.html"
-              ><svg class="ic"><use href="#i-globe" /></svg> Landing &amp;
-              Pricing</a
-            >
-            <div class="desc">Hero, bento features, $29/$69 pricing, FAQ.</div>
-            <span class="badge primary">M1</span>
+        <div class="how">
+          <div class="card card-pad">
+            <h3>styles.css</h3>
+            <p>
+              The design system: tokens in <code>:root</code>, then every
+              primitive. Its hex values are identical to
+              <code>client/src/theme/colors.ts</code>, which is what makes a
+              token edit portable in both directions.
+            </p>
           </div>
-          <div class="gal-card">
-            <a href="signup.html"
-              ><svg class="ic"><use href="#i-plus" /></svg> Sign up</a
-            >
-            <div class="desc">
-              Create company + admin, 14-day trial, no card.
-            </div>
-            <span class="badge primary">M1</span>
+          <div class="card card-pad">
+            <h3>shell.js</h3>
+            <p>
+              The sidebar, topbar, trial banner and command palette, built once
+              and shared by all 19 signed-in screens. Mirrors
+              <code>navConfig.ts</code> — nav order, plan tags, shortcuts and
+              role visibility.
+            </p>
           </div>
-          <div class="gal-card">
-            <a href="login.html"
-              ><svg class="ic"><use href="#i-lock" /></svg> Log in</a
-            >
-            <div class="desc">Email + password, invite-code join.</div>
-            <span class="badge success">Built</span>
+          <div class="card card-pad">
+            <h3>icons.js</h3>
+            <p>
+              49 icons as an SVG sprite. Ported verbatim to
+              <code>client/src/components/ui/icons.ts</code>; add one here and
+              add it there.
+            </p>
           </div>
-          <div class="gal-card">
-            <a href="billing.html"
-              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
-            >
-            <div class="desc">
-              Plan, trial, upgrade checkout, Stripe portal, paywall.
-            </div>
-            <span class="badge primary">M1</span>
-          </div>
+        </div>
+        <div class="card card-pad mt-3">
+          <h3>The shape of a screen file</h3>
+          <p>
+            Each page carries only its content. A comment at the top names the
+            route and the source it came from, and every state is a
+            <code>&lt;section class="state"&gt;</code> with a label and a note.
+          </p>
+          <pre
+            class="mono"
+            style="
+              background: var(--surface-2);
+              border: var(--hairline);
+              border-radius: var(--r);
+              padding: 12px;
+              font-size: 11.5px;
+              overflow-x: auto;
+              margin-top: 10px;
+              color: var(--text);
+            "
+          >
+&lt;body data-page="/roster"&gt;
+  &lt;script src="icons.js"&gt;&lt;/script&gt;
+  &lt;main data-content&gt;
+    &lt;section class="state" data-state="Populated" data-note="…"&gt;
+      …
+    &lt;/section&gt;
+  &lt;/main&gt;
+  &lt;script src="shell.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</pre
+          >
         </div>
       </div>
 
+      <!-- ============================================================
+           SIGNED OUT
+           ============================================================ -->
       <div class="gal-group">
         <h2>
-          <svg class="ic"><use href="#i-calendar" /></svg> Rostering
+          <svg class="ic"><use href="#i-globe" /></svg> Signed out
         </h2>
         <div class="gdesc">
-          The core product: rosters, auto-scheduling, trading, bidding,
-          availability, templates.
+          Marketing and the two ways into a workspace. No app shell.
         </div>
-        <div class="gal-grid">
-          <div class="gal-card">
-            <a href="app.html"
-              ><svg class="ic"><use href="#i-home" /></svg> Dashboard</a
-            >
-            <div class="desc">
-              KPIs, today's shifts, approvals, compliance, activity.
-            </div>
-            <span class="badge success">Built</span>
-          </div>
-          <div class="gal-card">
-            <a href="roster.html"
-              ><svg class="ic"><use href="#i-calendar" /></svg> Roster &amp;
-              Calendar</a
-            >
-            <div class="desc">
-              Week/month calendar, drag-shift, assign, publish.
-            </div>
-            <span class="badge success">Built</span>
-          </div>
-          <div class="gal-card">
-            <a href="scheduler.html"
-              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
-            >
-            <div class="desc">
-              OR-Tools run config, compliance preview, publish.
-            </div>
-            <span class="badge success">Built</span>
-          </div>
-          <div class="gal-card">
-            <a href="trading.html"
-              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading</a
-            >
-            <div class="desc">
-              Marketplace, offers, manager approval, compliance.
-            </div>
-            <span class="badge success">Built</span>
-          </div>
-          <div class="gal-card">
-            <a href="bidding.html"
-              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding</a
-            >
-            <div class="desc">
-              Open shifts, ranked bids, assign, notifications.
-            </div>
-            <span class="badge success">Built</span>
-          </div>
-          <div class="gal-card">
-            <a href="availability.html"
-              ><svg class="ic"><use href="#i-calendar-check" /></svg>
-              Availability</a
-            >
-            <div class="desc">
-              Recurring availability, time-off, manager review.
-            </div>
-            <span class="badge success">Built</span>
-          </div>
-          <div class="gal-card">
-            <a href="templates.html"
-              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
-            >
-            <div class="desc">Reusable weekly patterns, apply to a week.</div>
-            <span class="badge success">Built</span>
-          </div>
+        <div class="card">
+          <table class="map">
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th>Mockup</th>
+                <th>Source</th>
+                <th class="n">States</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="route">/</td>
+                <td><a href="landing.html">Landing &amp; pricing</a></td>
+                <td class="src">pages/Home.tsx</td>
+                <td class="n">2</td>
+              </tr>
+              <tr>
+                <td class="route">/login</td>
+                <td><a href="login.html">Sign in</a></td>
+                <td class="src">pages/Login.tsx · components/AuthLayout.tsx</td>
+                <td class="n">5</td>
+              </tr>
+              <tr>
+                <td class="route">/register</td>
+                <td><a href="signup.html">Create your account</a></td>
+                <td class="src">
+                  pages/Register.tsx · components/AuthLayout.tsx
+                </td>
+                <td class="n">5</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
+      <!-- ============================================================
+           WORKFORCE
+           ============================================================ -->
       <div class="gal-group">
         <h2>
-          <svg class="ic"><use href="#i-briefcase" /></svg> People &amp; HR
-          <span class="badge pro">M3</span>
+          <svg class="ic"><use href="#i-calendar" /></svg> Workforce
         </h2>
         <div class="gdesc">
-          Onboarding/offboarding, policies, screenings, profiles, violations.
+          Rostering, the solver, and the two ways staff move shifts between
+          themselves.
         </div>
-        <div class="gal-grid">
-          <div class="gal-card">
-            <a href="employees.html"
-              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
-            >
-            <div class="desc">Directory, roles, invite codes, status.</div>
-            <span class="badge success">Built</span>
-          </div>
-          <div class="gal-card">
-            <a href="hr.html"
-              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center</a
-            >
-            <div class="desc">
-              Onboarding/offboarding pipelines, violations, screenings.
-            </div>
-            <span class="badge pro">M3</span>
-          </div>
-          <div class="gal-card">
-            <a href="onboarding-portal.html"
-              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
-            >
-            <div class="desc">
-              Employee self-service: policy ack, docs, profile.
-            </div>
-            <span class="badge pro">M3</span>
-          </div>
-          <div class="gal-card">
-            <a href="policies.html"
-              ><svg class="ic"><use href="#i-doc" /></svg> Policies</a
-            >
-            <div class="desc">
-              Versioned policies, publish, acknowledgement tracking.
-            </div>
-            <span class="badge pro">M3</span>
-          </div>
-          <div class="gal-card">
-            <a href="profile.html"
-              ><svg class="ic"><use href="#i-id" /></svg> Employee Profile</a
-            >
-            <div class="desc">
-              Docs, certs, emergency contact, history, screenings.
-            </div>
-            <span class="badge pro">M3</span>
-          </div>
+        <div class="card">
+          <table class="map">
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th>Mockup</th>
+                <th>Source</th>
+                <th class="n">States</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="route">/dashboard</td>
+                <td><a href="app.html">Dashboard</a></td>
+                <td class="src">
+                  pages/Dashboard.tsx · components/ShiftCalendar.tsx
+                  <span class="badge warning">diverged</span>
+                </td>
+                <td class="n">6</td>
+              </tr>
+              <tr>
+                <td class="route">/roster</td>
+                <td><a href="roster.html">Roster &amp; Calendar</a></td>
+                <td class="src">
+                  pages/Sidebar/AssignShift.tsx · components/roster/*
+                </td>
+                <td class="n">10</td>
+              </tr>
+              <tr>
+                <td class="route">/scheduler</td>
+                <td><a href="scheduler.html">Auto-Scheduler</a></td>
+                <td class="src">pages/Scheduler.tsx</td>
+                <td class="n">8</td>
+              </tr>
+              <tr>
+                <td class="route">/shift-trading</td>
+                <td><a href="trading.html">Shift Trading</a></td>
+                <td class="src">pages/ShiftTrading/ShiftTrading.tsx</td>
+                <td class="n">15</td>
+              </tr>
+              <tr>
+                <td class="route">/bidding</td>
+                <td><a href="bidding.html">Shift Bidding</a></td>
+                <td class="src">pages/Bids.tsx</td>
+                <td class="n">11</td>
+              </tr>
+              <tr>
+                <td class="route">/availability</td>
+                <td><a href="availability.html">Availability</a></td>
+                <td class="src">pages/Sidebar/Availability.tsx</td>
+                <td class="n">8</td>
+              </tr>
+              <tr>
+                <td class="route">/shift-templates</td>
+                <td><a href="templates.html">Templates</a></td>
+                <td class="src">
+                  pages/ShiftTemplate.tsx
+                  <span class="badge warning">copy rewritten</span>
+                </td>
+                <td class="n">10</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
+      <!-- ============================================================
+           PEOPLE
+           ============================================================ -->
+      <div class="gal-group">
+        <h2>
+          <svg class="ic"><use href="#i-users" /></svg> People
+        </h2>
+        <div class="gdesc">
+          The directory, the HR module (Pro), and what an employee sees of
+          themselves.
+        </div>
+        <div class="card">
+          <table class="map">
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th>Mockup</th>
+                <th>Source</th>
+                <th class="n">States</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="route">/employees</td>
+                <td><a href="employees.html">Employees</a></td>
+                <td class="src">pages/Employees.tsx</td>
+                <td class="n">9</td>
+              </tr>
+              <tr>
+                <td class="route">/hr</td>
+                <td><a href="hr.html">HR Center</a></td>
+                <td class="src">
+                  pages/HR/HRDashboard.tsx · HR/EmployeeProfile.tsx
+                  <span class="badge warning">copy rewritten</span>
+                </td>
+                <td class="n">9</td>
+              </tr>
+              <tr>
+                <td class="route">/onboarding</td>
+                <td><a href="onboarding-portal.html">Onboarding Portal</a></td>
+                <td class="src">pages/HR/OnboardingPortal.tsx</td>
+                <td class="n">7</td>
+              </tr>
+              <tr>
+                <td class="route">/policies</td>
+                <td><a href="policies.html">Policies</a></td>
+                <td class="src">pages/HR/PolicyManager.tsx</td>
+                <td class="n">6</td>
+              </tr>
+              <tr>
+                <td class="route">/profile</td>
+                <td><a href="profile.html">My Profile</a></td>
+                <td class="src">pages/Profile.tsx</td>
+                <td class="n">6</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           MONITOR
+           ============================================================ -->
       <div class="gal-group">
         <h2>
           <svg class="ic"><use href="#i-activity" /></svg> Monitor
-          <span class="badge premium">M4</span>
         </h2>
         <div class="gdesc">
-          Consent-first, shift-bounded activity monitoring for remote staff.
+          Premium. The dashboard, consent model and retention exist; the desktop
+          capture agent that would fill them does not.
         </div>
-        <div class="gal-grid">
-          <div class="gal-card">
-            <a href="monitor.html"
-              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
-              Dashboard</a
-            >
-            <div class="desc">
-              Activity timeline, flagged sites, productivity, screenshots.
-            </div>
-            <span class="badge premium">M4</span>
-          </div>
-          <div class="gal-card">
-            <a href="blocklist.html"
-              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
-              Consent</a
-            >
-            <div class="desc">
-              Inappropriate-site rules, consent roster, retention.
-            </div>
-            <span class="badge premium">M4</span>
-          </div>
-          <div class="gal-card">
-            <a href="monitor-self.html"
-              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
-            >
-            <div class="desc">
-              Employee transparency: what's collected, export, withdraw.
-            </div>
-            <span class="badge premium">M4</span>
-          </div>
+        <div class="card">
+          <table class="map">
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th>Mockup</th>
+                <th>Source</th>
+                <th class="n">States</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="route">/monitor</td>
+                <td><a href="monitor.html">Monitor</a></td>
+                <td class="src">
+                  pages/Monitor/MonitorDashboard.tsx · ConsentRoster.tsx
+                  <span class="badge warning">copy rewritten</span>
+                </td>
+                <td class="n">8</td>
+              </tr>
+              <tr>
+                <td class="route">/blocklist</td>
+                <td><a href="blocklist.html">Blocklist &amp; Consent</a></td>
+                <td class="src">pages/Monitor/BlocklistManager.tsx</td>
+                <td class="n">8</td>
+              </tr>
+              <tr>
+                <td class="route">/my-monitor</td>
+                <td><a href="monitor-self.html">My Monitoring Data</a></td>
+                <td class="src">
+                  pages/Monitor/EmployeeMonitorView.tsx
+                  <span class="badge warning">copy rewritten</span>
+                </td>
+                <td class="n">6</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
+      <!-- ============================================================
+           ACCOUNT
+           ============================================================ -->
       <div class="gal-group">
         <h2>
-          <svg class="ic"><use href="#i-gear" /></svg> Account &amp; Elements
+          <svg class="ic"><use href="#i-gear" /></svg> Account
         </h2>
         <div class="gdesc">
-          Settings, the modals &amp; component library page, and this index.
+          Plan, the limits every roster is checked against, and the design
+          reference.
         </div>
-        <div class="gal-grid">
-          <div class="gal-card">
-            <a href="settings.html"
-              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
-            >
-            <div class="desc">
-              Company, roles, compliance rules, notifications, integrations.
-            </div>
-            <span class="badge success">Built</span>
-          </div>
-          <div class="gal-card">
-            <a href="modals.html"
-              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
-              Elements</a
-            >
-            <div class="desc">
-              Every modal + component: trade approval, compliance, consent,
-              paywall, lightbox.
-            </div>
-            <span class="badge outline">Reference</span>
-          </div>
-          <div class="gal-card">
-            <a href="index.html"
-              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
-            >
-            <div class="desc">This page.</div>
-            <span class="badge">You are here</span>
-          </div>
+        <div class="card">
+          <table class="map">
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th>Mockup</th>
+                <th>Source</th>
+                <th class="n">States</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="route">/billing</td>
+                <td><a href="billing.html">Billing</a></td>
+                <td class="src">
+                  pages/Billing.tsx · middleware/plan.middleware.ts
+                </td>
+                <td class="n">10</td>
+              </tr>
+              <tr>
+                <td class="route">/settings</td>
+                <td><a href="settings.html">Settings</a></td>
+                <td class="src">
+                  pages/Settings.tsx · shared/types/settings.types.ts
+                </td>
+                <td class="n">10</td>
+              </tr>
+              <tr>
+                <td class="route">/modals</td>
+                <td><a href="modals.html">Modals &amp; Elements</a></td>
+                <td class="src">
+                  pages/ModalsReference.tsx
+                  <span class="badge warning">placeholder in app</span>
+                </td>
+                <td class="n">12</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           WHERE THE MOCKUP AND THE APP DISAGREE
+           ============================================================ -->
+      <div class="gal-group">
+        <h2>
+          <svg class="ic"><use href="#i-alert" /></svg> Where these disagree
+          with the app
+        </h2>
+        <div class="gdesc">
+          Everything here is a deliberate difference, flagged in the file it
+          appears in. Nothing else diverges.
+        </div>
+        <div class="card">
+          <table class="map">
+            <thead>
+              <tr>
+                <th>Screen</th>
+                <th>What differs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="app.html">Dashboard</a></td>
+                <td>
+                  The app renders a My Profile accordion above the shift
+                  calendar, on a hardcoded <code>#f5f5f5</code> head with an MUI
+                  elevation shadow — the one screen never moved onto the design
+                  system. Both the built version and the intended dashboard are
+                  shown.
+                </td>
+              </tr>
+              <tr>
+                <td><a href="hr.html">HR Center</a></td>
+                <td>
+                  The empty violations state hardcodes “12-hour daily caps,
+                  10-hour rest… 152-hour monthly caps, plus Monitor flags (M4)”
+                  — fixed numbers while the limits are configurable, and an
+                  internal milestone code in customer-facing text. The empty
+                  Documents state reads “(Storage layer TBD)”.
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="monitor.html">Monitor</a> /
+                  <a href="monitor-self.html">My Monitoring Data</a>
+                </td>
+                <td>
+                  Both Screenshots cards read “Storage layer TBD — metadata
+                  only” in the app.
+                </td>
+              </tr>
+              <tr>
+                <td><a href="templates.html">Templates</a></td>
+                <td>
+                  “No Published Templates”, “Click the button to create a
+                  template!”, and an empty dialog title on the add-shift dialog.
+                  Also has no way to apply a template to a week, which is the
+                  point of having them.
+                </td>
+              </tr>
+              <tr>
+                <td><a href="modals.html">Modals &amp; Elements</a></td>
+                <td>
+                  Not built — the route renders a placeholder. This file is the
+                  reference it describes.
+                </td>
+              </tr>
+              <tr>
+                <td><a href="landing.html">Landing</a></td>
+                <td>
+                  The annual toggle and the Monitor add-on strip are mockup
+                  only. Note that the strip says +$60/mo while Billing says
+                  $129/mo for Premium — one of those is wrong.
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="settings.html">Settings</a> /
+                  <a href="profile.html">Profile</a> /
+                  <a href="login.html">Sign in</a>
+                </td>
+                <td>
+                  Each carries a “Design target” state for something the app
+                  cannot do: rename a workspace, edit your own details, or reset
+                  a forgotten password.
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

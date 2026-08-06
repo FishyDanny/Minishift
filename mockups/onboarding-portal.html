@@ -10,686 +10,282 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <style>
-      .task-row {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 16px 18px;
-        border-bottom: var(--hairline);
+      /* Unticked checklist marker. Ticked items use .status ok. */
+      .task-ring {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--border-strong);
+        flex: none;
       }
-      .task-row:last-child {
-        border-bottom: 0;
-      }
-      .task-row .ic-wrap {
-        width: 36px;
-        height: 36px;
-        border-radius: var(--r-sm);
-        display: grid;
-        place-items: center;
-        flex-shrink: 0;
-      }
-      .task-row .ic-wrap.done {
-        background: var(--success-soft);
-        color: var(--success-text);
-      }
-      .task-row .ic-wrap.pending {
-        background: var(--warning-soft);
-        color: var(--warning-text);
-      }
-      .task-row .ic-wrap.todo {
-        background: var(--surface-2);
+      .task-done .t {
+        text-decoration: line-through;
         color: var(--secondary);
-      }
-      .task-row .meta {
-        flex: 1;
-        min-width: 0;
-      }
-      .task-row .meta .t {
-        font-weight: 600;
-        color: var(--heading);
-        font-size: 14px;
-      }
-      .task-row .meta .s {
-        color: var(--secondary);
-        font-size: 12.5px;
-      }
-      .dropzone {
-        border: 2px dashed var(--border-strong);
-        border-radius: var(--r);
-        padding: 28px;
-        text-align: center;
-        color: var(--secondary);
-        background: var(--surface-2);
-        font-size: 13px;
-      }
-      .dropzone .ic {
-        color: var(--tertiary);
-        margin-bottom: 8px;
       }
     </style>
   </head>
-  <body>
+
+  <!-- App route:  /onboarding          (every role)
+       Source:     client/src/pages/HR/OnboardingPortal.tsx
+       Status:     Matches. Two things here were fixed during the MVP pass and
+                   must not regress: the greeting no longer reads "Complete
+                   these to finish joining , Dana." with a missing company
+                   name, and the progress bar is hidden entirely when there
+                   are no tasks — a full bar above "No tasks assigned yet"
+                   read as complete. -->
+
+  <body data-page="/onboarding">
     <script src="icons.js"></script>
-    <div class="app">
-      <!-- ============ SIDEBAR (shared shell) ============ -->
-      <aside class="sidebar">
-        <div class="sidebar-brand">
-          <span class="brand-mark"
-            ><svg class="ic"><use href="#i-brand" /></svg
-          ></span>
-          <div>
-            <div class="name">Minishift<span class="reg">®</span></div>
-            <div class="company">Brew &amp; Co Café</div>
+    <main data-content>
+      <!-- ============================================================
+           IN PROGRESS
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="In progress"
+        data-note="Policies still to acknowledge, and a part-finished checklist."
+      >
+        <div class="page-head">
+          <div class="titles">
+            <h1>Your onboarding</h1>
+            <p>Dana, complete these to finish joining Brew &amp; Co Café.</p>
           </div>
         </div>
-        <nav class="sidebar-nav">
-          <div class="nav-group">
-            <div class="label">Workforce</div>
-            <a class="nav-item" href="app.html"
-              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
-              <span class="kbd">⌘1</span></a
-            >
-            <a class="nav-item" href="roster.html"
-              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
-              <span class="kbd">⌘2</span></a
-            >
-            <a class="nav-item" href="scheduler.html"
-              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
-            >
-            <a class="nav-item" href="trading.html"
-              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
-              <span class="tag">3</span></a
-            >
-            <a class="nav-item" href="bidding.html"
-              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
-              <span class="tag">5</span></a
-            >
-            <a class="nav-item" href="availability.html"
-              ><svg class="ic"><use href="#i-calendar-check" /></svg>
-              Availability</a
-            >
-            <a class="nav-item" href="templates.html"
-              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
-            >
+
+        <div class="card mb-3">
+          <div class="card-head">
+            <h3>Policies to acknowledge</h3>
+            <div class="spacer"></div>
+            <span class="badge warning">2 pending</span>
           </div>
-          <div class="nav-group">
-            <div class="label">People</div>
-            <a class="nav-item" href="employees.html"
-              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
-            >
-            <a class="nav-item" href="hr.html"
-              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
-              <span class="tag pro">Pro</span></a
-            >
-            <a class="nav-item active" href="onboarding-portal.html"
-              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
-            >
-            <a class="nav-item" href="policies.html"
-              ><svg class="ic"><use href="#i-doc" /></svg> Policies
-              <span class="tag pro">Pro</span></a
-            >
-            <a class="nav-item" href="profile.html"
-              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
-            >
+          <div class="card-body">
+            <div class="col gap-sm">
+              <div class="card card-pad">
+                <div class="row between">
+                  <div class="row gap-sm">
+                    <b style="color: var(--heading)"
+                      >Rostering and availability</b
+                    >
+                    <span class="badge mono">v3</span>
+                  </div>
+                  <svg class="ic"><use href="#i-chevron-down" /></svg>
+                </div>
+              </div>
+
+              <div class="card card-pad">
+                <div class="row between mb-2">
+                  <div class="row gap-sm">
+                    <b style="color: var(--heading)">Breaks and rest periods</b>
+                    <span class="badge mono">v2</span>
+                  </div>
+                  <svg class="ic"><use href="#i-chevron-down" /></svg>
+                </div>
+                <p class="muted small mb-2">
+                  A 30-minute unpaid break applies to any shift over 5 hours.
+                  Rest between shifts follows the minimum set by your venue, and
+                  the auto-scheduler will not produce a roster that breaches it.
+                </p>
+                <button class="btn primary sm">I acknowledge</button>
+              </div>
+            </div>
           </div>
-          <div class="nav-group">
-            <div class="label">Monitor</div>
-            <a class="nav-item" href="monitor.html"
-              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
-              <span class="tag pro">Premium</span></a
-            >
-            <a class="nav-item" href="blocklist.html"
-              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
-              Consent <span class="tag pro">Premium</span></a
-            >
-            <a class="nav-item" href="monitor-self.html"
-              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
-            >
-          </div>
-          <div class="nav-group">
-            <div class="label">Account</div>
-            <a class="nav-item" href="billing.html"
-              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
-            >
-            <a class="nav-item" href="settings.html"
-              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
-            >
-            <a class="nav-item" href="modals.html"
-              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
-              Elements</a
-            >
-            <a class="nav-item" href="index.html"
-              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
-            >
-          </div>
-        </nav>
-        <div class="sidebar-foot">
-          <span class="dot"></span> Trial · 11 days left ·
-          <a href="billing.html">Upgrade</a>
         </div>
-      </aside>
 
-      <!-- ============ MAIN ============ -->
-      <main class="main">
-        <header class="topbar">
-          <div class="page-title">Onboarding Portal</div>
-          <div class="spacer"></div>
-          <div class="search" onclick="openCmd()">
-            <svg class="ic"><use href="#i-search" /></svg>
-            <input placeholder="Search or type a command…" readonly />
-            <span class="kbd">⌘K</span>
+        <div class="card">
+          <div class="card-head">
+            <h3>Checklist</h3>
+            <div class="spacer"></div>
+            <span class="muted small">3/5 done</span>
           </div>
-          <button class="icon-btn">
-            <svg class="ic"><use href="#i-bell" /></svg
-            ><span class="dot"></span>
-          </button>
-          <div class="user-chip">
-            <span class="avatar tone-a">AB</span>
-            <div class="who"><b>Alex B.</b><span>All-rounder</span></div>
+          <div class="card-body">
+            <div class="progress mb-3"><span style="width: 60%"></span></div>
+            <ul class="list">
+              <li class="row task-done">
+                <span class="status ok"><span class="d"></span></span>
+                <div class="meta">
+                  <div class="t">Sign employment contract</div>
+                  <div class="s"><span class="badge">document</span></div>
+                </div>
+              </li>
+              <li class="row task-done">
+                <span class="status ok"><span class="d"></span></span>
+                <div class="meta">
+                  <div class="t">Provide tax file number</div>
+                  <div class="s"><span class="badge">document</span></div>
+                </div>
+              </li>
+              <li class="row task-done">
+                <span class="status ok"><span class="d"></span></span>
+                <div class="meta">
+                  <div class="t">Bank details for payroll</div>
+                  <div class="s"><span class="badge">document</span></div>
+                </div>
+              </li>
+              <li class="row">
+                <span class="task-ring"></span>
+                <div class="meta">
+                  <div class="t">Food safety induction</div>
+                  <div class="s"><span class="badge">training</span></div>
+                </div>
+                <button class="btn subtle sm">Mark done</button>
+              </li>
+              <li class="row">
+                <span class="task-ring"></span>
+                <div class="meta">
+                  <div class="t">Set your availability</div>
+                  <div class="s"><span class="badge">task</span></div>
+                </div>
+                <button class="btn subtle sm">Mark done</button>
+              </li>
+            </ul>
           </div>
-        </header>
+        </div>
+      </section>
 
-        <div class="content">
-          <!-- Welcome -->
-          <div class="card card-pad mb-3">
-            <div class="row between wrap gap-lg">
-              <div class="row gap-lg">
-                <span class="avatar xl tone-a">AB</span>
-                <div>
-                  <h1>Welcome to Brew &amp; Co, Alex</h1>
-                  <p class="muted">
-                    Let's get you set up before your first shift.
-                  </p>
-                </div>
-              </div>
-              <div style="min-width: 240px">
-                <div class="row between mb-1">
-                  <span class="small muted">Overall progress</span>
-                  <b class="mono">60%</b>
-                </div>
-                <div class="progress"><span style="width: 60%"></span></div>
-                <div class="small muted mt-1 mono">4 of 6 tasks complete</div>
-              </div>
-            </div>
+      <!-- ============================================================
+           ALL DONE
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="All done"
+        data-note="Every policy acknowledged and every task complete."
+      >
+        <div class="card mb-3">
+          <div class="card-head">
+            <h3>Policies to acknowledge</h3>
+            <div class="spacer"></div>
+            <span class="badge success">All done</span>
           </div>
-
-          <!-- Gate callout -->
-          <div class="callout warn mb-3">
-            <svg class="ic"><use href="#i-clock" /></svg>
-            <div>
-              <b>Complete the remaining tasks before you can pick up shifts.</b>
-              <div class="small" style="margin-top: 4px">
-                2 tasks blocking shift eligibility:
-                <b>Acknowledge policies</b> and <b>Upload RSA certificate</b>.
-              </div>
-            </div>
-          </div>
-
-          <!-- Task checklist -->
-          <div class="card mb-3">
-            <div class="card-head">
-              <h3>Your onboarding tasks</h3>
-              <div class="spacer"></div>
-              <span class="badge primary mono">4 / 6 done</span>
-            </div>
-            <div class="card-body" style="padding: 0">
-              <!-- Profile complete -->
-              <div class="task-row">
-                <div class="ic-wrap done">
-                  <svg class="ic"><use href="#i-check" /></svg>
-                </div>
-                <div class="meta">
-                  <div class="t">Profile complete</div>
-                  <div class="s">
-                    Your basic details, photo and contact info are saved.
-                  </div>
-                </div>
-                <span class="badge success">Done</span>
-              </div>
-              <!-- Upload ID -->
-              <div class="task-row">
-                <div class="ic-wrap done">
-                  <svg class="ic"><use href="#i-check" /></svg>
-                </div>
-                <div class="meta">
-                  <div class="t">Upload ID</div>
-                  <div class="s">
-                    Driver's licence verified on
-                    <span class="mono">2 Apr 2026</span>.
-                  </div>
-                </div>
-                <span class="badge success">Done</span>
-              </div>
-              <!-- Acknowledge policies -->
-              <div class="task-row">
-                <div class="ic-wrap pending">
-                  <svg class="ic"><use href="#i-doc" /></svg>
-                </div>
-                <div class="meta">
-                  <div class="t">Acknowledge policies</div>
-                  <div class="s">
-                    <span class="mono">2 of 3</span> acknowledged — Code of
-                    Conduct v3 pending.
-                  </div>
-                </div>
-                <button
-                  class="btn primary sm"
-                  onclick="
-                    document.getElementById('ackModal').style.display = 'grid'
-                  "
-                >
-                  Review &amp; acknowledge
-                </button>
-              </div>
-              <!-- Upload RSA -->
-              <div class="task-row">
-                <div class="ic-wrap pending">
-                  <svg class="ic"><use href="#i-upload" /></svg>
-                </div>
-                <div class="meta">
-                  <div class="t">Upload RSA certificate</div>
-                  <div class="s">Required for serving alcohol in NSW.</div>
-                </div>
-                <button
-                  class="btn primary sm"
-                  onclick="
-                    document.getElementById('docModal').style.display = 'grid'
-                  "
-                >
-                  Upload
-                </button>
-              </div>
-              <!-- Emergency contact -->
-              <div class="task-row">
-                <div class="ic-wrap todo">
-                  <svg class="ic"><use href="#i-id" /></svg>
-                </div>
-                <div class="meta">
-                  <div class="t">Emergency contact</div>
-                  <div class="s">Add a contact in case of incident.</div>
-                </div>
-                <button
-                  class="btn sm"
-                  onclick="
-                    document.getElementById('ecModal').style.display = 'grid'
-                  "
-                >
-                  Add details
-                </button>
-              </div>
-              <!-- Bank details -->
-              <div class="task-row">
-                <div class="ic-wrap done">
-                  <svg class="ic"><use href="#i-check" /></svg>
-                </div>
-                <div class="meta">
-                  <div class="t">Bank &amp; TFN details</div>
-                  <div class="s">
-                    Submitted for payroll on
-                    <span class="mono">3 Apr 2026</span>.
-                  </div>
-                </div>
-                <span class="badge success">Done</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Helpful links -->
-          <div class="grid cols-3">
-            <div class="card card-pad">
-              <svg class="ic xl"><use href="#i-calendar" /></svg>
-              <h4 class="mt-1">View your shifts</h4>
-              <p class="muted small">
-                Once cleared, you can pick up shifts on the roster.
-              </p>
-              <a class="btn subtle sm mt-1" href="roster.html">Open roster →</a>
-            </div>
-            <div class="card card-pad">
-              <svg class="ic xl"><use href="#i-calendar-check" /></svg>
-              <h4 class="mt-1">Set availability</h4>
-              <p class="muted small">
-                Tell us when you can work so the scheduler can roster you.
-              </p>
-              <a class="btn subtle sm mt-1" href="availability.html"
-                >Set availability →</a
-              >
-            </div>
-            <div class="card card-pad">
-              <svg class="ic xl"><use href="#i-id" /></svg>
-              <h4 class="mt-1">Your profile</h4>
-              <p class="muted small">
-                Review your details, documents and certifications.
-              </p>
-              <a class="btn subtle sm mt-1" href="profile.html"
-                >Open profile →</a
+          <div class="card-body">
+            <div class="row gap-sm">
+              <span class="status ok"><span class="d"></span></span>
+              <span class="muted small"
+                >You're up to date on all policies.</span
               >
             </div>
           </div>
+        </div>
 
-          <!-- Completed-state preview -->
-          <div
-            class="card card-pad mt-3"
-            style="border-style: dashed; background: var(--surface-2)"
-          >
-            <div class="row gap-lg">
-              <svg class="ic xl"><use href="#i-check" /></svg>
-              <div>
-                <b>Completed-state preview</b>
-                <div class="small muted">
-                  When all tasks are done this banner replaces the warning
-                  callout above:
+        <div class="card">
+          <div class="card-head">
+            <h3>Checklist</h3>
+            <div class="spacer"></div>
+            <span class="muted small">5/5 done</span>
+          </div>
+          <div class="card-body">
+            <div class="progress success mb-3">
+              <span style="width: 100%"></span>
+            </div>
+            <ul class="list">
+              <li class="row task-done">
+                <span class="status ok"><span class="d"></span></span>
+                <div class="meta">
+                  <div class="t">Sign employment contract</div>
+                  <div class="s"><span class="badge">document</span></div>
                 </div>
-              </div>
-            </div>
-            <div class="callout success mt-2 mb-0">
-              <svg class="ic"><use href="#i-shield-check" /></svg>
-              <div>
-                <b>You're cleared to work shifts</b>
-                <div class="small">
-                  Head to the roster to pick up your first shift.
+              </li>
+              <li class="row task-done">
+                <span class="status ok"><span class="d"></span></span>
+                <div class="meta">
+                  <div class="t">Food safety induction</div>
+                  <div class="s"><span class="badge">training</span></div>
                 </div>
-              </div>
+              </li>
+              <li class="row task-done">
+                <span class="status ok"><span class="d"></span></span>
+                <div class="meta">
+                  <div class="t">Set your availability</div>
+                  <div class="s"><span class="badge">task</span></div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           NOTHING ASSIGNED
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Nothing assigned"
+        data-note="No tasks yet. The progress bar is deliberately absent — a full bar here read as “complete” when nothing had been assigned at all."
+      >
+        <div class="card mb-3">
+          <div class="card-head">
+            <h3>Policies to acknowledge</h3>
+            <div class="spacer"></div>
+            <span class="badge success">All done</span>
+          </div>
+          <div class="card-body">
+            <div class="row gap-sm">
+              <span class="status ok"><span class="d"></span></span>
+              <span class="muted small"
+                >You're up to date on all policies.</span
+              >
             </div>
           </div>
         </div>
-      </main>
-    </div>
+        <div class="card">
+          <div class="card-head"><h3>Checklist</h3></div>
+          <div class="card-body">
+            <p class="muted small">No tasks assigned yet.</p>
+          </div>
+        </div>
+      </section>
 
-    <!-- ============ Command palette (⌘K) ============ -->
-    <div class="cmd-overlay" id="cmd" style="display: none">
-      <div class="cmd" onclick="event.stopPropagation()">
-        <div class="cmd-input">
-          <svg class="ic"><use href="#i-search" /></svg
-          ><input
-            id="cmdq"
-            placeholder="Search pages or run a command…"
-            oninput="filterCmd()"
-          /><span class="kbd">Esc</span>
+      <!-- ============================================================
+           NO COMPANY NAME
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="No company name"
+        data-note="The session has no company_name. The greeting has to stay grammatical — this used to render “Complete these to finish joining , Dana.”"
+      >
+        <div class="page-head">
+          <div class="titles">
+            <h1>Your onboarding</h1>
+            <p>Dana, complete these to finish joining your workspace.</p>
+          </div>
         </div>
-        <div class="cmd-list" id="cmdlist">
-          <div class="cmd-group">Navigate</div>
-          <a class="cmd-item" href="app.html"
-            ><svg class="ic"><use href="#i-home" /></svg
-            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
-          >
-          <a class="cmd-item" href="roster.html"
-            ><svg class="ic"><use href="#i-calendar" /></svg
-            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
-          >
-          <a class="cmd-item" href="scheduler.html"
-            ><svg class="ic"><use href="#i-zap" /></svg
-            ><span class="label">Auto-Scheduler</span
-            ><span class="kbd">⌘G</span></a
-          >
-          <a class="cmd-item" href="trading.html"
-            ><svg class="ic"><use href="#i-repeat" /></svg
-            ><span class="label">Shift Trading</span></a
-          >
-          <a class="cmd-item" href="bidding.html"
-            ><svg class="ic"><use href="#i-target" /></svg
-            ><span class="label">Shift Bidding</span></a
-          >
-          <a class="cmd-item" href="hr.html"
-            ><svg class="ic"><use href="#i-briefcase" /></svg
-            ><span class="label">HR Center</span
-            ><span class="hint">Pro</span></a
-          >
-          <a class="cmd-item" href="policies.html"
-            ><svg class="ic"><use href="#i-doc" /></svg
-            ><span class="label">Policies</span><span class="hint">Pro</span></a
-          >
-          <a class="cmd-item" href="profile.html"
-            ><svg class="ic"><use href="#i-id" /></svg
-            ><span class="label">My Profile</span></a
-          >
-          <a class="cmd-item" href="monitor.html"
-            ><svg class="ic"><use href="#i-activity" /></svg
-            ><span class="label">Monitor Dashboard</span
-            ><span class="hint">Premium</span></a
-          >
-          <a class="cmd-item" href="billing.html"
-            ><svg class="ic"><use href="#i-card" /></svg
-            ><span class="label">Billing</span></a
-          >
-          <div class="cmd-group">Actions</div>
-          <a class="cmd-item" href="scheduler.html"
-            ><svg class="ic"><use href="#i-zap" /></svg
-            ><span class="label">Generate next week's roster</span
-            ><span class="kbd">⌘G</span></a
-          >
-          <a class="cmd-item" href="employees.html"
-            ><svg class="ic"><use href="#i-plus" /></svg
-            ><span class="label">Invite employee</span
-            ><span class="kbd">⌘I</span></a
-          >
-          <a class="cmd-item" href="policies.html"
-            ><svg class="ic"><use href="#i-doc" /></svg
-            ><span class="label">Publish a policy</span></a
-          >
-          <a class="cmd-item" href="billing.html"
-            ><svg class="ic"><use href="#i-card" /></svg
-            ><span class="label">Upgrade to Pro</span></a
-          >
-        </div>
-        <div class="cmd-foot">
-          <span class="row gap-sm"
-            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
-          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
-          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- ============ Policy acknowledgement modal ============ -->
-    <div class="overlay" id="ackModal" style="display: none">
-      <div class="modal lg">
-        <div class="modal-head">
-          <h3>Code of Conduct <span class="badge pro mono">v3</span></h3>
-          <div class="spacer"></div>
-          <span class="badge pro">Pro</span>
-          <button
-            class="close-x"
-            onclick="document.getElementById('ackModal').style.display = 'none'"
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
+      <!-- ============================================================
+           LOADING / ERROR / SIGNED OUT
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Loading"
+        data-note="The whole page waits — policies and checklist load together."
+      >
+        <div class="row gap-sm center" style="padding: 40px 0">
+          <span class="spinner"></span>
+          <span class="muted">Loading your onboarding…</span>
         </div>
-        <div class="modal-body">
-          <p class="muted small mb-2">
-            Brew &amp; Co Café · Published
-            <span class="mono">1 Jun 2026</span> · Supersedes v2
-          </p>
-          <div
-            style="
-              background: var(--surface-2);
-              border-radius: var(--r);
-              padding: 14px;
-              font-size: 13.5px;
-              line-height: 1.6;
-              color: var(--text);
-            "
-          >
-            <p>
-              <b>1. Purpose.</b> This Code of Conduct outlines the standards of
-              behaviour expected of all team members at Brew &amp; Co Café.
-            </p>
-            <p style="margin-top: 8px">
-              <b>2. Respect.</b> Treat customers, colleagues and suppliers with
-              respect and courtesy at all times.
-            </p>
-            <p style="margin-top: 8px">
-              <b>3. Safety.</b> Follow all WHS procedures, including safe food
-              handling and slip/hazard reporting.
-            </p>
-            <p style="margin-top: 8px">
-              <b>4. Confidentiality.</b> Do not share customer or business
-              information outside work.
-            </p>
-            <p style="margin-top: 8px">
-              <b>5. Punctuality.</b> Arrive 10 minutes before your shift start.
-              Notify your manager of any delay.
-            </p>
-          </div>
-          <label class="checkbox mt-2">
-            <input type="checkbox" id="ackCheck" />
-            <span>I have read and agree to this policy</span>
-          </label>
-        </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="document.getElementById('ackModal').style.display = 'none'"
-          >
-            Cancel
-          </button>
-          <button
-            class="btn primary"
-            onclick="
-              if (document.getElementById('ackCheck').checked) {
-                document.getElementById('ackModal').style.display = 'none';
-                alert('Acknowledged — thanks Alex!');
-              } else {
-                alert('Please tick the checkbox to acknowledge.');
-              }
-            "
-          >
-            Acknowledge
-          </button>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- ============ Doc upload modal ============ -->
-    <div class="overlay" id="docModal" style="display: none">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>Upload RSA certificate</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="document.getElementById('docModal').style.display = 'none'"
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
+      <section
+        class="state"
+        data-state="Error"
+        data-note="Covers the load, the acknowledgement and the task completion."
+      >
+        <div class="callout err" style="max-width: 520px">
+          <svg class="ic"><use href="#i-alert" /></svg>
+          <div>Failed to load your onboarding</div>
         </div>
-        <div class="modal-body">
-          <div class="field">
-            <label>Document type</label>
-            <select class="select">
-              <option>RSA certificate</option>
-              <option>Food Handler certificate</option>
-              <option>First Aid certificate</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>File</label>
-            <div class="dropzone">
-              <svg class="ic lg"><use href="#i-upload" /></svg>
-              <div><b>Drag a file here</b> or click to browse</div>
-              <div class="small muted mt-1 mono">
-                PDF, JPG or PNG · up to 10MB
-              </div>
-            </div>
-          </div>
-          <div class="field">
-            <label>Expiry date (optional)</label>
-            <input class="input mono" type="date" />
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="document.getElementById('docModal').style.display = 'none'"
-          >
-            Cancel
-          </button>
-          <button class="btn primary">Upload</button>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- ============ Emergency contact modal ============ -->
-    <div class="overlay" id="ecModal" style="display: none">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>Add emergency contact</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="document.getElementById('ecModal').style.display = 'none'"
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
+      <section
+        class="state"
+        data-state="Signed out"
+        data-note="No session. The route is inside the authenticated shell, so this is a fallback rather than a normal path."
+      >
+        <div class="callout warn" style="max-width: 520px">
+          <svg class="ic"><use href="#i-lock" /></svg>
+          <div>Sign in to view your onboarding.</div>
         </div>
-        <div class="modal-body">
-          <div class="field">
-            <label>Full name</label>
-            <input class="input" placeholder="e.g. Jordan B." />
-          </div>
-          <div class="field">
-            <label>Relationship</label>
-            <select class="select">
-              <option>Partner</option>
-              <option>Parent</option>
-              <option>Sibling</option>
-              <option>Friend</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Phone</label>
-            <input class="input mono" placeholder="04xx xxx xxx" />
-          </div>
-          <div class="field">
-            <label>Email (optional)</label>
-            <input class="input" type="email" placeholder="name@example.com" />
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="document.getElementById('ecModal').style.display = 'none'"
-          >
-            Cancel
-          </button>
-          <button class="btn primary">Save contact</button>
-        </div>
-      </div>
-    </div>
-
-    <script>
-      function openCmd() {
-        var c = document.getElementById('cmd');
-        c.style.display = 'grid';
-        setTimeout(function () {
-          document.getElementById('cmdq').focus();
-        }, 10);
-      }
-      function closeCmd() {
-        document.getElementById('cmd').style.display = 'none';
-      }
-      function filterCmd() {
-        var q = document.getElementById('cmdq').value.toLowerCase();
-        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
-          it.style.display =
-            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
-        });
-      }
-      document.addEventListener('keydown', function (e) {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          openCmd();
-        }
-        if (e.key === 'Escape') {
-          closeCmd();
-          ['ackModal', 'docModal', 'ecModal'].forEach(function (m) {
-            var el = document.getElementById(m);
-            if (el) el.style.display = 'none';
-          });
-        }
-      });
-      document.getElementById('cmd').addEventListener('click', closeCmd);
-    </script>
+      </section>
+    </main>
+    <script src="shell.js"></script>
   </body>
 </html>

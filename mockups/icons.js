@@ -48,6 +48,7 @@
     pin: '<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     lock: '<rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     upload: '<path d="M12 4v12M7 9.5 12 4.5l5 5"/><path d="M4 19.5h16"/>',
     download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 19.5h16"/>',
     more: '<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>',

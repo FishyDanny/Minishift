@@ -3,13 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Minishift — Start free trial</title>
+    <title>Minishift — Create your account</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
+
+  <!-- App route:  /register            (signed out only)
+       Source:     client/src/pages/Register.tsx
+       Components: client/src/components/AuthLayout.tsx
+       Status:     Matches. One form does both jobs: a radio switches between
+                   creating a workspace and joining one with an invite code.
+                   The API rejects a body carrying neither, so exactly one of
+                   the two fields is always sent. -->
+
   <body class="public">
     <script src="icons.js"></script>
     <nav class="pub-nav">
@@ -20,56 +29,213 @@
         Minishift</a
       >
       <div class="spacer"></div>
-      <div class="links"><a href="login.html">Log in</a></div>
+      <div class="links"><a href="login.html">Sign in</a></div>
     </nav>
 
-    <div class="auth-wrap">
-      <div class="auth-card">
-        <h1>Start your 14-day trial</h1>
-        <p class="sub">No credit card required. Cancel anytime.</p>
+    <main data-content>
+      <!-- ============================================================
+           CREATE A WORKSPACE
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Create organisation"
+        data-note="Default. The person filling this in becomes the workspace admin and starts a 14-day Pro trial."
+      >
+        <div class="auth-wrap">
+          <div class="auth-card">
+            <h1>Create your account</h1>
+            <p class="sub">14 days free. No card required.</p>
 
-        <div class="field">
-          <label>Full name</label
-          ><input class="input" placeholder="Danny Morgan" />
-        </div>
-        <div class="field">
-          <label>Work email</label
-          ><input class="input" type="email" placeholder="you@brewco.cafe" />
-        </div>
-        <div class="field">
-          <label>Company name</label
-          ><input class="input" placeholder="Brew &amp; Co Café" />
-        </div>
-        <div class="field">
-          <label>Password</label>
-          <input class="input" type="password" placeholder="••••••••" />
-          <span class="hint"
-            >At least 8 characters, with an uppercase, lowercase and a
-            number.</span
-          >
-        </div>
+            <div class="row gap-sm">
+              <div class="field" style="flex: 1">
+                <label>First name</label>
+                <input class="input full" type="text" placeholder="Dana" />
+              </div>
+              <div class="field" style="flex: 1">
+                <label>Last name</label>
+                <input class="input full" type="text" placeholder="Whitfield" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input
+                class="input full"
+                type="email"
+                placeholder="you@brewco.cafe"
+              />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input
+                class="input full"
+                type="password"
+                placeholder="••••••••"
+              />
+            </div>
 
-        <a class="btn primary block lg" href="app.html"
-          >Create company &amp; start trial</a
-        >
+            <div class="row gap-lg" style="margin: 4px 0 14px">
+              <label class="checkbox"
+                ><input type="radio" name="org" value="create" checked /> Create
+                Organisation</label
+              >
+              <label class="checkbox"
+                ><input type="radio" name="org" value="join" /> Join
+                Organisation</label
+              >
+            </div>
 
-        <div
-          class="row gap-sm"
-          style="margin: 14px 0 6px; color: var(--tertiary); font-size: 12px"
-        >
-          <span style="flex: 1; height: 1px; background: var(--border)"></span>
-          or
-          <span style="flex: 1; height: 1px; background: var(--border)"></span>
-        </div>
-        <a class="btn block" href="login.html"
-          >Join an existing team with an invite code →</a
-        >
+            <div class="field">
+              <label>Organisation Name</label>
+              <input
+                class="input full"
+                type="text"
+                placeholder="Brew &amp; Co Café"
+              />
+            </div>
 
-        <div class="auth-alt">
-          By continuing you agree to our <a href="#">Terms</a> &amp;
-          <a href="#">Privacy Policy</a>.
+            <button class="btn primary lg block mt-2">Start free trial</button>
+          </div>
+          <p class="auth-alt">
+            Already have an account? <a href="login.html">Sign in</a>
+          </p>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <!-- ============================================================
+           JOIN WITH A CODE
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Join organisation"
+        data-note="The Organisation Name field is swapped for an invite code. Codes are single-use and carry the role the admin chose."
+      >
+        <div class="auth-wrap">
+          <div class="auth-card">
+            <h1>Create your account</h1>
+            <p class="sub">14 days free. No card required.</p>
+
+            <div class="row gap-sm">
+              <div class="field" style="flex: 1">
+                <label>First name</label>
+                <input class="input full" type="text" value="Mia" />
+              </div>
+              <div class="field" style="flex: 1">
+                <label>Last name</label>
+                <input class="input full" type="text" value="Robertson" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input class="input full" type="email" value="mia@brewco.test" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input class="input full" type="password" value="password" />
+            </div>
+
+            <div class="row gap-lg" style="margin: 4px 0 14px">
+              <label class="checkbox"
+                ><input type="radio" name="org2" value="create" /> Create
+                Organisation</label
+              >
+              <label class="checkbox"
+                ><input type="radio" name="org2" value="join" checked /> Join
+                Organisation</label
+              >
+            </div>
+
+            <div class="field">
+              <label>Organisation Invite Code</label>
+              <input class="input full mono" type="text" value="K7QW2ZP9" />
+            </div>
+
+            <button class="btn primary lg block mt-2">Start free trial</button>
+          </div>
+          <p class="auth-alt">
+            Already have an account? <a href="login.html">Sign in</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SUBMITTING
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Submitting"
+        data-note="The button is disabled and reads “Creating your account…”."
+      >
+        <div class="auth-wrap">
+          <div class="auth-card">
+            <h1>Create your account</h1>
+            <p class="sub">14 days free. No card required.</p>
+            <div class="field">
+              <label>Email</label>
+              <input class="input full" type="email" value="you@brewco.cafe" />
+            </div>
+            <button class="btn primary lg block mt-2" disabled>
+              Creating your account…
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SUCCESS
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Success"
+        data-note="Registration does not sign you in — you are asked to log in. The E2E suite asserts on this exact wording."
+      >
+        <div class="auth-wrap">
+          <div class="auth-card">
+            <div class="callout success mb-3">
+              <svg class="ic"><use href="#i-check" /></svg>
+              <div>Registered! Please log in.</div>
+            </div>
+            <h1>Create your account</h1>
+            <p class="sub">14 days free. No card required.</p>
+            <a class="btn primary lg block mt-2" href="login.html">Sign in</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           ERROR
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Errors"
+        data-note="The three the API actually returns: address already taken, code not recognised, and neither field supplied."
+      >
+        <div class="auth-wrap">
+          <div class="auth-card">
+            <div class="col gap-sm mb-3">
+              <div class="callout err">
+                <svg class="ic"><use href="#i-alert" /></svg>
+                <div>An account with that email already exists.</div>
+              </div>
+              <div class="callout err">
+                <svg class="ic"><use href="#i-alert" /></svg>
+                <div>
+                  That invite code is not valid or has already been used.
+                </div>
+              </div>
+              <div class="callout err">
+                <svg class="ic"><use href="#i-alert" /></svg>
+                <div>
+                  Give an organisation name to create a workspace, or an invite
+                  code to join one.
+                </div>
+              </div>
+            </div>
+            <h1>Create your account</h1>
+            <p class="sub">14 days free. No card required.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="shell.js"></script>
   </body>
 </html>

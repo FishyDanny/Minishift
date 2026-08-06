@@ -9,633 +9,721 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="styles.css" />
+    <style>
+      /* Two shifts facing each other across a swap arrow. */
+      .swap {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 14px;
+        align-items: center;
+      }
+      .swap .side {
+        border: var(--hairline);
+        border-radius: var(--r);
+        padding: 12px;
+        background: var(--surface-2);
+      }
+      .swap .side .who {
+        font-size: 11.5px;
+        color: var(--secondary);
+        margin-bottom: 4px;
+      }
+      .swap .side .when {
+        font-weight: 600;
+        color: var(--heading);
+        font-size: 13.5px;
+        font-family: var(--font-mono);
+      }
+      .swap .arrow {
+        color: var(--tertiary);
+      }
+      @media (max-width: 640px) {
+        .swap {
+          grid-template-columns: 1fr;
+        }
+        .swap .arrow {
+          transform: rotate(90deg);
+          justify-self: center;
+        }
+      }
+    </style>
   </head>
-  <body>
+
+  <!-- App route:  /shift-trading         (every role)
+       Source:     client/src/pages/ShiftTrading/ShiftTrading.tsx
+       Components: ui/PageHead, ui/Tabs, ui/SectionCard, ui/EmptyState,
+                   ui/LoadingState, ui/Callout, ui/Modal, ui/Field
+       Status:     Matches. Three tabs for everyone, plus an Approvals tab for
+                   managers. Both sides of a swap are compliance-checked before
+                   it can be approved, so a trade that would breach either
+                   person's rest period is refused. -->
+
+  <body data-page="/shift-trading">
     <script src="icons.js"></script>
-    <div class="app">
-      <!-- ============ SIDEBAR (shared shell) ============ -->
-      <aside class="sidebar">
-        <div class="sidebar-brand">
-          <span class="brand-mark"
-            ><svg class="ic"><use href="#i-brand" /></svg
-          ></span>
-          <div>
-            <div class="name">Minishift<span class="reg">®</span></div>
-            <div class="company">Brew &amp; Co Café</div>
+    <main data-content>
+      <!-- ============================================================
+           MY POSTED SHIFTS
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="My posted shifts"
+        data-note="Default tab. Shifts you have put up, and any offers made against them."
+      >
+        <div class="page-head">
+          <div class="titles">
+            <h1>Shift Trading</h1>
+            <p>
+              Staff can post shifts they can't work and swap with teammates.
+              Manager approval required for every swap.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="btn primary">
+              <svg class="ic"><use href="#i-plus" /></svg> Post a shift
+            </button>
           </div>
         </div>
-        <nav class="sidebar-nav">
-          <div class="nav-group">
-            <div class="label">Workforce</div>
-            <a class="nav-item" href="app.html"
-              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
-              <span class="kbd">⌘1</span></a
-            >
-            <a class="nav-item" href="roster.html"
-              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
-              <span class="kbd">⌘2</span></a
-            >
-            <a class="nav-item" href="scheduler.html"
-              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
-            >
-            <a class="nav-item active" href="trading.html"
-              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
-              <span class="tag">3</span></a
-            >
-            <a class="nav-item" href="bidding.html"
-              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
-              <span class="tag">5</span></a
-            >
-            <a class="nav-item" href="availability.html"
-              ><svg class="ic"><use href="#i-calendar-check" /></svg>
-              Availability</a
-            >
-            <a class="nav-item" href="templates.html"
-              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
-            >
-          </div>
-          <div class="nav-group">
-            <div class="label">People</div>
-            <a class="nav-item" href="employees.html"
-              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
-            >
-            <a class="nav-item" href="hr.html"
-              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
-              <span class="tag pro">Pro</span></a
-            >
-            <a class="nav-item" href="onboarding-portal.html"
-              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
-            >
-            <a class="nav-item" href="policies.html"
-              ><svg class="ic"><use href="#i-doc" /></svg> Policies
-              <span class="tag pro">Pro</span></a
-            >
-            <a class="nav-item" href="profile.html"
-              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
-            >
-          </div>
-          <div class="nav-group">
-            <div class="label">Monitor</div>
-            <a class="nav-item" href="monitor.html"
-              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
-              <span class="tag pro">Premium</span></a
-            >
-            <a class="nav-item" href="blocklist.html"
-              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
-              Consent <span class="tag pro">Premium</span></a
-            >
-            <a class="nav-item" href="monitor-self.html"
-              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
-            >
-          </div>
-          <div class="nav-group">
-            <div class="label">Account</div>
-            <a class="nav-item" href="billing.html"
-              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
-            >
-            <a class="nav-item" href="settings.html"
-              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
-            >
-            <a class="nav-item" href="modals.html"
-              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
-              Elements</a
-            >
-            <a class="nav-item" href="index.html"
-              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
-            >
-          </div>
-        </nav>
-        <div class="sidebar-foot">
-          <span class="dot"></span> Trial · 11 days left ·
-          <a href="billing.html">Upgrade</a>
+
+        <div class="tabs">
+          <span class="tab active"
+            >My posted shifts <span class="badge mono">2</span></span
+          >
+          <span class="tab"
+            >Available shifts <span class="badge mono">3</span></span
+          >
+          <span class="tab">My trades <span class="badge mono">1</span></span>
+          <span class="tab">Approvals <span class="badge mono">2</span></span>
         </div>
-      </aside>
 
-      <!-- ============ MAIN ============ -->
-      <main class="main">
-        <header class="topbar">
-          <div class="page-title">Shift Trading</div>
-          <div class="spacer"></div>
-          <div class="search" onclick="openCmd()">
-            <svg class="ic"><use href="#i-search" /></svg>
-            <input placeholder="Search or type a command…" readonly />
-            <span class="kbd">⌘K</span>
+        <div class="card mt-3">
+          <div class="card-head">
+            <h3>Your posted shifts</h3>
+            <div class="spacer"></div>
+            <span class="badge mono">2 posted</span>
           </div>
-          <button class="icon-btn">
-            <svg class="ic"><use href="#i-bell" /></svg
-            ><span class="dot"></span>
-          </button>
-          <div class="user-chip">
-            <span class="avatar tone-a">DM</span>
-            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
-          </div>
-        </header>
-
-        <div class="content">
-          <div class="page-head">
-            <div class="titles">
-              <h1>Shift Trading</h1>
-              <p>
-                Staff can post shifts they can't work and swap with teammates.
-                Manager approval required for every swap.
-              </p>
-            </div>
-            <div class="actions">
-              <button
-                class="btn primary"
-                onclick="
-                  document.getElementById('makeOfferModal').style.display =
-                    'grid'
-                "
-              >
-                <svg class="ic"><use href="#i-plus" /></svg> Post a shift
-              </button>
+          <div class="card-body">
+            <div class="col gap-sm">
+              <div class="card card-pad">
+                <div class="row between wrap gap-sm">
+                  <div>
+                    <b class="mono" style="color: var(--heading)"
+                      >Thu 6 Aug · 16:00–21:00</b
+                    >
+                    <div class="muted small">Barista · Surry Hills</div>
+                  </div>
+                  <div class="row gap-sm">
+                    <span class="badge primary">2 offers</span>
+                    <button class="btn subtle sm">View offers</button>
+                    <button class="btn sm">Cancel post</button>
+                  </div>
+                </div>
+              </div>
+              <div class="card card-pad">
+                <div class="row between wrap gap-sm">
+                  <div>
+                    <b class="mono" style="color: var(--heading)"
+                      >Sun 9 Aug · 11:00–16:00</b
+                    >
+                    <div class="muted small">All-rounder · Newtown</div>
+                  </div>
+                  <div class="row gap-sm">
+                    <span class="badge mono">No offers yet</span>
+                    <button class="btn sm">Cancel post</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="tabs">
-            <div class="tab active">
-              Open shifts <span class="count">3</span>
-            </div>
-            <div class="tab">My offers <span class="count">2</span></div>
-            <div class="tab">Approved <span class="count">4</span></div>
-            <div class="tab">History</div>
+      <!-- ============================================================
+           OFFERS ON A POSTED SHIFT
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Offers received"
+        data-note="You choose which offer to accept. Acceptance sends it to a manager — it is not a completed swap yet."
+      >
+        <div class="card">
+          <div class="card-head">
+            <h3>Offers on Thu 6 Aug · 16:00–21:00</h3>
+            <div class="spacer"></div>
+            <span class="badge primary">2 offers</span>
           </div>
+          <div class="card-body">
+            <div class="col gap-sm">
+              <div class="card card-pad">
+                <div class="swap mb-2">
+                  <div class="side">
+                    <div class="who">You give up</div>
+                    <div class="when">Thu 6 Aug · 16:00–21:00</div>
+                    <div class="muted small">Barista</div>
+                  </div>
+                  <svg class="ic lg arrow"><use href="#i-repeat" /></svg>
+                  <div class="side">
+                    <div class="who">Mia Robertson offers</div>
+                    <div class="when">Sat 8 Aug · 11:00–16:00</div>
+                    <div class="muted small">All-rounder</div>
+                  </div>
+                </div>
+                <div class="row between">
+                  <span class="muted small">
+                    “Happy to swap — I'd rather do the Thursday close.”
+                  </span>
+                  <div class="row gap-sm">
+                    <button class="btn sm">Decline</button>
+                    <button class="btn primary sm">Accept offer</button>
+                  </div>
+                </div>
+              </div>
 
-          <!-- Open shifts list -->
+              <div class="card card-pad">
+                <div class="swap mb-2">
+                  <div class="side">
+                    <div class="who">You give up</div>
+                    <div class="when">Thu 6 Aug · 16:00–21:00</div>
+                    <div class="muted small">Barista</div>
+                  </div>
+                  <svg class="ic lg arrow"><use href="#i-repeat" /></svg>
+                  <div class="side">
+                    <div class="who">Alex Bruno offers</div>
+                    <div class="when">Fri 7 Aug · 06:00–11:00</div>
+                    <div class="muted small">Barista</div>
+                  </div>
+                </div>
+                <div class="callout warn mb-2">
+                  <svg class="ic"><use href="#i-alert" /></svg>
+                  <div>
+                    This swap would leave you 7 hours between shifts — under the
+                    10-hour rest period. A manager cannot approve it as it
+                    stands.
+                  </div>
+                </div>
+                <div class="row" style="justify-content: flex-end">
+                  <button class="btn sm">Decline</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           AVAILABLE SHIFTS
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Available shifts"
+        data-note="What teammates have posted. Offering means putting one of your own shifts up in exchange."
+      >
+        <div class="tabs">
+          <span class="tab"
+            >My posted shifts <span class="badge mono">2</span></span
+          >
+          <span class="tab active"
+            >Available shifts <span class="badge mono">3</span></span
+          >
+          <span class="tab">My trades <span class="badge mono">1</span></span>
+        </div>
+        <div class="card mt-3">
+          <div class="card-head">
+            <h3>Open shifts — posted by your team</h3>
+            <div class="spacer"></div>
+            <span class="badge mono">3 open</span>
+          </div>
+          <div class="card-body" style="padding: 0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Posted by</th>
+                  <th>Shift</th>
+                  <th>Role</th>
+                  <th>Location</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="row gap-sm"
+                      ><span
+                        class="avatar tone-b"
+                        style="width: 22px; height: 22px; font-size: 9px"
+                        >SK</span
+                      >
+                      Sara K.</span
+                    >
+                  </td>
+                  <td class="num">Fri 7 Aug · 06:00–11:00</td>
+                  <td>Barista</td>
+                  <td>Surry Hills</td>
+                  <td><button class="btn subtle sm">Offer a swap</button></td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="row gap-sm"
+                      ><span
+                        class="avatar tone-c"
+                        style="width: 22px; height: 22px; font-size: 9px"
+                        >JT</span
+                      >
+                      Jordan T.</span
+                    >
+                  </td>
+                  <td class="num">Sat 8 Aug · 16:00–21:00</td>
+                  <td>Team Leader</td>
+                  <td>Surry Hills</td>
+                  <td><button class="btn subtle sm">Offer a swap</button></td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="row gap-sm"
+                      ><span
+                        class="avatar tone-d"
+                        style="width: 22px; height: 22px; font-size: 9px"
+                        >MR</span
+                      >
+                      Mia R.</span
+                    >
+                  </td>
+                  <td class="num">Sun 9 Aug · 06:00–11:00</td>
+                  <td>Chef</td>
+                  <td>Newtown</td>
+                  <td>
+                    <button class="btn sm" disabled>Role mismatch</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           MY TRADES
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="My trades"
+        data-note="Offers you have made. A trade passes through owner acceptance, then manager approval, before either roster changes."
+      >
+        <div class="tabs">
+          <span class="tab"
+            >My posted shifts <span class="badge mono">2</span></span
+          >
+          <span class="tab"
+            >Available shifts <span class="badge mono">3</span></span
+          >
+          <span class="tab active"
+            >My trades <span class="badge mono">1</span></span
+          >
+        </div>
+
+        <div class="col gap-sm mt-3">
           <div class="card">
             <div class="card-head">
-              <h3>Open shifts — posted by your team</h3>
+              <h3>Offer to Sara K.</h3>
               <div class="spacer"></div>
-              <span class="badge warning">3 awaiting offers</span>
-            </div>
-            <div class="card-body" style="padding: 0">
-              <ul class="list" style="padding: 0 18px">
-                <li class="row">
-                  <span class="avatar tone-d" style="width: 38px; height: 38px"
-                    >LP</span
-                  >
-                  <div class="meta">
-                    <div class="t">
-                      <span class="shift-chip assigned"
-                        >Tue 7 Jul ·
-                        <span class="mono">16:00–21:00</span> Close</span
-                      >
-                      Barista
-                    </div>
-                    <div class="s">
-                      Posted by <b>Lisa P.</b> · "School pickup conflict" · 2
-                      offers
-                    </div>
-                  </div>
-                  <span class="badge primary mono">2 offers</span>
-                  <button
-                    class="btn subtle sm"
-                    onclick="
-                      document.getElementById('approvalModal').style.display =
-                        'grid'
-                    "
-                  >
-                    Review offers
-                  </button>
-                  <button class="btn ghost sm">Withdraw</button>
-                </li>
-                <li class="row">
-                  <span class="avatar tone-a" style="width: 38px; height: 38px"
-                    >SK</span
-                  >
-                  <div class="meta">
-                    <div class="t">
-                      <span class="shift-chip assigned"
-                        >Wed 8 Jul ·
-                        <span class="mono">06:00–11:00</span> Open</span
-                      >
-                      Barista
-                    </div>
-                    <div class="s">
-                      Posted by <b>Sara K.</b> · "Doctor's appointment" · 1
-                      offer
-                    </div>
-                  </div>
-                  <span class="badge mono">1 offer</span>
-                  <button
-                    class="btn subtle sm"
-                    onclick="
-                      document.getElementById('approvalModal').style.display =
-                        'grid'
-                    "
-                  >
-                    Review offers
-                  </button>
-                  <button class="btn ghost sm">Withdraw</button>
-                </li>
-                <li class="row">
-                  <span class="avatar tone-b" style="width: 38px; height: 38px"
-                    >JT</span
-                  >
-                  <div class="meta">
-                    <div class="t">
-                      <span class="shift-chip assigned"
-                        >Sat 11 Jul ·
-                        <span class="mono">11:00–16:00</span> Mid</span
-                      >
-                      Chef
-                    </div>
-                    <div class="s">
-                      Posted by <b>Jordan T.</b> · "Family event" · 0 offers yet
-                    </div>
-                  </div>
-                  <span class="badge mono">0 offers</span>
-                  <button
-                    class="btn subtle sm"
-                    onclick="
-                      document.getElementById('makeOfferModal').style.display =
-                        'grid'
-                    "
-                  >
-                    Make an offer
-                  </button>
-                  <button class="btn ghost sm">Withdraw</button>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- Approved (collapsed preview) -->
-          <div class="card mt-3">
-            <div class="card-head">
-              <h3>Approved swaps</h3>
-              <div class="spacer"></div>
-              <span class="badge success">4 completed</span>
-            </div>
-            <div class="card-body" style="padding: 0">
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Swapped between</th>
-                    <th>Approved by</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="strong">Mon 6 Jul</td>
-                    <td>Lisa P. → Mia R. (Close · Barista)</td>
-                    <td>Danny M.</td>
-                    <td>
-                      <span class="status ok"
-                        ><span class="d"></span>Success</span
-                      >
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="strong">Sun 5 Jul</td>
-                    <td>Alex B. → Sam W. (Mid · All-rounder)</td>
-                    <td>Danny M.</td>
-                    <td>
-                      <span class="status ok"
-                        ><span class="d"></span>Success</span
-                      >
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="strong">Sat 4 Jul</td>
-                    <td>Sara K. → Lisa P. (Open · Barista)</td>
-                    <td>Danny M.</td>
-                    <td>
-                      <span class="status ok"
-                        ><span class="d"></span>Success</span
-                      >
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="strong">Fri 3 Jul</td>
-                    <td>Mia R. → Dani C. (Close · Team Leader)</td>
-                    <td>Danny M.</td>
-                    <td>
-                      <span class="status ok"
-                        ><span class="d"></span>Success</span
-                      >
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Empty state example for History -->
-          <div class="card mt-3">
-            <div class="card-head">
-              <h3>History</h3>
-              <div class="spacer"></div>
-              <span class="badge">Last 90 days</span>
+              <span class="badge warning">Awaiting owner</span>
             </div>
             <div class="card-body">
-              <div class="empty">
-                <svg class="ic"><use href="#i-folder" /></svg>
-                <h4>No trade history this quarter</h4>
-                <p>Completed swaps from the past 90 days will appear here.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
-
-    <!-- ============ Command palette (⌘K) ============ -->
-    <div class="cmd-overlay" id="cmd" style="display: none">
-      <div class="cmd" onclick="event.stopPropagation()">
-        <div class="cmd-input">
-          <svg class="ic"><use href="#i-search" /></svg
-          ><input
-            id="cmdq"
-            placeholder="Search pages or run a command…"
-            oninput="filterCmd()"
-          /><span class="kbd">Esc</span>
-        </div>
-        <div class="cmd-list" id="cmdlist">
-          <div class="cmd-group">Navigate</div>
-          <a class="cmd-item" href="app.html"
-            ><svg class="ic"><use href="#i-home" /></svg
-            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
-          >
-          <a class="cmd-item" href="roster.html"
-            ><svg class="ic"><use href="#i-calendar" /></svg
-            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
-          >
-          <a class="cmd-item" href="scheduler.html"
-            ><svg class="ic"><use href="#i-zap" /></svg
-            ><span class="label">Auto-Scheduler</span
-            ><span class="kbd">⌘G</span></a
-          >
-          <a class="cmd-item" href="trading.html"
-            ><svg class="ic"><use href="#i-repeat" /></svg
-            ><span class="label">Shift Trading</span></a
-          >
-          <a class="cmd-item" href="bidding.html"
-            ><svg class="ic"><use href="#i-target" /></svg
-            ><span class="label">Shift Bidding</span></a
-          >
-          <a class="cmd-item" href="hr.html"
-            ><svg class="ic"><use href="#i-briefcase" /></svg
-            ><span class="label">HR Center</span
-            ><span class="hint">Pro</span></a
-          >
-          <a class="cmd-item" href="monitor.html"
-            ><svg class="ic"><use href="#i-activity" /></svg
-            ><span class="label">Monitor Dashboard</span
-            ><span class="hint">Premium</span></a
-          >
-          <a class="cmd-item" href="billing.html"
-            ><svg class="ic"><use href="#i-card" /></svg
-            ><span class="label">Billing</span></a
-          >
-          <div class="cmd-group">Actions</div>
-          <a
-            class="cmd-item"
-            href="#"
-            onclick="
-              event.preventDefault();
-              document.getElementById('makeOfferModal').style.display = 'grid';
-              closeCmd();
-            "
-            ><svg class="ic"><use href="#i-plus" /></svg
-            ><span class="label">Post a shift</span></a
-          >
-          <a class="cmd-item" href="scheduler.html"
-            ><svg class="ic"><use href="#i-zap" /></svg
-            ><span class="label">Generate next week's roster</span
-            ><span class="kbd">⌘G</span></a
-          >
-          <a class="cmd-item" href="employees.html"
-            ><svg class="ic"><use href="#i-plus" /></svg
-            ><span class="label">Invite employee</span
-            ><span class="kbd">⌘I</span></a
-          >
-          <a class="cmd-item" href="policies.html"
-            ><svg class="ic"><use href="#i-doc" /></svg
-            ><span class="label">Publish a policy</span></a
-          >
-        </div>
-        <div class="cmd-foot">
-          <span class="row gap-sm"
-            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
-          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
-          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ Make an offer modal ============ -->
-    <div class="overlay" id="makeOfferModal" style="display: none">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>Make an offer</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('makeOfferModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="callout info mb-2">
-            <svg class="ic"><use href="#i-repeat" /></svg>
-            <div>
-              You're offering one of your shifts in exchange for
-              <b
-                >Sat 11 Jul · <span class="mono">11:00–16:00</span> Mid ·
-                Chef</b
-              >
-              (posted by Jordan T.).
-            </div>
-          </div>
-          <div class="field">
-            <label>Their shift</label>
-            <div class="row gap-sm">
-              <span class="shift-chip assigned"
-                >Sat 11 Jul · <span class="mono">11:00–16:00</span></span
-              >
-              <span class="badge outline">Chef</span>
-            </div>
-          </div>
-          <div class="field">
-            <label>Offer one of your shifts in exchange</label>
-            <select>
-              <option>Wed 8 Jul · 06:00–11:00 Open · Barista</option>
-              <option>Thu 9 Jul · 16:00–21:00 Close · Barista</option>
-              <option>Sun 12 Jul · 11:00–16:00 Mid · Barista</option>
-            </select>
-            <span class="hint"
-              >Only shifts the manager has marked as tradeable appear
-              here.</span
-            >
-          </div>
-          <div class="field">
-            <label>Optional note to Jordan</label>
-            <textarea
-              rows="3"
-              placeholder="e.g. Happy to cover Saturday, hope the family event goes well!"
-            ></textarea>
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('makeOfferModal').style.display = 'none'
-            "
-          >
-            Cancel
-          </button>
-          <button class="btn primary">Submit offer</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ Manager approval modal ============ -->
-    <div class="overlay" id="approvalModal" style="display: none">
-      <div class="modal lg">
-        <div class="modal-head">
-          <h3>Review offers — Tue 7 Jul Close · Barista</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('approvalModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <p class="muted mb-2">
-            Posted by Lisa P. ("School pickup conflict"). 2 offers received.
-            Each is checked against availability and rest-period rules.
-          </p>
-
-          <!-- Offer 1 — passing -->
-          <div class="card card-pad mb-2" style="border-color: var(--success)">
-            <div class="row between mb-2">
-              <div class="row gap-sm">
-                <span class="avatar tone-c" style="width: 32px; height: 32px"
-                  >MR</span
-                >
-                <div>
-                  <div class="strong">Mia R.</div>
-                  <div class="small muted">
-                    Offers: Wed 8 Jul · <span class="mono">06:00–11:00</span>
-                    Open · Barista
-                  </div>
+              <div class="swap">
+                <div class="side">
+                  <div class="who">You offer</div>
+                  <div class="when">Sun 9 Aug · 11:00–16:00</div>
+                  <div class="muted small">All-rounder</div>
+                </div>
+                <svg class="ic lg arrow"><use href="#i-repeat" /></svg>
+                <div class="side">
+                  <div class="who">You would take</div>
+                  <div class="when">Fri 7 Aug · 06:00–11:00</div>
+                  <div class="muted small">Barista</div>
                 </div>
               </div>
-              <span class="badge success"
-                ><svg class="ic sm"><use href="#i-check" /></svg> Compliance
-                pass</span
-              >
+              <ul class="steps mt-3">
+                <li>
+                  <span class="ok"
+                    ><svg class="ic sm"><use href="#i-check" /></svg
+                  ></span>
+                  <div><b>Offer sent</b></div>
+                </li>
+                <li>
+                  <span class="now"></span>
+                  <div>
+                    <b>Sara accepts</b>
+                    <div class="muted small">Waiting on the shift owner.</div>
+                  </div>
+                </li>
+                <li>
+                  <span></span>
+                  <div>
+                    <b>Manager approves</b>
+                    <div class="muted small">
+                      Both rosters change only at this point.
+                    </div>
+                  </div>
+                </li>
+              </ul>
+              <div class="row mt-3" style="justify-content: flex-end">
+                <button class="btn sm">Withdraw offer</button>
+              </div>
             </div>
-            <div class="row gap-lg small">
-              <span
-                ><b>Availability:</b>
-                <svg class="ic sm"><use href="#i-check" /></svg> Available Tue
-                <span class="mono">16:00–21:00</span></span
-              >
-              <span
-                ><b>Rest period:</b>
-                <svg class="ic sm"><use href="#i-check" /></svg> 14h before next
-                shift</span
-              >
-              <span
-                ><b>Hours this week:</b> <span class="mono">28h</span> (under
-                cap)</span
-              >
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           APPROVALS — manager
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Approvals · manager"
+        data-note="Manager-only tab. Compliance is checked for both people; approving swaps both shifts on the roster."
+      >
+        <div class="tabs">
+          <span class="tab"
+            >My posted shifts <span class="badge mono">2</span></span
+          >
+          <span class="tab"
+            >Available shifts <span class="badge mono">3</span></span
+          >
+          <span class="tab">My trades <span class="badge mono">1</span></span>
+          <span class="tab active"
+            >Approvals <span class="badge mono">2</span></span
+          >
+        </div>
+
+        <div class="col gap-sm mt-3">
+          <div class="card">
+            <div class="card-head">
+              <h3>Sara K. ↔ Mia R.</h3>
+              <div class="spacer"></div>
+              <span class="badge success">Compliant</span>
             </div>
-            <div class="row gap-sm mt-2">
-              <button class="btn primary sm">
-                Approve swap <span class="kbd">⏎</span>
+            <div class="card-body">
+              <div class="swap mb-3">
+                <div class="side">
+                  <div class="who">Sara K. gives up</div>
+                  <div class="when">Fri 7 Aug · 06:00–11:00</div>
+                  <div class="muted small">Barista</div>
+                </div>
+                <svg class="ic lg arrow"><use href="#i-repeat" /></svg>
+                <div class="side">
+                  <div class="who">Mia R. gives up</div>
+                  <div class="when">Sat 8 Aug · 11:00–16:00</div>
+                  <div class="muted small">All-rounder</div>
+                </div>
+              </div>
+              <div class="callout success mb-3">
+                <svg class="ic"><use href="#i-shield-check" /></svg>
+                <div>
+                  Both sides stay inside the 12-hour daily cap and the 10-hour
+                  rest period.
+                </div>
+              </div>
+              <div class="row" style="justify-content: flex-end">
+                <button class="btn sm">Reject</button>
+                <button class="btn primary sm">
+                  Approve swap <span class="kbd">↵</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Jordan T. ↔ Alex B.</h3>
+              <div class="spacer"></div>
+              <span class="badge error">Would breach</span>
+            </div>
+            <div class="card-body">
+              <div class="swap mb-3">
+                <div class="side">
+                  <div class="who">Jordan T. gives up</div>
+                  <div class="when">Mon 3 Aug · 16:00–21:00</div>
+                  <div class="muted small">Team Leader</div>
+                </div>
+                <svg class="ic lg arrow"><use href="#i-repeat" /></svg>
+                <div class="side">
+                  <div class="who">Alex B. gives up</div>
+                  <div class="when">Tue 4 Aug · 06:00–11:00</div>
+                  <div class="muted small">Barista</div>
+                </div>
+              </div>
+              <div class="callout err mb-3">
+                <svg class="ic"><use href="#i-alert" /></svg>
+                <div>
+                  This trade would put Alex B. out of compliance —
+                  non-compliant: less than 10 hrs between shift on previous day.
+                </div>
+              </div>
+              <div class="row" style="justify-content: flex-end">
+                <button class="btn sm">Reject</button>
+                <button class="btn primary sm" disabled>Approve swap</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           EMPTY STATES
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Empty · nothing posted"
+        data-note="Tab 1 before you have posted anything."
+      >
+        <div class="card">
+          <div class="card-body">
+            <div class="empty">
+              <svg class="ic xl"><use href="#i-repeat" /></svg>
+              <h3>No shifts posted yet</h3>
+              <p>Post a shift you can't work to let teammates offer a swap.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="state"
+        data-state="Empty · nothing available"
+        data-note="Tab 2 when no teammate has posted."
+      >
+        <div class="card">
+          <div class="card-body">
+            <div class="empty">
+              <svg class="ic xl"><use href="#i-repeat" /></svg>
+              <h3>No shifts available to swap</h3>
+              <p>
+                When a teammate posts a shift they can't work, it'll show up
+                here for you to offer a swap.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="state"
+        data-state="Empty · no trades"
+        data-note="Tab 3 before you have made an offer."
+      >
+        <div class="card">
+          <div class="card-body">
+            <div class="empty">
+              <svg class="ic xl"><use href="#i-repeat" /></svg>
+              <h3>No trade offers made yet</h3>
+              <p>
+                Find a teammate's posted shift under Available shifts and make
+                an offer to swap.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="state"
+        data-state="Empty · approvals clear"
+        data-note="Manager tab with nothing waiting."
+      >
+        <div class="card">
+          <div class="card-body">
+            <div class="empty">
+              <svg class="ic xl"><use href="#i-check" /></svg>
+              <h3>No trade requests to review</h3>
+              <p>
+                Accepted swap offers from your team will appear here for
+                approval.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           LOADING / ERROR
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Loading"
+        data-note="Each tab has its own label: “Loading your posted shifts…”, “Loading available shifts…”, “Loading your trades…”, “Loading approval queue…”."
+      >
+        <div class="row gap-sm center" style="padding: 40px 0">
+          <span class="spinner"></span>
+          <span class="muted">Loading your posted shifts…</span>
+        </div>
+      </section>
+
+      <section
+        class="state"
+        data-state="Error"
+        data-note="ErrorAlert with a retry that reloads every tab's data."
+      >
+        <div class="callout err" style="max-width: 560px">
+          <svg class="ic"><use href="#i-alert" /></svg>
+          <div>Failed to load shift trading.</div>
+          <div class="spacer"></div>
+          <button class="btn subtle sm">Retry</button>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           POST A SHIFT MODAL
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Post a shift"
+        data-note="Only upcoming shifts you own can be posted, so the select is empty for anyone with nothing left this week."
+      >
+        <div class="inline-host">
+          <div class="modal">
+            <div class="modal-head">
+              <h3>Post a shift</h3>
+              <div class="spacer"></div>
+              <button class="close-x" aria-label="Close">
+                <svg class="ic"><use href="#i-x" /></svg>
               </button>
-              <button class="btn ghost sm">Reject</button>
             </div>
-          </div>
-
-          <!-- Offer 2 — failing -->
-          <div class="card card-pad" style="border-color: var(--error)">
-            <div class="row between mb-2">
-              <div class="row gap-sm">
-                <span class="avatar tone-a" style="width: 32px; height: 32px"
-                  >AB</span
-                >
+            <div class="modal-body">
+              <div class="callout info mb-3">
+                <svg class="ic"><use href="#i-repeat" /></svg>
                 <div>
-                  <div class="strong">Alex B.</div>
-                  <div class="small muted">
-                    Offers: Sun 12 Jul · <span class="mono">11:00–16:00</span>
-                    Mid · All-rounder
-                  </div>
+                  Posting a shift makes it available to your team. A teammate
+                  can then offer one of their shifts in exchange — you choose
+                  whether to accept.
                 </div>
               </div>
-              <span class="badge error"
-                ><svg class="ic sm"><use href="#i-x" /></svg> Compliance
-                fail</span
-              >
+              <div class="field">
+                <label>Select one of your shifts</label>
+                <select class="select full">
+                  <option>Thu 6 Aug · 16:00–21:00 · Barista</option>
+                  <option>Sun 9 Aug · 11:00–16:00 · All-rounder</option>
+                </select>
+                <span class="note"
+                  >Only upcoming shifts you own appear here.</span
+                >
+              </div>
             </div>
-            <div class="compliance-flag mb-2">
-              <svg class="ic sm"><use href="#i-alert" /></svg>
-              <b>10h rest breach.</b> Alex B. closes Mon 21:00 and this swap
-              would have him open Tue 06:00 — only 9h rest.
-            </div>
-            <div class="row gap-sm">
-              <button class="btn sm" disabled>Approve swap</button>
-              <button class="btn ghost sm">Reject</button>
+            <div class="modal-foot">
+              <button class="btn">Cancel</button>
+              <div class="spacer"></div>
+              <button class="btn primary">Post shift</button>
             </div>
           </div>
         </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('approvalModal').style.display = 'none'
-            "
-          >
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <script>
-      function openCmd() {
-        var c = document.getElementById('cmd');
-        c.style.display = 'grid';
-        setTimeout(function () {
-          document.getElementById('cmdq').focus();
-        }, 10);
-      }
-      function closeCmd() {
-        document.getElementById('cmd').style.display = 'none';
-      }
-      function filterCmd() {
-        var q = document.getElementById('cmdq').value.toLowerCase();
-        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
-          it.style.display =
-            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
-        });
-      }
-      document.addEventListener('keydown', function (e) {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          openCmd();
-        }
-        if (e.key === 'Escape') {
-          closeCmd();
-          document.getElementById('makeOfferModal').style.display = 'none';
-          document.getElementById('approvalModal').style.display = 'none';
-        }
-      });
-      document.getElementById('cmd').addEventListener('click', closeCmd);
-    </script>
+      <!-- ============================================================
+           REVIEW MODAL — approve
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Review · approve"
+        data-note="Approving is the point at which both rosters change."
+      >
+        <div class="inline-host">
+          <div class="modal">
+            <div class="modal-head">
+              <h3>Review trade request</h3>
+              <div class="spacer"></div>
+              <button class="close-x" aria-label="Close">
+                <svg class="ic"><use href="#i-x" /></svg>
+              </button>
+            </div>
+            <div class="modal-body">
+              <div class="swap mb-3">
+                <div class="side">
+                  <div class="who">Sara K.</div>
+                  <div class="when">Fri 7 Aug · 06:00–11:00</div>
+                </div>
+                <svg class="ic lg arrow"><use href="#i-repeat" /></svg>
+                <div class="side">
+                  <div class="who">Mia R.</div>
+                  <div class="when">Sat 8 Aug · 11:00–16:00</div>
+                </div>
+              </div>
+              <div class="callout success">
+                <svg class="ic"><use href="#i-check" /></svg>
+                <div>
+                  This will swap both shifts on the roster. Confirm to proceed.
+                </div>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn">Cancel</button>
+              <div class="spacer"></div>
+              <button class="btn primary">Confirm approval</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           REVIEW MODAL — reject
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Review · reject"
+        data-note="A reason is required — the person who made the offer is told why."
+      >
+        <div class="inline-host">
+          <div class="modal">
+            <div class="modal-head">
+              <h3>Review trade request</h3>
+              <div class="spacer"></div>
+              <button class="close-x" aria-label="Close">
+                <svg class="ic"><use href="#i-x" /></svg>
+              </button>
+            </div>
+            <div class="modal-body">
+              <div class="field">
+                <label
+                  >Reason for rejection
+                  <span class="muted">(required)</span></label
+                >
+                <textarea
+                  class="input full"
+                  rows="3"
+                  placeholder="e.g. 10h rest breach — closing Mon then opening Tue."
+                ></textarea>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn">Cancel</button>
+              <div class="spacer"></div>
+              <button class="btn danger" disabled>Reject trade</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TOAST
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Toast"
+        data-note="Inline success strip above the tabs, not a Snackbar."
+      >
+        <div class="col gap-sm" style="max-width: 460px">
+          <div class="callout success">
+            <svg class="ic"><use href="#i-check" /></svg>
+            <div>Shift posted. Your team can now offer a swap.</div>
+          </div>
+          <div class="callout success">
+            <svg class="ic"><use href="#i-check" /></svg>
+            <div>Trade approved — both rosters updated.</div>
+          </div>
+          <div class="callout info">
+            <svg class="ic"><use href="#i-check" /></svg>
+            <div>All offers have been reviewed.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="shell.js"></script>
   </body>
 </html>

@@ -10,778 +10,269 @@
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
+
+  <!-- App route:  /policies                (all roles · Pro badge in nav)
+       Source:     client/src/pages/HR/PolicyManager.tsx
+       Also at:    /hr, Policies tab — the same component, so an edit here is
+                   an edit there.
+       Status:     Matches. Drafting and publishing are admin-only; everyone
+                   else sees the published list read-only. Policies are
+                   versioned and a published version is never edited in place. -->
+
+  <body data-page="/policies">
     <script src="icons.js"></script>
-    <div class="app">
-      <!-- ============ SIDEBAR (shared shell) ============ -->
-      <aside class="sidebar">
-        <div class="sidebar-brand">
-          <span class="brand-mark"
-            ><svg class="ic"><use href="#i-brand" /></svg
-          ></span>
+    <main data-content>
+      <!-- ============================================================
+           POPULATED — admin
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Populated · admin"
+        data-note="An admin gets the draft form and a Publish action on anything not yet published."
+      >
+        <div class="row between mb-3">
           <div>
-            <div class="name">Minishift<span class="reg">®</span></div>
-            <div class="company">Brew &amp; Co Café</div>
+            <h1>Policies</h1>
+            <p class="muted">
+              Versioned workplace policies. Publishing makes a version visible
+              to every employee.
+            </p>
           </div>
+          <span class="badge primary">3 versioned</span>
         </div>
-        <nav class="sidebar-nav">
-          <div class="nav-group">
-            <div class="label">Workforce</div>
-            <a class="nav-item" href="app.html"
-              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
-              <span class="kbd">⌘1</span></a
-            >
-            <a class="nav-item" href="roster.html"
-              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
-              <span class="kbd">⌘2</span></a
-            >
-            <a class="nav-item" href="scheduler.html"
-              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
-            >
-            <a class="nav-item" href="trading.html"
-              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
-              <span class="tag">3</span></a
-            >
-            <a class="nav-item" href="bidding.html"
-              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
-              <span class="tag">5</span></a
-            >
-            <a class="nav-item" href="availability.html"
-              ><svg class="ic"><use href="#i-calendar-check" /></svg>
-              Availability</a
-            >
-            <a class="nav-item" href="templates.html"
-              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
-            >
-          </div>
-          <div class="nav-group">
-            <div class="label">People</div>
-            <a class="nav-item" href="employees.html"
-              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
-            >
-            <a class="nav-item" href="hr.html"
-              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
-              <span class="tag pro">Pro</span></a
-            >
-            <a class="nav-item" href="onboarding-portal.html"
-              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
-            >
-            <a class="nav-item active" href="policies.html"
-              ><svg class="ic"><use href="#i-doc" /></svg> Policies
-              <span class="tag pro">Pro</span></a
-            >
-            <a class="nav-item" href="profile.html"
-              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
-            >
-          </div>
-          <div class="nav-group">
-            <div class="label">Monitor</div>
-            <a class="nav-item" href="monitor.html"
-              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
-              <span class="tag pro">Premium</span></a
-            >
-            <a class="nav-item" href="blocklist.html"
-              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
-              Consent <span class="tag pro">Premium</span></a
-            >
-            <a class="nav-item" href="monitor-self.html"
-              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
-            >
-          </div>
-          <div class="nav-group">
-            <div class="label">Account</div>
-            <a class="nav-item" href="billing.html"
-              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
-            >
-            <a class="nav-item" href="settings.html"
-              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
-            >
-            <a class="nav-item" href="modals.html"
-              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
-              Elements</a
-            >
-            <a class="nav-item" href="index.html"
-              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
-            >
-          </div>
-        </nav>
-        <div class="sidebar-foot">
-          <span class="dot"></span> Trial · 11 days left ·
-          <a href="billing.html">Upgrade</a>
-        </div>
-      </aside>
 
-      <!-- ============ MAIN ============ -->
-      <main class="main">
-        <header class="topbar">
-          <div class="page-title">Policies</div>
-          <div class="spacer"></div>
-          <div class="search" onclick="openCmd()">
-            <svg class="ic"><use href="#i-search" /></svg>
-            <input placeholder="Search or type a command…" readonly />
-            <span class="kbd">⌘K</span>
-          </div>
-          <button class="icon-btn">
-            <svg class="ic"><use href="#i-bell" /></svg
-            ><span class="dot"></span>
-          </button>
-          <div class="user-chip">
-            <span class="avatar tone-a">DM</span>
-            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
-          </div>
-        </header>
-
-        <div class="content">
-          <div class="page-head">
-            <div class="titles">
-              <h1>Policies <span class="badge pro">Pro</span></h1>
-              <p>
-                Author, version, publish and track acknowledgement of workplace
-                policies.
-              </p>
+        <div class="card mb-3">
+          <div class="card-head"><h3>New policy draft</h3></div>
+          <div class="card-body">
+            <div class="field mb-2">
+              <label>Title</label>
+              <input
+                class="input full"
+                placeholder="Late-notice cancellations"
+              />
             </div>
-            <div class="actions">
-              <button
-                class="btn primary"
-                onclick="
-                  document.getElementById('publishModal').style.display = 'grid'
-                "
-              >
-                <svg class="ic"><use href="#i-plus" /></svg> New policy
-                <span class="kbd">⌘N</span>
+            <div class="field mb-2">
+              <label>Body</label>
+              <textarea
+                class="input full"
+                rows="4"
+                placeholder="What the policy says…"
+              ></textarea>
+            </div>
+            <button class="btn primary" disabled>
+              <svg class="ic"><use href="#i-plus" /></svg> Create draft
+            </button>
+            <span class="note" style="margin-left: 10px"
+              >Both fields are required before a draft can be created.</span
+            >
+          </div>
+        </div>
+
+        <div class="col gap-sm">
+          <div class="card card-pad">
+            <div class="row between">
+              <div>
+                <b style="color: var(--heading); font-size: 14px"
+                  >Rostering and availability</b
+                >
+                <div class="row gap-sm mt-1">
+                  <span class="badge mono">v3</span>
+                  <span class="badge success">Published</span>
+                </div>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <p class="muted small">
+              Availability must be submitted by Wednesday for the following
+              week. Changes after publication go through a trade or a bid, so
+              the roster on the wall is always the roster in the app.
+            </p>
+          </div>
+
+          <div class="card card-pad">
+            <div class="row between">
+              <div>
+                <b style="color: var(--heading); font-size: 14px"
+                  >Breaks and rest periods</b
+                >
+                <div class="row gap-sm mt-1">
+                  <span class="badge mono">v2</span>
+                  <span class="badge">Draft</span>
+                </div>
+              </div>
+              <button class="btn sm">
+                <svg class="ic"><use href="#i-upload" /></svg> Publish v2
               </button>
             </div>
+            <div class="hr"></div>
+            <p class="muted small">
+              A 30-minute unpaid break applies to any shift over 5 hours. Rest
+              between shifts follows the minimum set in Settings, and the
+              auto-scheduler will not produce a roster that breaches it.
+            </p>
           </div>
 
-          <!-- Policy cards -->
-          <div class="grid cols-2 mb-3">
-            <!-- Code of Conduct -->
-            <div class="card">
-              <div class="card-head">
-                <h3>Code of Conduct</h3>
-                <div class="spacer"></div>
-                <span class="badge primary mono">v3</span>
-                <span class="status ok"><span class="d"></span>Published</span>
-              </div>
-              <div class="card-body">
-                <p class="muted small mb-2">
-                  Published <span class="mono">1 Jun 2026</span> · Supersedes v2
-                  (<span class="mono">1 Mar 2025</span>)
-                </p>
-                <div class="row between mb-1">
-                  <span class="small"
-                    ><b class="mono">94%</b> acknowledged · 7 of 8 staff</span
-                  >
-                  <span class="badge warning">1 pending</span>
+          <div class="card card-pad">
+            <div class="row between">
+              <div>
+                <b style="color: var(--heading); font-size: 14px"
+                  >Uniform and presentation</b
+                >
+                <div class="row gap-sm mt-1">
+                  <span class="badge mono">v1</span>
+                  <span class="badge success">Published</span>
                 </div>
-                <div class="progress"><span style="width: 94%"></span></div>
-              </div>
-              <div class="card-foot row">
-                <button
-                  class="btn sm"
-                  onclick="
-                    document.getElementById('policyModal').style.display =
-                      'grid'
-                  "
-                >
-                  View
-                </button>
-                <button
-                  class="btn sm"
-                  onclick="
-                    document.getElementById('publishModal').style.display =
-                      'grid'
-                  "
-                >
-                  Publish new version
-                </button>
-                <div class="spacer"></div>
-                <button
-                  class="btn subtle sm"
-                  onclick="
-                    document.getElementById('reqAckModal').style.display =
-                      'grid'
-                  "
-                >
-                  Request acknowledgement
-                </button>
               </div>
             </div>
+            <div class="hr"></div>
+            <p class="muted small">
+              Clean black apron, closed-toe shoes, hair tied back on the floor.
+              Aprons are issued on your first shift and replaced on request.
+            </p>
+          </div>
+        </div>
+      </section>
 
-            <!-- Social Media Policy -->
-            <div class="card">
-              <div class="card-head">
-                <h3>Social Media Policy</h3>
-                <div class="spacer"></div>
-                <span class="badge primary mono">v2</span>
-                <span class="status ok"><span class="d"></span>Published</span>
-              </div>
-              <div class="card-body">
-                <p class="muted small mb-2">
-                  Published <span class="mono">12 Apr 2026</span> · Supersedes
-                  v1 (<span class="mono">2 Aug 2024</span>)
-                </p>
-                <div class="row between mb-1">
-                  <span class="small"
-                    ><b class="mono">78%</b> acknowledged · 6 of 8 staff</span
-                  >
-                  <span class="badge warning">2 pending</span>
-                </div>
-                <div class="progress warn">
-                  <span style="width: 78%"></span>
-                </div>
-              </div>
-              <div class="card-foot row">
-                <button
-                  class="btn sm"
-                  onclick="
-                    document.getElementById('policyModal').style.display =
-                      'grid'
-                  "
-                >
-                  View
-                </button>
-                <button
-                  class="btn sm"
-                  onclick="
-                    document.getElementById('publishModal').style.display =
-                      'grid'
-                  "
-                >
-                  Publish new version
-                </button>
-                <div class="spacer"></div>
-                <button
-                  class="btn subtle sm"
-                  onclick="
-                    document.getElementById('reqAckModal').style.display =
-                      'grid'
-                  "
-                >
-                  Request acknowledgement
-                </button>
+      <!-- ============================================================
+           POPULATED — read-only
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Populated · read-only"
+        data-note="isAdmin is false: no draft form and no Publish action. Drafts are still listed, which is worth a design decision — staff can see unpublished policy text."
+      >
+        <div class="row between mb-3">
+          <h1 style="margin: 0">Policies</h1>
+          <span class="badge primary">3 versioned</span>
+        </div>
+        <div class="col gap-sm">
+          <div class="card card-pad">
+            <div>
+              <b style="color: var(--heading); font-size: 14px"
+                >Rostering and availability</b
+              >
+              <div class="row gap-sm mt-1">
+                <span class="badge mono">v3</span>
+                <span class="badge success">Published</span>
               </div>
             </div>
-
-            <!-- WHS & Safety -->
-            <div class="card">
-              <div class="card-head">
-                <h3>WHS &amp; Safety</h3>
-                <div class="spacer"></div>
-                <span class="badge primary mono">v4</span>
-                <span class="status ok"><span class="d"></span>Published</span>
-              </div>
-              <div class="card-body">
-                <p class="muted small mb-2">
-                  Published <span class="mono">8 May 2026</span> · Supersedes v3
-                  (<span class="mono">5 Jan 2025</span>)
-                </p>
-                <div class="row between mb-1">
-                  <span class="small"
-                    ><b class="mono">100%</b> acknowledged · 8 of 8 staff</span
-                  >
-                  <span class="badge success">All done</span>
-                </div>
-                <div class="progress success">
-                  <span style="width: 100%"></span>
-                </div>
-              </div>
-              <div class="card-foot row">
-                <button
-                  class="btn sm"
-                  onclick="
-                    document.getElementById('policyModal').style.display =
-                      'grid'
-                  "
-                >
-                  View
-                </button>
-                <button
-                  class="btn sm"
-                  onclick="
-                    document.getElementById('publishModal').style.display =
-                      'grid'
-                  "
-                >
-                  Publish new version
-                </button>
-              </div>
-            </div>
-
-            <!-- Remote Work Policy (draft) -->
-            <div class="card">
-              <div class="card-head">
-                <h3>Remote Work Policy</h3>
-                <div class="spacer"></div>
-                <span class="badge mono">v1</span>
+            <div class="hr"></div>
+            <p class="muted small">
+              Availability must be submitted by Wednesday for the following
+              week.
+            </p>
+          </div>
+          <div class="card card-pad">
+            <div>
+              <b style="color: var(--heading); font-size: 14px"
+                >Breaks and rest periods</b
+              >
+              <div class="row gap-sm mt-1">
+                <span class="badge mono">v2</span>
                 <span class="badge">Draft</span>
               </div>
-              <div class="card-body">
-                <p class="muted small mb-2">
-                  Created <span class="mono">3 Jul 2026</span> · not yet
-                  published
-                </p>
-                <div class="callout info">
-                  <svg class="ic"><use href="#i-doc" /></svg>
-                  <div>
-                    Draft in progress — only visible to admins. Publish to
-                    request staff acknowledgement.
-                  </div>
-                </div>
-              </div>
-              <div class="card-foot row">
-                <button
-                  class="btn sm"
-                  onclick="
-                    document.getElementById('draftModal').style.display = 'grid'
-                  "
-                >
-                  Edit draft
-                </button>
-                <button
-                  class="btn primary sm"
-                  onclick="
-                    document.getElementById('publishModal').style.display =
-                      'grid'
-                  "
-                >
-                  Publish
-                </button>
-              </div>
             </div>
+            <div class="hr"></div>
+            <p class="muted small">
+              A 30-minute unpaid break applies to any shift over 5 hours.
+            </p>
           </div>
+        </div>
+      </section>
 
-          <!-- Draft editor -->
-          <div class="card mb-3">
-            <div class="card-head">
-              <h3>
-                Draft editor · Remote Work Policy
-                <span class="badge mono">v1</span>
-              </h3>
-              <div class="spacer"></div>
-              <span class="badge">Draft</span>
-            </div>
-            <div class="card-body">
-              <div class="field">
-                <label>Policy title</label>
-                <input class="input" value="Remote Work Policy" />
-              </div>
-              <div class="field">
-                <label>Body</label>
-                <textarea rows="8" class="input mono">
-1. Purpose. This policy sets out when and how team members may work remotely.
-
-2. Eligibility. Remote work is available for admin and management roles, not for front-of-house or kitchen shifts.
-
-3. Approval. All remote work must be approved in advance by Danny M.
-
-4. Equipment. Staff use their own devices; a reimbursement allowance may apply.</textarea
-                >
-              </div>
-              <div class="row">
-                <button class="btn">Save draft</button>
-                <button
-                  class="btn primary"
-                  onclick="
-                    document.getElementById('publishModal').style.display =
-                      'grid'
-                  "
-                >
-                  Publish &amp; notify staff
-                </button>
-              </div>
+      <!-- ============================================================
+           EMPTY
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Empty"
+        data-note="The app renders a bare “No policies yet.” line. A proper empty state gives the first action."
+      >
+        <div class="row between mb-3">
+          <h1 style="margin: 0">Policies</h1>
+          <span class="badge primary">0 versioned</span>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="empty">
+              <svg class="ic xl"><use href="#i-doc" /></svg>
+              <h3>No policies yet</h3>
+              <p>
+                Write your first policy above. Every version is kept, so you can
+                always show what was in force on a given date.
+              </p>
             </div>
           </div>
         </div>
-      </main>
-    </div>
+      </section>
 
-    <!-- ============ Command palette (⌘K) ============ -->
-    <div class="cmd-overlay" id="cmd" style="display: none">
-      <div class="cmd" onclick="event.stopPropagation()">
-        <div class="cmd-input">
-          <svg class="ic"><use href="#i-search" /></svg
-          ><input
-            id="cmdq"
-            placeholder="Search pages or run a command…"
-            oninput="filterCmd()"
-          /><span class="kbd">Esc</span>
-        </div>
-        <div class="cmd-list" id="cmdlist">
-          <div class="cmd-group">Navigate</div>
-          <a class="cmd-item" href="app.html"
-            ><svg class="ic"><use href="#i-home" /></svg
-            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
-          >
-          <a class="cmd-item" href="roster.html"
-            ><svg class="ic"><use href="#i-calendar" /></svg
-            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
-          >
-          <a class="cmd-item" href="scheduler.html"
-            ><svg class="ic"><use href="#i-zap" /></svg
-            ><span class="label">Auto-Scheduler</span
-            ><span class="kbd">⌘G</span></a
-          >
-          <a class="cmd-item" href="trading.html"
-            ><svg class="ic"><use href="#i-repeat" /></svg
-            ><span class="label">Shift Trading</span></a
-          >
-          <a class="cmd-item" href="bidding.html"
-            ><svg class="ic"><use href="#i-target" /></svg
-            ><span class="label">Shift Bidding</span></a
-          >
-          <a class="cmd-item" href="hr.html"
-            ><svg class="ic"><use href="#i-briefcase" /></svg
-            ><span class="label">HR Center</span
-            ><span class="hint">Pro</span></a
-          >
-          <a class="cmd-item" href="policies.html"
-            ><svg class="ic"><use href="#i-doc" /></svg
-            ><span class="label">Policies</span><span class="hint">Pro</span></a
-          >
-          <a class="cmd-item" href="profile.html"
-            ><svg class="ic"><use href="#i-id" /></svg
-            ><span class="label">My Profile</span></a
-          >
-          <a class="cmd-item" href="monitor.html"
-            ><svg class="ic"><use href="#i-activity" /></svg
-            ><span class="label">Monitor Dashboard</span
-            ><span class="hint">Premium</span></a
-          >
-          <a class="cmd-item" href="billing.html"
-            ><svg class="ic"><use href="#i-card" /></svg
-            ><span class="label">Billing</span></a
-          >
-          <div class="cmd-group">Actions</div>
-          <a class="cmd-item" href="scheduler.html"
-            ><svg class="ic"><use href="#i-zap" /></svg
-            ><span class="label">Generate next week's roster</span
-            ><span class="kbd">⌘G</span></a
-          >
-          <a class="cmd-item" href="employees.html"
-            ><svg class="ic"><use href="#i-plus" /></svg
-            ><span class="label">Invite employee</span
-            ><span class="kbd">⌘I</span></a
-          >
-          <a class="cmd-item" href="policies.html"
-            ><svg class="ic"><use href="#i-doc" /></svg
-            ><span class="label">Publish a policy</span></a
-          >
-          <a class="cmd-item" href="billing.html"
-            ><svg class="ic"><use href="#i-card" /></svg
-            ><span class="label">Upgrade to Pro</span></a
-          >
-        </div>
-        <div class="cmd-foot">
-          <span class="row gap-sm"
-            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
-          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
-          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ Policy detail modal ============ -->
-    <div class="overlay" id="policyModal" style="display: none">
-      <div class="modal lg">
-        <div class="modal-head">
-          <h3>Code of Conduct — <span class="mono">v3</span></h3>
-          <div class="spacer"></div>
-          <span class="status ok"><span class="d"></span>Published</span>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('policyModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <p class="muted small mb-2">
-            Published <span class="mono">1 Jun 2026</span> ·
-            <b class="mono">94%</b> acknowledged (7/8) · 1 pending
-          </p>
-          <div
-            style="
-              background: var(--surface-2);
-              border-radius: var(--r);
-              padding: 14px;
-              font-size: 13.5px;
-              line-height: 1.6;
-              color: var(--text);
-            "
-          >
-            <p>
-              <b>1. Purpose.</b> This Code of Conduct outlines the standards of
-              behaviour expected of all team members at Brew &amp; Co Café.
-            </p>
-            <p style="margin-top: 8px">
-              <b>2. Respect.</b> Treat customers, colleagues and suppliers with
-              respect and courtesy at all times.
-            </p>
-            <p style="margin-top: 8px">
-              <b>3. Safety.</b> Follow all WHS procedures, including safe food
-              handling and slip/hazard reporting.
-            </p>
-            <p style="margin-top: 8px">
-              <b>4. Confidentiality.</b> Do not share customer or business
-              information outside work.
-            </p>
-            <p style="margin-top: 8px">
-              <b>5. Punctuality.</b> Arrive 10 minutes before your shift start.
-              Notify your manager of any delay.
-            </p>
-          </div>
-
-          <h4 class="mt-3 mb-1">Version history</h4>
-          <div class="timeline">
-            <div class="ev">
-              <div class="t">1 Jun 2026</div>
-              <div class="b">v3 — published (current)</div>
+      <!-- ============================================================
+           CREATING
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Creating"
+        data-note="Both fields filled, request in flight. The form clears and the list reloads on success."
+      >
+        <div class="card">
+          <div class="card-head"><h3>New policy draft</h3></div>
+          <div class="card-body">
+            <div class="field mb-2">
+              <label>Title</label>
+              <input class="input full" value="Late-notice cancellations" />
             </div>
-            <div class="ev">
-              <div class="t">1 Mar 2025</div>
-              <div class="b">v2 — superseded by v3</div>
+            <div class="field mb-2">
+              <label>Body</label>
+              <textarea class="input full" rows="4">
+Give as much notice as you can. Anything inside 12 hours goes to the bid board so someone can pick it up.</textarea
+              >
             </div>
-            <div class="ev">
-              <div class="t">5 Feb 2024</div>
-              <div class="b">v1 — original</div>
-            </div>
-          </div>
-
-          <div class="row between mt-3">
-            <span class="small muted"
-              >1 pending acknowledgement: <b>Alex B.</b></span
-            >
-            <button
-              class="btn subtle sm"
-              onclick="
-                document.getElementById('reqAckModal').style.display = 'grid'
-              "
-            >
-              Request acknowledgement
+            <button class="btn primary" disabled>
+              <svg class="ic"><use href="#i-plus" /></svg> Create draft
             </button>
           </div>
         </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('policyModal').style.display = 'none'
-            "
-          >
-            Close
-          </button>
-          <button
-            class="btn primary"
-            onclick="
-              document.getElementById('publishModal').style.display = 'grid'
-            "
-          >
-            Publish new version
-          </button>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- ============ Publish new version modal ============ -->
-    <div class="overlay" id="publishModal" style="display: none">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>Publish new version</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('publishModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="field">
-            <label>Policy</label>
-            <select class="select">
-              <option>Code of Conduct (current v3)</option>
-              <option>Social Media Policy (current v2)</option>
-              <option>WHS &amp; Safety (current v4)</option>
-              <option>Remote Work Policy (draft v1)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Version note</label>
-            <textarea
-              rows="4"
-              placeholder="What changed in this version?"
-            ></textarea>
-            <span class="hint"
-              >This note is shown to staff when they're asked to
-              re-acknowledge.</span
-            >
-          </div>
-          <div class="callout info">
-            <svg class="ic"><use href="#i-arrow-right" /></svg>
-            <div>
-              This will supersede the current published version. All staff will
-              be prompted to acknowledge on next login.
+      <!-- ============================================================
+           LOADING / ERROR
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Loading"
+        data-note="The draft form renders straight away; only the list waits."
+      >
+        <div class="card">
+          <div class="card-body">
+            <div class="row gap-sm center" style="padding: 20px 0">
+              <span class="spinner"></span>
+              <span class="muted">Loading policies…</span>
             </div>
           </div>
         </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('publishModal').style.display = 'none'
-            "
-          >
-            Cancel
-          </button>
-          <button class="btn primary">Publish &amp; notify staff</button>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- ============ Request acknowledgement modal ============ -->
-    <div class="overlay" id="reqAckModal" style="display: none">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>Request acknowledgement</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('reqAckModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="field">
-            <label>Policy</label>
-            <select class="select">
-              <option>Code of Conduct v3</option>
-              <option>Social Media Policy v2</option>
-              <option>WHS &amp; Safety v4</option>
-            </select>
+      <section
+        class="state"
+        data-state="Error"
+        data-note="One alert covers load, create and publish failures."
+      >
+        <div class="col gap-sm" style="max-width: 520px">
+          <div class="callout err">
+            <svg class="ic"><use href="#i-alert" /></svg>
+            <div>Failed to load policies</div>
           </div>
-          <div class="field">
-            <label>Recipients</label>
-            <div class="tag-row">
-              <label class="checkbox"><input type="checkbox" /> Alex B.</label>
-            </div>
-            <span class="hint"
-              >Only staff who haven't acknowledged this version will be
-              notified.</span
-            >
+          <div class="callout err">
+            <svg class="ic"><use href="#i-alert" /></svg>
+            <div>Failed to create policy</div>
           </div>
-          <div class="field">
-            <label>Message (optional)</label>
-            <textarea
-              rows="3"
-              placeholder="Please acknowledge by your next shift."
-            ></textarea>
+          <div class="callout err">
+            <svg class="ic"><use href="#i-alert" /></svg>
+            <div>Failed to publish policy</div>
           </div>
         </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('reqAckModal').style.display = 'none'
-            "
-          >
-            Cancel
-          </button>
-          <button class="btn primary">Send request</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ Draft editor modal ============ -->
-    <div class="overlay" id="draftModal" style="display: none">
-      <div class="modal lg">
-        <div class="modal-head">
-          <h3>
-            Edit draft — Remote Work Policy <span class="badge mono">v1</span>
-          </h3>
-          <div class="spacer"></div>
-          <span class="badge">Draft</span>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('draftModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="field">
-            <label>Title</label>
-            <input class="input" value="Remote Work Policy" />
-          </div>
-          <div class="field">
-            <label>Body</label>
-            <textarea rows="10" class="input mono">
-1. Purpose. This policy sets out when and how team members may work remotely.
-
-2. Eligibility. Remote work is available for admin and management roles.
-
-3. Approval. All remote work must be approved in advance by Danny M.</textarea
-            >
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('draftModal').style.display = 'none'
-            "
-          >
-            Cancel
-          </button>
-          <button class="btn">Save draft</button>
-          <button class="btn primary">Publish</button>
-        </div>
-      </div>
-    </div>
-
-    <script>
-      function openCmd() {
-        var c = document.getElementById('cmd');
-        c.style.display = 'grid';
-        setTimeout(function () {
-          document.getElementById('cmdq').focus();
-        }, 10);
-      }
-      function closeCmd() {
-        document.getElementById('cmd').style.display = 'none';
-      }
-      function filterCmd() {
-        var q = document.getElementById('cmdq').value.toLowerCase();
-        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
-          it.style.display =
-            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
-        });
-      }
-      document.addEventListener('keydown', function (e) {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          openCmd();
-        }
-        if (e.key === 'Escape') {
-          closeCmd();
-          ['policyModal', 'publishModal', 'reqAckModal', 'draftModal'].forEach(
-            function (m) {
-              var el = document.getElementById(m);
-              if (el) el.style.display = 'none';
-            },
-          );
-        }
-      });
-      document.getElementById('cmd').addEventListener('click', closeCmd);
-    </script>
+      </section>
+    </main>
+    <script src="shell.js"></script>
   </body>
 </html>

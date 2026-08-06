@@ -9,1272 +9,485 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2318181B'/%3E%3Crect x='4' y='7' width='16' height='3' rx='1' fill='white'/%3E%3Crect x='4' y='13' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="styles.css" />
-    <style>
-      .locked-preview {
-        filter: blur(3px);
-        pointer-events: none;
-        user-select: none;
-      }
-      .lock-overlay {
-        position: relative;
-      }
-      .lock-overlay > .callout {
-        position: absolute;
-        inset: 50% auto auto 50%;
-        transform: translate(-50%, -50%);
-        max-width: 380px;
-        z-index: 2;
-        box-shadow: var(--shadow-modal);
-        background: var(--surface);
-      }
-      .kcard .top {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        margin-bottom: 6px;
-      }
-      .kcard .top .nm {
-        font-size: 12.5px;
-        font-weight: 600;
-        color: var(--heading);
-        line-height: 1.2;
-      }
-      .kcard .top .rl {
-        font-size: 11px;
-        color: var(--secondary);
-      }
-      .kcard .prg {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 11px;
-        color: var(--secondary);
-        font-family: var(--font-mono);
-      }
-    </style>
   </head>
-  <body>
+
+  <!-- App route:  /hr               (manager, admin · Pro)
+       Source:     client/src/pages/HR/HRDashboard.tsx
+                   client/src/pages/HR/EmployeeProfile.tsx  (tab 3 detail)
+                   client/src/pages/HR/PolicyManager.tsx    (tab 2, also /policies)
+       API:        listViolations() -> server/src/data-access/hr.repository.ts
+       Status:     Mostly matches. Two copy problems carried in the app and
+                   fixed here — see the notes on "Violations · empty" and
+                   "Employee profile". The page title in the app is "HR"; the
+                   sidebar calls it "HR Center". -->
+
+  <body data-page="/hr">
     <script src="icons.js"></script>
-    <div class="app">
-      <!-- ============ SIDEBAR (shared shell) ============ -->
-      <aside class="sidebar">
-        <div class="sidebar-brand">
-          <span class="brand-mark"
-            ><svg class="ic"><use href="#i-brand" /></svg
-          ></span>
-          <div>
-            <div class="name">Minishift<span class="reg">®</span></div>
-            <div class="company">Brew &amp; Co Café</div>
+    <main data-content>
+      <!-- ============================================================
+           VIOLATIONS — populated
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Violations · populated"
+        data-note="Default tab. Rows come from the compliance feed, which reads the company's configured limits, not fixed statutory ones."
+      >
+        <div class="page-head">
+          <div class="titles">
+            <h1>HR Center</h1>
+            <p>
+              Compliance breaches, policy versions and employee records for Brew
+              &amp; Co Café.
+            </p>
           </div>
         </div>
-        <nav class="sidebar-nav">
-          <div class="nav-group">
-            <div class="label">Workforce</div>
-            <a class="nav-item" href="app.html"
-              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
-              <span class="kbd">⌘1</span></a
-            >
-            <a class="nav-item" href="roster.html"
-              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
-              <span class="kbd">⌘2</span></a
-            >
-            <a class="nav-item" href="scheduler.html"
-              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
-            >
-            <a class="nav-item" href="trading.html"
-              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
-              <span class="tag">3</span></a
-            >
-            <a class="nav-item" href="bidding.html"
-              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
-              <span class="tag">5</span></a
-            >
-            <a class="nav-item" href="availability.html"
-              ><svg class="ic"><use href="#i-calendar-check" /></svg>
-              Availability</a
-            >
-            <a class="nav-item" href="templates.html"
-              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
-            >
-          </div>
-          <div class="nav-group">
-            <div class="label">People</div>
-            <a class="nav-item" href="employees.html"
-              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
-            >
-            <a class="nav-item active" href="hr.html"
-              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
-              <span class="tag pro">Pro</span></a
-            >
-            <a class="nav-item" href="onboarding-portal.html"
-              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
-            >
-            <a class="nav-item" href="policies.html"
-              ><svg class="ic"><use href="#i-doc" /></svg> Policies
-              <span class="tag pro">Pro</span></a
-            >
-            <a class="nav-item" href="profile.html"
-              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
-            >
-          </div>
-          <div class="nav-group">
-            <div class="label">Monitor</div>
-            <a class="nav-item" href="monitor.html"
-              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
-              <span class="tag pro">Premium</span></a
-            >
-            <a class="nav-item" href="blocklist.html"
-              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
-              Consent <span class="tag pro">Premium</span></a
-            >
-            <a class="nav-item" href="monitor-self.html"
-              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
-            >
-          </div>
-          <div class="nav-group">
-            <div class="label">Account</div>
-            <a class="nav-item" href="billing.html"
-              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
-            >
-            <a class="nav-item" href="settings.html"
-              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
-            >
-            <a class="nav-item" href="modals.html"
-              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
-              Elements</a
-            >
-            <a class="nav-item" href="index.html"
-              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
-            >
-          </div>
-        </nav>
-        <div class="sidebar-foot">
-          <span class="dot"></span> Trial · 11 days left ·
-          <a href="billing.html">Upgrade</a>
+
+        <div class="tabs">
+          <span class="tab active">Violations</span>
+          <span class="tab">Policies</span>
+          <span class="tab">Employees</span>
         </div>
-      </aside>
 
-      <!-- ============ MAIN ============ -->
-      <main class="main">
-        <header class="topbar">
-          <div class="page-title">HR Center</div>
-          <div class="spacer"></div>
-          <div class="search" onclick="openCmd()">
-            <svg class="ic"><use href="#i-search" /></svg>
-            <input placeholder="Search or type a command…" readonly />
-            <span class="kbd">⌘K</span>
-          </div>
-          <button class="icon-btn">
-            <svg class="ic"><use href="#i-bell" /></svg
-            ><span class="dot"></span>
-          </button>
-          <div class="user-chip">
-            <span class="avatar tone-a">DM</span>
-            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
-          </div>
-        </header>
-
-        <div class="content">
-          <div class="page-head">
-            <div class="titles">
-              <h1>HR Center <span class="badge pro">Pro</span></h1>
-              <p>Onboarding, offboarding, policies, screenings, violations.</p>
+        <div class="col gap-sm mt-3">
+          <div class="card card-pad">
+            <div class="row between">
+              <div>
+                <b style="color: var(--heading)"
+                  >Daily hours exceed 12-hour cap</b
+                >
+                <div class="muted small">
+                  Jordan Tan worked 13.0 hours on Mon 3 Aug.
+                </div>
+              </div>
+              <div class="row gap-sm">
+                <span class="badge">shift</span>
+                <span class="badge error">high</span>
+              </div>
             </div>
-            <div class="actions">
-              <a class="btn" href="policies.html"
-                ><svg class="ic"><use href="#i-doc" /></svg> Manage policies</a
-              >
-              <button
-                class="btn primary"
-                onclick="
-                  document.getElementById('screeningModal').style.display =
-                    'grid'
-                "
-              >
-                <svg class="ic"><use href="#i-shield" /></svg> Request screening
-                <span class="kbd">⌘R</span>
+          </div>
+
+          <div class="card card-pad">
+            <div class="row between">
+              <div>
+                <b style="color: var(--heading)"
+                  >Less than 10 hours rest between shifts</b
+                >
+                <div class="muted small">
+                  Sara Kaur had 7.0 hours between shifts on consecutive days.
+                </div>
+              </div>
+              <div class="row gap-sm">
+                <span class="badge">shift</span>
+                <span class="badge warning">medium</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-pad">
+            <div class="row between">
+              <div>
+                <b style="color: var(--heading)"
+                  >Exceeds 152-hour monthly cap</b
+                >
+                <div class="muted small">
+                  Mia Robertson is at 158.5 hours for August.
+                </div>
+              </div>
+              <div class="row gap-sm">
+                <span class="badge">shift</span>
+                <span class="badge warning">medium</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-pad">
+            <div class="row between">
+              <div>
+                <b style="color: var(--heading)">Flagged site (Monitor)</b>
+                <div class="muted small">
+                  Alex Bruno · 2 visits to a blocklisted category during a
+                  rostered shift.
+                </div>
+              </div>
+              <div class="row gap-sm">
+                <span class="badge">monitor</span>
+                <span class="badge success">low</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="note mt-3">
+          Titles quote the company's own limits. A venue on an 8-hour daily cap
+          reads “Daily hours exceed 8-hour cap” here.
+        </p>
+      </section>
+
+      <!-- ============================================================
+           VIOLATIONS — empty
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Violations · empty"
+        data-note="COPY FIXED HERE. The app hardcodes “12-hour daily caps, 10-hour rest… 152-hour monthly caps, plus Monitor flags (M4)” — fixed numbers while the limits are configurable, and an internal milestone code in customer-facing text."
+      >
+        <div class="tabs">
+          <span class="tab active">Violations</span>
+          <span class="tab">Policies</span>
+          <span class="tab">Employees</span>
+        </div>
+        <div class="card mt-3">
+          <div class="card-body">
+            <div class="empty">
+              <svg class="ic xl"><use href="#i-shield-check" /></svg>
+              <h3>No breaches in the last 30 days</h3>
+              <p>
+                Every roster in the period met your daily cap, monthly cap and
+                rest period, and Monitor raised no flags.
+              </p>
+              <a class="btn" href="settings.html">Review your limits</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           VIOLATIONS — loading / error
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Violations · loading"
+        data-note="A bare spinner in the app; a labelled one reads better."
+      >
+        <div class="tabs">
+          <span class="tab active">Violations</span>
+          <span class="tab">Policies</span>
+          <span class="tab">Employees</span>
+        </div>
+        <div class="card mt-3">
+          <div class="card-body">
+            <div class="row gap-sm center" style="padding: 20px 0">
+              <span class="spinner"></span>
+              <span class="muted">Loading compliance feed…</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="state"
+        data-state="Violations · error"
+        data-note="The alert sits above the list; the tabs stay usable."
+      >
+        <div class="tabs">
+          <span class="tab active">Violations</span>
+          <span class="tab">Policies</span>
+          <span class="tab">Employees</span>
+        </div>
+        <div class="callout err mt-3">
+          <svg class="ic"><use href="#i-alert" /></svg>
+          <div>Failed to load violations</div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           POLICIES TAB
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Policies tab"
+        data-note="Renders PolicyManager, the same component as /policies. Drafting is admin-only."
+      >
+        <div class="tabs">
+          <span class="tab">Violations</span>
+          <span class="tab active">Policies</span>
+          <span class="tab">Employees</span>
+        </div>
+
+        <div class="row between mt-3 mb-2">
+          <h2 style="margin: 0">Policies</h2>
+          <span class="badge primary">3 versioned</span>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-head"><h3>New policy draft</h3></div>
+          <div class="card-body">
+            <div class="field mb-2">
+              <label>Title</label>
+              <input
+                class="input full"
+                placeholder="Late-notice cancellations"
+              />
+            </div>
+            <div class="field mb-2">
+              <label>Body</label>
+              <textarea
+                class="input full"
+                rows="4"
+                placeholder="What the policy says…"
+              ></textarea>
+            </div>
+            <button class="btn primary" disabled>
+              <svg class="ic"><use href="#i-plus" /></svg> Create draft
+            </button>
+          </div>
+        </div>
+
+        <div class="col gap-sm">
+          <div class="card card-pad">
+            <div class="row between">
+              <div>
+                <b style="color: var(--heading); font-size: 14px"
+                  >Rostering and availability</b
+                >
+                <div class="row gap-sm mt-1">
+                  <span class="badge mono">v3</span>
+                  <span class="badge success">Published</span>
+                </div>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <p class="muted small">
+              Availability must be submitted by Wednesday for the following
+              week. Changes after publication go through a trade or a bid.
+            </p>
+          </div>
+
+          <div class="card card-pad">
+            <div class="row between">
+              <div>
+                <b style="color: var(--heading); font-size: 14px"
+                  >Breaks and rest periods</b
+                >
+                <div class="row gap-sm mt-1">
+                  <span class="badge mono">v2</span>
+                  <span class="badge">Draft</span>
+                </div>
+              </div>
+              <button class="btn sm">
+                <svg class="ic"><use href="#i-upload" /></svg> Publish v2
               </button>
             </div>
-          </div>
-
-          <!-- KPIs -->
-          <div class="grid cols-4 mb-3">
-            <div class="card card-pad kpi">
-              <div class="top">
-                <span class="label">Onboarding</span
-                ><svg class="ic"><use href="#i-grad" /></svg>
-              </div>
-              <div class="value">2</div>
-              <div class="delta">1 invited · 1 in progress</div>
-            </div>
-            <div class="card card-pad kpi">
-              <div class="top">
-                <span class="label">Offboarding</span
-                ><svg class="ic"><use href="#i-logout" /></svg>
-              </div>
-              <div class="value">1</div>
-              <div class="delta">Jordan T. · <span class="mono">3/5</span> tasks</div>
-            </div>
-            <div class="card card-pad kpi">
-              <div class="top">
-                <span class="label">Open violations</span
-                ><svg class="ic"><use href="#i-alert" /></svg>
-              </div>
-              <div class="value">4</div>
-              <div class="delta down">1 high severity</div>
-            </div>
-            <div class="card card-pad kpi">
-              <div class="top">
-                <span class="label">Pending screenings</span
-                ><svg class="ic"><use href="#i-shield-check" /></svg>
-              </div>
-              <div class="value">2</div>
-              <div class="delta">1 background · 1 reference</div>
-            </div>
-          </div>
-
-          <!-- Tabs -->
-          <div class="tabs">
-            <div class="tab active" onclick="switchTab(event, 'onb')">
-              Onboarding <span class="count">2</span>
-            </div>
-            <div class="tab" onclick="switchTab(event, 'off')">Offboarding</div>
-            <div class="tab" onclick="switchTab(event, 'vio')">Violations</div>
-            <div class="tab" onclick="switchTab(event, 'scr')">Screenings</div>
-          </div>
-
-          <!-- ===== Onboarding tab ===== -->
-          <section id="tab-onb">
-            <div class="kanban">
-              <div class="col-k">
-                <h4>Invited <span class="badge mono">1</span></h4>
-                <div
-                  class="kcard"
-                  onclick="
-                    document.getElementById('onbModal').style.display = 'grid'
-                  "
-                >
-                  <div class="top">
-                    <span
-                      class="avatar tone-d"
-                      style="width: 30px; height: 30px; font-size: 11px"
-                      >PN</span
-                    >
-                    <div>
-                      <div class="nm">Priya N.</div>
-                      <div class="rl">Barista · pending invite</div>
-                    </div>
-                  </div>
-                  <div class="prg">
-                    <div class="progress" style="flex: 1">
-                      <span style="width: 0%"></span>
-                    </div>
-                    <span>0%</span>
-                  </div>
-                </div>
-              </div>
-              <div class="col-k">
-                <h4>Profile &amp; docs <span class="badge mono">1</span></h4>
-                <div
-                  class="kcard"
-                  onclick="
-                    document.getElementById('onbModal').style.display = 'grid'
-                  "
-                >
-                  <div class="top">
-                    <span
-                      class="avatar tone-a"
-                      style="width: 30px; height: 30px; font-size: 11px"
-                      >AB</span
-                    >
-                    <div>
-                      <div class="nm">Alex B.</div>
-                      <div class="rl">All-rounder · started 1 Apr</div>
-                    </div>
-                  </div>
-                  <div class="prg">
-                    <div class="progress" style="flex: 1">
-                      <span style="width: 60%"></span>
-                    </div>
-                    <span>60%</span>
-                  </div>
-                </div>
-              </div>
-              <div class="col-k">
-                <h4>Policy ack <span class="badge mono">0</span></h4>
-                <div class="empty" style="padding: 18px 6px">
-                  <svg class="ic"><use href="#i-list" /></svg>
-                  <div class="small muted">No one here</div>
-                </div>
-              </div>
-              <div class="col-k">
-                <h4>Ready to work <span class="badge mono">0</span></h4>
-                <div class="empty" style="padding: 18px 6px">
-                  <svg class="ic"><use href="#i-check" /></svg>
-                  <div class="small muted">None yet</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card mt-3">
-              <div class="card-head">
-                <h3>Recently onboarded</h3>
-                <div class="spacer"></div>
-                <span class="badge success">5 ready</span>
-              </div>
-              <div class="card-body" style="padding: 0">
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th>Employee</th>
-                      <th>Role</th>
-                      <th>Started</th>
-                      <th>Completed</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="strong">Sara K.</td>
-                      <td>Barista</td>
-                      <td class="mono">3 Jan 2026</td>
-                      <td class="mono">9 Jan 2026</td>
-                      <td>
-                        <span class="status ok"
-                          ><span class="d"></span>Ready</span
-                        >
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="strong">Mia R.</td>
-                      <td>Barista</td>
-                      <td class="mono">14 Feb 2026</td>
-                      <td class="mono">20 Feb 2026</td>
-                      <td>
-                        <span class="status ok"
-                          ><span class="d"></span>Ready</span
-                        >
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="strong">Lisa P.</td>
-                      <td>Barista</td>
-                      <td class="mono">2 Mar 2026</td>
-                      <td class="mono">8 Mar 2026</td>
-                      <td>
-                        <span class="status ok"
-                          ><span class="d"></span>Ready</span
-                        >
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="strong">Sam W.</td>
-                      <td>All-rounder</td>
-                      <td class="mono">20 Mar 2026</td>
-                      <td class="mono">26 Mar 2026</td>
-                      <td>
-                        <span class="status ok"
-                          ><span class="d"></span>Ready</span
-                        >
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="strong">Dani C.</td>
-                      <td>Team Leader</td>
-                      <td class="mono">1 Nov 2025</td>
-                      <td class="mono">7 Nov 2025</td>
-                      <td>
-                        <span class="status ok"
-                          ><span class="d"></span>Ready</span
-                        >
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <!-- ===== Offboarding tab ===== -->
-          <section id="tab-off" style="display: none">
-            <div class="kanban">
-              <div class="col-k">
-                <h4>Initiated <span class="badge mono">0</span></h4>
-                <div class="empty" style="padding: 18px 6px">
-                  <svg class="ic"><use href="#i-folder" /></svg>
-                  <div class="small muted">Empty</div>
-                </div>
-              </div>
-              <div class="col-k">
-                <h4>Exit interview <span class="badge mono">0</span></h4>
-                <div class="empty" style="padding: 18px 6px">
-                  <svg class="ic"><use href="#i-mail" /></svg>
-                  <div class="small muted">Empty</div>
-                </div>
-              </div>
-              <div class="col-k">
-                <h4>Access revoked <span class="badge mono">1</span></h4>
-                <div
-                  class="kcard"
-                  onclick="
-                    document.getElementById('offModal').style.display = 'grid'
-                  "
-                >
-                  <div class="top">
-                    <span
-                      class="avatar tone-b"
-                      style="width: 30px; height: 30px; font-size: 11px"
-                      >JT</span
-                    >
-                    <div>
-                      <div class="nm">Jordan T.</div>
-                      <div class="rl">Chef · leaving 18 Jul</div>
-                    </div>
-                  </div>
-                  <div class="prg">
-                    <div class="progress warn" style="flex: 1">
-                      <span style="width: 60%"></span>
-                    </div>
-                    <span>3/5</span>
-                  </div>
-                  <div class="tag-row mt-1">
-                    <span class="badge warning">Access revoked</span>
-                    <span class="badge">Final pay due</span>
-                  </div>
-                </div>
-              </div>
-              <div class="col-k">
-                <h4>Final pay <span class="badge mono">0</span></h4>
-                <div class="empty" style="padding: 18px 6px">
-                  <svg class="ic"><use href="#i-card" /></svg>
-                  <div class="small muted">Empty</div>
-                </div>
-              </div>
-            </div>
-            <div class="card card-pad mt-3">
-              <h4 class="mb-2">Offboarding summary</h4>
-              <div class="row wrap gap-lg">
-                <div class="kpi">
-                  <span class="label">Active offboardings</span
-                  ><span class="value">1</span>
-                </div>
-                <div class="kpi">
-                  <span class="label">Avg. days to complete</span
-                  ><span class="value">7</span>
-                </div>
-                <div class="kpi">
-                  <span class="label">Completed (90d)</span
-                  ><span class="value">2</span>
-                </div>
-                <div class="kpi">
-                  <span class="label">Exit interviews done</span
-                  ><span class="value">1</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- ===== Violations tab ===== -->
-          <section id="tab-vio" style="display: none">
-            <div class="card">
-              <div class="card-head">
-                <h3>Unified violation feed</h3>
-                <div class="spacer"></div>
-                <span class="badge"
-                  ><span class="dot cat-a"></span> Shift compliance</span
-                >
-                <span class="badge"
-                  ><span class="dot cat-c"></span> Monitor flags</span
-                >
-              </div>
-              <div class="card-body" style="padding: 0">
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Employee</th>
-                      <th>Type</th>
-                      <th>Description</th>
-                      <th>Severity</th>
-                      <th>Status</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr
-                      onclick="
-                        document.getElementById('vioModal').style.display =
-                          'grid'
-                      "
-                      style="cursor: pointer"
-                    >
-                      <td class="mono">5 Jul 2026</td>
-                      <td class="strong">Jordan T.</td>
-                      <td>
-                        <span class="status"
-                          ><span class="dot cat-a"></span> Shift
-                          compliance</span
-                      </td>
-                      <td>
-                        10h rest breach — closes Mon 21:00, opens Tue 06:00 (9h)
-                      </td>
-                      <td><span class="badge error">High</span></td>
-                      <td>
-                        <span class="status warn"
-                          ><span class="d"></span>Open</span
-                        >
-                      </td>
-                      <td><a class="btn subtle sm" href="#">Resolve</a></td>
-                    </tr>
-                    <tr
-                      onclick="
-                        document.getElementById('vioModal').style.display =
-                          'grid'
-                      "
-                      style="cursor: pointer"
-                    >
-                      <td class="mono">4 Jul 2026</td>
-                      <td class="strong">Sara K.</td>
-                      <td>
-                        <span class="status"
-                          ><span class="dot cat-a"></span> Shift
-                          compliance</span
-                      </td>
-                      <td>Shift exceeded 6h without break</td>
-                      <td><span class="badge warning">Medium</span></td>
-                      <td>
-                        <span class="status warn"
-                          ><span class="d"></span>Open</span
-                        >
-                      </td>
-                      <td><a class="btn subtle sm" href="#">Resolve</a></td>
-                    </tr>
-                    <tr
-                      onclick="
-                        document.getElementById('vioModal').style.display =
-                          'grid'
-                      "
-                      style="cursor: pointer"
-                    >
-                      <td class="mono">2 Jul 2026</td>
-                      <td class="strong">Mia R.</td>
-                      <td>
-                        <span class="status"
-                          ><span class="dot cat-c"></span> Monitor flag</span
-                      </td>
-                      <td>Captured screenshot of customer data on POS</td>
-                      <td><span class="badge error">High</span></td>
-                      <td>
-                        <span class="status warn"
-                          ><span class="d"></span>Open</span
-                        >
-                      </td>
-                      <td><a class="btn subtle sm" href="#">Resolve</a></td>
-                    </tr>
-                    <tr>
-                      <td class="mono">28 Jun 2026</td>
-                      <td class="strong">Alex B.</td>
-                      <td>
-                        <span class="status"
-                          ><span class="dot cat-a"></span> Shift
-                          compliance</span
-                      </td>
-                      <td>Missed scheduled shift (no-show)</td>
-                      <td><span class="badge warning">Medium</span></td>
-                      <td>
-                        <span class="status ok"
-                          ><span class="d"></span>Resolved</span
-                        >
-                      </td>
-                      <td><a class="btn ghost sm" href="#">View</a></td>
-                    </tr>
-                    <tr>
-                      <td class="mono">22 Jun 2026</td>
-                      <td class="strong">Sam W.</td>
-                      <td>
-                        <span class="status"
-                          ><span class="dot cat-a"></span> Shift
-                          compliance</span
-                      </td>
-                      <td>Clocked in 25 min late</td>
-                      <td><span class="badge">Low</span></td>
-                      <td>
-                        <span class="status ok"
-                          ><span class="d"></span>Resolved</span
-                        >
-                      </td>
-                      <td><a class="btn ghost sm" href="#">View</a></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <!-- ===== Screenings tab ===== -->
-          <section id="tab-scr" style="display: none">
-            <div class="card">
-              <div class="card-head">
-                <h3>Screenings</h3>
-                <div class="spacer"></div>
-                <button
-                  class="btn primary sm"
-                  onclick="
-                    document.getElementById('screeningModal').style.display =
-                      'grid'
-                  "
-                >
-                  <svg class="ic"><use href="#i-plus" /></svg> Request
-                  screening
-                </button>
-              </div>
-              <div class="card-body" style="padding: 0">
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th>Employee</th>
-                      <th>Check type</th>
-                      <th>Provider</th>
-                      <th>Status</th>
-                      <th>Result</th>
-                      <th>Completed</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="strong">Alex B.</td>
-                      <td>Working rights</td>
-                      <td>Vevo</td>
-                      <td>
-                        <span class="status ok"
-                          ><span class="d"></span>Clear</span
-                        >
-                      </td>
-                      <td>Verified — Australian citizen</td>
-                      <td class="mono">2 Apr 2026</td>
-                    </tr>
-                    <tr>
-                      <td class="strong">Alex B.</td>
-                      <td>Reference</td>
-                      <td>Internal</td>
-                      <td>
-                        <span class="status ok"
-                          ><span class="d"></span>Clear</span
-                        >
-                      </td>
-                      <td>2 positive references</td>
-                      <td class="mono">30 Mar 2026</td>
-                    </tr>
-                    <tr>
-                      <td class="strong">Alex B.</td>
-                      <td>Background</td>
-                      <td>CVCheck</td>
-                      <td>
-                        <span class="status warn"
-                          ><span class="d"></span>Pending</span
-                        >
-                      </td>
-                      <td>—</td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <td class="strong">Priya N.</td>
-                      <td>Working rights</td>
-                      <td>Vevo</td>
-                      <td>
-                        <span class="status warn"
-                          ><span class="d"></span>Pending</span
-                        >
-                      </td>
-                      <td>—</td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <td class="strong">Sara K.</td>
-                      <td>Working rights</td>
-                      <td>Vevo</td>
-                      <td>
-                        <span class="status ok"
-                          ><span class="d"></span>Clear</span
-                        >
-                      </td>
-                      <td>Verified — permanent resident</td>
-                      <td class="mono">5 Jan 2026</td>
-                    </tr>
-                    <tr>
-                      <td class="strong">Jordan T.</td>
-                      <td>Background</td>
-                      <td>CVCheck</td>
-                      <td>
-                        <span class="status err"
-                          ><span class="d"></span>Flagged</span
-                        >
-                      </td>
-                      <td>License mismatch — review</td>
-                      <td class="mono">14 Nov 2025</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <!-- ===== Locked-state callout (Pro) ===== -->
-          <div class="card mt-3 lock-overlay" style="min-height: 170px">
-            <div class="locked-preview">
-              <div class="card-head">
-                <h3>HR Center preview <span class="badge pro">Pro</span></h3>
-                <div class="spacer"></div>
-                <span class="badge">Onboarding</span
-                ><span class="badge">Policies</span
-                ><span class="badge">Screenings</span>
-              </div>
-              <div class="card-body">
-                <div class="kanban">
-                  <div class="kcard">
-                    <div class="top">
-                      <span
-                        class="avatar tone-d"
-                        style="width: 30px; height: 30px; font-size: 11px"
-                        >PN</span
-                      >
-                      <div class="nm">Priya N.</div>
-                    </div>
-                    <div class="prg">
-                      <div class="progress" style="flex: 1">
-                        <span style="width: 0%"></span>
-                      </div>
-                      <span>0%</span>
-                    </div>
-                  </div>
-                  <div class="kcard">
-                    <div class="top">
-                      <span
-                        class="avatar tone-a"
-                        style="width: 30px; height: 30px; font-size: 11px"
-                        >AB</span
-                      >
-                      <div class="nm">Alex B.</div>
-                    </div>
-                    <div class="prg">
-                      <div class="progress" style="flex: 1">
-                        <span style="width: 60%"></span>
-                      </div>
-                      <span>60%</span>
-                    </div>
-                  </div>
-                  <div class="kcard">
-                    <div class="top">
-                      <span
-                        class="avatar tone-c"
-                        style="width: 30px; height: 30px; font-size: 11px"
-                        >MR</span
-                      >
-                      <div class="nm">Mia R.</div>
-                    </div>
-                    <div class="prg">
-                      <div class="progress success" style="flex: 1">
-                        <span style="width: 100%"></span>
-                      </div>
-                      <span>100%</span>
-                    </div>
-                  </div>
-                  <div class="kcard">
-                    <div class="top">
-                      <span
-                        class="avatar tone-a"
-                        style="width: 30px; height: 30px; font-size: 11px"
-                        >SW</span
-                      >
-                      <div class="nm">Sam W.</div>
-                    </div>
-                    <div class="prg">
-                      <div class="progress success" style="flex: 1">
-                        <span style="width: 100%"></span>
-                      </div>
-                      <span>100%</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="callout info">
-              <svg class="ic"><use href="#i-lock" /></svg>
-              <div>
-                <b>Upgrade to Pro to unlock HR</b>
-                <div
-                  class="small"
-                  style="color: var(--secondary); margin-top: 4px"
-                >
-                  Onboarding pipelines, offboarding checklists, policies,
-                  screenings and the unified violation feed are part of the Pro
-                  plan.
-                </div>
-                <a class="btn primary sm mt-1" href="billing.html"
-                  >Upgrade →</a
-              </div>
-            </div>
+            <div class="hr"></div>
+            <p class="muted small">
+              A 30-minute unpaid break applies to any shift over 5 hours. Rest
+              between shifts follows the limit set in Settings.
+            </p>
           </div>
         </div>
-      </main>
-    </div>
+      </section>
 
-    <!-- ============ Command palette (⌘K) ============ -->
-    <div class="cmd-overlay" id="cmd" style="display: none">
-      <div class="cmd" onclick="event.stopPropagation()">
-        <div class="cmd-input">
-          <svg class="ic"><use href="#i-search" /></svg
-          ><input
-            id="cmdq"
-            placeholder="Search pages or run a command…"
-            oninput="filterCmd()"
-          /><span class="kbd">Esc</span>
+      <!-- ============================================================
+           EMPLOYEES TAB — list
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Employees tab · list"
+        data-note="Loaded lazily the first time the tab is opened. Clicking a row swaps the panel for that person's HR record."
+      >
+        <div class="tabs">
+          <span class="tab">Violations</span>
+          <span class="tab">Policies</span>
+          <span class="tab active">Employees</span>
         </div>
-        <div class="cmd-list" id="cmdlist">
-          <div class="cmd-group">Navigate</div>
-          <a class="cmd-item" href="app.html"
-            ><svg class="ic"><use href="#i-home" /></svg
-            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
-          >
-          <a class="cmd-item" href="roster.html"
-            ><svg class="ic"><use href="#i-calendar" /></svg
-            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
-          >
-          <a class="cmd-item" href="scheduler.html"
-            ><svg class="ic"><use href="#i-zap" /></svg
-            ><span class="label">Auto-Scheduler</span
-            ><span class="kbd">⌘G</span></a
-          >
-          <a class="cmd-item" href="trading.html"
-            ><svg class="ic"><use href="#i-repeat" /></svg
-            ><span class="label">Shift Trading</span></a
-          >
-          <a class="cmd-item" href="bidding.html"
-            ><svg class="ic"><use href="#i-target" /></svg
-            ><span class="label">Shift Bidding</span></a
-          >
-          <a class="cmd-item" href="hr.html"
-            ><svg class="ic"><use href="#i-briefcase" /></svg
-            ><span class="label">HR Center</span><span class="hint">Pro</span></a
-          >
-          <a class="cmd-item" href="policies.html"
-            ><svg class="ic"><use href="#i-doc" /></svg
-            ><span class="label">Policies</span><span class="hint">Pro</span></a
-          >
-          <a class="cmd-item" href="profile.html"
-            ><svg class="ic"><use href="#i-id" /></svg
-            ><span class="label">My Profile</span></a
-          >
-          <a class="cmd-item" href="monitor.html"
-            ><svg class="ic"><use href="#i-activity" /></svg
-            ><span class="label">Monitor Dashboard</span
-            ><span class="hint">Premium</span></a
-          >
-          <a class="cmd-item" href="billing.html"
-            ><svg class="ic"><use href="#i-card" /></svg
-            ><span class="label">Billing</span></a
-          >
-          <div class="cmd-group">Actions</div>
-          <a class="cmd-item" href="scheduler.html"
-            ><svg class="ic"><use href="#i-zap" /></svg
-            ><span class="label">Generate next week's roster</span
-            ><span class="kbd">⌘G</span></a
-          >
-          <a class="cmd-item" href="employees.html"
-            ><svg class="ic"><use href="#i-plus" /></svg
-            ><span class="label">Invite employee</span
-            ><span class="kbd">⌘I</span></a
-          >
-          <a class="cmd-item" href="policies.html"
-            ><svg class="ic"><use href="#i-doc" /></svg
-            ><span class="label">Publish a policy</span></a
-          >
-          <a class="cmd-item" href="billing.html"
-            ><svg class="ic"><use href="#i-card" /></svg
-            ><span class="label">Upgrade to Pro</span></a
-          >
-        </div>
-        <div class="cmd-foot">
-          <span class="row gap-sm"
-            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
-          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
-          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
-        </div>
-      </div>
-    </div>
 
-    <!-- ============ Onboarding detail modal ============ -->
-    <div class="overlay" id="onbModal" style="display: none">
-      <div class="modal lg">
-        <div class="modal-head">
-          <h3>Onboarding — Alex B.</h3>
-          <div class="spacer"></div>
-          <span class="badge primary mono">60%</span>
-          <button
-            class="close-x"
-            onclick="document.getElementById('onbModal').style.display = 'none'"
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="row gap-lg mb-2">
-            <span class="avatar lg tone-a">AB</span>
-            <div>
-              <div style="font-weight: 600; color: var(--heading)">Alex B.</div>
-              <div class="small muted">
-                All-rounder · Casual · Surry Hills · Started
-                <span class="mono">1 Apr 2026</span>
-              </div>
-            </div>
-          </div>
-          <div class="progress mb-2"><span style="width: 60%"></span></div>
-          <h4 class="mb-1">Task checklist</h4>
+        <div class="card mt-3">
           <ul class="list">
             <li class="row">
-              <span class="badge success"
-                ><svg class="ic sm"><use href="#i-check" /></svg></span
-              >
               <div class="meta">
-                <div class="t">Profile complete</div>
-                <div class="s mono">Completed 2 Apr 2026</div>
+                <div class="t">Dana Whitfield</div>
+                <div class="s">admin · full_time</div>
               </div>
+              <span class="badge">View</span>
             </li>
             <li class="row">
-              <span class="badge success"
-                ><svg class="ic sm"><use href="#i-check" /></svg></span
-              >
               <div class="meta">
-                <div class="t">Upload ID (Proof of identity)</div>
-                <div class="s mono">Completed 2 Apr 2026</div>
+                <div class="t">Sara Kaur</div>
+                <div class="s">manager · part_time</div>
               </div>
+              <span class="badge">View</span>
             </li>
             <li class="row">
-              <span class="badge warning"
-                ><svg class="ic sm"><use href="#i-clock" /></svg></span
-              >
               <div class="meta">
-                <div class="t">Acknowledge policies</div>
-                <div class="s">
-                  <span class="mono">2 of 3</span> acknowledged — Code of Conduct
-                  pending
-                </div>
+                <div class="t">Jordan Tan</div>
+                <div class="s">team_leader · casual</div>
               </div>
-              <a class="btn subtle sm" href="onboarding-portal.html"
-                >Open portal</a
-              >
+              <span class="badge">View</span>
             </li>
             <li class="row">
-              <span class="badge warning"
-                ><svg class="ic sm"><use href="#i-clock" /></svg></span
-              >
               <div class="meta">
-                <div class="t">Upload RSA certificate</div>
-                <div class="s">Awaiting upload</div>
+                <div class="t">Mia Robertson</div>
+                <div class="s">employee · casual</div>
               </div>
-              <a class="btn subtle sm" href="onboarding-portal.html">Nudge</a>
-            </li>
-            <li class="row">
-              <span class="badge"
-                ><svg class="ic sm"><use href="#i-clock" /></svg></span
-              >
-              <div class="meta">
-                <div class="t">Emergency contact details</div>
-                <div class="s">Not yet provided</div>
-              </div>
-              <a class="btn subtle sm" href="profile.html">View profile</a>
-            </li>
-            <li class="row">
-              <span class="badge success"
-                ><svg class="ic sm"><use href="#i-check" /></svg></span
-              >
-              <div class="meta">
-                <div class="t">Working rights check</div>
-                <div class="s">Cleared via Vevo · <span class="mono">2 Apr 2026</span></div>
-              </div>
-            </li>
-          </ul>
-          <div class="callout warn mt-2">
-            <svg class="ic"><use href="#i-clock" /></svg>
-            <div>
-              Alex cannot pick up shifts until <b>policy ack</b> and
-              <b>RSA certificate</b> are complete.
-            </div>
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="document.getElementById('onbModal').style.display = 'none'"
-          >
-            Close
-          </button>
-          <button class="btn primary">Mark remaining complete</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ Offboarding checklist modal ============ -->
-    <div class="overlay" id="offModal" style="display: none">
-      <div class="modal lg">
-        <div class="modal-head">
-          <h3>Offboarding — Jordan T.</h3>
-          <div class="spacer"></div>
-          <span class="badge warning mono">3/5</span>
-          <button
-            class="close-x"
-            onclick="document.getElementById('offModal').style.display = 'none'"
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="row gap-lg mb-2">
-            <span class="avatar lg tone-b">JT</span>
-            <div>
-              <div style="font-weight: 600; color: var(--heading)">
-                Jordan T.
-              </div>
-              <div class="small muted">
-                Chef · Leaving <span class="mono">18 Jul 2026</span> · Initiated
-                <span class="mono">1 Jul 2026</span>
-              </div>
-            </div>
-          </div>
-          <div class="progress warn mb-2"><span style="width: 60%"></span></div>
-          <h4 class="mb-1">Checklist</h4>
-          <ul class="list">
-            <li class="row">
-              <label class="checkbox"
-                ><input type="checkbox" checked disabled
-              /></label>
-              <div class="meta">
-                <div class="t">Exit interview scheduled</div>
-                <div class="s"><span class="mono">16 Jul 14:00</span> with Danny M.</div>
-              </div>
-            </li>
-            <li class="row">
-              <label class="checkbox"
-                ><input type="checkbox" checked disabled
-              /></label>
-              <div class="meta">
-                <div class="t">Equipment returned</div>
-                <div class="s">2 chef knives, uniform, locker key · <span class="mono">8 Jul</span></div>
-              </div>
-            </li>
-            <li class="row">
-              <label class="checkbox"
-                ><input type="checkbox" checked disabled
-              /></label>
-              <div class="meta">
-                <div class="t">Access revoked</div>
-                <div class="s">POS, roster, Slack · <span class="mono">10 Jul</span></div>
-              </div>
-            </li>
-            <li class="row">
-              <label class="checkbox"><input type="checkbox" /></label>
-              <div class="meta">
-                <div class="t">Final pay processed</div>
-                <div class="s">Awaiting payroll run · <span class="mono">18 Jul</span></div>
-              </div>
-            </li>
-            <li class="row">
-              <label class="checkbox"><input type="checkbox" /></label>
-              <div class="meta">
-                <div class="t">Exit survey sent</div>
-                <div class="s">Sent <span class="mono">8 Jul</span> · not yet completed</div>
-              </div>
+              <span class="badge">View</span>
             </li>
           </ul>
         </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="document.getElementById('offModal').style.display = 'none'"
-          >
-            Cancel
-          </button>
-          <button class="btn primary">Mark complete</button>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- ============ Violation detail modal ============ -->
-    <div class="overlay" id="vioModal" style="display: none">
-      <div class="modal lg">
-        <div class="modal-head">
-          <h3>Violation — Jordan T. · 10h rest breach</h3>
-          <div class="spacer"></div>
-          <span class="badge error">High</span>
-          <button
-            class="close-x"
-            onclick="document.getElementById('vioModal').style.display = 'none'"
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
+      <!-- ============================================================
+           EMPLOYEES TAB — one person's record
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Employee profile"
+        data-note="COPY FIXED HERE. The app's empty Documents state reads “(Storage layer TBD — record a path to test the flow.)” — a developer note in customer-facing UI."
+      >
+        <div class="tabs">
+          <span class="tab">Violations</span>
+          <span class="tab">Policies</span>
+          <span class="tab active">Employees</span>
         </div>
-        <div class="modal-body">
-          <div class="field">
-            <label>Description</label>
-            <div>
-              Jordan T. closes Mon 6 Jul at 21:00 and is rostered to open Tue 7
-              Jul at 06:00 — a 9-hour gap, breaching the 10-hour minimum rest
-              period rule.
+
+        <div class="mt-3">
+          <button class="btn ghost sm mb-2">
+            <svg class="ic"><use href="#i-chevron-left" /></svg> Back to list
+          </button>
+
+          <div class="row between mb-1">
+            <h2 style="margin: 0">Jordan Tan</h2>
+            <button class="btn">Start offboarding</button>
+          </div>
+          <p class="muted small mb-3">jordan@brewco.test</p>
+
+          <div class="card mb-3">
+            <div class="card-head">
+              <h3>Onboarding</h3>
+              <div class="spacer"></div>
+              <span class="muted small">60% complete</span>
+            </div>
+            <div class="card-body">
+              <div class="progress mb-3"><span style="width: 60%"></span></div>
+              <ul class="list">
+                <li class="row">
+                  <span class="badge success">done</span>
+                  <div class="meta">
+                    <div class="t">Sign employment contract</div>
+                  </div>
+                </li>
+                <li class="row">
+                  <span class="badge success">done</span>
+                  <div class="meta">
+                    <div class="t">Provide tax file number</div>
+                  </div>
+                </li>
+                <li class="row">
+                  <span class="badge success">done</span>
+                  <div class="meta">
+                    <div class="t">Bank details for payroll</div>
+                  </div>
+                </li>
+                <li class="row">
+                  <span class="badge warning">in_progress</span>
+                  <div class="meta">
+                    <div class="t">Food safety induction</div>
+                  </div>
+                  <button class="btn subtle sm">Mark done</button>
+                </li>
+                <li class="row">
+                  <span class="badge">todo</span>
+                  <div class="meta"><div class="t">Uniform issued</div></div>
+                  <button class="btn subtle sm">Mark done</button>
+                </li>
+              </ul>
             </div>
           </div>
-          <div class="field">
-            <label>Source</label>
-            <div>
-              <span class="status"
-                ><span class="dot cat-a"></span> Shift compliance</span
-              >
-              — Compliance engine ·
-              <span class="mono">services/compliance.service.ts</span>
+
+          <div class="card mb-3">
+            <div class="card-head">
+              <h3>Screenings</h3>
+              <div class="spacer"></div>
+              <button class="btn ghost sm">Add screening</button>
             </div>
-          </div>
-          <div class="field">
-            <label>Related shift</label>
-            <div class="mono">
-              Mon 6 Jul 16:00–21:00 (close) → Tue 7 Jul 06:00–11:00 (open)
-            </div>
-          </div>
-          <div class="field">
-            <label>History</label>
-            <div class="timeline">
-              <div class="ev">
-                <div class="t">5 Jul 08:30</div>
-                <div class="b">Compliance engine flagged breach on publish</div>
+            <div class="card-body">
+              <div class="row gap-sm mb-1">
+                <span class="badge">background</span>
+                <span class="badge success">complete</span>
+                <span class="muted small mono">CHK-88213</span>
               </div>
-              <div class="ev warn">
-                <div class="t">5 Jul 09:02</div>
-                <div class="b">
-                  Auto-scheduler re-run suggested swap to Dani C.
+              <div class="row gap-sm">
+                <span class="badge">right_to_work</span>
+                <span class="badge">pending</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Documents</h3></div>
+            <div class="card-body">
+              <div class="empty" style="padding: 18px 0">
+                <svg class="ic xl"><use href="#i-doc" /></svg>
+                <h3>No documents yet</h3>
+                <p>
+                  Contracts, certificates and right-to-work evidence will appear
+                  here once they are uploaded.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           OFFBOARDING
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Offboarding"
+        data-note="Only rendered once an offboarding checklist exists for that person."
+      >
+        <div class="card">
+          <div class="card-head"><h3>Offboarding checklist</h3></div>
+          <div class="card-body">
+            <ul class="list">
+              <li class="row">
+                <span class="badge success">done</span>
+                <div class="meta">
+                  <div class="t">Final roster confirmed</div>
                 </div>
-              </div>
+              </li>
+              <li class="row">
+                <span class="badge warning">in_progress</span>
+                <div class="meta">
+                  <div class="t">Return uniform and keys</div>
+                </div>
+                <button class="btn subtle sm">Mark done</button>
+              </li>
+              <li class="row">
+                <span class="badge">todo</span>
+                <div class="meta">
+                  <div class="t">Revoke system access</div>
+                </div>
+                <button class="btn subtle sm">Mark done</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           NOT ENTITLED
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Not entitled"
+        data-note="Rendered for anyone below manager. The app shows a bare MUI info alert with no way forward."
+      >
+        <div class="card">
+          <div class="card-body">
+            <div class="empty">
+              <svg class="ic xl"><use href="#i-lock" /></svg>
+              <h3>HR Center is for managers on Pro</h3>
+              <p>
+                Compliance breaches, policy versions and employee records are
+                available to managers and admins on the Pro plan.
+              </p>
+              <a class="btn primary" href="billing.html">See plans</a>
             </div>
           </div>
         </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="document.getElementById('vioModal').style.display = 'none'"
-          >
-            Close
-          </button>
-          <a class="btn" href="roster.html">Fix in roster</a>
-          <button class="btn primary">Resolve as waived</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ Request screening modal ============ -->
-    <div class="overlay" id="screeningModal" style="display: none">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>Request screening</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('screeningModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="field">
-            <label>Employee</label>
-            <select class="select">
-              <option>Priya N. — Barista (pending invite)</option>
-              <option>Alex B. — All-rounder</option>
-              <option>Mia R. — Barista</option>
-              <option>Lisa P. — Barista</option>
-              <option>Sam W. — All-rounder</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Check type</label>
-            <select class="select">
-              <option>Working rights</option>
-              <option>Background check</option>
-              <option>Reference check</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Provider</label>
-            <select class="select">
-              <option>Vevo (working rights)</option>
-              <option>CVCheck (background)</option>
-              <option>Internal (reference)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Notes</label>
-            <textarea
-              rows="3"
-              placeholder="Optional context for the check…"
-            ></textarea>
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('screeningModal').style.display = 'none'
-            "
-          >
-            Cancel
-          </button>
-          <button class="btn primary">Request check</button>
-        </div>
-      </div>
-    </div>
-
-    <script>
-      function openCmd() {
-        var c = document.getElementById('cmd');
-        c.style.display = 'grid';
-        setTimeout(function () {
-          document.getElementById('cmdq').focus();
-        }, 10);
-      }
-      function closeCmd() {
-        document.getElementById('cmd').style.display = 'none';
-      }
-      function filterCmd() {
-        var q = document.getElementById('cmdq').value.toLowerCase();
-        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
-          it.style.display =
-            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
-        });
-      }
-      function switchTab(e, key) {
-        document
-          .querySelectorAll('.tab')
-          .forEach((t) => t.classList.remove('active'));
-        e.currentTarget.classList.add('active');
-        ['onb', 'off', 'vio', 'scr'].forEach((k) => {
-          document.getElementById('tab-' + k).style.display =
-            k === key ? '' : 'none';
-        });
-      }
-      document.addEventListener('keydown', function (e) {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          openCmd();
-        }
-        if (e.key === 'Escape') {
-          closeCmd();
-          ['onbModal', 'offModal', 'vioModal', 'screeningModal'].forEach(
-            function (m) {
-              var el = document.getElementById(m);
-              if (el) el.style.display = 'none';
-            },
-          );
-        }
-      });
-      document.getElementById('cmd').addEventListener('click', closeCmd);
-    </script>
+      </section>
+    </main>
+    <script src="shell.js"></script>
   </body>
 </html>

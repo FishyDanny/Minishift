@@ -10,950 +10,300 @@
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
+
+  <!-- App route:  /blocklist          (manager, admin · Premium)
+       Source:     client/src/pages/Monitor/BlocklistManager.tsx
+       Also at:    /monitor, Blocklist tab — the same component.
+       Status:     Matches. Adding and removing patterns is admin-only;
+                   managers see the list read-only. A pattern only ever raises
+                   a flag — nothing is blocked at the network. -->
+
+  <body data-page="/blocklist">
     <script src="icons.js"></script>
-    <div class="app">
-      <!-- ============ SIDEBAR (shared shell) ============ -->
-      <aside class="sidebar">
-        <div class="sidebar-brand">
-          <span class="brand-mark"
-            ><svg class="ic"><use href="#i-brand" /></svg
-          ></span>
-          <div>
-            <div class="name">Minishift<span class="reg">®</span></div>
-            <div class="company">Brew &amp; Co Café</div>
+    <main data-content>
+      <!-- ============================================================
+           POPULATED — admin
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Populated · admin"
+        data-note="Add row plus the current patterns. Severity decides how a match is weighted in the compliance feed."
+      >
+        <div class="page-head">
+          <div class="titles">
+            <h1>Blocklist &amp; Consent</h1>
+            <p>
+              URL patterns that raise a flag when a consented staff member
+              visits them during a rostered shift.
+            </p>
+          </div>
+          <div class="actions"><span class="badge premium">Premium</span></div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-head"><h3>Add a pattern</h3></div>
+          <div class="card-body">
+            <div class="row gap-sm wrap">
+              <input
+                class="input"
+                style="flex: 2; min-width: 240px"
+                placeholder="Pattern (URL / glob)"
+              />
+              <input
+                class="input"
+                style="flex: 1; min-width: 150px"
+                placeholder="Category (optional)"
+              />
+              <select class="select" style="min-width: 120px">
+                <option>low</option>
+                <option selected>medium</option>
+                <option>high</option>
+              </select>
+              <button class="btn primary" disabled>
+                <svg class="ic"><use href="#i-plus" /></svg> Add
+              </button>
+            </div>
+            <p class="note mt-2">
+              Globs are matched against the full URL, so
+              <span class="mono">*://*.example.com/*</span> covers every
+              subdomain and path.
+            </p>
           </div>
         </div>
-        <nav class="sidebar-nav">
-          <div class="nav-group">
-            <div class="label">Workforce</div>
-            <a class="nav-item" href="app.html"
-              ><svg class="ic"><use href="#i-home" /></svg> Dashboard
-              <span class="kbd">⌘1</span></a
-            >
-            <a class="nav-item" href="roster.html"
-              ><svg class="ic"><use href="#i-calendar" /></svg> Roster
-              <span class="kbd">⌘2</span></a
-            >
-            <a class="nav-item" href="scheduler.html"
-              ><svg class="ic"><use href="#i-zap" /></svg> Auto-Scheduler</a
-            >
-            <a class="nav-item" href="trading.html"
-              ><svg class="ic"><use href="#i-repeat" /></svg> Shift Trading
-              <span class="tag">3</span></a
-            >
-            <a class="nav-item" href="bidding.html"
-              ><svg class="ic"><use href="#i-target" /></svg> Shift Bidding
-              <span class="tag">5</span></a
-            >
-            <a class="nav-item" href="availability.html"
-              ><svg class="ic"><use href="#i-calendar-check" /></svg>
-              Availability</a
-            >
-            <a class="nav-item" href="templates.html"
-              ><svg class="ic"><use href="#i-list" /></svg> Templates</a
-            >
+
+        <div class="col gap-sm">
+          <div class="card card-pad">
+            <div class="row between">
+              <div class="row gap-sm wrap">
+                <span class="mono">*://*.betting-example.com/*</span>
+                <span class="badge">gambling</span>
+                <span class="badge error">high</span>
+              </div>
+              <button class="icon-btn" aria-label="Remove">
+                <svg class="ic"><use href="#i-x" /></svg>
+              </button>
+            </div>
           </div>
-          <div class="nav-group">
-            <div class="label">People</div>
-            <a class="nav-item" href="employees.html"
-              ><svg class="ic"><use href="#i-users" /></svg> Employees</a
-            >
-            <a class="nav-item" href="hr.html"
-              ><svg class="ic"><use href="#i-briefcase" /></svg> HR Center
-              <span class="tag pro">Pro</span></a
-            >
-            <a class="nav-item" href="onboarding-portal.html"
-              ><svg class="ic"><use href="#i-grad" /></svg> Onboarding Portal</a
-            >
-            <a class="nav-item" href="policies.html"
-              ><svg class="ic"><use href="#i-doc" /></svg> Policies
-              <span class="tag pro">Pro</span></a
-            >
-            <a class="nav-item" href="profile.html"
-              ><svg class="ic"><use href="#i-id" /></svg> My Profile</a
-            >
+          <div class="card card-pad">
+            <div class="row between">
+              <div class="row gap-sm wrap">
+                <span class="mono">*://social.example.net/*</span>
+                <span class="badge">social</span>
+                <span class="badge warning">medium</span>
+              </div>
+              <button class="icon-btn" aria-label="Remove">
+                <svg class="ic"><use href="#i-x" /></svg>
+              </button>
+            </div>
           </div>
-          <div class="nav-group">
-            <div class="label">Monitor</div>
-            <a class="nav-item" href="monitor.html"
-              ><svg class="ic"><use href="#i-activity" /></svg> Monitor
-              <span class="tag pro">Premium</span></a
-            >
-            <a class="nav-item active" href="blocklist.html"
-              ><svg class="ic"><use href="#i-ban" /></svg> Blocklist &amp;
-              Consent <span class="tag pro">Premium</span></a
-            >
-            <a class="nav-item" href="monitor-self.html"
-              ><svg class="ic"><use href="#i-eye" /></svg> My Monitoring Data</a
-            >
+          <div class="card card-pad">
+            <div class="row between">
+              <div class="row gap-sm wrap">
+                <span class="mono">*://*.stream-example.tv/*</span>
+                <span class="badge">streaming</span>
+                <span class="badge success">low</span>
+              </div>
+              <button class="icon-btn" aria-label="Remove">
+                <svg class="ic"><use href="#i-x" /></svg>
+              </button>
+            </div>
           </div>
-          <div class="nav-group">
-            <div class="label">Account</div>
-            <a class="nav-item" href="billing.html"
-              ><svg class="ic"><use href="#i-card" /></svg> Billing</a
-            >
-            <a class="nav-item" href="settings.html"
-              ><svg class="ic"><use href="#i-gear" /></svg> Settings</a
-            >
-            <a class="nav-item" href="modals.html"
-              ><svg class="ic"><use href="#i-blocks" /></svg> Modals &amp;
-              Elements</a
-            >
-            <a class="nav-item" href="index.html"
-              ><svg class="ic"><use href="#i-folder" /></svg> Mockup Index</a
-            >
+          <div class="card card-pad">
+            <div class="row between">
+              <div class="row gap-sm wrap">
+                <span class="mono">*://shop.example.com/*</span>
+                <span class="badge warning">medium</span>
+              </div>
+              <button class="icon-btn" aria-label="Remove">
+                <svg class="ic"><use href="#i-x" /></svg>
+              </button>
+            </div>
           </div>
-        </nav>
-        <div class="sidebar-foot">
-          <span class="dot"></span> Trial · 11 days left ·
-          <a href="billing.html">Upgrade</a>
         </div>
-      </aside>
+      </section>
 
-      <!-- ============ MAIN ============ -->
-      <main class="main">
-        <header class="topbar">
-          <div class="page-title">Blocklist &amp; Consent</div>
-          <div class="spacer"></div>
-          <div class="search" onclick="openCmd()">
-            <svg class="ic"><use href="#i-search" /></svg>
-            <input placeholder="Search or type a command…" readonly />
-            <span class="kbd">⌘K</span>
+      <!-- ============================================================
+           POPULATED — read-only
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Populated · read-only"
+        data-note="isAdmin is false: no add row and no remove buttons."
+      >
+        <h2 class="mb-2">Blocklist — inappropriate-site patterns</h2>
+        <div class="col gap-sm">
+          <div class="card card-pad">
+            <div class="row gap-sm wrap">
+              <span class="mono">*://*.betting-example.com/*</span>
+              <span class="badge">gambling</span>
+              <span class="badge error">high</span>
+            </div>
           </div>
-          <button class="icon-btn">
-            <svg class="ic"><use href="#i-bell" /></svg
-            ><span class="dot"></span>
-          </button>
-          <div class="user-chip">
-            <span class="avatar tone-a">DM</span>
-            <div class="who"><b>Danny M.</b><span>Owner / Admin</span></div>
+          <div class="card card-pad">
+            <div class="row gap-sm wrap">
+              <span class="mono">*://social.example.net/*</span>
+              <span class="badge">social</span>
+              <span class="badge warning">medium</span>
+            </div>
           </div>
-        </header>
+        </div>
+      </section>
 
-        <div class="content">
-          <div class="page-head">
-            <div class="titles">
-              <h1>
-                Blocklist &amp; Consent
-                <span class="badge premium">Premium</span>
-              </h1>
+      <!-- ============================================================
+           EMPTY
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Empty"
+        data-note="The app renders a bare “No blocklist patterns. Add one above to flag matched URLs.” line."
+      >
+        <div class="card">
+          <div class="card-body">
+            <div class="empty">
+              <svg class="ic xl"><use href="#i-ban" /></svg>
+              <h3>No patterns yet</h3>
               <p>
-                Manage inappropriate-site rules, employee consent, and data
-                retention for monitoring.
+                Nothing is flagged until you add a pattern. Start with the
+                categories your workplace policy already names.
               </p>
             </div>
-            <div class="actions">
-              <a class="btn" href="monitor.html"
-                ><svg class="ic"><use href="#i-activity" /></svg> Open
-                dashboard</a
-              >
-            </div>
           </div>
+        </div>
+      </section>
 
-          <!-- Premium locked variant (alternative state at top) -->
-          <div class="card mb-3">
-            <div class="card-head">
-              <h3>Premium required</h3>
-              <div class="spacer"></div>
-              <span class="badge">Alternative view</span>
-            </div>
-            <div class="card-body">
-              <div class="callout info">
-                <svg class="ic"><use href="#i-lock" /></svg>
-                <div style="flex: 1">
-                  <b>Upgrade to Premium to manage blocklists and consent.</b>
-                  Non-Premium companies see this read-only notice and no
-                  monitoring is enabled.
-                  <div class="mt-2">
-                    <a class="btn primary" href="billing.html"
-                      >Upgrade to Premium</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tabs -->
-          <div class="tabs">
-            <div class="tab active">
-              Blocklist <span class="count">14</span>
-            </div>
-            <div class="tab">Consent roster <span class="count">3</span></div>
-            <div class="tab">Retention</div>
-          </div>
-
-          <!-- ============ Blocklist tab ============ -->
-          <div class="card mb-3">
-            <div class="card-head">
-              <h3>Blocklist rules</h3>
-              <div class="spacer"></div>
-              <button
-                class="btn"
-                onclick="
-                  document.getElementById('bulkModal').style.display = 'grid'
-                "
-              >
-                <svg class="ic"><use href="#i-upload" /></svg> Bulk import
-              </button>
-              <button
-                class="btn primary"
-                onclick="
-                  document.getElementById('ruleModal').style.display = 'grid'
-                "
-              >
-                <svg class="ic"><use href="#i-plus" /></svg> Add rule
-                <span class="kbd">⌘N</span>
+      <!-- ============================================================
+           ADDING
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Adding"
+        data-note="A pattern is typed so Add becomes available; the request disables it again while in flight."
+      >
+        <div class="card">
+          <div class="card-body">
+            <div class="row gap-sm wrap">
+              <input
+                class="input"
+                style="flex: 2; min-width: 240px"
+                value="*://*.betting-example.com/*"
+              />
+              <input
+                class="input"
+                style="flex: 1; min-width: 150px"
+                value="gambling"
+              />
+              <select class="select" style="min-width: 120px">
+                <option>low</option>
+                <option>medium</option>
+                <option selected>high</option>
+              </select>
+              <button class="btn primary">
+                <svg class="ic"><use href="#i-plus" /></svg> Add
               </button>
             </div>
-            <div class="card-body" style="padding: 0">
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>Pattern</th>
-                    <th>Category</th>
-                    <th>Severity</th>
-                    <th>Created by</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="strong mono">*.instagram.com</td>
-                    <td>
-                      <span class="row gap-sm"
-                        ><span class="dot cat-a"></span> Social</span
-                      >
-                    </td>
-                    <td><span class="badge warning">Medium</span></td>
-                    <td>Danny M.</td>
-                    <td><span class="toggle on"></span></td>
-                  </tr>
-                  <tr>
-                    <td class="strong mono">*.facebook.com</td>
-                    <td>
-                      <span class="row gap-sm"
-                        ><span class="dot cat-a"></span> Social</span
-                      >
-                    </td>
-                    <td><span class="badge warning">Medium</span></td>
-                    <td>Danny M.</td>
-                    <td><span class="toggle on"></span></td>
-                  </tr>
-                  <tr>
-                    <td class="strong mono">*.tiktok.com</td>
-                    <td>
-                      <span class="row gap-sm"
-                        ><span class="dot cat-a"></span> Social</span
-                      >
-                    </td>
-                    <td><span class="badge error">High</span></td>
-                    <td>Danny M.</td>
-                    <td><span class="toggle on"></span></td>
-                  </tr>
-                  <tr>
-                    <td class="strong mono">video.youtube.com</td>
-                    <td>
-                      <span class="row gap-sm"
-                        ><span class="dot cat-b"></span> Streaming</span
-                      >
-                    </td>
-                    <td><span class="badge success">Low</span></td>
-                    <td>Danny M.</td>
-                    <td><span class="toggle on"></span></td>
-                  </tr>
-                  <tr>
-                    <td class="strong mono">*.netflix.com</td>
-                    <td>
-                      <span class="row gap-sm"
-                        ><span class="dot cat-b"></span> Streaming</span
-                      >
-                    </td>
-                    <td><span class="badge warning">Medium</span></td>
-                    <td>Danny M.</td>
-                    <td><span class="toggle on"></span></td>
-                  </tr>
-                  <tr>
-                    <td class="strong mono">bet.tabcorp.com</td>
-                    <td>
-                      <span class="row gap-sm"
-                        ><span class="dot cat-c"></span> Gambling</span
-                      >
-                    </td>
-                    <td><span class="badge error">High</span></td>
-                    <td>Danny M.</td>
-                    <td><span class="toggle on"></span></td>
-                  </tr>
-                  <tr>
-                    <td class="strong mono">*.sportsbet.com.au</td>
-                    <td>
-                      <span class="row gap-sm"
-                        ><span class="dot cat-c"></span> Gambling</span
-                      >
-                    </td>
-                    <td><span class="badge error">High</span></td>
-                    <td>Danny M.</td>
-                    <td><span class="toggle on"></span></td>
-                  </tr>
-                  <tr>
-                    <td class="strong mono">*.pornhub.com</td>
-                    <td>
-                      <span class="row gap-sm"
-                        ><span class="dot cat-d"></span> Inappropriate</span
-                      >
-                    </td>
-                    <td><span class="badge error">High</span></td>
-                    <td>Danny M.</td>
-                    <td><span class="toggle on"></span></td>
-                  </tr>
-                  <tr>
-                    <td class="strong mono">*.reddit.com</td>
-                    <td>
-                      <span class="row gap-sm"
-                        ><span class="dot cat-a"></span> Social</span
-                      >
-                    </td>
-                    <td><span class="badge success">Low</span></td>
-                    <td>Danny M.</td>
-                    <td><span class="toggle"></span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="card-foot">
-              <span class="note"
-                >Patterns use glob syntax. Matched against the active URL during
-                scheduled shifts only.</span
-              >
-            </div>
           </div>
+        </div>
+      </section>
 
-          <!-- ============ Consent roster tab ============ -->
-          <div class="card mb-3">
-            <div class="card-head">
-              <h3>Consent roster</h3>
-              <div class="spacer"></div>
-              <span class="badge success">2 consented</span>
-              <span class="badge warning">1 pending</span>
-            </div>
-            <div class="card-body" style="padding: 0">
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>Employee</th>
-                    <th>Role</th>
-                    <th>Consent</th>
-                    <th>Consented</th>
-                    <th>Agent version</th>
-                    <th>Last seen</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>
-                      <div class="row gap-sm">
-                        <span
-                          class="avatar tone-a"
-                          style="width: 26px; height: 26px; font-size: 10px"
-                          >AB</span
-                        >
-                        <span class="strong">Alex B.</span>
-                      </div>
-                    </td>
-                    <td>Remote admin</td>
-                    <td>
-                      <span class="status ok"
-                        ><span class="d"></span> Consented</span
-                      >
-                    </td>
-                    <td class="mono">1 Jun 2026</td>
-                    <td><span class="badge mono">v1.2.0</span></td>
-                    <td>
-                      <span class="status ok"
-                        ><span class="d"></span>
-                        <span class="mono">Now</span></span
-                      >
-                    </td>
-                    <td>
-                      <button
-                        class="btn danger sm"
-                        onclick="
-                          document.getElementById('revokeModal').style.display =
-                            'grid'
-                        "
-                      >
-                        Revoke
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <div class="row gap-sm">
-                        <span
-                          class="avatar tone-c"
-                          style="width: 26px; height: 26px; font-size: 10px"
-                          >MR</span
-                        >
-                        <span class="strong">Mia R.</span>
-                      </div>
-                    </td>
-                    <td>Remote admin</td>
-                    <td>
-                      <span class="status ok"
-                        ><span class="d"></span> Consented</span
-                      >
-                    </td>
-                    <td class="mono">14 Jun 2026</td>
-                    <td><span class="badge mono">v1.2.0</span></td>
-                    <td>
-                      <span class="status ok"
-                        ><span class="d"></span>
-                        <span class="mono">2m ago</span></span
-                      >
-                    </td>
-                    <td>
-                      <button
-                        class="btn danger sm"
-                        onclick="
-                          document.getElementById('revokeModal').style.display =
-                            'grid'
-                        "
-                      >
-                        Revoke
-                      </button>
-                    </td>
-                  </tr>
-                  <tr style="opacity: 0.7">
-                    <td>
-                      <div class="row gap-sm">
-                        <span
-                          class="avatar tone-d"
-                          style="width: 26px; height: 26px; font-size: 10px"
-                          >SW</span
-                        >
-                        <span class="strong">Sam W.</span>
-                      </div>
-                    </td>
-                    <td>Remote admin</td>
-                    <td>
-                      <span class="status err"
-                        ><span class="d"></span> Declined</span
-                      >
-                    </td>
-                    <td>—</td>
-                    <td><span class="badge">not installed</span></td>
-                    <td>
-                      <span class="status warn"
-                        ><span class="d"></span>
-                        <span class="mono">3d ago</span></span
-                      >
-                    </td>
-                    <td>
-                      <button class="btn sm">Re-send request</button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="card-foot">
-              <div
-                class="callout info"
-                style="background: transparent; padding: 0; border: 0"
-              >
-                <svg class="ic"><use href="#i-alert" /></svg>
-                <div class="note">
-                  <b>Sam W.</b> declined consent — <b>no data is collected</b>
-                  and no agent token has been issued. Re-send the request or
-                  exclude from monitoring.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ============ Retention tab ============ -->
-          <div class="grid cols-2 mb-3">
-            <div class="card">
-              <div class="card-head"><h3>Retention settings</h3></div>
-              <div class="card-body">
-                <div class="field">
-                  <label>Activity retention (days)</label>
-                  <input class="input mono" type="number" value="90" />
-                  <span class="hint"
-                    >Activity events auto-purge after this many days.</span
-                  >
-                </div>
-                <div class="field">
-                  <label>Screenshot retention (days)</label>
-                  <input class="input mono" type="number" value="30" />
-                  <span class="hint"
-                    >Screenshots auto-purge from Supabase Storage after this
-                    many days.</span
-                  >
-                </div>
-                <div class="field">
-                  <label>Auto-purge schedule</label>
-                  <input
-                    class="input mono"
-                    type="text"
-                    value="Daily at 02:00 AEST"
-                    readonly
-                  />
-                </div>
-                <div class="row between mt-2">
-                  <div>
-                    <div class="strong">Auto-purge enabled</div>
-                    <div class="note">Runs daily, deletes expired rows.</div>
-                  </div>
-                  <span class="toggle on"></span>
-                </div>
-                <hr class="hr" />
-                <div class="row between">
-                  <div>
-                    <div class="strong">Legal hold</div>
-                    <div class="note">
-                      Suspends purge for active matters. Use only with legal
-                      advice.
-                    </div>
-                  </div>
-                  <span class="toggle"></span>
-                </div>
-                <div class="callout warn mt-2">
-                  <svg class="ic"><use href="#i-alert" /></svg>
-                  <div>
-                    Legal hold <b>overrides</b> retention purge. Enable only on
-                    advice from your employment/privacy lawyer.
-                  </div>
-                </div>
-                <div class="mt-2">
-                  <button class="btn primary">Save settings</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-head"><h3>Data export</h3></div>
-              <div class="card-body">
-                <p class="muted">
-                  Export all monitoring data (activity, screenshots, flags) for
-                  all consented staff — useful for legal review or offboarding.
-                </p>
-                <hr class="hr" />
-                <ul class="list">
-                  <li class="row">
-                    <svg class="ic"><use href="#i-activity" /></svg>
-                    <div class="meta">
-                      <div class="t">Activity events</div>
-                      <div class="s mono">CSV · 90 days · ~12,400 rows</div>
-                    </div>
-                    <span class="badge mono">CSV</span>
-                  </li>
-                  <li class="row">
-                    <svg class="ic"><use href="#i-eye" /></svg>
-                    <div class="meta">
-                      <div class="t">Screenshots</div>
-                      <div class="s mono">ZIP · 30 days · 412 files</div>
-                    </div>
-                    <span class="badge mono">ZIP</span>
-                  </li>
-                  <li class="row">
-                    <svg class="ic"><use href="#i-alert" /></svg>
-                    <div class="meta">
-                      <div class="t">Flagged sites</div>
-                      <div class="s mono">CSV · 90 days · 87 rows</div>
-                    </div>
-                    <span class="badge mono">CSV</span>
-                  </li>
-                </ul>
-                <div class="mt-2">
-                  <button
-                    class="btn primary"
-                    onclick="
-                      document.getElementById('exportModal').style.display =
-                        'grid'
-                    "
-                  >
-                    <svg class="ic"><use href="#i-download" /></svg> Export all
-                    data
-                  </button>
-                </div>
-              </div>
-              <div class="card-foot">
-                <span class="note"
-                  >Export is logged in the audit trail. Employees are notified
-                  per policy.</span
-                >
-              </div>
-            </div>
-          </div>
-
-          <!-- Compliance callout (bottom) -->
-          <div class="callout warn mb-3">
-            <svg class="ic"><use href="#i-shield" /></svg>
-            <div>
-              <b>Employee monitoring is regulated.</b> Have your consent text
-              &amp; retention policy reviewed by an employment/privacy lawyer.
-              <b>Privacy Act 1988</b> · <b>Surveillance Devices Acts</b> (NSW /
-              Vic / QLD / SA / WA / Tas / ACT / NT).
-              <a href="../docs/MONITOR_MODULE.md" style="margin-left: 6px"
-                >Read module spec →</a
-              >
+      <!-- ============================================================
+           LOADING / ERROR
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Loading"
+        data-note="The add row renders immediately; only the list waits."
+      >
+        <div class="card">
+          <div class="card-body">
+            <div class="row gap-sm center" style="padding: 20px 0">
+              <span class="spinner"></span>
+              <span class="muted">Loading patterns…</span>
             </div>
           </div>
         </div>
-      </main>
-    </div>
+      </section>
 
-    <!-- ============ Command palette (⌘K) ============ -->
-    <div class="cmd-overlay" id="cmd" style="display: none">
-      <div class="cmd" onclick="event.stopPropagation()">
-        <div class="cmd-input">
-          <svg class="ic"><use href="#i-search" /></svg
-          ><input
-            id="cmdq"
-            placeholder="Search pages or run a command…"
-            oninput="filterCmd()"
-          /><span class="kbd">Esc</span>
+      <section
+        class="state"
+        data-state="Error"
+        data-note="One alert covers load, add and remove failures."
+      >
+        <div class="callout err" style="max-width: 520px">
+          <svg class="ic"><use href="#i-alert" /></svg>
+          <div>Failed to load blocklist</div>
         </div>
-        <div class="cmd-list" id="cmdlist">
-          <div class="cmd-group">Navigate</div>
-          <a class="cmd-item" href="app.html"
-            ><svg class="ic"><use href="#i-home" /></svg
-            ><span class="label">Dashboard</span><span class="kbd">⌘1</span></a
-          >
-          <a class="cmd-item" href="roster.html"
-            ><svg class="ic"><use href="#i-calendar" /></svg
-            ><span class="label">Roster</span><span class="kbd">⌘2</span></a
-          >
-          <a class="cmd-item" href="scheduler.html"
-            ><svg class="ic"><use href="#i-zap" /></svg
-            ><span class="label">Auto-Scheduler</span
-            ><span class="kbd">⌘G</span></a
-          >
-          <a class="cmd-item" href="trading.html"
-            ><svg class="ic"><use href="#i-repeat" /></svg
-            ><span class="label">Shift Trading</span></a
-          >
-          <a class="cmd-item" href="bidding.html"
-            ><svg class="ic"><use href="#i-target" /></svg
-            ><span class="label">Shift Bidding</span></a
-          >
-          <a class="cmd-item" href="hr.html"
-            ><svg class="ic"><use href="#i-briefcase" /></svg
-            ><span class="label">HR Center</span
-            ><span class="hint">Pro</span></a
-          >
-          <a class="cmd-item" href="monitor.html"
-            ><svg class="ic"><use href="#i-activity" /></svg
-            ><span class="label">Monitor Dashboard</span
-            ><span class="hint">Premium</span></a
-          >
-          <a class="cmd-item" href="blocklist.html"
-            ><svg class="ic"><use href="#i-ban" /></svg
-            ><span class="label">Blocklist &amp; Consent</span
-            ><span class="hint">Premium</span></a
-          >
-          <a class="cmd-item" href="monitor-self.html"
-            ><svg class="ic"><use href="#i-eye" /></svg
-            ><span class="label">My Monitoring Data</span></a
-          >
-          <a class="cmd-item" href="billing.html"
-            ><svg class="ic"><use href="#i-card" /></svg
-            ><span class="label">Billing</span></a
-          >
-          <div class="cmd-group">Actions</div>
-          <a class="cmd-item" href="scheduler.html"
-            ><svg class="ic"><use href="#i-zap" /></svg
-            ><span class="label">Generate next week's roster</span
-            ><span class="kbd">⌘G</span></a
-          >
-          <a class="cmd-item" href="employees.html"
-            ><svg class="ic"><use href="#i-plus" /></svg
-            ><span class="label">Invite employee</span
-            ><span class="kbd">⌘I</span></a
-          >
-          <a class="cmd-item" href="policies.html"
-            ><svg class="ic"><use href="#i-doc" /></svg
-            ><span class="label">Publish a policy</span></a
-          >
-          <a class="cmd-item" href="billing.html"
-            ><svg class="ic"><use href="#i-card" /></svg
-            ><span class="label">Upgrade to Premium</span></a
-          >
-        </div>
-        <div class="cmd-foot">
-          <span class="row gap-sm"
-            ><svg class="ic sm"><use href="#i-arrow-right" /></svg> open</span
-          ><span class="row gap-sm"><span class="kbd">↑↓</span> move</span
-          ><span class="row gap-sm"><span class="kbd">↵</span> select</span>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- ============ Add rule modal ============ -->
-    <div class="overlay" id="ruleModal" style="display: none">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>Add blocklist rule</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('ruleModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="field">
-            <label>URL pattern</label>
-            <input class="input mono" placeholder="*.example.com" />
-            <span class="hint">Glob syntax. Matches against active URL.</span>
-          </div>
-          <div class="field">
-            <label>Category</label>
-            <select class="select">
-              <option>Social</option>
-              <option>Streaming</option>
-              <option>Gambling</option>
-              <option>Inappropriate</option>
-              <option>Shopping</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Severity</label>
-            <select class="select">
-              <option>Low</option>
-              <option selected>Medium</option>
-              <option>High</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('ruleModal').style.display = 'none'
-            "
-          >
-            Cancel
-          </button>
-          <button
-            class="btn primary"
-            onclick="
-              document.getElementById('ruleModal').style.display = 'none'
-            "
-          >
-            Add rule
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ Bulk import modal ============ -->
-    <div class="overlay" id="bulkModal" style="display: none">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>Bulk import patterns</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('bulkModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="field">
-            <label>Patterns (one per line)</label>
-            <textarea
-              class="mono"
-              rows="8"
-              placeholder="*.instagram.com&#10;*.facebook.com&#10;*.tiktok.com"
-            ></textarea>
-            <span class="hint"
-              >All imported as Social / Medium by default — edit individually
-              after import.</span
-            >
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('bulkModal').style.display = 'none'
-            "
-          >
-            Cancel
-          </button>
-          <button
-            class="btn primary"
-            onclick="
-              document.getElementById('bulkModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-upload" /></svg> Import
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ Revoke consent modal ============ -->
-    <div class="overlay" id="revokeModal" style="display: none">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>Revoke consent?</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('revokeModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="callout warn mb-2">
-            <svg class="ic"><use href="#i-alert" /></svg>
-            <div>
-              Revoking consent stops monitoring for this employee immediately.
-              The agent token is invalidated and no further data is captured.
+      <!-- ============================================================
+           CONSENT
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Consent roster"
+        data-note="Reachable from /monitor, Consent tab. Included here because the nav item is called “Blocklist & Consent”."
+      >
+        <h2 class="mb-2">Consent roster</h2>
+        <div class="card">
+          <div class="card-body">
+            <div class="row gap-sm mb-2">
+              <span class="badge success">3 consented</span>
+              <span class="badge">4 not consented</span>
             </div>
+            <p class="muted small mb-2">
+              Only consented staff are monitored, and only during their
+              scheduled shifts.
+            </p>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Consented</th>
+                  <th>Since</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Sara Kaur</td>
+                  <td>manager</td>
+                  <td><span class="badge success">Yes</span></td>
+                  <td class="num">2 Apr 2026</td>
+                </tr>
+                <tr>
+                  <td>Mia Robertson</td>
+                  <td>employee</td>
+                  <td><span class="badge">No</span></td>
+                  <td class="num">—</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <p class="muted">
-            Historical data is retained per policy (activity
-            <span class="mono">90d</span>, screenshots
-            <span class="mono">30d</span>) then auto-purged, unless a legal hold
-            applies. The employee will be notified.
-          </p>
         </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('revokeModal').style.display = 'none'
-            "
-          >
-            Cancel
-          </button>
-          <button
-            class="btn danger"
-            onclick="
-              document.getElementById('revokeModal').style.display = 'none'
-            "
-          >
-            Revoke consent
-          </button>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- ============ Export data modal ============ -->
-    <div class="overlay" id="exportModal" style="display: none">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>Export all monitoring data</h3>
-          <div class="spacer"></div>
-          <button
-            class="close-x"
-            onclick="
-              document.getElementById('exportModal').style.display = 'none'
-            "
-          >
-            <svg class="ic"><use href="#i-x" /></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="field">
-            <label>Format</label>
-            <select class="select">
-              <option>CSV + ZIP (screenshots)</option>
-              <option>CSV only</option>
-              <option>JSON</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Date range</label>
-            <select class="select">
-              <option>Last 30 days</option>
-              <option selected>Last 90 days</option>
-              <option>All retained data</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Notify employees</label>
-            <label class="checkbox">
-              <input type="checkbox" checked /> Email each consented employee a
-              notice of export
-            </label>
-          </div>
-          <div class="callout info">
-            <svg class="ic"><use href="#i-mail" /></svg>
-            <div>
-              We'll email you a download link when the export is ready (usually
-              within 10 minutes).
+      <!-- ============================================================
+           NOT ENTITLED
+           ============================================================ -->
+      <section
+        class="state"
+        data-state="Not entitled"
+        data-note="Below manager, or a company below Premium. The trial does not clear this gate — Monitor is billed on top of Pro."
+      >
+        <div class="card">
+          <div class="card-body">
+            <div class="empty">
+              <svg class="ic xl"><use href="#i-lock" /></svg>
+              <h3>Monitor is a Premium add-on</h3>
+              <p>
+                Blocklist and consent controls are available to managers and
+                admins on Premium.
+              </p>
+              <a class="btn primary" href="billing.html">See plans</a>
             </div>
           </div>
         </div>
-        <div class="modal-foot">
-          <button
-            class="btn"
-            onclick="
-              document.getElementById('exportModal').style.display = 'none'
-            "
-          >
-            Cancel
-          </button>
-          <button
-            class="btn primary"
-            onclick="
-              document.getElementById('exportModal').style.display = 'none'
-            "
-          >
-            Request export
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <script>
-      function openCmd() {
-        var c = document.getElementById('cmd');
-        c.style.display = 'grid';
-        setTimeout(function () {
-          document.getElementById('cmdq').focus();
-        }, 10);
-      }
-      function closeCmd() {
-        document.getElementById('cmd').style.display = 'none';
-      }
-      function filterCmd() {
-        var q = document.getElementById('cmdq').value.toLowerCase();
-        document.querySelectorAll('#cmdlist .cmd-item').forEach(function (it) {
-          it.style.display =
-            it.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
-        });
-      }
-      document.addEventListener('keydown', function (e) {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          openCmd();
-        }
-        if (e.key === 'Escape') {
-          closeCmd();
-          document.getElementById('ruleModal').style.display = 'none';
-          document.getElementById('bulkModal').style.display = 'none';
-          document.getElementById('revokeModal').style.display = 'none';
-          document.getElementById('exportModal').style.display = 'none';
-        }
-      });
-      document.getElementById('cmd').addEventListener('click', closeCmd);
-    </script>
+      </section>
+    </main>
+    <script src="shell.js"></script>
   </body>
 </html>

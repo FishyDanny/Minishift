@@ -2559,3 +2559,406 @@ textarea:focus {
     width: auto;
   }
 }
+
+/* ============================================================
+   Shell additions — mobile drawer, keyboard focus, state stacks
+   and the mockup-only toolbar. Everything below `Mockup chrome`
+   exists to review the design and has no counterpart in the app.
+   ============================================================ */
+
+[hidden] {
+  display: none !important;
+}
+
+/* Nav item internals. The label takes the slack so the plan tag and the
+   shortcut sit hard right, matching Sidebar.tsx. */
+.nav-item .nav-label {
+  flex: 1;
+  min-width: 0;
+}
+.nav-item:focus-visible {
+  outline: 2px solid var(--heading);
+  outline-offset: 1px;
+}
+.nav-group.mock-only {
+  border-top: var(--hairline);
+  margin-top: 18px;
+  padding-top: 6px;
+}
+.nav-group.mock-only .label {
+  color: var(--primary);
+}
+
+/* Search trigger label — truncates rather than wrapping the topbar. */
+.search .search-label {
+  flex: 1;
+  font-size: 12.5px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Below 900px the sidebar column collapses and the same nav is served in a
+   drawer behind the topbar menu button (AppShell.tsx <Drawer>). Above it the
+   menu button is hidden and the sidebar is always in flow. */
+.topbar .nav-toggle {
+  display: none;
+  margin-left: -6px;
+}
+.nav-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.5);
+  z-index: 60;
+}
+
+@media (max-width: 900px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+  .topbar .nav-toggle {
+    display: grid;
+  }
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    z-index: 70;
+    transform: translateX(-100%);
+    transition: transform var(--motion);
+    box-shadow: var(--shadow-modal);
+  }
+  .sidebar.open {
+    transform: none;
+  }
+  .search {
+    width: auto;
+  }
+  .search .search-label {
+    display: none;
+  }
+  .user-chip .who {
+    display: none;
+  }
+}
+
+/* ---------- State stacks ---------- */
+/* Each screen shows every state it can be in, one after another, so a design
+   change can be judged against the empty and error views too — the ones most
+   likely to look wrong in a real product. */
+.state {
+  margin-bottom: 34px;
+}
+.state:last-child {
+  margin-bottom: 8px;
+}
+.state-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed var(--border-strong);
+  scroll-margin-top: 90px;
+}
+.state-name {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: var(--r-sm);
+  padding: 2px 7px;
+}
+.state-note {
+  font-size: 12px;
+  color: var(--secondary);
+}
+.state[data-state]:target .state-name {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Loading placeholders. The app renders LoadingState/skeleton rows here. */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-3) 37%,
+    var(--surface-2) 63%
+  );
+  background-size: 400% 100%;
+  animation: sk 1.4s ease infinite;
+  border-radius: var(--r-sm);
+  height: 12px;
+}
+.skeleton.tall {
+  height: 20px;
+}
+.skeleton.row {
+  height: 38px;
+  border-radius: var(--r);
+}
+.skeleton.block {
+  height: 120px;
+  border-radius: var(--r);
+}
+.skeleton + .skeleton {
+  margin-top: 10px;
+}
+@keyframes sk {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+/* ---------- Mockup chrome ---------- */
+.mock-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r);
+  padding: 7px 10px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.mock-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  background: var(--heading);
+  color: #fff;
+  border-radius: var(--r-pill);
+  padding: 2px 7px;
+}
+.mock-label {
+  color: var(--tertiary);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.mock-select {
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 3px 6px;
+}
+.mock-check {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.mock-sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border);
+}
+.mock-jump {
+  font-size: 12px;
+  color: var(--primary);
+  text-decoration: none;
+  border-radius: var(--r-sm);
+  padding: 2px 6px;
+}
+.mock-jump:hover {
+  background: var(--primary-soft);
+}
+
+/* ---------- Constraint rows (Auto-Scheduler) ---------- */
+.constraint-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: var(--hairline);
+}
+.constraint-row:last-of-type {
+  border-bottom: 0;
+}
+.constraint-row .meta {
+  flex: 1;
+}
+.constraint-row .meta .t {
+  font-weight: 600;
+  color: var(--heading);
+  font-size: 13px;
+}
+.constraint-row .meta .s {
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+/* Long-running work with no progress to report (LoadingState). */
+.loading-block {
+  background: var(--primary-soft);
+  border: 1px dashed var(--primary-soft-2);
+  border-radius: var(--r);
+  padding: 18px;
+  text-align: center;
+  color: var(--primary-hover);
+  font-weight: 600;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.loading-block .pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: pulse 1.2s infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-block .pulse {
+    animation: none;
+  }
+}
+
+/* Signed-out pages have no shell to sit the mockup bar inside, so it needs
+   its own width and margin. */
+.mock-bar-public {
+  max-width: 1120px;
+  margin: 16px auto 0;
+}
+.public .state {
+  scroll-margin-top: 20px;
+}
+
+/* Stacked auth states: the single-screen centring that suits one card would
+   give each of five its own viewport. */
+.state .auth-wrap {
+  min-height: 0;
+  padding: 8px 24px 0;
+}
+
+/* Denser calendar for month views that carry one chip a day. */
+.cal.compact .day {
+  min-height: 70px;
+}
+.cal.compact .shift {
+  font-size: 10px;
+  padding: 2px 5px;
+}
+
+/* Segmented control — roster view switch, delete-scope choice. */
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+.view-toggle button {
+  border: 0;
+  background: var(--surface);
+  color: var(--secondary);
+  padding: 7px 13px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+.view-toggle button:hover {
+  background: var(--surface-2);
+  color: var(--heading);
+}
+.view-toggle button.active {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+
+/* Wide content scrolls inside its own card rather than pushing the page
+   sideways. A seven-column week and a six-column table cannot shrink to a
+   phone, so they get their own scroll rail — and every container above them
+   needs min-width: 0, or a grid item grows to fit its content instead. */
+@media (max-width: 900px) {
+  .content,
+  .grid,
+  .col,
+  .card,
+  .card-body {
+    min-width: 0;
+  }
+  .card {
+    overflow-x: auto;
+  }
+  .cal {
+    min-width: 640px;
+  }
+  .table {
+    min-width: 560px;
+  }
+  .card-head {
+    flex-wrap: wrap;
+  }
+  .card-head .input,
+  .card-head .select {
+    min-width: 0;
+    width: 100%;
+  }
+  .content {
+    padding: 16px 14px;
+  }
+  .page-head .titles h1 {
+    font-size: 19px;
+  }
+  .swap {
+    grid-template-columns: 1fr;
+  }
+  .pub-nav .links {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+}
