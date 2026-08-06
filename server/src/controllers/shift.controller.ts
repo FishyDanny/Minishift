@@ -6,9 +6,16 @@ import { getCompanySettings } from '../data-access/settings.repository';
 import { Shift } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
 
+// Both arguments are absolute instants, so an end at or before the start is
+// simply invalid -- an overnight shift ends on the following date and is still
+// later. This used to carry an exemption for "start in the afternoon, end in
+// the morning" read off Date#getHours, which is the *server's* clock: in the
+// UTC container that shipped, an end-before-start shift was waved through as
+// overnight and stored inverted. The client now rolls the end date forward,
+// which is where that case belongs.
 function validateShiftTimes(start: Date, end: Date) {
-  if (end <= start && !(start.getHours() >= 12 && end.getHours() < 12)) {
-    return 'End time must be after start time unless its an overnight shift';
+  if (end <= start) {
+    return 'End time must be after start time';
   }
   return null;
 }

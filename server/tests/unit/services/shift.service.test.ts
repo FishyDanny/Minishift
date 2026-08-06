@@ -6,6 +6,19 @@ import { Shift } from '../../../../shared/types/shift.types';
 // Mock the repository
 jest.mock('../../../src/data-access/shift.repository');
 
+// createShift reads the venue timezone to decide whether a shift is overnight;
+// this suite has no database behind it.
+jest.mock('../../../src/data-access/settings.repository', () => {
+  const { testCompanySettings } = jest.requireActual(
+    '../../helpers/mockSettings',
+  );
+  return {
+    getCompanySettings: jest.fn(async (companyId: string) =>
+      testCompanySettings(companyId),
+    ),
+  };
+});
+
 describe('ShiftService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -30,8 +43,9 @@ describe('ShiftService', () => {
 
   describe('createShift', () => {
     it('should create a regular day shift', async () => {
-      const startDate = new Date('2023-12-01T09:00:00');
-      const endDate = new Date('2023-12-01T17:00:00');
+      // Sydney Dec 1, 09:00 to 17:00 -- one venue day, whatever the server's.
+      const startDate = new Date('2023-11-30T22:00:00Z');
+      const endDate = new Date('2023-12-01T06:00:00Z');
       const role = Role.Employee;
       const rosterId = 1;
       const userId = 'user123';
@@ -60,8 +74,10 @@ describe('ShiftService', () => {
     });
 
     it('should correctly identify and create overnight shift', async () => {
-      const startDate = new Date('2023-12-01T22:00:00');
-      const endDate = new Date('2023-12-02T06:00:00');
+      // Sydney Dec 1 22:00 to Dec 2 06:00. Both instants fall on Dec 1 in UTC,
+      // so a server-clock answer here would be false.
+      const startDate = new Date('2023-12-01T11:00:00Z');
+      const endDate = new Date('2023-12-01T19:00:00Z');
       const role = Role.Employee;
       const rosterId = 1;
       const userId = 'user123';
@@ -90,8 +106,8 @@ describe('ShiftService', () => {
     });
 
     it('should handle repository errors', async () => {
-      const startDate = new Date('2023-12-01T09:00:00');
-      const endDate = new Date('2023-12-01T17:00:00');
+      const startDate = new Date('2023-11-30T22:00:00Z');
+      const endDate = new Date('2023-12-01T06:00:00Z');
       const error = new Error('Database error');
 
       (shiftRepository.createShift as jest.Mock).mockRejectedValue(error);

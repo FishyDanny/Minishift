@@ -14,6 +14,8 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { pool } from '../src/utils/database';
+import { utcOffsetHoursFor } from '../src/utils/timezone';
+import { DEFAULT_TIMEZONE } from '../../shared/types/settings.types';
 
 const COMPANY_NAME = 'Brew & Co Cafe';
 const ADMIN_EMAIL = 'owner@brewco.test';
@@ -96,10 +98,19 @@ const mondayOf = (d: Date): Date => {
   return out;
 };
 
+/**
+ * The instant at which it is `hour` o'clock at the venue on `day`.
+ *
+ * Date#setHours would give the server's hour instead, so seeding from the UTC
+ * container put this Surry Hills cafe's 06:00 opening at 17:00 local -- the
+ * first thing a prospect looks at, eleven hours out.
+ */
 const atHour = (day: Date, hour: number): Date => {
-  const out = new Date(day);
-  out.setHours(hour, 0, 0, 0);
-  return out;
+  const asIfUtc = new Date(
+    Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), hour),
+  );
+  const offset = utcOffsetHoursFor(DEFAULT_TIMEZONE, asIfUtc);
+  return new Date(asIfUtc.getTime() - offset * 60 * 60 * 1000);
 };
 
 const ymd = (d: Date): string =>
