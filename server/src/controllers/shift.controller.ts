@@ -86,12 +86,15 @@ export async function createShift(req: AuthRequest, res: Response) {
       return res.status(400).json({ error: validationError });
     }
 
+    // The daily cap is set in Settings and sold as configurable, so a venue
+    // configured for 14 hours has to be able to roster a 14-hour shift.
     const diffMs = end.getTime() - start.getTime();
     const diffHours = diffMs / (1000 * 60 * 60);
 
-    if (diffHours > 12) {
+    const { maxDailyHours } = await getCompanySettings(companyId as string);
+    if (diffHours > maxDailyHours) {
       return res.status(400).json({
-        error: 'Shifts cannot exceed 12 hours',
+        error: `Shifts cannot exceed ${maxDailyHours} hours`,
       });
     }
 
@@ -126,12 +129,15 @@ export async function createShiftNoRoster(req: Request, res: Response) {
       return res.status(400).json({ error: validationError });
     }
 
+    // The daily cap is set in Settings and sold as configurable, so a venue
+    // configured for 14 hours has to be able to roster a 14-hour shift.
     const diffMs = end.getTime() - start.getTime();
     const diffHours = diffMs / (1000 * 60 * 60);
 
-    if (diffHours > 12) {
+    const { maxDailyHours } = await getCompanySettings(companyId as string);
+    if (diffHours > maxDailyHours) {
       return res.status(400).json({
-        error: 'Shifts cannot exceed 12 hours',
+        error: `Shifts cannot exceed ${maxDailyHours} hours`,
       });
     }
 
