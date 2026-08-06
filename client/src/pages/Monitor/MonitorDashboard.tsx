@@ -91,7 +91,6 @@ export default function MonitorDashboard() {
 
   useEffect(() => {
     if (selected) loadDash(selected);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected]);
 
   if (!isManager) {

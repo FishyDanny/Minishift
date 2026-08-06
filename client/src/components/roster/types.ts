@@ -166,9 +166,49 @@ export function weekNumber(date: Date): number {
   return Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
 }
 
-/** Build an ISO timestamp string from a date + "HH:MM". */
+/**
+ * Turn a date + "HH:MM" as typed into the instant it names.
+ *
+ * The form collects a wall clock, so the string has to be resolved against a
+ * timezone before it means anything. It used to be sent as "2026-07-06T22:00",
+ * with no zone at all, which Postgres then read in the server's zone -- UTC in
+ * the container. A manager here entered 22:00 and the roster read it back as
+ * 09:00. Constructing a local Date and taking its ISO form pins the instant to
+ * the same clock the roster renders it with, so what goes in comes back out.
+ */
 export function buildTimestamp(dateStr: string, time: string): string {
-  return `${dateStr}T${time}:00`;
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const [hours, minutes] = time.split(':').map(Number);
+  return new Date(
+    year,
+    (month || 1) - 1,
+    day || 1,
+    hours,
+    minutes,
+  ).toISOString();
+}
+
+/**
+ * Start and end instants for a shift entered on a single date.
+ *
+ * A shift finishing at or before it starts is an overnight one -- 22:00 to
+ * 06:00 -- and its end belongs to the following day. Both timestamps were
+ * being built from the same date, so those shifts were stored ending sixteen
+ * hours before they began, which made every length and rest calculation
+ * downstream nonsense.
+ */
+export function buildShiftRange(
+  dateStr: string,
+  startTime: string,
+  endTime: string,
+): { start: string; end: string } {
+  const start = buildTimestamp(dateStr, startTime);
+  const end = buildTimestamp(dateStr, endTime);
+  if (new Date(end) > new Date(start)) return { start, end };
+
+  const nextDay = parseInputDate(dateStr);
+  nextDay.setDate(nextDay.getDate() + 1);
+  return { start, end: buildTimestamp(toInputDate(nextDay), endTime) };
 }
 
 /** Compute the length of a shift in hours from "HH:MM" strings. */

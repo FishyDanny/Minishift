@@ -23,6 +23,7 @@ import { getUser } from '../../utils/sessionUtils';
 import {
   RosterShift,
   AssignableOption,
+  buildShiftRange,
   friendlyRole,
   shiftHours,
   shiftSegment,
@@ -56,13 +57,17 @@ export default function ShiftDetailModal({
     setAssignTo(shift.assignedId ?? '');
     const user = getUser();
     if (!user) return;
-    const dateStr = shift.date;
-    const startTs = `${dateStr}T${shift.startTime}:00`;
-    const endTs = `${dateStr}T${shift.endTime}:00`;
+    // Resolved against the local clock, and rolled to the next day for an
+    // overnight finish, so this asks about the window the shift really covers.
+    const { start, end } = buildShiftRange(
+      shift.date,
+      shift.startTime,
+      shift.endTime,
+    );
     let cancelled = false;
     setLoading(true);
     Promise.all([
-      getAssignableUsers(shift.role, user.company_id, startTs, endTs),
+      getAssignableUsers(shift.role, user.company_id, start, end),
       getBidFromId(shift.shiftId).catch(() => null),
     ])
       .then(([res, bidRes]) => {
