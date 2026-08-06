@@ -46,7 +46,7 @@ import {
   weekNumber,
   toInputDate,
   parseInputDate,
-  buildTimestamp,
+  buildShiftRange,
   shiftSegment,
   friendlyRole,
 } from '../../components/roster/types';
@@ -194,11 +194,14 @@ export default function RosterScheduler() {
     if (!user) return;
     setSubmitting(true);
     try {
-      const startTs = buildTimestamp(values.date, values.startTime);
-      const endTs = buildTimestamp(values.date, values.endTime);
+      const { start, end } = buildShiftRange(
+        values.date,
+        values.startTime,
+        values.endTime,
+      );
       const res = await postShift(
-        startTs,
-        endTs,
+        start,
+        end,
         values.role,
         -1,
         user.id,

@@ -6,6 +6,12 @@ import {
 } from '../../../src/utils/compliance.utils';
 import { createTestShift } from '../../helpers/factories';
 
+// Every instant below is written in UTC and every expectation is what a
+// Sydney venue sees, which is the point: these helpers must give the same
+// answer whether the backend container runs in Australia or, as it does in
+// production and in CI, in UTC.
+const VENUE_TZ = 'Australia/Sydney';
+
 describe('compliance.utils', () => {
   describe('isSameDay', () => {
     it('should return true when shifts are on the same day in local timezone', () => {
@@ -19,7 +25,7 @@ describe('compliance.utils', () => {
         time_end: '2025-11-15T12:00:00Z',
       });
 
-      expect(isSameDay(shift1, shift2)).toBe(true);
+      expect(isSameDay(shift1, shift2, VENUE_TZ)).toBe(true);
     });
 
     it('should return true when shifts start at different times on the same local day', () => {
@@ -33,7 +39,7 @@ describe('compliance.utils', () => {
         time_end: '2025-11-15T12:00:00Z',
       });
 
-      expect(isSameDay(shift1, shift2)).toBe(true);
+      expect(isSameDay(shift1, shift2, VENUE_TZ)).toBe(true);
     });
 
     it('should return false when shifts are on different days', () => {
@@ -47,7 +53,7 @@ describe('compliance.utils', () => {
         time_end: new Date('2025-11-16T17:00:00Z'),
       });
 
-      expect(isSameDay(shift1, shift2)).toBe(false);
+      expect(isSameDay(shift1, shift2, VENUE_TZ)).toBe(false);
     });
 
     it('should return false when shifts are in different months', () => {
@@ -61,7 +67,7 @@ describe('compliance.utils', () => {
         time_end: new Date('2025-12-01T17:00:00Z'),
       });
 
-      expect(isSameDay(shift1, shift2)).toBe(false);
+      expect(isSameDay(shift1, shift2, VENUE_TZ)).toBe(false);
     });
 
     it('should return false when shifts are in different years', () => {
@@ -75,7 +81,7 @@ describe('compliance.utils', () => {
         time_end: new Date('2026-01-01T17:00:00Z'),
       });
 
-      expect(isSameDay(shift1, shift2)).toBe(false);
+      expect(isSameDay(shift1, shift2, VENUE_TZ)).toBe(false);
     });
 
     it('should use local timezone for comparison', () => {
@@ -90,7 +96,7 @@ describe('compliance.utils', () => {
       });
 
       // These are on different days in local time
-      expect(isSameDay(shift1, shift2)).toBe(false);
+      expect(isSameDay(shift1, shift2, VENUE_TZ)).toBe(false);
     });
 
     it('should handle shifts that span across UTC midnight but are same local day', () => {
@@ -105,7 +111,43 @@ describe('compliance.utils', () => {
       });
 
       // Both shifts are on Nov 15 in local time
-      expect(isSameDay(shift1, shift2)).toBe(true);
+      expect(isSameDay(shift1, shift2, VENUE_TZ)).toBe(true);
+    });
+
+    // The daily cap is a rule about the venue's day, so the same two instants
+    // have to land on different days for a Perth venue and the same day for a
+    // Sydney one. Reading the server's clock instead of the venue's would give
+    // one answer for both.
+    it('answers per venue timezone, not per server timezone', () => {
+      const shift1 = createTestShift({
+        time_start: '2025-11-14T14:00:00Z', // Sydney Nov 15 01:00, Perth Nov 14 22:00
+        time_end: '2025-11-14T18:00:00Z',
+      });
+
+      const shift2 = createTestShift({
+        time_start: '2025-11-14T22:00:00Z', // Sydney Nov 15 09:00, Perth Nov 15 06:00
+        time_end: '2025-11-15T02:00:00Z',
+      });
+
+      expect(isSameDay(shift1, shift2, 'Australia/Sydney')).toBe(true);
+      expect(isSameDay(shift1, shift2, 'Australia/Perth')).toBe(false);
+    });
+
+    // An unknown zone must not silently fall back to the server's clock, which
+    // is the failure mode these helpers exist to remove.
+    it('falls back to UTC for an unrecognised timezone', () => {
+      const shift1 = createTestShift({
+        time_start: '2025-11-14T22:00:00Z', // Nov 14 in UTC, Nov 15 in Sydney
+        time_end: '2025-11-15T02:00:00Z',
+      });
+
+      const shift2 = createTestShift({
+        time_start: '2025-11-14T10:00:00Z',
+        time_end: '2025-11-14T18:00:00Z',
+      });
+
+      expect(isSameDay(shift1, shift2, 'Not/AZone')).toBe(true);
+      expect(isSameDay(shift1, shift2, 'Australia/Sydney')).toBe(false);
     });
   });
 
@@ -121,7 +163,7 @@ describe('compliance.utils', () => {
         time_end: new Date('2025-11-15T17:00:00Z'),
       });
 
-      expect(isSameMonth(shift1, shift2)).toBe(true);
+      expect(isSameMonth(shift1, shift2, VENUE_TZ)).toBe(true);
     });
 
     it('should return true when shifts are at start and end of same month in local time', () => {
@@ -135,7 +177,7 @@ describe('compliance.utils', () => {
         time_end: '2025-11-30T02:00:00Z',
       });
 
-      expect(isSameMonth(shift1, shift2)).toBe(true);
+      expect(isSameMonth(shift1, shift2, VENUE_TZ)).toBe(true);
     });
 
     it('should return false when shifts are in different months of same year', () => {
@@ -149,7 +191,7 @@ describe('compliance.utils', () => {
         time_end: new Date('2025-12-01T17:00:00Z'),
       });
 
-      expect(isSameMonth(shift1, shift2)).toBe(false);
+      expect(isSameMonth(shift1, shift2, VENUE_TZ)).toBe(false);
     });
 
     it('should return false when shifts are in different years', () => {
@@ -163,7 +205,7 @@ describe('compliance.utils', () => {
         time_end: new Date('2026-11-15T17:00:00Z'),
       });
 
-      expect(isSameMonth(shift1, shift2)).toBe(false);
+      expect(isSameMonth(shift1, shift2, VENUE_TZ)).toBe(false);
     });
 
     it('should return false when shifts are in same month but different years', () => {
@@ -177,7 +219,7 @@ describe('compliance.utils', () => {
         time_end: new Date('2026-12-01T17:00:00Z'),
       });
 
-      expect(isSameMonth(shift1, shift2)).toBe(false);
+      expect(isSameMonth(shift1, shift2, VENUE_TZ)).toBe(false);
     });
 
     it('should handle February in leap year', () => {
@@ -191,7 +233,7 @@ describe('compliance.utils', () => {
         time_end: new Date('2024-02-29T17:00:00Z'),
       });
 
-      expect(isSameMonth(shift1, shift2)).toBe(true);
+      expect(isSameMonth(shift1, shift2, VENUE_TZ)).toBe(true);
     });
   });
 

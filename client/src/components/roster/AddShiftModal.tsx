@@ -20,6 +20,7 @@ import {
   ROLE_OPTIONS,
   BREAK_OPTIONS,
   LOCATION_OPTIONS,
+  buildShiftRange,
   shiftHours,
   toInputDate,
   weekNumber,
@@ -70,11 +71,16 @@ export default function AddShiftModal({
     if (!open) return;
     const user = getUser();
     if (!user) return;
-    const startTs = `${values.date}T${values.startTime}:00`;
-    const endTs = `${values.date}T${values.endTime}:00`;
+    // Same instants the shift will be created with, so the availability
+    // window this is matched against is the one the manager actually typed.
+    const { start, end } = buildShiftRange(
+      values.date,
+      values.startTime,
+      values.endTime,
+    );
     let cancelled = false;
     setOptionsLoading(true);
-    getAssignableUsers(values.role, user.company_id, startTs, endTs)
+    getAssignableUsers(values.role, user.company_id, start, end)
       .then((res) => {
         if (cancelled) return;
         const rows = (res.data.data ?? []) as Array<{

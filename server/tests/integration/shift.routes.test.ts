@@ -143,6 +143,17 @@ jest.mock('../../src/data-access/shift.repository', () => {
 // NOW import routes after mocking
 import shiftRoutes from '../../src/routes/shift.routes';
 
+// The compliance check reads the company's configured limits and venue
+// timezone; this suite has no database behind it.
+jest.mock('../../src/data-access/settings.repository', () => {
+  const { testCompanySettings } = jest.requireActual('../helpers/mockSettings');
+  return {
+    getCompanySettings: jest.fn(async (companyId: string) =>
+      testCompanySettings(companyId),
+    ),
+  };
+});
+
 // Create test app
 const app = express();
 app.use(express.json());
