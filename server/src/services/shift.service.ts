@@ -1,3 +1,5 @@
+import { getCompanySettings } from '../data-access/settings.repository';
+import { crossesLocalMidnight } from '../utils/timezone';
 import {
   MyPostedShift,
   Shift,
@@ -80,13 +82,11 @@ export class ShiftService {
     userId: string,
     companyId: string,
   ) {
-    const start = new Date(shiftStart);
-    const end = new Date(shiftEnd);
-    let isOvernight = false;
-    // If it's an overnight shift change the date.
-    if (start.getHours() >= 12 && end.getHours() < 12) {
-      isOvernight = true;
-    }
+    // Whether a shift is overnight is a question about the venue's clock, not
+    // the container's -- the same 22:00-06:00 shift crosses midnight in Sydney
+    // and would not in UTC.
+    const { timezone } = await getCompanySettings(companyId);
+    const isOvernight = crossesLocalMidnight(shiftStart, shiftEnd, timezone);
 
     return await createShift(
       shiftStart as Date,
@@ -106,13 +106,8 @@ export class ShiftService {
     userId: string,
     companyId: string,
   ) {
-    const start = new Date(shiftStart);
-    const end = new Date(shiftEnd);
-    let isOvernight = false;
-    // If it's an overnight shift change the date.
-    if (start.getHours() >= 12 && end.getHours() < 12) {
-      isOvernight = true;
-    }
+    const { timezone } = await getCompanySettings(companyId);
+    const isOvernight = crossesLocalMidnight(shiftStart, shiftEnd, timezone);
 
     return await createShiftNoRoster(
       shiftStart as Date,

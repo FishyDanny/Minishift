@@ -2,12 +2,20 @@ import { Request, Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
+import { getCompanySettings } from '../data-access/settings.repository';
 import { Shift } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
 
+// Both arguments are absolute instants, so an end at or before the start is
+// simply invalid -- an overnight shift ends on the following date and is still
+// later. This used to carry an exemption for "start in the afternoon, end in
+// the morning" read off Date#getHours, which is the *server's* clock: in the
+// UTC container that shipped, an end-before-start shift was waved through as
+// overnight and stored inverted. The client now rolls the end date forward,
+// which is where that case belongs.
 function validateShiftTimes(start: Date, end: Date) {
-  if (end <= start && !(start.getHours() >= 12 && end.getHours() < 12)) {
-    return 'End time must be after start time unless its an overnight shift';
+  if (end <= start) {
+    return 'End time must be after start time';
   }
   return null;
 }
@@ -78,12 +86,15 @@ export async function createShift(req: AuthRequest, res: Response) {
       return res.status(400).json({ error: validationError });
     }
 
+    // The daily cap is set in Settings and sold as configurable, so a venue
+    // configured for 14 hours has to be able to roster a 14-hour shift.
     const diffMs = end.getTime() - start.getTime();
     const diffHours = diffMs / (1000 * 60 * 60);
 
-    if (diffHours > 12) {
+    const { maxDailyHours } = await getCompanySettings(companyId as string);
+    if (diffHours > maxDailyHours) {
       return res.status(400).json({
-        error: 'Shifts cannot exceed 12 hours',
+        error: `Shifts cannot exceed ${maxDailyHours} hours`,
       });
     }
 
@@ -118,12 +129,15 @@ export async function createShiftNoRoster(req: Request, res: Response) {
       return res.status(400).json({ error: validationError });
     }
 
+    // The daily cap is set in Settings and sold as configurable, so a venue
+    // configured for 14 hours has to be able to roster a 14-hour shift.
     const diffMs = end.getTime() - start.getTime();
     const diffHours = diffMs / (1000 * 60 * 60);
 
-    if (diffHours > 12) {
+    const { maxDailyHours } = await getCompanySettings(companyId as string);
+    if (diffHours > maxDailyHours) {
       return res.status(400).json({
-        error: 'Shifts cannot exceed 12 hours',
+        error: `Shifts cannot exceed ${maxDailyHours} hours`,
       });
     }
 
@@ -163,9 +177,11 @@ export async function assignShift(req: AuthRequest, res: Response) {
 
     const existingShifts: Shift[] =
       await ShiftService.getShiftsByEmployee(employeeId);
+    const settings = await getCompanySettings(newShift.company_id);
     const compliance = ComplianceService.checkShiftCompliance(
       existingShifts,
       newShift,
+      settings,
     );
 
     if (!compliance.compliant) {
@@ -428,9 +444,12 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
       (shift) => shift.id !== postedShiftId,
     );
 
+    const settings = await getCompanySettings(postedShift.company_id);
+
     const complianceOwner = ComplianceService.checkShiftCompliance(
       ownerShiftsAfterTrade,
       offeredShift,
+      settings,
     );
 
     if (!complianceOwner.compliant) {
@@ -451,6 +470,7 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
     const complianceOfferer = ComplianceService.checkShiftCompliance(
       offererShiftsAfterTrade,
       postedShift,
+      settings,
     );
 
     if (!complianceOfferer.compliant) {

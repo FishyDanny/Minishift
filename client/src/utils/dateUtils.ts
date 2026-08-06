@@ -134,21 +134,6 @@ export const formatDate = (date: Date | string): string => {
   });
 };
 
-export const getShiftTimestamps = (
-  selectedDate: Date,
-  start: string,
-  end: string,
-): { startString: string; endString: string } => {
-  const year = selectedDate.getFullYear();
-  const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
-  const day = String(selectedDate.getDate()).padStart(2, '0');
-
-  return {
-    startString: `${year}-${month}-${day}T${start}:00`,
-    endString: `${year}-${month}-${day}T${end}:00`,
-  };
-};
-
 /**
  *
  * @param d

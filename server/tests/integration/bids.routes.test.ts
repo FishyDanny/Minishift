@@ -160,6 +160,17 @@ jest.mock('../../src/data-access/shift.repository', () => {
 
 import bidsRoutes from '../../src/routes/bids.routes';
 
+// The compliance check reads the company's configured limits and venue
+// timezone; this suite has no database behind it.
+jest.mock('../../src/data-access/settings.repository', () => {
+  const { testCompanySettings } = jest.requireActual('../helpers/mockSettings');
+  return {
+    getCompanySettings: jest.fn(async (companyId: string) =>
+      testCompanySettings(companyId),
+    ),
+  };
+});
+
 const app = express();
 app.use(express.json());
 app.use('/bids', bidsRoutes);

@@ -1,20 +1,20 @@
 import { Shift } from '../../../shared/types/shift.types';
+import { localDateParts } from './timezone';
 
-export function isSameDay(a: Shift, b: Shift): boolean {
+export function isSameDay(a: Shift, b: Shift, timeZone: string): boolean {
+  const left = localDateParts(a.time_start, timeZone);
+  const right = localDateParts(b.time_start, timeZone);
   return (
-    new Date(a.time_start).getFullYear() ===
-      new Date(b.time_start).getFullYear() &&
-    new Date(a.time_start).getMonth() === new Date(b.time_start).getMonth() &&
-    new Date(a.time_start).getDate() === new Date(b.time_start).getDate()
+    left.year === right.year &&
+    left.month === right.month &&
+    left.day === right.day
   );
 }
 
-export function isSameMonth(a: Shift, b: Shift): boolean {
-  return (
-    new Date(a.time_start).getFullYear() ===
-      new Date(b.time_start).getFullYear() &&
-    new Date(a.time_start).getMonth() === new Date(b.time_start).getMonth()
-  );
+export function isSameMonth(a: Shift, b: Shift, timeZone: string): boolean {
+  const left = localDateParts(a.time_start, timeZone);
+  const right = localDateParts(b.time_start, timeZone);
+  return left.year === right.year && left.month === right.month;
 }
 
 export function getShiftLength(shift: Shift): number {
