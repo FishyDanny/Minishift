@@ -6,10 +6,24 @@ import { Role } from '../../../../shared/types/user.types';
 import { Shift } from '../../../../shared/types/shift.types';
 import { resetMockData } from '../../helpers/mockDatabase';
 import { createTestShift } from '../../helpers/factories';
+import { testCompanySettings } from '../../helpers/mockSettings';
 
 // Mock the repositories
 jest.mock('../../../src/data-access/bid.repository');
 jest.mock('../../../src/data-access/shift.repository');
+
+// The compliance check reads the company's configured limits and venue
+// timezone; this suite has no database behind it.
+jest.mock('../../../src/data-access/settings.repository', () => {
+  const { testCompanySettings } = jest.requireActual(
+    '../../helpers/mockSettings',
+  );
+  return {
+    getCompanySettings: jest.fn(async (companyId: string) =>
+      testCompanySettings(companyId),
+    ),
+  };
+});
 
 describe('BidService', () => {
   beforeEach(() => {
@@ -318,6 +332,7 @@ describe('BidService', () => {
       expect(ComplianceService.checkShiftCompliance).toHaveBeenCalledWith(
         mockExistingShifts,
         mockShift,
+        testCompanySettings(companyId),
       );
       expect(bidRepository.insertBidIfNotExists).toHaveBeenCalledWith(
         companyId,

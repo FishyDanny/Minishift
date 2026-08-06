@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
+import { getCompanySettings } from '../data-access/settings.repository';
 import { Shift } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
 
@@ -163,9 +164,11 @@ export async function assignShift(req: AuthRequest, res: Response) {
 
     const existingShifts: Shift[] =
       await ShiftService.getShiftsByEmployee(employeeId);
+    const settings = await getCompanySettings(newShift.company_id);
     const compliance = ComplianceService.checkShiftCompliance(
       existingShifts,
       newShift,
+      settings,
     );
 
     if (!compliance.compliant) {
@@ -428,9 +431,12 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
       (shift) => shift.id !== postedShiftId,
     );
 
+    const settings = await getCompanySettings(postedShift.company_id);
+
     const complianceOwner = ComplianceService.checkShiftCompliance(
       ownerShiftsAfterTrade,
       offeredShift,
+      settings,
     );
 
     if (!complianceOwner.compliant) {
@@ -451,6 +457,7 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
     const complianceOfferer = ComplianceService.checkShiftCompliance(
       offererShiftsAfterTrade,
       postedShift,
+      settings,
     );
 
     if (!complianceOfferer.compliant) {

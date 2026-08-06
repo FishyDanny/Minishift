@@ -13,6 +13,7 @@ import {
   getShiftsByEmployee,
 } from '../data-access/shift.repository';
 import { ComplianceService } from './compliance.service';
+import { getCompanySettings } from '../data-access/settings.repository';
 import { BulkBidResult } from '../../../shared/types/bid.types';
 import { Shift } from '../../../shared/types/shift.types';
 
@@ -107,11 +108,13 @@ export class BidService {
       throw new Error('Role mismatch - cannot bid on this shift');
     }
 
-    // compliance check
+    // compliance check, against this company's own limits and venue timezone
     const existing = await getShiftsByEmployee(bidderId);
+    const settings = await getCompanySettings(companyId);
     const compliance = ComplianceService.checkShiftCompliance(
       existing as Shift[],
       shift as Shift,
+      settings,
     );
     if (!compliance.compliant) {
       const err = new Error(
