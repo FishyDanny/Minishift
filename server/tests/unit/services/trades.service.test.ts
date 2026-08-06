@@ -1,11 +1,22 @@
 import { ShiftService } from '../../../src/services/shift.service';
-import { ComplianceService } from '../../../src/services/compliance.service';
+import {
+  ComplianceService,
+  type ComplianceContext,
+} from '../../../src/services/compliance.service';
 import * as shiftRepository from '../../../src/data-access/shift.repository';
 import { Role } from '../../../../shared/types/user.types';
 import { Shift } from '../../../../shared/types/shift.types';
+import { DEFAULT_COMPLIANCE_LIMITS } from '../../../../shared/types/settings.types';
 
 jest.mock('../../../src/data-access/shift.repository');
 jest.mock('../../../src/services/compliance.service');
+
+// The compliance service is mocked here; the context only has to satisfy the
+// signature so these tests keep asserting the trade logic around it.
+const venue: ComplianceContext = {
+  ...DEFAULT_COMPLIANCE_LIMITS,
+  timezone: 'Australia/Sydney',
+};
 
 describe('ShiftService - Trade Operations', () => {
   beforeEach(() => {
@@ -149,6 +160,7 @@ describe('ShiftService - Trade Operations', () => {
       const compliance = ComplianceService.checkShiftCompliance(
         alicesScheduleAfterTrade,
         bobsMorningShift,
+        venue,
       );
 
       expect(compliance.compliant).toBe(false);
@@ -183,6 +195,7 @@ describe('ShiftService - Trade Operations', () => {
       const compliance = ComplianceService.checkShiftCompliance(
         bobsScheduleAfterTrade,
         alicesDayShift,
+        venue,
       );
 
       expect(compliance.compliant).toBe(false);
@@ -211,10 +224,12 @@ describe('ShiftService - Trade Operations', () => {
       const aliceCompliance = ComplianceService.checkShiftCompliance(
         [],
         bobsShift,
+        venue,
       );
       const bobCompliance = ComplianceService.checkShiftCompliance(
         [],
         alicesShift,
+        venue,
       );
 
       expect(aliceCompliance.compliant).toBe(true);
