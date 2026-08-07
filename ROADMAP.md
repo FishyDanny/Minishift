@@ -91,11 +91,15 @@ Before accepting real customer data, work through the items in [`docs/HARDENING.
 
 ## Pricing model
 
-| Tier                | Price (AUD/mo)         | Includes                                     |
-| ------------------- | ---------------------- | -------------------------------------------- |
-| Trial               | Free, 14 days, no card | Full Small feature set                       |
-| Small               | $29                    | Rostering, ≤25 staff                         |
-| Pro                 | $69                    | Rostering + HR module, ≤100 staff, reporting |
-| Premium _(planned)_ | ~$129                  | Pro + Monitor add-on                         |
+| Tier  | Price (AUD/mo)         | Includes                                     |
+| ----- | ---------------------- | -------------------------------------------- |
+| Trial | Free, 14 days, no card | Full Small feature set                       |
+| Small | $29                    | Rostering, ≤25 staff                         |
+| Pro   | $69                    | Rostering + HR module, ≤100 staff, reporting |
+
+No Premium tier is offered. It was removed from every pricing surface in #90 —
+the Monitor module is built, but selling a tier whose core feature is blocked
+pending surveillance-law sign-off is not something to do for anchoring value.
+The $500/mo target is therefore reached on Small and Pro alone.
 
 See [`docs/PRICING.md`](docs/PRICING.md) (tiers, Stripe wiring, trial logic, GST, pricing experiments) and the Stripe products in M1 issue #1.

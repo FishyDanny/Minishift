@@ -12,32 +12,36 @@ This doc is the replacement for the `docs/PRICING.md` placeholder referenced in 
 
 Pricing is in **AUD**, billed **monthly per company** (not per seat), sized for AU small businesses. A 14-day free trial requires no card and unlocks the full Small feature set.
 
-| Tier                        |           Price (AUD/mo) | Staff cap | Rostering | HR  | Reporting |  Monitor  | Target customer                      |
-| --------------------------- | -----------------------: | --------: | :-------: | :-: | :-------: | :-------: | ------------------------------------ |
-| **Trial**                   | Free · 14 days · no card |         — |  ✅ Full  |  —  |     —     |     —     | Anyone evaluating                    |
-| **Small**                   |                      $29 |      ≤ 25 |  ✅ Full  |  —  |     —     |     —     | Cafés, small clinics, boutiques      |
-| **Pro**                     |                      $69 |     ≤ 100 |  ✅ Full  | ✅  |    ✅     |     —     | Restaurants, gyms, multi-role retail |
-| **Premium** _(planned, M4)_ |                    ~$129 |     ≤ 100 |  ✅ Full  | ✅  |    ✅     | ✅ add-on | Pro accounts with remote staff       |
+| Tier      |           Price (AUD/mo) | Staff cap | Rostering | HR  | Reporting | Target customer                      |
+| --------- | -----------------------: | --------: | :-------: | :-: | :-------: | ------------------------------------ |
+| **Trial** | Free · 14 days · no card |         — |  ✅ Full  |  —  |     —     | Anyone evaluating                    |
+| **Small** |                      $29 |      ≤ 25 |  ✅ Full  |  —  |     —     | Cafés, small clinics, boutiques      |
+| **Pro**   |                      $69 |     ≤ 100 |  ✅ Full  | ✅  |    ✅     | Restaurants, gyms, multi-role retail |
+
+> **There is no Premium tier and no Monitor column.** Both were removed in #90.
+> The Monitor module is built, but its live-capture agent cannot ship without
+> Privacy Act 1988 / Surveillance Devices Act sign-off ([`ROADMAP.md`](../ROADMAP.md) M4),
+> and a tier that cannot legally ship must not appear on a price list — not even
+> as "coming soon". Small and Pro are the entire commercial offer until that
+> changes. The code and schema are untouched.
 
 ### Feature → tier mapping
 
-| Feature                                   | Trial | Small | Pro | Premium |
-| ----------------------------------------- | :---: | :---: | :-: | :-----: |
-| Auto-scheduler (OR-Tools)                 |  ✅   |  ✅   | ✅  |   ✅    |
-| Shift trading marketplace                 |  ✅   |  ✅   | ✅  |   ✅    |
-| Shift bidding (single + bulk)             |  ✅   |  ✅   | ✅  |   ✅    |
-| Availability + repeat patterns            |  ✅   |  ✅   | ✅  |   ✅    |
-| Roster/shift templates                    |  ✅   |  ✅   | ✅  |   ✅    |
-| Compliance engine (12h / 152h / 10h rest) |  ✅   |  ✅   | ✅  |   ✅    |
-| Calendar (1/3/7/30 day)                   |  ✅   |  ✅   | ✅  |   ✅    |
-| Invite-code onboarding                    |  ✅   |  ✅   | ✅  |   ✅    |
-| HR — policies + acknowledgements          |   —   |   —   | ✅  |   ✅    |
-| HR — onboarding/offboarding pipelines     |   —   |   —   | ✅  |   ✅    |
-| HR — enriched profiles + screenings       |   —   |   —   | ✅  |   ✅    |
-| Reporting dashboard                       |   —   |   —   | ✅  |   ✅    |
-| Monitor — consented agent + dashboard     |   —   |   —   |  —  |   ✅    |
-| Monitor — blocklist + flagging            |   —   |   —   |  —  |   ✅    |
-| Stripe self-serve portal                  |   —   |  ✅   | ✅  |   ✅    |
+| Feature                                   | Trial | Small | Pro |
+| ----------------------------------------- | :---: | :---: | :-: |
+| Auto-scheduler (OR-Tools)                 |  ✅   |  ✅   | ✅  |
+| Shift trading marketplace                 |  ✅   |  ✅   | ✅  |
+| Shift bidding (single + bulk)             |  ✅   |  ✅   | ✅  |
+| Availability + repeat patterns            |  ✅   |  ✅   | ✅  |
+| Roster/shift templates                    |  ✅   |  ✅   | ✅  |
+| Compliance engine (12h / 152h / 10h rest) |  ✅   |  ✅   | ✅  |
+| Calendar (1/3/7/30 day)                   |  ✅   |  ✅   | ✅  |
+| Invite-code onboarding                    |  ✅   |  ✅   | ✅  |
+| HR — policies + acknowledgements          |   —   |   —   | ✅  |
+| HR — onboarding/offboarding pipelines     |   —   |   —   | ✅  |
+| HR — enriched profiles + screenings       |   —   |   —   | ✅  |
+| Reporting dashboard                       |   —   |   —   | ✅  |
+| Stripe self-serve portal                  |   —   |  ✅   | ✅  |
 
 Trial deliberately mirrors **Small**, not Pro — the upgrade story is "add HR + reporting", and we want a reason to move people to Pro. The rostering core is the whole trial experience.
 
@@ -57,14 +61,16 @@ A `staff_count_cache` on the `companies` row (maintained by a profile trigger) a
 
 This is a **side-business** target, not a venture-scale outcome. The tiers are sized so the target is reachable with a modest customer count. See [`PRODUCT_OVERVIEW.md`](./PRODUCT_OVERVIEW.md) §5 for the narrative.
 
-| Mix                      | Customers |                                     MRR |
-| ------------------------ | --------- | --------------------------------------: |
-| All Small @ $29          | ~17       |                                    $493 |
-| All Pro @ $69            | ~8        |                                    $552 |
-| 6 Small + 4 Pro          | 10        | $438 → mix toward Premium to clear $500 |
-| 5 Pro + 1 Premium @ $129 | 6         |         $474 → 6 Pro + 1 Premium = $549 |
+| Mix             | Customers |                           MRR |
+| --------------- | --------- | ----------------------------: |
+| All Small @ $29 | ~17       |                          $493 |
+| All Pro @ $69   | ~8        |                          $552 |
+| 6 Small + 4 Pro | 10        | $438 → one more Pro clears it |
+| 8 Pro + 2 Small | 10        |                          $610 |
 
-**Operating assumption:** distribution (M2) is the bottleneck, not pricing. Re-assess pricing/positioning after **20 trials** (see §7). The Monitor add-on (Premium) exists specifically to reduce the customer count needed to hit the goal.
+**Operating assumption:** distribution (M2) is the bottleneck, not pricing. Re-assess pricing/positioning after **20 trials** (see §7).
+
+The mixes above used to lean on a Premium tier to reduce the customer count needed. That crutch is gone: **the $500 target has to be reached on Small and Pro alone**, which means roughly 8-10 paying customers rather than 6. Sizing the goal against a tier that cannot legally ship was flattering the plan.
 
 ---
 
@@ -82,7 +88,7 @@ Created in the Stripe dashboard, recorded as env vars. Tracked in M1 issue #1.
 
 - **Currency:** AUD. Set the Stripe account default currency to AUD; prices are created in AUD.
 - **Tax:** see §6. Enable Stripe Tax on the account so invoices compute AU GST once turnover approaches the AU$75k/yr GST registration threshold (decision, §6).
-- **Premium (M4):** add `Minishift Premium` product + `STRIPE_PREMIUM_PRICE_ID` when the Monitor module ships. Until then the pricing page shows it as "Coming soon".
+- **Premium (M4):** do **not** create the product or price. It is created if and when the Monitor sign-off lands; until then there is no Premium on any surface (#90).
 - **Customer email:** Stripe customer email should mirror the admin's `profiles.email` for portal/receipt alignment.
 
 ### Env vars (`.env.example` additions, M1)
@@ -92,7 +98,7 @@ STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 STRIPE_SMALL_PRICE_ID=
 STRIPE_PRO_PRICE_ID=
-STRIPE_PREMIUM_PRICE_ID=    # M4 — UI shows "Coming soon (M4)" until then
+# STRIPE_PREMIUM_PRICE_ID   # M4 only -- unset. No Premium tier is offered (#90).
 APP_URL=                # checkout success_url / cancel_url origin
 ```
 
@@ -173,11 +179,11 @@ Track in a simple dashboard (spreadsheet or a `/admin/metrics` view) — no BI t
 
 ### Experiments, in priority order
 
-1. **Price-anchoring on the pricing page.** Show Premium (even as "coming soon") to make Pro look like the sensible middle. Run for 40 trials, measure Pro share.
+1. ~~**Price-anchoring on the pricing page** by showing Premium as "coming soon".~~ **Dropped (#90).** The anchor was a tier that cannot legally ship; running the experiment would mean advertising it. If Pro needs an anchor later, build one out of annual billing or a seat band, not Monitor.
 2. **Annual discount.** Offer 2 months free on annual (~17% off). Goal: lock in revenue and reduce winter-churn (see [`GTM.md`](./GTM.md) §7). Gate behind a second Stripe price ID per tier.
 3. **Tier rename / reframe** if Pro conversion is low — e.g. frame Pro as "Teams" with HR as the hook, not a separate "HR module".
 4. **Small price point test** — if trial→Small conversion is low at $29, test $19 for 40 trials to find the elasticity. Don't drop below a price where 17 customers can't clear $500.
-5. **Premium add-on price** (M4) — test $99 vs $129 vs $149 once Monitor is live; the add-on's value is remote-staff visibility, priced against the cost of a dedicated surveillance tool.
+5. **Premium add-on price** — deferred indefinitely. Not an experiment until Monitor has legal sign-off; see M4 in [`ROADMAP.md`](../ROADMAP.md).
 
 **Rule:** change one variable per experiment, run on ≥ 40 trials, record the hypothesis + result in the changelog below. Stop experimenting once a stable mix clears $500/mo for two consecutive months.
 
