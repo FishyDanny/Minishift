@@ -23,6 +23,11 @@ export const logger: Logger = pino({
     // search and costs nothing.
     level: (label: string) => ({ level: label }),
   },
+  // Belt and braces. The request serializer in logging.middleware.ts already
+  // drops headers entirely, so nothing here should ever match on an access
+  // log line -- but a future serializer change must not silently start
+  // shipping credentials to a log aggregator, which is a copy of production
+  // data held by a third party.
   redact: {
     paths: [
       'req.headers.authorization',
