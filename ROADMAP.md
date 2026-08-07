@@ -73,6 +73,14 @@ Heaviest build (desktop agent + surveillance compliance). Premium differentiator
 - Activity correlated to scheduled shifts via existing timecard service — ✅ built (off-shift ingest → 409)
 - **Gate:** Pro add-on or new Premium tier (~$129/mo)
 
+## Getting to the first customer
+
+The milestones above are the build. The founder-side sequence that has to run alongside them —
+ABN and entity setup, insurance, the privacy question, which open issues genuinely block a first
+sale, and where the first five customers come from — is in
+[`docs/LAUNCH_PLAN.md`](docs/LAUNCH_PLAN.md). Start there: the ABN gates Stripe, the legal pages
+and the `.com.au` domain, and it is the only item with an external turnaround.
+
 ## Sequencing rationale
 
 1. **M1 first** — without billing there's no business; ship and start learning from real trials.

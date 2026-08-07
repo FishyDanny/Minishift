@@ -305,6 +305,7 @@ M2 is not one event; it's a sequence. Order matters.
 
 ## 12. Related docs
 
+- [`LAUNCH_PLAN.md`](./LAUNCH_PLAN.md) — the founder's sequence underneath §10: ABN and entity setup, which issues actually block a first sale, where the first five customers come from.
 - [`PRODUCT_OVERVIEW.md`](./PRODUCT_OVERVIEW.md) — vision, ICP, personas, the $500/mo math.
 - [`PRICING.md`](./PRICING.md) — tiers, Stripe wiring, funnel targets, pricing experiments.
 - [`ROADMAP.md`](../ROADMAP.md) — M1 (build the surfaces M2 points at), M2 (this plan), M3/M4 (upsell modules).
