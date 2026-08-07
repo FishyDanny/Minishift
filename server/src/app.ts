@@ -24,6 +24,7 @@ import {
 import { httpLogger } from './middleware/logging.middleware';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware';
 import { logger } from './utils/logger';
+import { REQUEST_ID_HEADER } from '../../shared/types/error.types';
 import { loadRequiredEnv } from './utils/env';
 import { runMigrations } from './utils/migrate';
 import { pool, redis } from './utils/database';
@@ -45,6 +46,10 @@ app.use(
   cors({
     origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
     credentials: true,
+    // Without this the browser hides x-request-id from client JS, so the id
+    // stamped on every response could not be shown in an error message --
+    // which is the whole reason for correlating it (#80).
+    exposedHeaders: [REQUEST_ID_HEADER],
   }),
 );
 // Capture the raw body for Stripe webhook signature verification. Only the
