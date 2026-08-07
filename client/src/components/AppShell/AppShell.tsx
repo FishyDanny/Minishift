@@ -8,6 +8,7 @@ import CommandPalette from './CommandPalette';
 import ErrorBoundary from '../ErrorBoundary';
 import TrialBanner from './TrialBanner';
 import { getSubscription } from '../../api/billing.api';
+import { getUser } from '../../utils/sessionUtils';
 import type { SubscriptionInfo } from '@shared/types/billing.types';
 
 // App shell: persistent sidebar + topbar + scrollable content. Owns the
@@ -15,6 +16,7 @@ import type { SubscriptionInfo } from '@shared/types/billing.types';
 // fetch that feeds both the sidebar foot and the trial banner.
 export default function AppShell() {
   const navigate = useNavigate();
+  const isAdmin = getUser()?.role === 'admin';
   const [cmdOpen, setCmdOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [sub, setSub] = useState<SubscriptionInfo | null>(null);
@@ -92,7 +94,7 @@ export default function AppShell() {
       }}
     >
       <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-        <Sidebar trialDaysRemaining={trialDaysRemaining} />
+        <Sidebar trialDaysRemaining={isAdmin ? trialDaysRemaining : null} />
       </Box>
       {/* Below md the sidebar column collapses, so the same nav is served in a
           drawer behind the topbar's menu button. Without this there is no way
@@ -104,7 +106,7 @@ export default function AppShell() {
         PaperProps={{ sx: { width: colors.layout.sidebarW, border: 'none' } }}
       >
         <Sidebar
-          trialDaysRemaining={trialDaysRemaining}
+          trialDaysRemaining={isAdmin ? trialDaysRemaining : null}
           onNavigate={closeNav}
         />
       </Drawer>
@@ -121,10 +123,16 @@ export default function AppShell() {
             width: '100%',
           }}
         >
-          <TrialBanner
-            daysLeft={trialDaysRemaining}
-            onUpgrade={() => navigate('/billing')}
-          />
+          {/* Only an admin can act on this: /billing is admin-gated, so
+              showing a casual staff member "upgrade to keep rosters
+              publishing" is both unactionable and a leak of the company's
+              commercial state. */}
+          {isAdmin && (
+            <TrialBanner
+              daysLeft={trialDaysRemaining}
+              onUpgrade={() => navigate('/billing')}
+            />
+          )}
           {/* Inner boundary: a page crash keeps the sidebar and topbar usable
               so the user can navigate somewhere else. */}
           <ErrorBoundary>

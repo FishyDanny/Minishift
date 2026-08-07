@@ -44,7 +44,7 @@ const PLANS: PlanCard[] = [
     tier: 'small',
     name: 'Small',
     price: '$29 / month',
-    blurb: 'A single location up to ~10 staff.',
+    blurb: 'A single venue, up to 25 staff.',
     features: [
       'Rosters, shifts & availability',
       'Shift trading & bidding',

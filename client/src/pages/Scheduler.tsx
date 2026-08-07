@@ -382,8 +382,8 @@ export default function Scheduler() {
                     ? ' has'
                     : 's have'}{' '}
                   been assigned and saved to the roster. Review the week and
-                  publish when you are ready — staff are only notified on
-                  publish.
+                  publish when you are ready — staff see the shifts once the
+                  roster is published.
                 </Typography>
               </SectionCard>
             )}
