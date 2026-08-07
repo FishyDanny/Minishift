@@ -319,7 +319,9 @@ export default function ShiftTemplate() {
   return (
     <Container
       maxWidth="xl"
-      sx={{ py: 3, backgroundColor: 'grey', width: '100%', minHeight: '93vh' }}
+      // `backgroundColor: 'grey'` was here -- the literal CSS keyword, #808080,
+      // which rendered the whole page as a mid-grey slab.
+      sx={{ py: 3, width: '100%', minHeight: '93vh' }}
     >
       <Snackbar
         open={!!msg}

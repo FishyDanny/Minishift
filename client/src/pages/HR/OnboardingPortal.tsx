@@ -32,6 +32,18 @@ import type {
   HrTaskStatus,
 } from '@shared/types/hr.types';
 
+/**
+ * onboarding_tasks.kind is a database enum. It was rendered straight into a
+ * Chip, so staff saw `policy_ack`, `profile_complete` and `doc_upload` on
+ * their first screen in the product.
+ */
+const TASK_KIND_LABEL: Record<string, string> = {
+  policy_ack: 'Policy',
+  profile_complete: 'Profile',
+  doc_upload: 'Document',
+  task: 'Task',
+};
+
 export default function OnboardingPortal() {
   const me = selfId();
   const [progress, setProgress] = useState<OnboardingProgress | null>(null);
@@ -240,7 +252,11 @@ export default function OnboardingPortal() {
                         >
                           {t.title}
                         </Typography>
-                        <Chip size="small" sx={{ mt: 0.5 }} label={t.kind} />
+                        <Chip
+                          size="small"
+                          sx={{ mt: 0.5 }}
+                          label={TASK_KIND_LABEL[t.kind] ?? 'Task'}
+                        />
                       </Box>
                     </Stack>
                     {!done && (

@@ -85,6 +85,22 @@ export default function RosterScheduler() {
     [allShifts],
   );
 
+  /**
+   * Shifts still needing cover in the weeks on screen. The callout used to
+   * take `unassignedCount || <a second, differently-derived count>`, so a
+   * fully-covered week fell through the `||` to the fallback and rendered
+   * "0 shifts need cover this week." above a live "Open bidding" button.
+   */
+  const uncoveredCount = useMemo(
+    () =>
+      unassignedCount ||
+      rosters.reduce(
+        (n, r) => n + r.shifts.filter((s) => !s.assignedId).length,
+        0,
+      ),
+    [unassignedCount, rosters],
+  );
+
   /** Fetch rosters + their shifts + assigned profiles for one date string. */
   const fetchRostersForDate = useCallback(
     async (dateStr: string): Promise<Roster[]> => {
@@ -357,10 +373,10 @@ export default function RosterScheduler() {
 
       {error && <ErrorAlert message={error} onRetry={() => void load()} />}
 
-      {!error && (
+      {!error && uncoveredCount > 0 && (
         <Callout
           tone="warn"
-          title={`${unassignedCount || displayRosters.reduce((n, r) => n + r.shifts.filter((s) => !s.assignedId).length, 0)} shifts need cover this week.`}
+          title={`${uncoveredCount} shift${uncoveredCount === 1 ? '' : 's'} need${uncoveredCount === 1 ? 's' : ''} cover this week.`}
           action={
             <Button href="/bidding" sx={subtleBtn}>
               Open bidding →

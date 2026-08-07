@@ -134,7 +134,6 @@ const PLANS = [
       'Shift trading and bidding',
       'Availability and time-off',
       'Roster templates',
-      'Email and push notifications',
     ],
     cta: 'Start free trial',
   },

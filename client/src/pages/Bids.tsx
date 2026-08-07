@@ -1383,8 +1383,8 @@ export default function Bids() {
       />
 
       <Callout tone="info" sx={{ mb: 2 }}>
-        Winning bidders are notified by <b>email + push</b> the moment you
-        assign. Losers get a quiet &quot;better luck next time&quot; email.
+        Bids are ranked by fit score. Assigning updates the roster immediately,
+        and the shift shows as theirs next time they open Minishift.
       </Callout>
 
       {error && (

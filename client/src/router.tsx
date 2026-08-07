@@ -38,6 +38,11 @@ import Settings from './pages/Settings';
 import ModalsReference from './pages/ModalsReference';
 
 const managerUp = [Role.Manager, Role.Admin];
+// Team leaders build and edit the roster, so they clear the roster-side gates
+// but not the scheduler. These lists must mirror navConfig.ts: the sidebar
+// hiding a link is not a permission check, and /roster, /scheduler and
+// /shift-templates were reachable by URL until #90's dogfooding pass.
+const teamLeaderUp = [Role.TeamLeader, Role.Manager, Role.Admin];
 
 export const router = createBrowserRouter([
   {
@@ -73,12 +78,33 @@ export const router = createBrowserRouter([
         element: <AppShellLayout />,
         children: [
           { path: '/dashboard', element: <Dashboard /> },
-          { path: '/roster', element: <AssignShift /> },
-          { path: '/scheduler', element: <Scheduler /> },
+          {
+            path: '/roster',
+            element: (
+              <RoleRoute allow={teamLeaderUp}>
+                <AssignShift />
+              </RoleRoute>
+            ),
+          },
+          {
+            path: '/scheduler',
+            element: (
+              <RoleRoute allow={managerUp}>
+                <Scheduler />
+              </RoleRoute>
+            ),
+          },
           { path: '/shift-trading', element: <ShiftTrading /> },
           { path: '/bidding', element: <Bids /> },
           { path: '/availability', element: <Availability /> },
-          { path: '/shift-templates', element: <ShiftTemplate /> },
+          {
+            path: '/shift-templates',
+            element: (
+              <RoleRoute allow={teamLeaderUp}>
+                <ShiftTemplate />
+              </RoleRoute>
+            ),
+          },
 
           {
             path: '/employees',
