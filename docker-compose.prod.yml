@@ -1,42 +1,73 @@
-# Minishift production-ish stack (smoke / self-host).
-# Usage: make prod   (reads .env for SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, etc.)
+# Minishift self-hosted backend stack.
+#
+# This runs the API, its database, its cache and the scheduler. It does NOT run
+# the frontend: Vercel serves the CRA client as a static SPA and proxies /api/*
+# here (docs/DEPLOY.md §2). Publishing a second copy of the frontend from this
+# file would give the app two origins and break the session cookie.
+#
+# Usage:
+#   cp .env.prod.example .env.prod
+#   # fill in POSTGRES_PASSWORD, JWT_SECRET, CORS_ORIGIN
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+#
+# Every secret below is required with no fallback. Compose's `:?` syntax aborts
+# with the given message when a variable is unset, which is the intended
+# behaviour -- a default password on an internet-reachable host is worse than a
+# stack that refuses to start.
 
 services:
-  backend:
-    image: ghcr.io/fishydanny/minishift-backend:latest
-    container_name: minishift-backend
+  postgres:
+    image: postgres:15-alpine
+    container_name: minishift-postgres
     environment:
-      - NODE_ENV=production
-      - PORT=3080
-      - SUPABASE_URL=${SUPABASE_URL}
-      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
-      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:8080}
-      - SCHEDULER_URL=http://scheduler:3081
-    ports:
-      - '3080:3080'
-    depends_on:
-      scheduler:
-        condition: service_healthy
+      - POSTGRES_USER=${POSTGRES_USER:-minishift}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}
+      - POSTGRES_DB=${POSTGRES_DB:-minishift}
+    # No `ports:` on purpose. Postgres is reachable only over the compose
+    # network. Publishing 5432 on a host that is exposed through a tunnel puts
+    # the database on the internet behind nothing but a password.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     networks:
       - minishift
-    restart: always
+    restart: unless-stopped
     healthcheck:
-      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3080/health']
-      interval: 30s
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-minishift} -d ${POSTGRES_DB:-minishift}',
+        ]
+      interval: 10s
       timeout: 5s
-      retries: 5
-      start_period: 20s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: minishift-redis
+    # Sessions live here. Losing the volume signs everyone out; it is not a
+    # cache that can be dropped freely.
+    volumes:
+      - redis_data:/data
+    networks:
+      - minishift
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
 
   scheduler:
-    image: ghcr.io/fishydanny/minishift-scheduler:latest
+    image: ghcr.io/fishydanny/minishift-scheduler:${IMAGE_TAG:-latest}
     container_name: minishift-scheduler
     environment:
       - PYTHONUNBUFFERED=1
-    ports:
-      - '3081:3081'
     networks:
       - minishift
-    restart: always
+    restart: unless-stopped
     healthcheck:
       test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3081/health']
       interval: 30s
@@ -44,20 +75,64 @@ services:
       retries: 5
       start_period: 15s
 
-  frontend:
-    image: ghcr.io/fishydanny/minishift-client:latest
-    container_name: minishift-frontend
+  backend:
+    image: ghcr.io/fishydanny/minishift-backend:${IMAGE_TAG:-latest}
+    container_name: minishift-backend
     environment:
-      - REACT_APP_BACKEND_URL=http://localhost:3080
+      - NODE_ENV=production
+      - PORT=3080
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-minishift}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}@postgres:5432/${POSTGRES_DB:-minishift}
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET in .env.prod (openssl rand -base64 48)}
+      # The Vercel origin. enforceSameOrigin rejects mutating requests from
+      # anywhere else, so a wrong value here fails every POST with a 403.
+      - CORS_ORIGIN=${CORS_ORIGIN:?set CORS_ORIGIN to your Vercel URL}
+      - SCHEDULER_URL=http://scheduler:3081
+      # Number of proxies in front of the app, as a count. Measure it against
+      # the real topology -- see docs/DEPLOY.md §2.3. Too low and one abuser
+      # exhausts the shared rate limit for everyone; too high and a client can
+      # forge X-Forwarded-For straight past it.
+      - TRUST_PROXY=${TRUST_PROXY:?set TRUST_PROXY to the measured hop count}
+      - AUTH_RATE_LIMIT_MAX=${AUTH_RATE_LIMIT_MAX:-10}
+      - AUTH_RATE_LIMIT_WINDOW_MS=${AUTH_RATE_LIMIT_WINDOW_MS:-600000}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      # Billing is all-or-nothing. Leave every STRIPE_* var and APP_URL unset
+      # to run with billing disabled, or set all of them. Anything in between
+      # refuses to boot. See docs/DEPLOY.md §2.4.
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_SMALL_PRICE_ID=${STRIPE_SMALL_PRICE_ID:-}
+      - STRIPE_PRO_PRICE_ID=${STRIPE_PRO_PRICE_ID:-}
+      - APP_URL=${APP_URL:-}
     ports:
-      - '8080:80'
+      # Bound to loopback by default so the port is not exposed on the LAN.
+      # A tunnel daemon on the host reaches it here. Override BIND_ADDR to
+      # 0.0.0.0 only if something off-host must connect directly.
+      - '${BIND_ADDR:-127.0.0.1}:3080:3080'
     depends_on:
-      backend:
+      postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+      scheduler:
+        condition: service_healthy
+    volumes:
+      # Schema files, applied on boot by the server's migration runner.
+      - ./db:/app/db:ro
     networks:
       - minishift
-    restart: always
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3080/health']
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
 networks:
   minishift:
     driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:

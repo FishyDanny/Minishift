@@ -165,11 +165,43 @@ your real client address and no higher.
 absent**, and refuses to boot on anything in between (a half-configured account
 means checkout that 500s and webhooks that cannot be verified).
 
-With Stripe wholly absent, `requireActiveSubscription` treats every company as
-active — nobody is billed and nobody is gated — and the server logs a loud
-`Billing is DISABLED` warning at boot. This is the supported configuration for a
-soft launch before Stripe live mode (#76), which is blocked on an ABN and a
-business bank account.
+With Stripe wholly absent, the server logs a loud `Billing is DISABLED` warning
+at boot and **both** billing gates open:
+
+- `requireActiveSubscription` treats every company as active (no 402).
+- `requirePlan` passes every check, so the Pro-only modules — HR, policies —
+  are reachable on any plan.
+
+Know what that means commercially: soft-launch venues get the Pro feature set
+for free, and switching Stripe on later will start returning 402 to those same
+users on the same screens. Either place them on a Pro plan when billing goes
+live, or tell them up front that HR is a paid module they are previewing.
+
+This is the supported configuration until Stripe live mode (#76), which is
+blocked on an ABN and a business bank account.
+
+### 2.5 The backend host
+
+`docker-compose.prod.yml` runs the API, Postgres, Redis and the scheduler. It
+deliberately does **not** run the frontend — Vercel serves that, and a second
+copy here would give the app two origins and break the session cookie.
+
+```bash
+cp .env.prod.example .env.prod    # fill in the four required values
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+docker compose -f docker-compose.prod.yml logs -f backend
+```
+
+Every secret uses compose's `${VAR:?message}` form, so a missing value aborts
+with a named error instead of silently starting with a default password on an
+internet-reachable host. Postgres and Redis publish no host ports at all; only
+the backend does, bound to `127.0.0.1` by default so a tunnel daemon on the
+host can reach it while the LAN cannot.
+
+Images are published multi-arch (`linux/amd64,linux/arm64`), so a Raspberry Pi
+can pull them directly. Note that `docker-publish.yml` only runs on pushes to
+`main` — `:latest` will not contain work sitting on an unmerged branch. Pin
+`IMAGE_TAG` to a short SHA when you need a specific build.
 
 ---
 
