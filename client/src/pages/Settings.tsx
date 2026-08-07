@@ -21,6 +21,7 @@ import { colors } from '../theme/colors';
 import { getUser } from '../utils/sessionUtils';
 import { getSettings, updateSettings } from '../api/settings.api';
 import { Role } from '@shared/types/user.types';
+import { errorMessageFrom } from '../utils/errorMessage';
 import {
   COMPLIANCE_LIMIT_BOUNDS,
   DEFAULT_COMPLIANCE_LIMITS,
@@ -58,16 +59,8 @@ const LIMIT_FIELDS: LimitFieldSpec[] = [
   },
 ];
 
-const errorMessage = (err: unknown, fallback: string): string => {
-  if (typeof err === 'object' && err !== null) {
-    const maybe = err as {
-      response?: { data?: { error?: string } };
-      message?: string;
-    };
-    return maybe.response?.data?.error ?? maybe.message ?? fallback;
-  }
-  return fallback;
-};
+const errorMessage = (err: unknown, fallback: string): string =>
+  errorMessageFrom(err, fallback);
 
 export default function Settings() {
   const user = getUser();

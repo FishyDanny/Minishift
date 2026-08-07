@@ -3,6 +3,7 @@ import { AvailabilityEntry } from '@shared/types';
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 import { validateAvailabilityDates } from 'src/utils/availabilityUtils';
+import { errorMessageFrom } from '../utils/errorMessage';
 
 export type NewAvailability = Omit<
   AvailabilityEntry,
@@ -30,8 +31,7 @@ export const createAvailability = async (
     let message = 'Failed to create availability';
 
     if (axios.isAxiosError(err)) {
-      message =
-        err.response?.data?.error || err.response?.data?.detail || message;
+      message = errorMessageFrom(err, message);
     } else if (err instanceof Error) {
       message = err.message;
     }
@@ -60,8 +60,7 @@ export const deleteAvailability = async (id: string, deleteAll: boolean) => {
   } catch (err: unknown) {
     let message = 'Failed to delete availability';
     if (axios.isAxiosError(err)) {
-      message =
-        err.response?.data?.error || err.response?.data?.detail || message;
+      message = errorMessageFrom(err, message);
     } else if (err instanceof Error) {
       message = err.message;
     }
@@ -88,8 +87,7 @@ export const updateAvailability = async (
   } catch (err: unknown) {
     let message = 'Failed to update availability';
     if (axios.isAxiosError(err)) {
-      message =
-        err.response?.data?.error || err.response?.data?.detail || message;
+      message = errorMessageFrom(err, message);
     } else if (err instanceof Error) {
       message = err.message;
     }

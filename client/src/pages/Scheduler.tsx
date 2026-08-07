@@ -24,6 +24,7 @@ import { colors } from '../theme/colors';
 import { getUser } from '../utils/sessionUtils';
 import { generateSchedule } from '../api/scheduler.api';
 import { getSettings } from '../api/settings.api';
+import { errorMessageFrom } from '../utils/errorMessage';
 import type {
   SchedulerResult,
   UnassignedShift,
@@ -109,21 +110,8 @@ const formatShiftTime = (iso: string): string => {
   });
 };
 
-const errorMessage = (err: unknown): string => {
-  if (typeof err === 'object' && err !== null) {
-    const maybe = err as {
-      response?: { data?: { error?: string; details?: string } };
-      message?: string;
-    };
-    return (
-      maybe.response?.data?.error ??
-      maybe.response?.data?.details ??
-      maybe.message ??
-      'The scheduler could not be reached.'
-    );
-  }
-  return 'The scheduler could not be reached.';
-};
+const errorMessage = (err: unknown): string =>
+  errorMessageFrom(err, 'The scheduler could not be reached.');
 
 export default function Scheduler() {
   const navigate = useNavigate();
