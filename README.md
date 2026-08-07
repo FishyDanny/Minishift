@@ -173,4 +173,4 @@ Minishift began as a UNSW COMP3900 capstone project (Team W18A-DATE: Liem Phan, 
 
 ## 📄 License
 
-Proprietary. This is a commercial product. No open-source license is granted; see the repository owner for usage terms. _(Set an explicit LICENSE file when ready.)_
+Proprietary — all rights reserved. See [`LICENSE`](./LICENSE). No open-source licence is granted; contact the repository owner for usage terms. Use of the hosted service is governed by its Terms of Service, not by `LICENSE`.
