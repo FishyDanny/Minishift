@@ -92,6 +92,18 @@ describe('CORS preflight', () => {
     );
     expect(res.headers['access-control-allow-credentials']).toBe('true');
   });
+
+  it('exposes x-request-id so client JS can read it', async () => {
+    // Without Access-Control-Expose-Headers the browser hides the header from
+    // the SPA, and the id could never reach an error message.
+    const res = await request(app)
+      .options('/shifts')
+      .set('Origin', 'http://localhost:3000')
+      .set('Access-Control-Request-Method', 'POST');
+    expect(res.headers['access-control-expose-headers']).toContain(
+      'x-request-id',
+    );
+  });
 });
 
 describe('same-origin enforcement (CSRF stance)', () => {

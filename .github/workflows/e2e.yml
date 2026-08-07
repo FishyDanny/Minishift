@@ -40,6 +40,9 @@ jobs:
         # is not in test mode, so the #78 auth limiter would trip mid-run.
         env:
           AUTH_RATE_LIMIT_MAX: '10000'
+          # enforceSameOrigin (#78) refuses a mutation whose Origin is outside
+          # CORS_ORIGIN, and loadRequiredEnv refuses to boot without it.
+          CORS_ORIGIN: 'http://localhost:3000'
         run: |
           npm run build
           npm run start &

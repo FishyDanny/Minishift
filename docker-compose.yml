@@ -62,6 +62,13 @@ services:
       - JWT_SECRET=${JWT_SECRET:-dev-jwt-secret-change-me}
       - CORS_ORIGIN=http://localhost:3000
       - SCHEDULER_URL=http://scheduler:3081
+      # Security + observability (#78, #80). The backend is reached directly
+      # here, so no proxy hops to trust; a value above the real hop count
+      # would let a client forge X-Forwarded-For past the rate limiter.
+      - TRUST_PROXY=${TRUST_PROXY:-0}
+      - AUTH_RATE_LIMIT_MAX=${AUTH_RATE_LIMIT_MAX:-10}
+      - AUTH_RATE_LIMIT_WINDOW_MS=${AUTH_RATE_LIMIT_WINDOW_MS:-600000}
+      - LOG_LEVEL=${LOG_LEVEL:-debug}
       # Polling watchers — bind mounts don't propagate inotify events from
       # the host on Windows/macOS, so ts-node-dev must poll to hot-reload.
       - CHOKIDAR_USEPOLLING=true
@@ -114,7 +121,12 @@ services:
       # python is guaranteed in the python:3.11-slim dev image (curl is not,
       # it's only installed in the production stage).
       test:
-        ['CMD', 'python', '-c', "import urllib.request as u; u.urlopen('http://127.0.0.1:3081/health').read()"]
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request as u; u.urlopen('http://127.0.0.1:3081/health').read()",
+        ]
       interval: 30s
       timeout: 5s
       retries: 5
