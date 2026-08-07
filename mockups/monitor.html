@@ -11,7 +11,12 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
 
-  <!-- App route:  /monitor            (manager, admin · Premium)
+  <!-- App route:  /monitor            (manager, admin · not in the nav)
+       NOT SOLD:    #90 removed Monitor from every pricing surface and from
+                   the sidebar. These pages are kept as a design record of a
+                   built module; nothing in the app links to them any more.
+                   Reachable only by URL until the Privacy Act / Surveillance
+                   Devices Act sign-off lands.
        Source:     client/src/pages/Monitor/MonitorDashboard.tsx
                    client/src/pages/Monitor/BlocklistManager.tsx  (tab 2, also /blocklist)
                    client/src/pages/Monitor/ConsentRoster.tsx     (tab 3)
@@ -20,7 +25,7 @@
                    it ships after legal sign-off, per the roadmap — so in a real
                    workspace every state here except "Not consented" is empty. -->
 
-  <body data-page="/monitor">
+  <body data-page="/monitor" data-title="Monitor">
     <script src="icons.js"></script>
     <main data-content>
       <!-- ============================================================
@@ -39,7 +44,7 @@
               consented.
             </p>
           </div>
-          <div class="actions"><span class="badge premium">Premium</span></div>
+          <div class="actions"><span class="badge outline">Not sold</span></div>
         </div>
 
         <div class="tabs">
@@ -415,19 +420,17 @@
       <section
         class="state"
         data-state="Not entitled"
-        data-note="Anyone below manager, or a company below Premium. requirePlan('premium') returns 402 and the trial does NOT clear this gate."
+        data-note="Anyone below manager. The plan half of this gate is moot while Monitor is not sold at all (#90) — no company can be on a tier that includes it, because no such tier exists."
       >
         <div class="card">
           <div class="card-body">
             <div class="empty">
               <svg class="ic xl"><use href="#i-lock" /></svg>
-              <h3>Monitor is a Premium add-on</h3>
+              <h3>Monitor is not available</h3>
               <p>
-                Remote-staff activity is available to managers and admins on
-                Premium. It is billed on top of Pro and is not included in the
-                trial.
+                Remote-staff activity monitoring is not part of any plan. It
+                stays switched off until the surveillance-law review clears it.
               </p>
-              <a class="btn primary" href="billing.html">See plans</a>
             </div>
           </div>
         </div>

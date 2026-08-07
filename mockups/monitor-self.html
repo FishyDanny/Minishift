@@ -11,15 +11,20 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
 
-  <!-- App route:  /my-monitor          (every role)
+  <!-- App route:  /my-monitor          (every role · not in the nav)
+       NOT SOLD:    #90 removed Monitor from every pricing surface and from
+                   the sidebar. These pages are kept as a design record of a
+                   built module; nothing in the app links to them any more.
+                   Reachable only by URL until the Privacy Act / Surveillance
+                   Devices Act sign-off lands.
        Source:     client/src/pages/Monitor/EmployeeMonitorView.tsx
        Status:     Matches, with one copy fix noted on "Screenshots".
                    This is the transparency side of Monitor: the same data the
                    manager sees, shown to the person it is about, with consent,
-                   export and delete in their hands. It is NOT gated on
-                   Premium — an employee can always see what is held on them. -->
+                   export and delete in their hands. It is not plan-gated at
+                   all — an employee can always see what is held on them. -->
 
-  <body data-page="/my-monitor">
+  <body data-page="/my-monitor" data-title="My Monitoring Data">
     <script src="icons.js"></script>
     <main data-content>
       <!-- ============================================================

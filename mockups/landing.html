@@ -81,11 +81,13 @@
                      "compliance engine"   -> hr.repository + the solver
                      "invite with a code"  -> /employees -> /register
                      "editable in Settings"-> /settings
-                   The Monitor copy is deliberately hedged: the dashboard,
-                   consent model and retention exist; the live-capture desktop
-                   agent does not, and the page says so.
+                   Monitor is not mentioned anywhere on this page. #90 took
+                   it off every prospect-facing surface: the module is built,
+                   but its live-capture agent is blocked pending Privacy Act /
+                   Surveillance Devices Act sign-off, and a feature that
+                   cannot legally ship must not be marketed.
        Prices:     $29 Small / $69 Pro must agree with billing.html and
-                   client/src/pages/Billing.tsx. -->
+                   client/src/pages/Billing.tsx. There is no third tier. -->
 
   <body class="public">
     <script src="icons.js"></script>
@@ -169,7 +171,7 @@
                   <div class="aw-nav">Scheduler</div>
                   <div class="aw-nav">Trading</div>
                   <div class="aw-nav">HR</div>
-                  <div class="aw-nav">Monitor</div>
+                  <div class="aw-nav">Bidding</div>
                 </div>
                 <div class="aw-main">
                   <div class="aw-kpis">
@@ -318,7 +320,7 @@
             <h2>Everything you need to run the floor.</h2>
             <p>
               Stop wrestling spreadsheets and group chats. Minishift covers
-              scheduling, swaps, HR and monitoring in one quiet, fast tool.
+              scheduling, swaps and HR in one quiet, fast tool.
             </p>
           </div>
           <div class="bento">
@@ -373,18 +375,6 @@
                 Invite staff with a code, walk them through onboarding, collect
                 policies and acknowledgements, and track screenings — all tied
                 to their roster profile.
-              </p>
-            </div>
-            <div class="b">
-              <span class="b-ic"
-                ><svg class="ic"><use href="#i-activity" /></svg
-              ></span>
-              <h3>Monitor <span class="badge premium">Premium</span></h3>
-              <p>
-                Consent-first, shift-bounded activity for remote staff.
-                Screenshots and flagged sites — only during scheduled shifts.
-                The dashboard, consent model and retention are built; the
-                live-capture desktop agent ships after legal sign-off.
               </p>
             </div>
           </div>
@@ -526,15 +516,6 @@
               </p>
             </details>
             <details>
-              <summary>Is the monitoring feature legal?</summary>
-              <p>
-                Monitoring is consent-first and captures only during scheduled
-                shifts. It is built around the Privacy Act 1988 and state
-                Surveillance Devices laws — but have your consent text and
-                retention policy reviewed by a lawyer before enabling it.
-              </p>
-            </details>
-            <details>
               <summary>Can I cancel anytime?</summary>
               <p>
                 Yes. Manage or cancel your subscription in the self-serve Stripe
@@ -581,7 +562,7 @@
       <section
         class="state"
         data-state="Design target"
-        data-note="NOT ON THE PAGE. An annual toggle and a Monitor add-on strip. Neither exists in Home.tsx, and Monitor is not sold on the marketing page at all — it is only offered in-app, where it is still marked Coming soon."
+        data-note="NOT ON THE PAGE, and only the annual toggle is still a candidate. The Monitor add-on strip below is kept as a record of what was removed in #90 — do not build it. Annual billing is the anchor to reach for if Pro needs one."
       >
         <div class="section" style="padding-top: 0">
           <div class="pricing-wrap">
@@ -618,9 +599,11 @@
               </div>
             </div>
             <p class="note mt-2" style="text-align: center">
-              Careful: +$60 here and $129/mo on the Billing page are two
-              different stories about the same add-on. Whichever survives has to
-              match client/src/pages/Billing.tsx.
+              <b>Removed, not planned.</b> The +$60 strip above and the $129
+              Premium tier on the Billing page were two different stories about
+              the same unsellable add-on. #90 deleted both. This block stays
+              only so the decision is visible to whoever next reaches for a
+              third tier.
             </p>
           </div>
         </div>

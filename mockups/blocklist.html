@@ -11,14 +11,19 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
 
-  <!-- App route:  /blocklist          (manager, admin · Premium)
+  <!-- App route:  /blocklist          (manager, admin · not in the nav)
+       NOT SOLD:    #90 removed Monitor from every pricing surface and from
+                   the sidebar. These pages are kept as a design record of a
+                   built module; nothing in the app links to them any more.
+                   Reachable only by URL until the Privacy Act / Surveillance
+                   Devices Act sign-off lands.
        Source:     client/src/pages/Monitor/BlocklistManager.tsx
        Also at:    /monitor, Blocklist tab — the same component.
        Status:     Matches. Adding and removing patterns is admin-only;
                    managers see the list read-only. A pattern only ever raises
                    a flag — nothing is blocked at the network. -->
 
-  <body data-page="/blocklist">
+  <body data-page="/blocklist" data-title="Blocklist &amp; Consent">
     <script src="icons.js"></script>
     <main data-content>
       <!-- ============================================================
@@ -37,7 +42,7 @@
               visits them during a rostered shift.
             </p>
           </div>
-          <div class="actions"><span class="badge premium">Premium</span></div>
+          <div class="actions"><span class="badge outline">Not sold</span></div>
         </div>
 
         <div class="card mb-3">
@@ -287,18 +292,17 @@
       <section
         class="state"
         data-state="Not entitled"
-        data-note="Below manager, or a company below Premium. The trial does not clear this gate — Monitor is billed on top of Pro."
+        data-note="Below manager. The plan half of this gate is moot while Monitor is not sold at all (#90); the role check is what still applies."
       >
         <div class="card">
           <div class="card-body">
             <div class="empty">
               <svg class="ic xl"><use href="#i-lock" /></svg>
-              <h3>Monitor is a Premium add-on</h3>
+              <h3>Monitor is not available</h3>
               <p>
-                Blocklist and consent controls are available to managers and
-                admins on Premium.
+                Blocklist and consent controls are not part of any plan. They
+                stay switched off until the surveillance-law review clears them.
               </p>
-              <a class="btn primary" href="billing.html">See plans</a>
             </div>
           </div>
         </div>

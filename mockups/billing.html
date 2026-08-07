@@ -15,10 +15,12 @@
        Source:     client/src/pages/Billing.tsx
        Types:      shared/types/billing.types.ts  (Plan, SubscriptionInfo)
        Gate:       server/src/middleware/plan.middleware.ts
-       Status:     Matches. Prices are $29 / $69 / $129 AUD monthly and must
-                   agree with landing.html and the marketing site. Premium is
-                   marked comingSoon in the app, so its action is disabled.
-                   A trial clears Pro-level gates but NOT Premium ones. -->
+       Status:     Matches. Prices are $29 Small / $69 Pro AUD monthly and
+                   must agree with landing.html and the marketing site.
+                   There is no Premium tier: #90 took Monitor off every
+                   pricing surface because its live-capture agent is blocked
+                   pending Privacy Act / Surveillance Devices Act sign-off.
+                   Do not add a Premium card back here without that. -->
 
   <body data-page="/billing">
     <script src="icons.js"></script>
@@ -60,7 +62,7 @@
         <div class="hr" style="margin: 18px 0"></div>
         <h3 class="mb-2">Choose a plan</h3>
 
-        <div class="grid cols-3">
+        <div class="grid cols-2">
           <div class="card card-pad col">
             <h3>Small</h3>
             <div
@@ -126,41 +128,6 @@
             </ul>
             <button class="btn primary block mt-3">Choose</button>
           </div>
-
-          <div class="card card-pad col">
-            <h3>Premium</h3>
-            <div
-              style="font-size: 22px; font-weight: 700; color: var(--heading)"
-            >
-              $129 / month
-            </div>
-            <p class="muted small">Consent-first monitoring and analytics.</p>
-            <ul class="list" style="margin-top: 10px">
-              <li class="row">
-                <span class="status ok"><span class="d"></span></span>
-                <div class="meta"><div class="t">Everything in Pro</div></div>
-              </li>
-              <li class="row">
-                <span class="status ok"><span class="d"></span></span>
-                <div class="meta">
-                  <div class="t">Consent-first activity monitoring</div>
-                </div>
-              </li>
-              <li class="row">
-                <span class="status ok"><span class="d"></span></span>
-                <div class="meta">
-                  <div class="t">Worked-hours analytics</div>
-                </div>
-              </li>
-              <li class="row">
-                <span class="status ok"><span class="d"></span></span>
-                <div class="meta">
-                  <div class="t">Dedicated onboarding</div>
-                </div>
-              </li>
-            </ul>
-            <button class="btn block mt-3" disabled>Coming soon</button>
-          </div>
         </div>
 
         <p class="note mt-3">
@@ -190,7 +157,7 @@
           </div>
         </div>
 
-        <div class="grid cols-3">
+        <div class="grid cols-2">
           <div class="card card-pad col">
             <h3>Small</h3>
             <div
@@ -218,16 +185,6 @@
               Current plan
             </button>
           </div>
-          <div class="card card-pad col">
-            <h3>Premium</h3>
-            <div
-              style="font-size: 22px; font-weight: 700; color: var(--heading)"
-            >
-              $129 / month
-            </div>
-            <p class="muted small">Consent-first monitoring and analytics.</p>
-            <button class="btn block mt-3" disabled>Coming soon</button>
-          </div>
         </div>
       </section>
 
@@ -249,8 +206,8 @@
         <div class="callout warn">
           <svg class="ic"><use href="#i-alert" /></svg>
           <div>
-            Rostering still works, but HR and Monitor are closed until a plan is
-            active again.
+            Rostering still works, but HR is closed until a plan is active
+            again.
           </div>
         </div>
       </section>
@@ -261,7 +218,7 @@
       <section
         class="state"
         data-state="No plan"
-        data-note="plan: null. A pre-billing company. The plan gate treats null as NOT having the feature, so HR and Monitor are shut."
+        data-note="plan: null. A pre-billing company. The plan gate treats null as NOT having the feature, so HR is shut."
       >
         <div class="card">
           <div class="card-body">
@@ -286,7 +243,7 @@
             visit Billing.
           </div>
         </div>
-        <div class="grid cols-3">
+        <div class="grid cols-2">
           <div class="card card-pad col">
             <h3>Small</h3>
             <div
@@ -304,15 +261,6 @@
               $69 / month
             </div>
             <button class="btn block mt-3" disabled>Admin only</button>
-          </div>
-          <div class="card card-pad col">
-            <h3>Premium</h3>
-            <div
-              style="font-size: 22px; font-weight: 700; color: var(--heading)"
-            >
-              $129 / month
-            </div>
-            <button class="btn block mt-3" disabled>Coming soon</button>
           </div>
         </div>
       </section>
@@ -345,7 +293,7 @@
         data-state="Busy"
         data-note="A checkout or portal session is being created; every action is disabled until the redirect."
       >
-        <div class="grid cols-3">
+        <div class="grid cols-2">
           <div class="card card-pad col">
             <h3>Small</h3>
             <button class="btn primary block mt-3" disabled>
@@ -355,10 +303,6 @@
           <div class="card card-pad col">
             <h3>Pro</h3>
             <button class="btn primary block mt-3" disabled>Choose</button>
-          </div>
-          <div class="card card-pad col">
-            <h3>Premium</h3>
-            <button class="btn block mt-3" disabled>Coming soon</button>
           </div>
         </div>
       </section>
@@ -421,8 +365,8 @@
         </div>
         <p class="note mt-2">
           A trialing company clears any gate Pro clears, so HR is open during
-          the trial. It stops there — Monitor is billed on top of Pro and the
-          trial does not hand it out.
+          the trial. Pro is the top of the ladder — there is nothing above it to
+          sell.
         </p>
       </section>
     </main>

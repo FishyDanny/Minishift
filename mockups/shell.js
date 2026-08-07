@@ -117,33 +117,10 @@
         },
       ],
     },
-    {
-      label: 'Monitor',
-      items: [
-        {
-          label: 'Monitor',
-          icon: 'activity',
-          path: '/monitor',
-          file: 'monitor.html',
-          tag: 'premium',
-          roles: ['manager', 'admin'],
-        },
-        {
-          label: 'Blocklist & Consent',
-          icon: 'ban',
-          path: '/blocklist',
-          file: 'blocklist.html',
-          tag: 'premium',
-          roles: ['manager', 'admin'],
-        },
-        {
-          label: 'My Monitoring Data',
-          icon: 'eye',
-          path: '/my-monitor',
-          file: 'monitor-self.html',
-        },
-      ],
-    },
+    // The Monitor group is intentionally absent, matching the app after #90:
+    // the module is built and monitor.html / blocklist.html / monitor-self.html
+    // still exist as design records, but nothing offers them to a prospect
+    // until the surveillance-law sign-off lands. Restore this group then.
     {
       label: 'Account',
       items: [
@@ -220,13 +197,6 @@
       icon: 'briefcase',
       hint: 'Pro',
       file: 'hr.html',
-    },
-    {
-      group: 'Navigate',
-      label: 'Monitor Dashboard',
-      icon: 'activity',
-      hint: 'Premium',
-      file: 'monitor.html',
     },
     { group: 'Navigate', label: 'Billing', icon: 'card', file: 'billing.html' },
     {
