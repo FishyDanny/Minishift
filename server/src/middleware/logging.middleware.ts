@@ -1,0 +1,46 @@
+import pinoHttp from 'pino-http';
+import { randomUUID } from 'node:crypto';
+import type { Request, RequestHandler } from 'express';
+import { logger } from '../utils/logger';
+import { REQUEST_ID_HEADER } from '../../../shared/types/error.types';
+
+/**
+ * pino-http declares `req.id` as its own `ReqId` union (string | number |
+ * object) rather than a string, and leaves it unset on any request that did
+ * not pass through the logger -- which includes every hand-built app in the
+ * test suites. Normalise both cases here so callers get a plain string.
+ */
+export function requestIdOf(req: Request): string {
+  const id: unknown = (req as Request & { id?: unknown }).id;
+  if (typeof id === 'string' && id.length > 0) return id;
+  if (typeof id === 'number') return String(id);
+  return 'unknown';
+}
+
+const HEALTH_PATHS = new Set(['/health', '/readyz']);
+
+export const httpLogger: RequestHandler = pinoHttp({
+  logger,
+  genReqId: (req, res) => {
+    // Honour an id the proxy or client already set so a single trace survives
+    // the hop; mint one otherwise. Either way it goes back on the response so
+    // a customer can quote it.
+    const inbound = req.headers[REQUEST_ID_HEADER];
+    const id =
+      typeof inbound === 'string' && inbound.length > 0
+        ? inbound
+        : randomUUID();
+    res.setHeader(REQUEST_ID_HEADER, id);
+    return id;
+  },
+  customLogLevel: (_req, res, err) => {
+    if (err || res.statusCode >= 500) return 'error';
+    if (res.statusCode >= 400) return 'warn';
+    return 'info';
+  },
+  autoLogging: {
+    // Container health probes run every few seconds and would otherwise be
+    // most of the log volume.
+    ignore: (req) => HEALTH_PATHS.has((req.url ?? '').split('?')[0]),
+  },
+});

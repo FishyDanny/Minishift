@@ -21,6 +21,9 @@ import {
   enforceSameOrigin,
   trustProxyHops,
 } from './middleware/security.middleware';
+import { httpLogger } from './middleware/logging.middleware';
+import { errorHandler, notFoundHandler } from './middleware/error.middleware';
+import { logger } from './utils/logger';
 import { loadRequiredEnv } from './utils/env';
 import { runMigrations } from './utils/migrate';
 import { pool, redis } from './utils/database';
@@ -35,6 +38,9 @@ const port = process.env.PORT || 3080;
 app.set('trust proxy', trustProxyHops());
 
 app.use(securityHeaders);
+// Assigns the request id before anything can fail, so every log line and
+// every error response carries the same correlator.
+app.use(httpLogger);
 app.use(
   cors({
     origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
@@ -118,6 +124,10 @@ app.use('/api/monitor', monitorRoutes);
 app.use('/api/api-keys', apiKeyRoutes);
 app.use('/api/settings', settingsRoutes);
 
+// --- Terminal handlers. Nothing may be mounted after these. ---
+app.use(notFoundHandler);
+app.use(errorHandler);
+
 // Only listen when running locally (not on Vercel)
 if (!process.env.VERCEL) {
   loadRequiredEnv(); // fail fast on missing config in container/standalone boot
@@ -126,12 +136,10 @@ if (!process.env.VERCEL) {
   // "column does not exist" errors this is here to prevent.
   runMigrations()
     .then(() => {
-      app.listen(port, () =>
-        console.log(`Server running on http://localhost:${port}`),
-      );
+      app.listen(port, () => logger.info({ port }, 'server listening'));
     })
     .catch((err: unknown) => {
-      console.error('[migrate] schema sync failed, refusing to start:', err);
+      logger.fatal({ err }, 'schema sync failed, refusing to start');
       process.exit(1);
     });
 }
