@@ -130,8 +130,8 @@ export default function HRDashboard() {
             <CardContent>
               <Typography color="text.secondary">
                 No compliance violations in the last 30–60 days. The feed checks
-                12-hour daily caps, 10-hour rest between shifts, and 152-hour
-                monthly caps, plus Monitor flags (M4).
+                every roster against your configured limits: the daily cap, the
+                rest period between shifts, and the monthly ceiling.
               </Typography>
             </CardContent>
           </Card>

@@ -97,10 +97,26 @@ export const NAV_GROUPS: NavGroup[] = [
 // Flatten every nav item (role-agnostic) for the command palette and title lookup.
 export const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 
+/**
+ * Titles for routes that resolve but are deliberately absent from the sidebar.
+ *
+ * #90 removed the Monitor group from NAV_GROUPS while leaving the routes
+ * mounted, which left titleForPath with nothing to match -- all three pages
+ * rendered "Minishift" in the topbar. Restore these to the nav and this map
+ * becomes redundant, not wrong.
+ */
+const UNLISTED_ROUTE_TITLES: Record<string, string> = {
+  '/monitor': 'Monitor',
+  '/blocklist': 'Blocklist & Consent',
+  '/my-monitor': 'My Monitoring Data',
+};
+
 // Path -> display title for the topbar. Falls back to a prettified segment.
 export function titleForPath(pathname: string): string {
   const exact = ALL_NAV_ITEMS.find((i) => i.path === pathname);
   if (exact) return exact.label;
+  const unlisted = UNLISTED_ROUTE_TITLES[pathname];
+  if (unlisted) return unlisted;
   // Match nested routes (e.g. /employees/123 -> Employees).
   const prefix = ALL_NAV_ITEMS.filter((i) =>
     pathname.startsWith(i.path + '/'),
