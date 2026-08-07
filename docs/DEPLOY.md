@@ -144,13 +144,20 @@ specific to this topology:
 
 ```
 CORS_ORIGIN=https://<your-app>.vercel.app   # the Vercel origin, checked by enforceSameOrigin
-TRUST_PROXY=1                               # hop count, not `true` -- see docs/ARCHITECTURE.md §9
+TRUST_PROXY=<count>                         # hop count, not `true` -- must be measured, see below
 ```
 
-`TRUST_PROXY` must equal the real number of proxies in front of the app. Left
-at `0` behind a proxy, every request appears to come from the proxy and one
-abuser exhausts the shared rate limit for everyone. Set too high (or set to
-`true`), a client can forge `X-Forwarded-For` and evade the limit entirely.
+`TRUST_PROXY` must equal the real number of proxies in front of the app, and it
+has to be measured rather than guessed. Left at `0` behind a proxy, every
+request appears to come from the proxy and one abuser exhausts the shared rate
+limit for everyone. Set too high — or set to the `true` that tutorials suggest —
+a client can forge `X-Forwarded-For` and evade the limit entirely.
+
+The count is not simply `1`. Vercel's rewrite appends one hop, and a tunnel
+daemon in front of the backend (Cloudflare Tunnel, Tailscale Funnel) may append
+another. Measure it against the topology actually deployed: hit an endpoint
+that echoes `req.ip` from the public URL and raise the value until `req.ip` is
+your real client address and no higher.
 
 ### 2.4 Running without Stripe
 
