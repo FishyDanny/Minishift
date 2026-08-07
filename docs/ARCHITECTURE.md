@@ -490,15 +490,20 @@ sequenceDiagram
 
 `server/src/app.ts` constructs the Express app and mounts middleware + routes in this order:
 
-1. `cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:3000', credentials: true })`
-2. `express.json()` (with a `verify` hook on `/billing/webhook` that captures the **raw body** for Stripe signature verification)
-3. `cookieParser()`
-4. `GET /health` (basic liveness) and `GET /readyz` (checks `pool.query('SELECT 1')` + `redis.ping()`) — mounted **before** auth so they're always reachable.
-5. Route mounts (each router applies its own `requireAuth` / `requireRole` / `requireActiveSubscription` per-route):
+0. `app.set('trust proxy', trustProxyHops())` — hop count from `TRUST_PROXY`, default `0`. Not a boolean; see §9.
+1. `helmet()` with `crossOriginResourcePolicy: 'cross-origin'` (#78)
+2. `cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:3000', credentials: true })`
+3. `express.json()` (with a `verify` hook on `/billing/webhook` that captures the **raw body** for Stripe signature verification)
+4. `cookieParser()`
+5. `enforceSameOrigin` — rejects POST/PUT/PATCH/DELETE carrying a foreign `Origin` (#78; the CSRF stance, §9)
+6. `GET /health` (basic liveness) and `GET /readyz` (checks `pool.query('SELECT 1')` + `redis.ping()`) — mounted **before** auth so they're always reachable.
+7. `/api-docs` mounts an extra `helmet.contentSecurityPolicy` that permits the Swagger UI CDN — path-scoped, so the relaxation never reaches a data route.
+8. `/auth/login` and `/auth/register` carry `authRateLimiter` (`express-rate-limit`, defaults 10 per 10 min per address, skipped when `NODE_ENV=test`).
+9. Route mounts (each router applies its own `requireAuth` / `requireRole` / `requireActiveSubscription` per-route):
    - `/auth`, `/shifts`, `/rosters`, `/user`, `/scheduler`, `/availabilities`, `/templates`, `/bids`, `/billing`
-6. **Dual mount:** every router above is also mounted under `/api/*` (`/api/auth`, `/api/shifts`, …). This lets the same Express app serve the CRA dev client and the containerised backend behind the same paths.
-7. `if (!process.env.VERCEL) app.listen(port)` — binds a port when not on Vercel. `port` defaults to `3080`. (The Vercel guard is legacy; the real path is containers.)
-8. `export default app`.
+10. **Dual mount:** every router above is also mounted under `/api/*` (`/api/auth`, `/api/shifts`, …). This lets the same Express app serve the CRA dev client and the containerised backend behind the same paths.
+11. `if (!process.env.VERCEL) app.listen(port)` — binds a port when not on Vercel. `port` defaults to `3080`. (The Vercel guard is legacy; the real path is containers.)
+12. `export default app`.
 
 ### Where subscription / plan gates slot in (M1, built; M3 planned)
 
@@ -509,10 +514,12 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    R([Request]) --> CORS[cors<br/>origin=CORS_ORIGIN]
+    R([Request]) --> HELMET[helmet<br/>security headers]
+    HELMET --> CORS[cors<br/>origin=CORS_ORIGIN]
     CORS --> JSON[express.json<br/>verify hook on /billing/webhook]
     JSON --> CP[cookieParser]
-    CP --> HEALTH["/health + /readyz<br/>no auth"]
+    CP --> SO[enforceSameOrigin<br/>mutations only]
+    SO --> HEALTH["/health + /readyz<br/>no auth"]
     HEALTH --> ROUTES[/Route mounts/]
     ROUTES --> DUAL[Dual mount<br/>/x and /api/x]
     DUAL --> END{VERCEL?}
@@ -706,7 +713,11 @@ flowchart TB
 - **Agent-token hashing (M4).** Monitor agent tokens are hashed at rest; rotation tied to consent revocation; ingest endpoints reject unauthenticated/non-consented agents (401/403) and are rate-limited.
 - **Monitor consent + retention (M4).** No capture before a `monitor_consents` row exists; capture bounded to scheduled shifts; retention purge cron; employee data-export + deletion. **Lawyer review required** — Australian Privacy Act 1988 (APPs 3, 5, 11, 13), state Surveillance Devices Acts (NSW, Vic, etc.), and Fair Work considerations. Flagged in `docs/MONITOR_MODULE.md` as blocking.
 - **Data residency.** Select the Postgres/Redis host region for AU data residency (Sydney region) to keep personal/employee data in Australia.
-- **OWASP notes.** Input validation via `middleware/validation.middleware.ts`; password strength enforced in `auth.service.ts`; `403` on role mismatch; `402` on expired plan (M1, built). Gaps: no centralized rate limiting on auth endpoints, no CSRF token (cookie auth + SameSite should be configured), `logger.ts` and `error.middleware.ts` are stubs (see §10), no helmet/security headers middleware — add before GA.
+- **Security headers (#78, built).** `helmet()` runs first in the pipeline: HSTS, `nosniff`, `SAMEORIGIN` framing, a `default-src 'self'` CSP, and `x-powered-by` stripped. `crossOriginResourcePolicy` is widened to `cross-origin` on purpose — helmet's `same-origin` default stops the separately-hosted SPA using responses it fetched. `/api-docs` gets a path-scoped CSP allowing `cdn.jsdelivr.net` plus inline styles, because Swagger UI loads its bundle from that CDN; without the override the docs page renders blank, and with a global override every data route would inherit the relaxation.
+- **Auth rate limiting (#78, built).** `express-rate-limit` on `/auth/login` and `/auth/register`, default 10 attempts per 10 minutes per address, configurable via `AUTH_RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_WINDOW_MS`. One limiter instance backs both the `/auth` and `/api/auth` mounts, so the budget is per address, not per path. Skipped when `NODE_ENV=test`; the Cypress workflow raises the ceiling instead, because it runs against a server that is not in test mode.
+- **`trust proxy` is a hop count, not a boolean (#78).** `TRUST_PROXY` (default `0`) feeds `app.set('trust proxy', …)`. Rate limiting keys on `req.ip`, so this value has to match the deployed topology exactly. Left at `0` behind a proxy, every request presents the proxy's address and a single attacker exhausts the shared budget for all users. Set to `true`, any client can forge `X-Forwarded-For` and present a fresh address per request, removing the limit altogether. A malformed value falls back to `0` rather than to `true`. **#72 must set this to the real hop count when it chooses a host.**
+- **CSRF stance: same-origin enforcement, no token (#78, decided).** The session cookie is HttpOnly and `SameSite=Lax`, so browsers already refuse to attach it to a cross-site POST — that blocks the classic attack unaided. `enforceSameOrigin` is the second layer: any `POST`/`PUT`/`PATCH`/`DELETE` carrying an `Origin` outside `CORS_ORIGIN` is refused with `403`. Requests with **no** `Origin` pass, because browsers set it on every cross-origin request and on same-origin mutations; an absent header means a non-browser caller (Stripe's webhook, a health probe, `curl`), none of which can be induced to replay a user's cookie. Rejecting those would break the webhook without closing an attack path. A double-submit token was considered and rejected: it needs a fetch, client-side storage and a rotation story, for a threat the cookie policy already covers. Revisit if a same-site subdomain ever becomes untrusted.
+- **OWASP notes.** Input validation via `middleware/validation.middleware.ts`; password strength enforced in `auth.service.ts`; `403` on role mismatch; `402` on expired plan (M1, built). Remaining gaps: `logger.ts` and `error.middleware.ts` are stubs (#80, see §10).
 
 ---
 
