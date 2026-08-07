@@ -42,6 +42,18 @@ A `Makefile` wraps the common workflows. The commands:
 | `make clean`    | Remove build artefacts, `node_modules` caches, Docker dangling images |
 | `make ci-local` | Run lint + format check + typecheck + tests locally (mirrors CI)      |
 
+### After adding or upgrading a server dependency
+
+`docker-compose.yml` masks `/app/server/node_modules` with an anonymous
+volume, and Docker **reuses that volume** when the container is recreated —
+including on `docker compose up --build`. So a new dependency installs on the
+host, the image rebuilds with it, and the container still boots with the old
+`node_modules` and dies on `Cannot find module 'x'`. Renew the volume:
+
+```bash
+docker compose up -d --build --force-recreate --renew-anon-volumes backend
+```
+
 ## Branch convention
 
 - `feature/<short>` — new functionality

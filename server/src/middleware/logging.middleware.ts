@@ -38,6 +38,20 @@ export const httpLogger: RequestHandler = pinoHttp({
     if (res.statusCode >= 400) return 'warn';
     return 'info';
   },
+  // pino-http's default serializers attach every request and response header
+  // to the line. In practice that is ~1.5KB per request, most of it the same
+  // CSP string repeated, which buries the fields anyone actually greps for and
+  // costs real money at a hosted log provider. Keep what identifies the
+  // request and drop the rest.
+  serializers: {
+    req: (req) => ({
+      id: req.id,
+      method: req.method,
+      url: req.url,
+      remoteAddress: req.remoteAddress,
+    }),
+    res: (res) => ({ statusCode: res.statusCode }),
+  },
   autoLogging: {
     // Container health probes run every few seconds and would otherwise be
     // most of the log volume.
