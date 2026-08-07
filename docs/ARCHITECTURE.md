@@ -531,7 +531,7 @@ flowchart LR
 
 ## 6. Billing architecture (M1 — built)
 
-Stripe subscriptions per company. 14-day trial, no card up front; $29 Small / $69 Pro (AUD/mo). Premium (~$129) is M4, not purchasable in M1 (UI shows "Coming soon (M4)"). Source: `ROADMAP.md` M1 and the code in the paths below.
+Stripe subscriptions per company. 14-day trial, no card up front; $29 Small / $69 Pro (AUD/mo). **There is no Premium tier on any surface** — it was removed in #90 because the Monitor feature it is built on is blocked pending Privacy Act / Surveillance Devices Act sign-off. `companies.plan` still accepts `premium` at the schema level so the constraint need not change when it returns. Source: `ROADMAP.md` M1 and the code in the paths below.
 
 ### Components
 

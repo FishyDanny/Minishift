@@ -18,7 +18,6 @@ import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined';
 import SyncAltOutlinedIcon from '@mui/icons-material/SyncAltOutlined';
 import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
-import MonitorHeartOutlinedIcon from '@mui/icons-material/MonitorHeartOutlined';
 
 import { getUser } from '../utils/sessionUtils';
 
@@ -59,12 +58,9 @@ const FEATURES = [
     badge: 'Pro',
     body: 'Invite staff with a code, walk them through onboarding, collect policies and acknowledgements, and track screenings — all tied to their roster profile.',
   },
-  {
-    icon: <MonitorHeartOutlinedIcon />,
-    title: 'Monitor',
-    badge: 'Premium',
-    body: 'Consent-first, shift-bounded activity for remote staff. Screenshots and flagged sites — only during scheduled shifts. The dashboard, consent model and retention are built; the live-capture desktop agent ships after legal sign-off.',
-  },
+  // Monitor is deliberately not advertised here. See Billing.tsx and
+  // ROADMAP.md M4 -- the module is built but cannot be sold until the
+  // surveillance-law sign-off lands.
 ];
 
 const RELIABILITY = [
@@ -120,10 +116,6 @@ const FAQS = [
   {
     q: 'Does it handle Australian compliance rules?',
     a: 'Yes. The scheduler enforces configurable limits: 12-hour daily max, 152-hour monthly cap, 10-hour rest period, and no overlapping assignments. All editable in Settings.',
-  },
-  {
-    q: 'Is the monitoring feature legal?',
-    a: 'Monitoring is consent-first and captures only during scheduled shifts. It is built around the Privacy Act 1988 and state Surveillance Devices laws — but have your consent text and retention policy reviewed by a lawyer before enabling it.',
   },
   {
     q: 'Can I cancel anytime?',
@@ -491,7 +483,7 @@ export default function Home() {
         heading={
           <SectionHeading
             title="Everything you need to run the floor."
-            subtitle="Stop wrestling spreadsheets and group chats. Minishift covers scheduling, swaps, HR and monitoring in one quiet, fast tool."
+            subtitle="Stop wrestling spreadsheets and group chats. Minishift covers scheduling, swaps and HR in one quiet, fast tool."
           />
         }
       >
@@ -698,56 +690,6 @@ export default function Home() {
             </Box>
           ))}
         </Box>
-
-        <Box
-          sx={{
-            maxWidth: 760,
-            mx: 'auto',
-            mt: 3,
-            p: 3,
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 2,
-            bgcolor: 'background.paper',
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 2,
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <Stack
-            direction="row"
-            spacing={2}
-            alignItems="center"
-            sx={{ flex: '1 1 320px' }}
-          >
-            <Box sx={{ color: 'primary.main' }}>
-              <MonitorHeartOutlinedIcon />
-            </Box>
-            <Box>
-              <Typography component="span" sx={{ fontWeight: 600 }}>
-                Monitor add-on
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {' '}
-                — consent-first activity monitoring for remote staff. Dashboard
-                and consent model available now; live capture pending legal
-                sign-off.
-              </Typography>
-            </Box>
-          </Stack>
-          <Stack direction="row" spacing={2} alignItems="center">
-            <Typography sx={{ fontWeight: 600 }}>+$60/mo</Typography>
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={() => navigate('/register')}
-            >
-              Add to Pro
-            </Button>
-          </Stack>
-        </Box>
       </Section>
 
       {/* FAQ */}
@@ -900,7 +842,7 @@ function Section({
 /* A static representation of the app. No motion, no fake cursors —
    just a calm preview of what a manager actually sees. */
 function ProductWindow() {
-  const nav = ['Dashboard', 'Roster', 'Scheduler', 'Trading', 'HR', 'Monitor'];
+  const nav = ['Dashboard', 'Roster', 'Scheduler', 'Trading', 'Bidding', 'HR'];
   return (
     <Box
       sx={{

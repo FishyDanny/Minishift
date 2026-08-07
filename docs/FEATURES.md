@@ -159,7 +159,7 @@ The revenue gate. Paid subscriptions ship before building HR or Monitor.
 - **Value / why:** The actual billing rail — without it there's no business.
 - **Status:** ✅ M1, built · #1 (Stripe account, products, prices, webhook) and #3 (Stripe service `server/src/services/stripe.service.ts` + billing routes + webhook handler); schema in #2.
 - **Key interactions:** Stripe Checkout / Payment Page; webhook → `subscription_events`; customer → subscription lookup; price IDs env-configured.
-- **Gating:** Pro tier unlocks HR (#16–#24); Premium (planned ~$129) unlocks Monitor.
+- **Gating:** Pro tier unlocks HR (#16–#24). Monitor has no purchasable tier — Premium was removed from every pricing surface in #90 pending surveillance-law sign-off.
 
 ### Customer portal — ✅ M1, built (#1)
 
@@ -190,7 +190,7 @@ The revenue gate. Paid subscriptions ship before building HR or Monitor.
 
 ### Marketing landing + pricing — 🚧 M1 (#7)
 
-- **What it does:** A separate Vite app at the marketing root with a hero, feature tour, and a pricing table (Small vs Pro vs Premium "coming soon"). Drives signups directly into the trial flow. Distinct from the in-app Vite client.
+- **What it does:** A separate Vite app at the marketing root with a hero, feature tour, and a pricing table (**Small vs Pro only** — no Premium, no Monitor, per #90). Drives signups directly into the trial flow. Distinct from the in-app Vite client.
 - **Who it's for:** Prospect/Visitor (primary).
 - **Value / why:** A real public surface to point cold-outreach and SEO traffic at — the M2 distribution work needs somewhere to land.
 - **Status:** 🚧 M1 · #7 (separate Vite marketing + pricing site); PRICING.md content in #10.

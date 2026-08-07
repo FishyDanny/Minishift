@@ -22,13 +22,21 @@ import {
 } from '../api/billing.api';
 import type { SubscriptionInfo } from '@shared/types/billing.types';
 
+/**
+ * Purchasable tiers only. Premium (Monitor) is deliberately absent: the
+ * live-capture agent is blocked pending Privacy Act / Surveillance Devices Act
+ * sign-off (ROADMAP.md M4), and advertising a tier that cannot legally ship is
+ * the one thing on the billing page with real liability attached. The Monitor
+ * build and schema are untouched -- this hides the offer, not the code.
+ */
+type PurchasableTier = 'small' | 'pro';
+
 interface PlanCard {
-  tier: 'small' | 'pro' | 'premium';
+  tier: PurchasableTier;
   name: string;
   price: string;
   blurb: string;
   features: string[];
-  comingSoon?: boolean;
 }
 
 const PLANS: PlanCard[] = [
@@ -55,19 +63,6 @@ const PLANS: PlanCard[] = [
       'Priority support',
     ],
   },
-  {
-    tier: 'premium',
-    name: 'Premium',
-    price: '$129 / month',
-    blurb: 'Consent-first monitoring and analytics.',
-    features: [
-      'Everything in Pro',
-      'Consent-first activity monitoring',
-      'Worked-hours analytics',
-      'Dedicated onboarding',
-    ],
-    comingSoon: true,
-  },
 ];
 
 function planLabel(plan: SubscriptionInfo['plan']): string {
@@ -92,9 +87,7 @@ export default function Billing() {
   const isAdmin = user?.role === 'admin';
   const [info, setInfo] = useState<SubscriptionInfo | null>(null);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState<
-    'small' | 'pro' | 'premium' | 'portal' | null
-  >(null);
+  const [busy, setBusy] = useState<PurchasableTier | 'portal' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
   const flash = searchParams.get('status');
@@ -119,7 +112,7 @@ export default function Billing() {
     };
   }, []);
 
-  const handleCheckout = async (tier: 'small' | 'pro' | 'premium') => {
+  const handleCheckout = async (tier: PurchasableTier) => {
     setError(null);
     setBusy(tier);
     try {
@@ -289,10 +282,6 @@ export default function Billing() {
                         {isCurrent ? (
                           <Button disabled fullWidth variant="contained">
                             Current plan
-                          </Button>
-                        ) : plan.comingSoon ? (
-                          <Button disabled fullWidth variant="outlined">
-                            Coming soon
                           </Button>
                         ) : isAdmin ? (
                           <Button

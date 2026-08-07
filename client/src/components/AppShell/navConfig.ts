@@ -74,26 +74,11 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'My Profile', icon: 'id', path: '/profile' },
     ],
   },
-  {
-    label: 'Monitor',
-    items: [
-      {
-        label: 'Monitor',
-        icon: 'activity',
-        path: '/monitor',
-        tag: 'premium',
-        roles: [Role.Manager, Role.Admin],
-      },
-      {
-        label: 'Blocklist & Consent',
-        icon: 'ban',
-        path: '/blocklist',
-        tag: 'premium',
-        roles: [Role.Manager, Role.Admin],
-      },
-      { label: 'My Monitoring Data', icon: 'eye', path: '/my-monitor' },
-    ],
-  },
+  // The Monitor group (/monitor, /blocklist, /my-monitor) is intentionally
+  // absent from the sidebar. The module is built and its routes still resolve,
+  // but the live-capture agent is blocked pending Privacy Act / Surveillance
+  // Devices Act sign-off (ROADMAP.md M4), so it is not offered to anyone
+  // evaluating the product. Restore this group when that sign-off lands.
   {
     label: 'Account',
     items: [
@@ -175,13 +160,6 @@ export const COMMANDS: CommandEntry[] = [
     icon: 'briefcase',
     hint: 'Pro',
     path: '/hr',
-  },
-  {
-    group: 'Navigate',
-    label: 'Monitor Dashboard',
-    icon: 'activity',
-    hint: 'Premium',
-    path: '/monitor',
   },
   { group: 'Navigate', label: 'Billing', icon: 'card', path: '/billing' },
   { group: 'Navigate', label: 'Settings', icon: 'gear', path: '/settings' },
