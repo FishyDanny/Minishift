@@ -64,47 +64,32 @@ export default function Reveal({
     const node = ref.current;
     if (!node) return;
 
-    let observer: IntersectionObserver | null = null;
-    let secondFrame = 0;
+    // Observe immediately. An earlier version deferred this by two animation
+    // frames to dodge a mount-time layout problem that turned out not to
+    // exist, and the deferral broke the page outright: requestAnimationFrame
+    // does not run in a background tab, so opening the site in one -- a
+    // middle-click, a restored session, a prerender -- left every element at
+    // opacity 0 with nothing scheduled to bring it back. Anything that gates
+    // visibility behind a callback the browser may never run has this failure
+    // mode. IntersectionObserver's initial callback does not.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setShown(true);
+            // One-shot: re-animating on every scroll past is a distraction.
+            observer.disconnect();
+            return;
+          }
+        }
+      },
+      // A negative bottom margin holds the reveal until the element is
+      // properly on screen rather than clipping the viewport edge.
+      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+    );
 
-    // Observation is deferred by two animation frames, and that delay is the
-    // whole reason this works.
-    //
-    // Observing during mount delivers a first callback computed against a
-    // document that has not finished laying out. Emotion injects the MUI
-    // styles as the tree renders, so for that first moment the page is a
-    // fraction of its eventual height and every section -- pricing, FAQ, the
-    // footer, all 3000px of it -- sits inside the viewport and reports as
-    // intersecting. The entire page then reveals itself at once on load, which
-    // looks like the effect working and is in fact the effect not running at
-    // all. Two frames puts this after the first real paint, when the rects are
-    // the ones the user will actually scroll through.
-    const firstFrame = requestAnimationFrame(() => {
-      secondFrame = requestAnimationFrame(() => {
-        observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                setShown(true);
-                // One-shot: re-animating on every scroll past is a distraction.
-                observer?.disconnect();
-                return;
-              }
-            }
-          },
-          // A negative bottom margin holds the reveal until the element is
-          // properly on screen rather than clipping the viewport edge.
-          { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
-        );
-        observer.observe(node);
-      });
-    });
-
-    return () => {
-      cancelAnimationFrame(firstFrame);
-      cancelAnimationFrame(secondFrame);
-      observer?.disconnect();
-    };
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [shown]);
 
   return (
