@@ -21,8 +21,8 @@
 | Open and labelled `mvp` |    15 |
 | Open and not `mvp`      |    13 |
 
-The 13 non-MVP issues are 5 hardening/distribution items (#86–#89, #91) and the 8 policy
-issues (#110–#117). **None of the policy issues block launch.** Policies sit behind the Pro
+The 13 non-MVP issues are five hardening/distribution items (#86, #87, #88, #89, #91) and the
+eight policy issues (#110–#117). **None of the policy issues block launch.** Policies sit behind the Pro
 tier; the rostering core is what the trial sells and what the wedge is built on. #114 is a
 real bug but it only bites companies that republish a policy, which nobody will do in week one.
 
@@ -54,6 +54,18 @@ Everything else in the build is work you can do on any given evening. This is no
 Roughly in order. Fees verified August 2026; they are CPI-indexed each 1 July, so check the
 source before paying.
 
+### 3.0 Read your employment agreement — before anything else
+
+Minishift is a clean-room build (see [`ROADMAP.md`](../ROADMAP.md) "IP & legal boundaries"), but
+it is positioned in the same space as products your employer builds internally, and you will be
+selling it. Two clauses matter: **outside business activity** and **IP assignment**. Some IP
+assignment clauses reach anything built in the field the employer operates in, regardless of
+whose time or equipment it was built on.
+
+Read it yourself first; if it is ambiguous, pay a lawyer for an hour. This is first in Phase 0
+because it is the only item on the entire list that can stop the project outright, and every
+hour spent after this point is spent at risk until it is settled.
+
 ### 3.1 Decide the structure — sole trader or Pty Ltd
 
 This is the one decision worth paying an accountant for an hour to answer, because it is
@@ -71,8 +83,9 @@ tax treatment).
 The argument for Pty Ltd in _this specific case_ is not revenue, it is exposure: Minishift
 holds other businesses' employee records — names, contact details, availability, hours worked.
 A data breach is the plausible bad day, and it is exactly the scenario personal liability is
-worst for. The argument against is that $978 in year one against a $500/mo target is real money
-and most people at this stage start as a sole trader and incorporate when revenue justifies it.
+worst for. The argument against is cost: $636 up front, then $342 every year from the first
+anniversary, against a $500/mo target. Most people at this stage start as a sole trader and
+incorporate once revenue justifies it.
 
 Take the question to an accountant with the sentence "I'm building a SaaS that stores employee
 personal information for other small businesses." That framing gets you a better answer than
@@ -245,11 +258,9 @@ poorly with zero social proof and no case study. The first five come from, in or
 1. **People you already know who run or manage hospo/retail.** Write the list tonight — aim for
    twenty names, including weak ties. This is uncomfortable and it is also how nearly every
    B2B SaaS gets its first customers.
-2. **Your employer network** — ex-colleagues who have moved into operations roles. Note the
-   obvious constraint: Minishift is a clean-room build, positioned in the same space as
-   products your employer builds internally. Check your employment agreement on outside business
-   activity and IP assignment **before** you sell to anyone, not after. This belongs in Phase 0,
-   not in the marketing section, and it is the one item here that can genuinely stop the project.
+2. **Your employer network** — ex-colleagues who have moved into operations roles. Settle §3.0
+   before you approach any of them: selling into the network adjacent to your employer is the
+   scenario an outside-business-activity clause is written for.
 3. **One warm introduction each** from the above. Ask explicitly; people say yes and rarely offer.
 
 ### 5.4 Pricing page honesty (#90)
@@ -268,22 +279,39 @@ Ordered by dependency, not by week — you know your own available hours.
 
 **Block 1 — unblock everything (do first, mostly not code)**
 
-1. Employment agreement check (§5.3.2). If this is a problem, it is better to know now.
+1. Employment agreement check (§3.0). If this is a problem, it is better to know now.
 2. Accountant hour: sole trader vs Pty Ltd (§3.1).
 3. ABN application (§3.2). Same day as the decision.
 4. Trade mark + domain check (§3.4), then business name (§3.3) and domain together.
 5. Business bank account (§3.5).
 6. Insurance quotes (§3.7) and the privacy question to an advisor (§3.8).
 
-**Block 2 — the cheap wins, in parallel with Block 1's waiting** 7. #79 LICENSE, #78 auth hardening, #90 pricing surfaces. All `effort:easy`, none blocked on paperwork. 8. #80 error handler + logger. Do this before deploying, not after — you want logs from day one.
+**Block 2 — the cheap wins, in parallel with Block 1's waiting**
 
-**Block 3 — make it live** 9. #72 deploy, #81 backups + a _tested_ restore, #85 uptime check. 10. #73 email, then #74 password reset.
+- #79 LICENSE, #78 auth hardening, #90 pricing surfaces. All `effort:easy`, none blocked on paperwork.
+- #80 error handler + logger. Do this before deploying, not after — you want logs from day one.
 
-**Block 4 — make it sellable (needs the ABN)** 11. #75 Privacy Policy + ToS, using the §3.8 answer. 12. #76 Stripe live mode. 13. #77 marketing site + pricing page.
+**Block 3 — make it live**
 
-**Block 5 — first customers** 14. Record the compliance demo (§5.1). 15. Write the twenty-name list (§5.3) and make the founding-customer offer (§5.2). 16. Onboard 3–5 by hand. Take notes obsessively.
+- #72 deploy, #81 backups + a _tested_ restore, #85 uptime check.
+- #73 email, then #74 password reset.
 
-**Block 6 — only now** 17. #82, #83, #84 informed by what Block 5 taught you. 18. Outbound at volume, per DISTRIBUTION §1.
+**Block 4 — make it sellable (needs the ABN from Block 1)**
+
+- #75 Privacy Policy + ToS, using the §3.8 answer.
+- #76 Stripe live mode.
+- #77 marketing site + pricing page.
+
+**Block 5 — first customers**
+
+- Record the compliance demo (§5.1).
+- Write the twenty-name list (§5.3) and make the founding-customer offer (§5.2).
+- Onboard 3–5 by hand. Take notes obsessively.
+
+**Block 6 — only now**
+
+- #82, #83, #84, informed by what Block 5 taught you.
+- Outbound at volume, per DISTRIBUTION §1.
 
 ---
 
@@ -294,7 +322,7 @@ public process, not advice. Four things in here need a qualified human:
 
 - **Entity structure** (§3.1) — an accountant.
 - **Privacy Act coverage** (§3.8) — a privacy or commercial lawyer. The answer changes what #75 must say.
-- **Your employment agreement** (§5.3) — read it yourself first; a lawyer if it is ambiguous.
+- **Your employment agreement** (§3.0) — read it yourself first; a lawyer if it is ambiguous.
 - **Insurance adequacy** (§3.7) — a broker who has covered SaaS before.
 
 Fees and thresholds were checked in August 2026 and are indexed annually. Confirm at the source
