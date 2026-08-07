@@ -15,6 +15,12 @@ import monitorRoutes from './routes/monitor.routes';
 import apiKeyRoutes from './routes/api-keys.routes';
 import apiDocsRoutes from './routes/api-docs.routes';
 import settingsRoutes from './routes/settings.routes';
+import {
+  securityHeaders,
+  apiDocsHeaders,
+  enforceSameOrigin,
+  trustProxyHops,
+} from './middleware/security.middleware';
 import { loadRequiredEnv } from './utils/env';
 import { runMigrations } from './utils/migrate';
 import { pool, redis } from './utils/database';
@@ -23,6 +29,12 @@ import { WebhookRequest } from './types/webhook-request';
 const app = express();
 const port = process.env.PORT || 3080;
 
+// Rate limiting keys on req.ip, which is only meaningful once Express knows
+// how many proxies to unwind. See security.middleware.ts for why this is a
+// count and not a boolean.
+app.set('trust proxy', trustProxyHops());
+
+app.use(securityHeaders);
 app.use(
   cors({
     origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
@@ -43,6 +55,10 @@ app.use(
 );
 // eslint-disable-next-line
 app.use(cookieParser() as any);
+
+// Second layer behind the SameSite=Lax session cookie. Mounted after the body
+// parser so the webhook's raw body is already captured, and before any route.
+app.use(enforceSameOrigin);
 
 // --- Health & readiness (mounted before auth so they're always reachable) ---
 app.get('/health', (_req, res) => {
@@ -71,8 +87,8 @@ app.get('/readyz', async (_req, res) => {
 });
 
 app.get('/', (_, res) => res.send('Hello world!'));
-app.use('/api-docs', apiDocsRoutes);
-app.use('/api/api-docs', apiDocsRoutes);
+app.use('/api-docs', apiDocsHeaders, apiDocsRoutes);
+app.use('/api/api-docs', apiDocsHeaders, apiDocsRoutes);
 app.use('/auth', authRoutes);
 app.use('/shifts', shiftRoutes);
 app.use('/rosters', rosterRoutes);

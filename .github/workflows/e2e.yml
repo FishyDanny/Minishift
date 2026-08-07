@@ -36,6 +36,10 @@ jobs:
 
       - name: Start server in background
         working-directory: server
+        # The suite logs in repeatedly from one address against a server that
+        # is not in test mode, so the #78 auth limiter would trip mid-run.
+        env:
+          AUTH_RATE_LIMIT_MAX: '10000'
         run: |
           npm run build
           npm run start &
