@@ -3,6 +3,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import { authHeaders } from '../helpers/testUtils';
 import { resetMockData } from '../helpers/mockDatabase';
 import { createTestUser } from '../helpers/factories';
+import { errorHandler } from '../../src/middleware/error.middleware';
 import { Role } from '../../../shared/types/user.types';
 import {
   DEFAULT_COMPLIANCE_LIMITS,
@@ -65,6 +66,11 @@ import settingsRoutes from '../../src/routes/settings.routes';
 const app = express();
 app.use(express.json());
 app.use('/settings', settingsRoutes);
+// The settings routes throw AppErrors rather than writing their own error
+// responses (#80), so this stand-in app needs the same terminal handler the
+// real src/app.ts mounts. Without it a rejected promise would hang the
+// request instead of returning a status.
+app.use(errorHandler);
 
 const COMPANY = 'test-company-123';
 

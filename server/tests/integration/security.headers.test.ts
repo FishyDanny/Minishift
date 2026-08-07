@@ -44,6 +44,56 @@ describe('security headers', () => {
   });
 });
 
+describe('request correlation (#80)', () => {
+  it('stamps every response with a request id', async () => {
+    const res = await request(app).get('/health');
+    expect(res.headers['x-request-id']).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    );
+  });
+
+  it('echoes an inbound id so one trace survives the proxy hop', async () => {
+    const res = await request(app)
+      .get('/health')
+      .set('x-request-id', 'trace-from-the-edge');
+    expect(res.headers['x-request-id']).toBe('trace-from-the-edge');
+  });
+
+  it('gives a fresh id per request', async () => {
+    const [a, b] = await Promise.all([
+      request(app).get('/health'),
+      request(app).get('/health'),
+    ]);
+    expect(a.headers['x-request-id']).not.toBe(b.headers['x-request-id']);
+  });
+
+  it('returns a JSON 404 carrying the request id for an unrouted path', async () => {
+    const res = await request(app).get('/definitely-not-a-route');
+    expect(res.status).toBe(404);
+    expect(res.headers['content-type']).toMatch(/application\/json/);
+    expect(res.body.success).toBe(false);
+    expect(res.body.requestId).toBe(res.headers['x-request-id']);
+  });
+});
+
+describe('CORS preflight', () => {
+  it('still answers a preflight for a cross-origin write', async () => {
+    // helmet is mounted ahead of cors, and enforceSameOrigin deliberately
+    // ignores OPTIONS. If either of those changed, every write from the
+    // deployed SPA would fail at the preflight and nothing else here
+    // would notice.
+    const res = await request(app)
+      .options('/shifts')
+      .set('Origin', 'http://localhost:3000')
+      .set('Access-Control-Request-Method', 'POST');
+    expect(res.status).toBeLessThan(400);
+    expect(res.headers['access-control-allow-origin']).toBe(
+      'http://localhost:3000',
+    );
+    expect(res.headers['access-control-allow-credentials']).toBe('true');
+  });
+});
+
 describe('same-origin enforcement (CSRF stance)', () => {
   it('refuses a mutation from a foreign origin', async () => {
     const res = await request(app)

@@ -492,6 +492,7 @@ sequenceDiagram
 
 0. `app.set('trust proxy', trustProxyHops())` — hop count from `TRUST_PROXY`, default `0`. Not a boolean; see §9.
 1. `helmet()` with `crossOriginResourcePolicy: 'cross-origin'` (#78)
+   1b. `pino-http` — assigns the request id before anything can fail (#80)
 2. `cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:3000', credentials: true })`
 3. `express.json()` (with a `verify` hook on `/billing/webhook` that captures the **raw body** for Stripe signature verification)
 4. `cookieParser()`
@@ -503,7 +504,8 @@ sequenceDiagram
    - `/auth`, `/shifts`, `/rosters`, `/user`, `/scheduler`, `/availabilities`, `/templates`, `/bids`, `/billing`
 10. **Dual mount:** every router above is also mounted under `/api/*` (`/api/auth`, `/api/shifts`, …). This lets the same Express app serve the CRA dev client and the containerised backend behind the same paths.
 11. `if (!process.env.VERCEL) app.listen(port)` — binds a port when not on Vercel. `port` defaults to `3080`. (The Vercel guard is legacy; the real path is containers.)
-12. `export default app`.
+12. `notFoundHandler` then `errorHandler` — terminal, mounted after every route including the `/api/*` duplicates. Nothing may be mounted after them (#80).
+13. `export default app`.
 
 ### Where subscription / plan gates slot in (M1, built; M3 planned)
 
@@ -515,14 +517,17 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     R([Request]) --> HELMET[helmet<br/>security headers]
-    HELMET --> CORS[cors<br/>origin=CORS_ORIGIN]
+    HELMET --> LOG[pino-http<br/>assigns x-request-id]
+    LOG --> CORS[cors<br/>origin=CORS_ORIGIN]
     CORS --> JSON[express.json<br/>verify hook on /billing/webhook]
     JSON --> CP[cookieParser]
     CP --> SO[enforceSameOrigin<br/>mutations only]
     SO --> HEALTH["/health + /readyz<br/>no auth"]
     HEALTH --> ROUTES[/Route mounts/]
     ROUTES --> DUAL[Dual mount<br/>/x and /api/x]
-    DUAL --> END{VERCEL?}
+    DUAL --> NF[notFoundHandler<br/>JSON 404]
+    NF --> EH[errorHandler<br/>logs + envelope, no stack]
+    EH --> END{VERCEL?}
     END -->|no| LISTEN[app.listen 3080]
     END -->|yes| EXPORT[export app<br/>legacy guard]
 
@@ -731,11 +736,16 @@ flowchart TB
 - **e2e:** Cypress (`npm run test:e2e`). Planned: onboarding + policy ack flow (M3), consent → capture → dashboard flow with agent mocked (M4).
 - **Billing tests:** `server/tests/unit/middleware/subscription.middleware.test.ts` and `server/tests/unit/services/billing.webhook.test.ts` cover the gate and webhook handler. Existing Jest/Cypress suites hit resource routes with an admin profile; the gate short-circuits to active when `STRIPE_SECRET_KEY` is unset, so dev/test pass without seeding a plan.
 
-### Observability gaps to fill
+### Logging & error handling (#80, built)
 
-- `server/src/utils/logger.ts` — **stub** (file exists, 0 lines). Need a real structured logger (pino or winston) with request IDs.
-- `server/src/middleware/error.middleware.ts` — **stub** (file exists, 0 lines). Need a central error handler that normalizes the `{ success, error, details }` envelope, logs with the request ID, and avoids leaking internals in production.
-- Health endpoints **exist**: `GET /health` (basic liveness) and `GET /readyz` (checks `pool.query('SELECT 1')` + `redis.ping()`), mounted in `app.ts` before auth. Gaps: no request tracing, no metrics — add before GA.
+- **`server/src/utils/logger.ts`** — `pino`, JSON one line per event, `service: minishift-backend` on every line. Level is `LOG_LEVEL`, else `info` in production and `debug` elsewhere. Disabled under `NODE_ENV=test`. Redacts and **removes** `authorization`, `cookie`, `x-agent-token`, `stripe-signature`, `set-cookie` and password fields — a log aggregator is a copy of production data, so those must never reach it.
+- **Request ids** — `pino-http` mints a UUID per request, or reuses an inbound `x-request-id` so one trace survives a proxy hop. The id goes back on **every** response header and into the body of any error the central handler produces, so a customer can quote it. `/health` and `/readyz` are excluded from access logging; container probes would otherwise be most of the volume.
+- **`server/src/middleware/error.middleware.ts`** — `errorHandler` is mounted last, after every route mount including the `/api/*` duplicates. It logs `{ err, requestId, method, url, status, companyId }` and answers `{ success: false, error, requestId, details? }`. **The stack is never in the response body, in any environment.** In production the message is withheld for anything that is not a deliberately raised `AppError`, because an unplanned throw is as likely to be a driver message naming a column as it is to be useful. Outside production the message passes through, where it is the whole point.
+- **`AppError`** (`server/src/utils/errors.ts`) with `badRequest` / `unauthorised` / `forbidden` / `notFound` / `conflict` helpers. Status < 500 is exposed to the caller; 500 is not.
+- **`asyncHandler`** — Express 4 does **not** route a rejected promise to error middleware: the request hangs and nothing is logged. Every async route handler must be wrapped. It is generic over the request type so controllers taking `AuthRequest` wrap without widening their signature.
+- **`notFoundHandler`** — JSON 404 with a request id for an unrouted path, replacing Express's HTML default.
+- **Existing response shapes are unchanged.** Three controllers emit `{ success, data }` / `{ success, error }` and the rest emit bare `{ error }`; the client's `unwrap` helpers depend on both. The central handler is a safety net for what previously reached Express's default handler, not a migration. `settings.controller.ts` + `settings.routes.ts` are converted as the worked example; the remaining controllers still use their own `try`/`catch` and their own `console.error`. Converting the other ~35 call sites is a separate mechanical pass.
+- Health endpoints **exist**: `GET /health` (basic liveness) and `GET /readyz` (checks `pool.query('SELECT 1')` + `redis.ping()`), mounted in `app.ts` before auth. Remaining gap: no metrics — add before GA.
 
 ---
 
