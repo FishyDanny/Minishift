@@ -9,13 +9,21 @@
 
 ```
                     ┌──────────────────┐
-                    │   Vercel (app)   │  ← CRA client + Express server (serverless functions)
-                    │  minishift.app   │
+                    │   Vercel (app)   │  ← CRA client, static SPA only
+                    │ minishift-zeta   │
+                    │   .vercel.app    │
                     └────────┬─────────┘
-                             │
-                    ┌────────┴─────────┐
+                             │  /api/*  rewrite (keeps the session cookie
+                             │          first-party -- see §2.1)
+                             ▼
+                    ┌──────────────────┐
+                    │  Backend host    │  ← Express + Postgres + Redis
+                    │  (self-hosted)   │    docker-compose.prod.yml
+                    └──────────────────┘
+
+                    ┌──────────────────┐
                     │  Vercel (site)   │  ← Vite marketing landing page
-                    │  minishift.app   │    (separate Vercel project, same domain or subdomain)
+                    │  minishift.app   │    (separate Vercel project)
                     └──────────────────┘
 
 ┌──────────────────────────────────────────────────────┐
@@ -58,54 +66,103 @@ docker-compose up -d  # Postgres + Redis + server + client + scheduler
 
 ---
 
-## 2. Vercel — Product App
+## 2. Vercel — Product App (frontend only)
 
-The CRA client + Express server can deploy to Vercel as a single project using serverless functions.
+**Vercel hosts the CRA client as a static SPA. It does not host the backend.**
 
-### Setup
+An earlier draft of this document described deploying the Express server as
+Vercel serverless functions. That is not viable and was never built — there is
+no `api/` directory in the repo. The server holds a `pg` pool, an `ioredis`
+connection and Redis-backed sessions, and it calls a long-running Python
+OR-Tools process. Serverless functions are short-lived and horizontally
+recycled, so the pools thrash and the scheduler has nowhere to live.
 
-1. **Vercel project:** Import the repo, set root directory to `/`.
-2. **Framework:** "Other" (or use `vercel.json` in root).
-3. **Build command:** `cd client && npm run build`
-4. **Output directory:** `client/build`
-5. **Serverless functions:** `server/api/` → Vercel serverless functions (or use `vercel.json` rewrites).
+The backend therefore runs on its own host (§2.3). Vercel reaches it through a
+rewrite.
 
-### `vercel.json` (root)
+### 2.1 Why the `/api` rewrite, not a direct cross-origin call
+
+The session cookie is `HttpOnly`, `SameSite=Lax`, `Secure` in production
+(`server/src/controllers/auth.controller.ts`). If the browser called the
+backend directly on another domain, every request would be **cross-site** and
+the browser would simply not attach that cookie — login would appear to
+succeed and every subsequent call would 401.
+
+So the client is built with `REACT_APP_BACKEND_URL=/api`, making every call
+same-origin to the Vercel domain, and `vercel.json` proxies `/api/*` through to
+the backend. The browser only ever sees one origin, so the cookie is
+first-party and works normally.
+
+This relies on the server dual-mounting every router under `/api/*`
+(`server/src/app.ts`), which it does.
+
+### 2.2 `vercel.json` (root) — as deployed
 
 ```json
 {
-  "buildCommand": "cd client && npm install && npm run build",
+  "buildCommand": "npm install --prefix client && npm run build --prefix client",
   "outputDirectory": "client/build",
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/$1" }],
-  "functions": {
-    "api/**/*.ts": {
-      "runtime": "nodejs20.x"
-    }
-  }
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://<BACKEND_HOST>/api/:path*"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }
 ```
 
-### Environment variables (Vercel dashboard)
+Both rewrites matter, and the order matters:
+
+- The `/api` rule must come first, or the SPA fallback swallows API calls.
+- The `/(.*)` → `/index.html` fallback is what makes a hard refresh on a deep
+  route such as `/roster` work instead of 404ing.
+
+`<BACKEND_HOST>` is currently the placeholder `backend.invalid` (a reserved TLD
+per RFC 2606, guaranteed never to resolve). While it is a placeholder the site
+loads and routes correctly but every API call returns **502** — this is the
+expected, self-announcing failure mode rather than a silent one. Replace it and
+redeploy to finish the wiring.
+
+### 2.3 Environment variables
+
+Only one variable belongs on Vercel. Everything else is backend configuration
+and belongs on the backend host — putting `DATABASE_URL` or `STRIPE_SECRET_KEY`
+into a CRA build would inline the secret into a public JavaScript bundle.
+
+**Vercel (all environments):**
 
 ```
-DATABASE_URL=postgresql://...
-REDIS_URL=redis://...
-JWT_SECRET=...
-PORT=3080
-NODE_ENV=production
-CORS_ORIGIN=https://minishift.app
-SCHEDULER_URL=https://scheduler.railway.app
-STRIPE_SECRET_KEY=sk_live_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-STRIPE_SMALL_PRICE_ID=price_...
-STRIPE_PRO_PRICE_ID=price_...
-STRIPE_PREMIUM_PRICE_ID=price_...
-APP_URL=https://minishift.app
-REACT_APP_BACKEND_URL=https://minishift.app
-REACT_APP_STRIPE_SMALL_PRICE_ID=price_...
-REACT_APP_STRIPE_PRO_PRICE_ID=price_...
-REACT_APP_STRIPE_PREMIUM_PRICE_ID=price_...
+REACT_APP_BACKEND_URL=/api
 ```
+
+Note that `REACT_APP_*` values are baked in at build time, not read at runtime.
+Changing one requires a redeploy.
+
+**Backend host** — see `.env.example` for the full list. The two that are
+specific to this topology:
+
+```
+CORS_ORIGIN=https://<your-app>.vercel.app   # the Vercel origin, checked by enforceSameOrigin
+TRUST_PROXY=1                               # hop count, not `true` -- see docs/ARCHITECTURE.md §9
+```
+
+`TRUST_PROXY` must equal the real number of proxies in front of the app. Left
+at `0` behind a proxy, every request appears to come from the proxy and one
+abuser exhausts the shared rate limit for everyone. Set too high (or set to
+`true`), a client can forge `X-Forwarded-For` and evade the limit entirely.
+
+### 2.4 Running without Stripe
+
+`loadRequiredEnv` accepts Stripe being either **fully** configured or **wholly
+absent**, and refuses to boot on anything in between (a half-configured account
+means checkout that 500s and webhooks that cannot be verified).
+
+With Stripe wholly absent, `requireActiveSubscription` treats every company as
+active — nobody is billed and nobody is gated — and the server logs a loud
+`Billing is DISABLED` warning at boot. This is the supported configuration for a
+soft launch before Stripe live mode (#76), which is blocked on an ABN and a
+business bank account.
 
 ---
 

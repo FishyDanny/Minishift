@@ -12,15 +12,24 @@ export interface RequiredEnv {
   PORT: string;
   CORS_ORIGIN: string;
   SCHEDULER_URL: string;
-  // Billing (M1): required in production, optional in dev. When STRIPE_SECRET_KEY
-  // is unset, the subscription gate is bypassed (grandfathered) so local dev and
-  // tests run without a Stripe account. APP_URL is needed for checkout redirect URLs.
+  // Billing (M1): all-or-nothing. Set every one of these or none of them --
+  // see the check in loadRequiredEnv. When STRIPE_SECRET_KEY is unset the
+  // subscription gate is bypassed, so local dev, tests and a pre-#76 soft
+  // launch all run without a Stripe account. APP_URL is the checkout redirect.
   STRIPE_SECRET_KEY: string;
   STRIPE_WEBHOOK_SECRET: string;
   STRIPE_SMALL_PRICE_ID: string;
   STRIPE_PRO_PRICE_ID: string;
   APP_URL: string;
 }
+
+const BILLING_VARS: ReadonlyArray<keyof RequiredEnv> = [
+  'STRIPE_SECRET_KEY',
+  'STRIPE_WEBHOOK_SECRET',
+  'STRIPE_SMALL_PRICE_ID',
+  'STRIPE_PRO_PRICE_ID',
+  'APP_URL',
+];
 
 const REQUIRED_VARS: ReadonlyArray<keyof RequiredEnv> = [
   'DATABASE_URL',
@@ -49,24 +58,42 @@ export function loadRequiredEnv(
     );
   }
 
-  // In production the billing gate must be live — Stripe is mandatory.
-  // In dev/test an unset STRIPE_SECRET_KEY keeps the gate open (grandfathered).
+  // Billing in production: Stripe must be either fully configured or wholly
+  // absent. Half-configured is the state that actually hurts -- checkout that
+  // 500s, or webhooks that cannot be verified -- so that is what throws.
+  //
+  // Wholly absent is a supported deployment. Stripe live mode (#76) is gated on
+  // an ABN and a business bank account, which is paperwork with an external
+  // turnaround, and a soft launch to a handful of friendly venues collects no
+  // payment. With STRIPE_SECRET_KEY unset, requireActiveSubscription treats
+  // every company as active: nobody is paying, so nobody is gated. Refusing to
+  // boot instead would mean the product cannot ship until the paperwork clears.
   if (env.NODE_ENV === 'production') {
-    const billingMissing = [
-      'STRIPE_SECRET_KEY',
-      'STRIPE_WEBHOOK_SECRET',
-      'STRIPE_SMALL_PRICE_ID',
-      'STRIPE_PRO_PRICE_ID',
-      'APP_URL',
-    ].filter((name) => {
+    const isSet = (name: string): boolean => {
       const value = env[name];
-      return value === undefined || value === null || value.trim() === '';
-    });
-    if (billingMissing.length > 0) {
+      return value !== undefined && value !== null && value.trim() !== '';
+    };
+    const billingMissing = BILLING_VARS.filter((name) => !isSet(name));
+
+    if (
+      billingMissing.length > 0 &&
+      billingMissing.length < BILLING_VARS.length
+    ) {
       const list = billingMissing.map((name) => `  - ${name}`).join('\n');
       throw new Error(
-        `Missing required billing environment variables (production):\n${list}\n` +
-          'Configure Stripe keys and price IDs before deploying. See .env.example.',
+        'Stripe is partly configured in production, which is worse than not at all.\n' +
+          `Set all of these, or none of them:\n${list}\n` +
+          'See .env.example and docs/PRICING.md.',
+      );
+    }
+
+    if (billingMissing.length === BILLING_VARS.length) {
+      // Loud on purpose. This is a revenue-affecting state and it must not be
+      // discovered months later from a billing report of zero.
+      console.warn(
+        '[env] No Stripe configuration found. Billing is DISABLED: every company ' +
+          'is treated as having an active subscription and no payment can be ' +
+          'collected. Intended for a pre-#76 soft launch only.',
       );
     }
   }

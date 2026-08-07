@@ -51,3 +51,11 @@ cypress/downloads/
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Added by `vercel link`. .vercel holds the project/org ids; .env.local holds a
+# pulled VERCEL_OIDC_TOKEN. Neither belongs in the repo.
+.vercel
+.env*
+# ...but the template must stay tracked. It is already in the index, so this is
+# belt and braces for anyone who re-adds it.
+!.env.example
