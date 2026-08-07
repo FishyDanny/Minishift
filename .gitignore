@@ -56,6 +56,6 @@ cypress/downloads/
 # pulled VERCEL_OIDC_TOKEN. Neither belongs in the repo.
 .vercel
 .env*
-# ...but the template must stay tracked. It is already in the index, so this is
-# belt and braces for anyone who re-adds it.
+# ...but the templates must stay tracked. They carry no real values.
 !.env.example
+!.env.prod.example

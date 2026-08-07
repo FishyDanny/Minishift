@@ -14,8 +14,8 @@ dev: ## Run the full stack locally (docker compose)
 build: ## Build all production images
 	docker compose -f docker-compose.prod.yml build
 
-prod: ## Run the production compose (uses GHCR images)
-	docker compose -f docker-compose.prod.yml up
+prod: ## Run the self-hosted backend stack (GHCR images, reads .env.prod)
+	docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 
 test: ## Run server jest tests
 	npm --prefix server test
