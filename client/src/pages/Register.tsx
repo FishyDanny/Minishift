@@ -15,6 +15,7 @@ import {
 import AuthLayout from '../components/AuthLayout';
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
+import { errorMessageFrom } from '../utils/errorMessage';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -47,11 +48,7 @@ export default function Register() {
       setMsg({ type: 'success', text: 'Registered! Please log in.' });
       setTimeout(() => navigate('/login'), 900);
     } catch (err: unknown) {
-      let errorMessage = 'Registration failed.';
-
-      if (axios.isAxiosError(err) && err.response?.data?.error) {
-        errorMessage = err.response.data.error;
-      }
+      const errorMessage = errorMessageFrom(err, 'Registration failed.');
 
       setMsg({
         type: 'error',

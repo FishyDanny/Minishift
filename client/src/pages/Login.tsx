@@ -9,6 +9,7 @@ import AuthLayout from '../components/AuthLayout';
 import { BACKEND_URL } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { getUser } from '../utils/sessionUtils';
+import { errorMessageFrom } from '../utils/errorMessage';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -56,15 +57,9 @@ export default function Login() {
       setMsg({ type: 'success', text: 'Logged in successfully!' });
       setTimeout(() => navigate('/dashboard', { replace: true }), 600);
     } catch (err: unknown) {
-      let errorMessage = 'Login failed.';
-
-      if (axios.isAxiosError(err) && err.response?.data?.error) {
-        errorMessage = err.response.data.error;
-      }
-
       setMsg({
         type: 'error',
-        text: errorMessage,
+        text: errorMessageFrom(err, 'Login failed.'),
       });
     } finally {
       setLoading(false);

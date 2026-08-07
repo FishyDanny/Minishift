@@ -5,6 +5,7 @@ import { Shift } from '@shared/types/shift.types';
 import { offerTrade } from '../../api/ShiftTrading.api';
 import { colors } from '../../theme/colors';
 import { Modal, Field, Callout, Badge, ShiftChip, Icon } from '../ui';
+import { errorMessageFrom } from '../../utils/errorMessage';
 
 // --- formatting helpers (mockup fidelity: "Tue 7 Jul", "16:00–21:00") ----
 
@@ -129,11 +130,7 @@ export default function OfferTradeModal({
       if (warnings && warnings.length) {
         setError(`Trade blocked due to compliance:\n${warnings.join('\n')}`);
       } else {
-        setError(
-          err?.response?.data?.message ??
-            err?.response?.data?.error ??
-            'Failed to submit trade offer.',
-        );
+        setError(errorMessageFrom(err, 'Failed to submit trade offer.'));
       }
     } finally {
       setSubmitting(false);

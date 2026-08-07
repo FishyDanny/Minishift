@@ -33,6 +33,7 @@ import {
 } from '../api/user.api';
 import { Role } from '@shared/types/user.types';
 import type { Employee } from '@shared/types/user.types';
+import { errorMessageFrom } from '../utils/errorMessage';
 
 const ROLE_LABEL: Record<Role, string> = {
   [Role.Admin]: 'Owner / Admin',
@@ -60,21 +61,8 @@ const formatJoined = (iso: string): string => {
   });
 };
 
-const errorMessage = (err: unknown, fallback: string): string => {
-  if (typeof err === 'object' && err !== null) {
-    const maybe = err as {
-      response?: { data?: { error?: string; message?: string } };
-      message?: string;
-    };
-    return (
-      maybe.response?.data?.error ??
-      maybe.response?.data?.message ??
-      maybe.message ??
-      fallback
-    );
-  }
-  return fallback;
-};
+const errorMessage = (err: unknown, fallback: string): string =>
+  errorMessageFrom(err, fallback);
 
 export default function Employees() {
   const user = getUser();

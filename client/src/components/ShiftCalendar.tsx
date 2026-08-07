@@ -58,6 +58,7 @@ import TradeShiftModal from './TradeShiftModal';
 import { colors } from '../theme/colors';
 
 import { isCurrentMonth, isToday, formatTime } from '../utils/dateUtils';
+import { errorMessageFrom } from '../utils/errorMessage';
 
 type CalendarMode = 'my-shifts' | 'department-shifts' | 'search-shifts';
 
@@ -131,11 +132,7 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
       });
       setShifts(response.data.data || []);
     } catch (err: unknown) {
-      let errorMessage = 'Failed to fetch shifts';
-
-      if (axios.isAxiosError(err) && err.response?.data?.error) {
-        errorMessage = err.response.data.error;
-      }
+      const errorMessage = errorMessageFrom(err, 'Failed to fetch shifts');
 
       setError(errorMessage);
       setShifts([]);
@@ -305,11 +302,7 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
       setSelectedShift(null);
       fetchShifts();
     } catch (err: unknown) {
-      let errorMessage = 'Failed to update shift';
-
-      if (axios.isAxiosError(err) && err.response?.data?.error) {
-        errorMessage = err.response.data.error;
-      }
+      const errorMessage = errorMessageFrom(err, 'Failed to update shift');
 
       setError(errorMessage);
     }
@@ -337,11 +330,7 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
       setSelectedShift(null);
       fetchShifts();
     } catch (err: unknown) {
-      let errorMessage = 'Failed to cancel shift';
-
-      if (axios.isAxiosError(err) && err.response?.data?.error) {
-        errorMessage = err.response.data.error;
-      }
+      const errorMessage = errorMessageFrom(err, 'Failed to cancel shift');
 
       setError(errorMessage);
       setCancelConfirmOpen(false);

@@ -41,6 +41,7 @@ import CalendarHeader from './calendar/CalendarHeader';
 import { ViewMode, Shift, ShiftStatus } from '@shared/types/shift.types';
 import { isCurrentMonth, isToday, formatTime } from '../utils/dateUtils';
 import { offerTrade } from '../api/ShiftTrading.api';
+import { errorMessageFrom } from '../utils/errorMessage';
 
 const statusColors: Record<
   ShiftStatus,
@@ -108,11 +109,10 @@ export default function TradeShiftModal({
       );
       setPostedShifts(response.data.data || []);
     } catch (err: unknown) {
-      let errorMessage = 'Failed to fetch posted shifts';
-
-      if (axios.isAxiosError(err) && err.response?.data?.error) {
-        errorMessage = err.response.data.error;
-      }
+      const errorMessage = errorMessageFrom(
+        err,
+        'Failed to fetch posted shifts',
+      );
 
       setError(errorMessage);
       setPostedShifts([]);
@@ -257,10 +257,10 @@ export default function TradeShiftModal({
       if (warnings && warnings.length > 0) {
         errorMessage = `Trade blocked due to compliance violations:\n${warnings.join('\n')}`;
       } else {
-        errorMessage =
-          error?.response?.data?.message ??
-          error?.response?.data?.error ??
-          'Failed to submit trade request';
+        errorMessage = errorMessageFrom(
+          error,
+          'Failed to submit trade request',
+        );
       }
 
       onNotification?.(errorMessage, 'error');

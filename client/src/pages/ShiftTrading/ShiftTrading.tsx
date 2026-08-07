@@ -13,6 +13,7 @@ import type {
 } from '@shared/types/shift.types';
 import * as shiftService from '../../api/ShiftTrading.api';
 import { colors } from '../../theme/colors';
+import { errorMessageFrom } from '../../utils/errorMessage';
 import {
   PageHead,
   Tabs,
@@ -221,7 +222,7 @@ function PostShiftModal({
       onClose();
     } catch (e: unknown) {
       const err = e as ApiErrorShape;
-      setError(err?.response?.data?.error ?? 'Failed to post shift.');
+      setError(errorMessageFrom(err, 'Failed to post shift.'));
     } finally {
       setSubmitting(false);
     }
@@ -336,7 +337,7 @@ function ReviewOffersModal({
       );
     } catch (e: unknown) {
       const err = e as ApiErrorShape;
-      onAction(err?.response?.data?.error ?? 'Failed to respond to offer.');
+      onAction(errorMessageFrom(err, 'Failed to respond to offer.'));
     } finally {
       setBusyId(null);
     }
@@ -529,7 +530,7 @@ function ManagerActionModal({
       onClose();
     } catch (e: unknown) {
       const err = e as ApiErrorShape;
-      setError(err?.response?.data?.error ?? 'Failed to process request.');
+      setError(errorMessageFrom(err, 'Failed to process request.'));
     } finally {
       setSubmitting(false);
     }
@@ -875,7 +876,7 @@ export default function ShiftTrading() {
       loadData();
     } catch (e: unknown) {
       const err = e as ApiErrorShape;
-      showToast(err?.response?.data?.error ?? 'Failed to withdraw shift.');
+      showToast(errorMessageFrom(err, 'Failed to withdraw shift.'));
     }
   };
 
@@ -886,9 +887,7 @@ export default function ShiftTrading() {
       loadData();
     } catch (e: unknown) {
       const err = e as ApiErrorShape;
-      showToast(
-        err?.response?.data?.error ?? 'Failed to cancel trade request.',
-      );
+      showToast(errorMessageFrom(err, 'Failed to cancel trade request.'));
     }
   };
 
