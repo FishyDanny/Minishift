@@ -20,6 +20,13 @@ import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 
 import { getUser } from '../utils/sessionUtils';
+import Reveal from '../components/Reveal';
+
+/* Motion is presentational only: things fade and lift as they scroll into
+   view. Nothing on this page animates to imply activity the product is not
+   doing -- no counters ticking up, no shifts filling themselves in, no fake
+   cursor. That would be a claim, and this page does not make claims it cannot
+   keep. Every effect is disabled under prefers-reduced-motion. */
 
 /* Copy is deliberately plain and specific. No buzzwords, no fake social proof,
    no "most popular" ribbons. The product is a dependable tool, not a pitch. */
@@ -306,83 +313,99 @@ export default function Home() {
         }}
       >
         <Box>
-          <Eyebrow>Rostering &amp; HR for shift crews</Eyebrow>
-          <Typography
-            variant="h2"
-            sx={{
-              fontWeight: 700,
-              lineHeight: 1.1,
-              mb: 2.5,
-              fontSize: { xs: 34, md: 44 },
-            }}
-          >
-            Roster your crew in minutes —{' '}
-            <em style={{ fontStyle: 'italic' }}>not your whole weekend.</em>
-          </Typography>
-          <Typography
-            variant="body1"
-            color="text.secondary"
-            sx={{ fontSize: 17, maxWidth: 520, mb: 4 }}
-          >
-            Auto-generate a compliant roster, let staff trade and bid for
-            shifts, and handle onboarding and policies in one place. Built for
-            Australian small businesses with shift workers.
-          </Typography>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={2}
-            alignItems={{ sm: 'center' }}
-          >
-            <Button
-              variant="contained"
-              size="large"
-              onClick={() => navigate('/register')}
-              sx={{ px: 3.5, py: 1.25, fontSize: 15 }}
+          <Reveal>
+            <Eyebrow>Rostering &amp; HR for shift crews</Eyebrow>
+          </Reveal>
+          <Reveal delay={80}>
+            <Typography
+              variant="h2"
+              sx={{
+                fontWeight: 700,
+                lineHeight: 1.1,
+                mb: 2.5,
+                fontSize: { xs: 34, md: 44 },
+              }}
             >
-              Start 14-day trial
-            </Button>
-            <Button
-              variant="text"
-              onClick={() => navigate('/login')}
-              sx={{ color: 'text.secondary', fontWeight: 600, fontSize: 14 }}
+              Roster your crew in minutes —{' '}
+              <em style={{ fontStyle: 'italic' }}>not your whole weekend.</em>
+            </Typography>
+          </Reveal>
+          <Reveal delay={160}>
+            <Typography
+              variant="body1"
+              color="text.secondary"
+              sx={{ fontSize: 17, maxWidth: 520, mb: 4 }}
             >
-              See how it works →
-            </Button>
-          </Stack>
-          <Stack
-            direction="row"
-            spacing={1.5}
-            sx={{ mt: 3, color: 'text.secondary', fontSize: 13.5 }}
-          >
-            <span>14-day free trial</span>
-            <Box component="span" sx={{ opacity: 0.4 }}>
-              ·
-            </Box>
-            <span>no card required</span>
-            <Box component="span" sx={{ opacity: 0.4 }}>
-              ·
-            </Box>
-            <span>cancel anytime</span>
-          </Stack>
+              Auto-generate a compliant roster, let staff trade and bid for
+              shifts, and handle onboarding and policies in one place. Built for
+              Australian small businesses with shift workers.
+            </Typography>
+          </Reveal>
+          <Reveal delay={240}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={2}
+              alignItems={{ sm: 'center' }}
+            >
+              <Button
+                variant="contained"
+                size="large"
+                onClick={() => navigate('/register')}
+                sx={{ px: 3.5, py: 1.25, fontSize: 15 }}
+              >
+                Start 14-day trial
+              </Button>
+              <Button
+                variant="text"
+                onClick={() => navigate('/login')}
+                sx={{ color: 'text.secondary', fontWeight: 600, fontSize: 14 }}
+              >
+                See how it works →
+              </Button>
+            </Stack>
+          </Reveal>
+          <Reveal delay={320}>
+            <Stack
+              direction="row"
+              spacing={1.5}
+              sx={{ mt: 3, color: 'text.secondary', fontSize: 13.5 }}
+            >
+              <span>14-day free trial</span>
+              <Box component="span" sx={{ opacity: 0.4 }}>
+                ·
+              </Box>
+              <span>no card required</span>
+              <Box component="span" sx={{ opacity: 0.4 }}>
+                ·
+              </Box>
+              <span>cancel anytime</span>
+            </Stack>
+          </Reveal>
         </Box>
 
-        {/* Product window — static, not animated, reads as a real tool */}
-        <ProductWindow />
+        {/* The window itself fades in, but nothing inside it moves: it is a
+            still of the real UI, not a simulation of someone using it. */}
+        <Reveal delay={200} distance={22}>
+          <ProductWindow />
+        </Reveal>
       </Box>
 
       {/* Honest proof line instead of fake logos */}
       <Box sx={{ textAlign: 'center', pb: 3 }}>
-        <Typography
-          sx={{
-            color: 'text.secondary',
-            fontSize: 12.5,
-            fontFamily: '"JetBrains Mono", "SFMono-Regular", Menlo, monospace',
-            opacity: 0.8,
-          }}
-        >
-          Built for cafés · restaurants · retail · gyms · clinics · hospo —
-          across Australia
-        </Typography>
+        <Reveal delay={400}>
+          <Typography
+            sx={{
+              color: 'text.secondary',
+              fontSize: 12.5,
+              fontFamily:
+                '"JetBrains Mono", "SFMono-Regular", Menlo, monospace',
+              opacity: 0.8,
+            }}
+          >
+            Built for cafés · restaurants · retail · gyms · clinics · hospo —
+            across Australia
+          </Typography>
+        </Reveal>
       </Box>
 
       <Divider sx={{ mx: { xs: 3, md: 6 }, opacity: 0.5 }} />
@@ -404,25 +427,27 @@ export default function Home() {
             gap: 3,
           }}
         >
-          {RELIABILITY.map((r) => (
-            <Box
-              key={r.title}
-              sx={{
-                p: 3,
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 2,
-                bgcolor: 'background.paper',
-              }}
-            >
-              <Box sx={{ color: 'primary.main', mb: 1.5 }}>{r.icon}</Box>
-              <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 16 }}>
-                {r.title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {r.body}
-              </Typography>
-            </Box>
+          {RELIABILITY.map((r, i) => (
+            <Reveal key={r.title} delay={i * 70}>
+              <Box
+                sx={{
+                  p: 3,
+                  height: '100%',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: 2,
+                  bgcolor: 'background.paper',
+                }}
+              >
+                <Box sx={{ color: 'primary.main', mb: 1.5 }}>{r.icon}</Box>
+                <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 16 }}>
+                  {r.title}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {r.body}
+                </Typography>
+              </Box>
+            </Reveal>
           ))}
         </Box>
       </Section>
@@ -439,41 +464,49 @@ export default function Home() {
             gap: 3,
           }}
         >
-          {COMPLIANCE_LIMITS.map((c) => (
-            <Box
-              key={c.cap}
-              sx={{
-                textAlign: 'center',
-                p: { xs: 3, md: 5 },
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 2,
-                bgcolor: 'background.paper',
-              }}
-            >
-              <Typography
+          {COMPLIANCE_LIMITS.map((c, i) => (
+            <Reveal key={c.cap} delay={i * 80}>
+              <Box
                 sx={{
-                  fontWeight: 700,
-                  fontSize: { xs: 34, md: 40 },
-                  color: 'primary.main',
+                  textAlign: 'center',
+                  height: '100%',
+                  p: { xs: 3, md: 5 },
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: 2,
+                  bgcolor: 'background.paper',
                 }}
               >
-                {c.cap}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                {c.label}
-              </Typography>
-            </Box>
+                <Typography
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: { xs: 34, md: 40 },
+                    color: 'primary.main',
+                  }}
+                >
+                  {c.cap}
+                </Typography>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mt: 1 }}
+                >
+                  {c.label}
+                </Typography>
+              </Box>
+            </Reveal>
           ))}
         </Box>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ mt: 3, textAlign: 'center', fontSize: 13 }}
-        >
-          Configurable in Settings. The scheduler will not publish a roster that
-          breaks them.
-        </Typography>
+        <Reveal delay={240}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 3, textAlign: 'center', fontSize: 13 }}
+          >
+            Configurable in Settings. The scheduler will not publish a roster
+            that breaks them.
+          </Typography>
+        </Reveal>
       </Section>
 
       {/* Features — bento, varied sizes */}
@@ -493,68 +526,86 @@ export default function Home() {
             gap: 3,
           }}
         >
-          {FEATURES.map((f) => (
-            <Box
+          {FEATURES.map((f, i) => (
+            <Reveal
               key={f.title}
+              delay={i * 70}
               sx={{
-                p: 3,
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 2,
-                bgcolor: 'background.paper',
                 gridColumn: f.featured ? { md: 'span 3' } : undefined,
-                display: f.featured ? 'flex' : 'block',
-                gap: f.featured ? 3 : 0,
-                alignItems: 'flex-start',
               }}
             >
               <Box
                 sx={{
-                  color: 'primary.main',
-                  mb: f.featured ? 0 : 1.5,
-                  '& .MuiSvgIcon-root': { fontSize: f.featured ? 36 : 24 },
+                  p: 3,
+                  height: '100%',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: 2,
+                  bgcolor: 'background.paper',
+                  display: f.featured ? 'flex' : 'block',
+                  gap: f.featured ? 3 : 0,
+                  alignItems: 'flex-start',
+                  transition:
+                    'transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease',
+                  '&:hover': {
+                    transform: 'translateY(-3px)',
+                    borderColor: 'primary.main',
+                    boxShadow: '0 12px 28px -18px rgba(15,23,42,0.45)',
+                  },
+                  '@media (prefers-reduced-motion: reduce)': {
+                    transition: 'none',
+                    '&:hover': { transform: 'none' },
+                  },
                 }}
               >
-                {f.icon}
-              </Box>
-              <Box>
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  alignItems="center"
-                  sx={{ mb: 1 }}
-                >
-                  <Typography sx={{ fontWeight: 600, fontSize: 16 }}>
-                    {f.title}
-                  </Typography>
-                  {f.badge && (
-                    <Box
-                      sx={{
-                        fontSize: 11,
-                        fontWeight: 600,
-                        px: 1,
-                        py: 0.25,
-                        borderRadius: 1,
-                        bgcolor: 'divider',
-                        color: 'text.secondary',
-                      }}
-                    >
-                      {f.badge}
-                    </Box>
-                  )}
-                </Stack>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
+                <Box
                   sx={{
-                    fontSize: f.featured ? 16 : 14,
-                    maxWidth: f.featured ? 760 : 'none',
+                    color: 'primary.main',
+                    mb: f.featured ? 0 : 1.5,
+                    '& .MuiSvgIcon-root': { fontSize: f.featured ? 36 : 24 },
                   }}
                 >
-                  {f.body}
-                </Typography>
+                  {f.icon}
+                </Box>
+                <Box>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    alignItems="center"
+                    sx={{ mb: 1 }}
+                  >
+                    <Typography sx={{ fontWeight: 600, fontSize: 16 }}>
+                      {f.title}
+                    </Typography>
+                    {f.badge && (
+                      <Box
+                        sx={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          px: 1,
+                          py: 0.25,
+                          borderRadius: 1,
+                          bgcolor: 'divider',
+                          color: 'text.secondary',
+                        }}
+                      >
+                        {f.badge}
+                      </Box>
+                    )}
+                  </Stack>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{
+                      fontSize: f.featured ? 16 : 14,
+                      maxWidth: f.featured ? 760 : 'none',
+                    }}
+                  >
+                    {f.body}
+                  </Typography>
+                </Box>
               </Box>
-            </Box>
+            </Reveal>
           ))}
         </Box>
       </Section>
@@ -573,26 +624,28 @@ export default function Home() {
             gap: 3,
           }}
         >
-          {STEPS.map((s) => (
-            <Box key={s.n} sx={{ p: 3 }}>
-              <Typography
-                sx={{
-                  fontFamily:
-                    '"JetBrains Mono", "SFMono-Regular", Menlo, monospace',
-                  color: 'primary.main',
-                  fontWeight: 700,
-                  mb: 1.5,
-                }}
-              >
-                {s.n}
-              </Typography>
-              <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 17 }}>
-                {s.title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {s.body}
-              </Typography>
-            </Box>
+          {STEPS.map((s, i) => (
+            <Reveal key={s.n} delay={i * 110}>
+              <Box sx={{ p: 3 }}>
+                <Typography
+                  sx={{
+                    fontFamily:
+                      '"JetBrains Mono", "SFMono-Regular", Menlo, monospace',
+                    color: 'primary.main',
+                    fontWeight: 700,
+                    mb: 1.5,
+                  }}
+                >
+                  {s.n}
+                </Typography>
+                <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 17 }}>
+                  {s.title}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {s.body}
+                </Typography>
+              </Box>
+            </Reveal>
           ))}
         </Box>
       </Section>
@@ -616,77 +669,92 @@ export default function Home() {
             mx: 'auto',
           }}
         >
-          {PLANS.map((p) => (
-            <Box
-              key={p.tier}
-              sx={{
-                p: 4,
-                border: '1px solid',
-                borderColor: p.recommended ? 'primary.main' : 'divider',
-                borderRadius: 2,
-                bgcolor: 'background.paper',
-                position: 'relative',
-                boxShadow: p.recommended
-                  ? '0 1px 3px rgba(0,0,0,0.06)'
-                  : 'none',
-              }}
-            >
-              {p.recommended && (
-                <Typography
-                  sx={{
-                    position: 'absolute',
-                    top: 16,
-                    right: 16,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: 'primary.main',
-                  }}
-                >
-                  Recommended
-                </Typography>
-              )}
-              <Typography
-                sx={{ fontWeight: 600, color: 'text.secondary', mb: 1 }}
+          {PLANS.map((p, i) => (
+            <Reveal key={p.tier} delay={i * 90}>
+              <Box
+                sx={{
+                  p: 4,
+                  height: '100%',
+                  border: '1px solid',
+                  borderColor: p.recommended ? 'primary.main' : 'divider',
+                  borderRadius: 2,
+                  bgcolor: 'background.paper',
+                  position: 'relative',
+                  boxShadow: p.recommended
+                    ? '0 1px 3px rgba(0,0,0,0.06)'
+                    : 'none',
+                  transition: 'transform 240ms ease, box-shadow 240ms ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: '0 16px 34px -20px rgba(15,23,42,0.5)',
+                  },
+                  '@media (prefers-reduced-motion: reduce)': {
+                    transition: 'none',
+                    '&:hover': { transform: 'none' },
+                  },
+                }}
               >
-                {p.tier}
-              </Typography>
-              <Typography sx={{ mb: 1.5 }}>
-                <Box component="span" sx={{ fontWeight: 700, fontSize: 32 }}>
-                  {p.price}
-                </Box>
-                <Box
-                  component="span"
-                  sx={{ color: 'text.secondary', fontSize: 14, ml: 0.5 }}
-                >
-                  {p.unit}
-                </Box>
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                {p.desc}
-              </Typography>
-              <Stack spacing={1.5} sx={{ mb: 3 }}>
-                {p.features.map((feat) => (
-                  <Stack
-                    key={feat}
-                    direction="row"
-                    spacing={1.5}
-                    alignItems="flex-start"
+                {p.recommended && (
+                  <Typography
+                    sx={{
+                      position: 'absolute',
+                      top: 16,
+                      right: 16,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: 'primary.main',
+                    }}
                   >
-                    <CheckIcon
-                      sx={{ fontSize: 18, color: 'success.main', mt: '2px' }}
-                    />
-                    <Typography variant="body2">{feat}</Typography>
-                  </Stack>
-                ))}
-              </Stack>
-              <Button
-                variant={p.recommended ? 'contained' : 'outlined'}
-                fullWidth
-                onClick={() => navigate('/register')}
-              >
-                {p.cta}
-              </Button>
-            </Box>
+                    Recommended
+                  </Typography>
+                )}
+                <Typography
+                  sx={{ fontWeight: 600, color: 'text.secondary', mb: 1 }}
+                >
+                  {p.tier}
+                </Typography>
+                <Typography sx={{ mb: 1.5 }}>
+                  <Box component="span" sx={{ fontWeight: 700, fontSize: 32 }}>
+                    {p.price}
+                  </Box>
+                  <Box
+                    component="span"
+                    sx={{ color: 'text.secondary', fontSize: 14, ml: 0.5 }}
+                  >
+                    {p.unit}
+                  </Box>
+                </Typography>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mb: 3 }}
+                >
+                  {p.desc}
+                </Typography>
+                <Stack spacing={1.5} sx={{ mb: 3 }}>
+                  {p.features.map((feat) => (
+                    <Stack
+                      key={feat}
+                      direction="row"
+                      spacing={1.5}
+                      alignItems="flex-start"
+                    >
+                      <CheckIcon
+                        sx={{ fontSize: 18, color: 'success.main', mt: '2px' }}
+                      />
+                      <Typography variant="body2">{feat}</Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+                <Button
+                  variant={p.recommended ? 'contained' : 'outlined'}
+                  fullWidth
+                  onClick={() => navigate('/register')}
+                >
+                  {p.cta}
+                </Button>
+              </Box>
+            </Reveal>
           ))}
         </Box>
       </Section>
@@ -694,71 +762,74 @@ export default function Home() {
       {/* FAQ */}
       <Section heading={<SectionHeading title="Questions" />}>
         <Box sx={{ maxWidth: 720, mx: 'auto' }}>
-          {FAQS.map((f) => (
-            <Box
-              key={f.q}
-              sx={{
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 2,
-                px: 2.5,
-                py: 2,
-                mb: 1.5,
-                bgcolor: 'background.paper',
-              }}
-            >
-              <Typography sx={{ fontWeight: 600, mb: 1 }}>{f.q}</Typography>
-              <Typography variant="body2" color="text.secondary">
-                {f.a}
-              </Typography>
-            </Box>
+          {FAQS.map((f, i) => (
+            <Reveal key={f.q} delay={i * 60} distance={12}>
+              <Box
+                sx={{
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: 2,
+                  px: 2.5,
+                  py: 2,
+                  mb: 1.5,
+                  bgcolor: 'background.paper',
+                }}
+              >
+                <Typography sx={{ fontWeight: 600, mb: 1 }}>{f.q}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {f.a}
+                </Typography>
+              </Box>
+            </Reveal>
           ))}
         </Box>
       </Section>
 
       {/* Final CTA */}
       <Box sx={{ maxWidth: 1180, mx: 'auto', px: { xs: 3, md: 6 }, pb: 8 }}>
-        <Box
-          sx={{
-            bgcolor: 'primary.main',
-            color: '#fff',
-            borderRadius: 3,
-            px: { xs: 3, md: 6 },
-            py: { xs: 5, md: 7 },
-            textAlign: 'center',
-          }}
-        >
-          <Typography
-            variant="h4"
+        <Reveal distance={24}>
+          <Box
             sx={{
+              bgcolor: 'primary.main',
               color: '#fff',
-              fontWeight: 700,
-              maxWidth: 560,
-              mx: 'auto',
-              mb: 2,
+              borderRadius: 3,
+              px: { xs: 3, md: 6 },
+              py: { xs: 5, md: 7 },
+              textAlign: 'center',
             }}
           >
-            Stop spending your Sunday on next week’s roster.
-          </Typography>
-          <Typography sx={{ color: 'rgba(255,255,255,0.8)', mb: 3 }}>
-            Free for 14 days. No card.
-          </Typography>
-          <Button
-            variant="contained"
-            size="large"
-            onClick={() => navigate('/register')}
-            sx={{
-              bgcolor: '#fff',
-              color: 'primary.main',
-              px: 3.5,
-              py: 1.25,
-              fontSize: 15,
-              '&:hover': { bgcolor: '#f1f5f9' },
-            }}
-          >
-            Start free trial
-          </Button>
-        </Box>
+            <Typography
+              variant="h4"
+              sx={{
+                color: '#fff',
+                fontWeight: 700,
+                maxWidth: 560,
+                mx: 'auto',
+                mb: 2,
+              }}
+            >
+              Stop spending your Sunday on next week’s roster.
+            </Typography>
+            <Typography sx={{ color: 'rgba(255,255,255,0.8)', mb: 3 }}>
+              Free for 14 days. No card.
+            </Typography>
+            <Button
+              variant="contained"
+              size="large"
+              onClick={() => navigate('/register')}
+              sx={{
+                bgcolor: '#fff',
+                color: 'primary.main',
+                px: 3.5,
+                py: 1.25,
+                fontSize: 15,
+                '&:hover': { bgcolor: '#f1f5f9' },
+              }}
+            >
+              Start free trial
+            </Button>
+          </Box>
+        </Reveal>
       </Box>
 
       {/* Footer */}
@@ -832,14 +903,20 @@ function Section({
         py: { xs: 6, md: 8 },
       }}
     >
-      {heading}
+      {/* Only the heading reveals here. The items inside each section stagger
+          themselves, and wrapping them in a second Reveal would multiply the
+          two fades together and blur the stagger into one soft blob. */}
+      <Reveal>{heading}</Reveal>
       {children}
     </Box>
   );
 }
 
-/* A static representation of the app. No motion, no fake cursors —
-   just a calm preview of what a manager actually sees. */
+/* A static representation of the app. Its container fades in with the rest of
+   the hero, but nothing inside here moves: no fake cursors, no numbers
+   counting up, no shifts filling themselves in. It is a still of what a
+   manager actually sees, and animating it into a simulated live feed would
+   turn a screenshot into a claim. */
 function ProductWindow() {
   const nav = ['Dashboard', 'Roster', 'Scheduler', 'Trading', 'Bidding', 'HR'];
   return (
