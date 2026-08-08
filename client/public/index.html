@@ -3,10 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Minishift</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Minishift — Rostering &amp; HR for Australian shift crews</title>
+    <meta
+      name="description"
+      content="Auto-generate compliant rosters in minutes. Shift trading, bidding, onboarding and policies in one place. Built for Australian small businesses with shift workers."
+    />
+    <meta name="theme-color" content="#4f46e5" />
+
+    <!--
+      Share card metadata. LinkedIn, Slack and the rest scrape these when a link
+      is pasted; without them a shared link renders as a bare URL with no title,
+      no description and no image, which is the difference between a post that
+      looks like a product and one that looks like a pasted link.
+
+      og:url and og:image MUST be absolute -- crawlers do not resolve relative
+      paths reliably, and LinkedIn in particular is strict about it. That means
+      the host below is hardcoded and has to be updated when the real domain
+      lands. See docs/ABN_APPLICATION.md §5.
+
+      LinkedIn caches aggressively. After changing any of this, re-scrape via
+      the Post Inspector (https://www.linkedin.com/post-inspector/) or the old
+      card will keep appearing for days.
+    -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Minishift" />
+    <meta
+      property="og:title"
+      content="Roster your crew in minutes — not your whole weekend."
+    />
+    <meta
+      property="og:description"
+      content="Auto-generated rosters that respect Australian labour limits: 12h daily max, 152h monthly cap, 10h rest period. Shift trading, bidding and HR in one place."
+    />
+    <meta property="og:url" content="https://minishift-zeta.vercel.app/" />
+    <meta
+      property="og:image"
+      content="https://minishift-zeta.vercel.app/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Minishift — roster your crew in minutes, not your whole weekend."
+    />
+    <meta property="og:locale" content="en_AU" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Roster your crew in minutes — not your whole weekend."
+    />
+    <meta
+      name="twitter:description"
+      content="Auto-generated rosters that respect Australian labour limits. Shift trading, bidding and HR in one place."
+    />
+    <meta
+      name="twitter:image"
+      content="https://minishift-zeta.vercel.app/og-image.png"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link
       rel="icon"
       href="%PUBLIC_URL%/minishiftFavicon.ico"
@@ -16,6 +77,11 @@
 
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <!--
+      No <script src="/src/main.tsx"> here. That was a Vite entry point left in
+      a Create React App project: react-scripts injects its own bundle tag at
+      build time and does not strip foreign ones, so the tag survived into the
+      production HTML and 404'd on every single page load.
+    -->
   </body>
 </html>
