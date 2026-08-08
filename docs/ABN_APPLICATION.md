@@ -9,6 +9,47 @@
 
 ---
 
+## Where the application is parked
+
+The live application is open in Chrome and **saved server-side** against its own
+task id, so it survives closing the tab. It is on **step 2 of 6**.
+
+**Step 1 — ABN entitlement: complete and locked.** The ABR states these cannot
+be changed once you pass the confirmation screen, and they were approved before
+proceeding:
+
+| Question                                           | Answer                    |
+| -------------------------------------------------- | ------------------------- |
+| Type of entity                                     | Individual (Sole trader)  |
+| Will your activities be carried out in Australia?  | Yes                       |
+| Have you started or are you taking steps to start? | Yes                       |
+| Nature of activity                                 | In the form of a business |
+| Doing things consistent with running a business?   | Yes                       |
+
+Those four determine **entitlement**, and the ABR can later ask you to evidence
+that you commenced from the start date you give. All of it is evidenceable: a
+built product, a public site, defined pricing, this plan.
+
+**Step 2 — Application detail: radios set, one field outstanding.**
+
+| Question                             | Answer |
+| ------------------------------------ | ------ |
+| Currently have or previously had ABN | Yes    |
+| Wish to apply/reapply for an ABN     | Yes    |
+| Have a Tax File Number               | Yes    |
+| Wish to apply for a TFN              | No     |
+
+Outstanding: **your previous ABN number**. The field is not marked mandatory,
+but the ABR warns that not quoting it may delay registration, and they
+cross-match regardless — so fill it. If you do not have it to hand, look it up
+by name at [ABN Lookup](https://abr.business.gov.au/).
+
+**Steps 3–6 are yours.** From here essentially every field is personal identity
+data: legal name, date of birth, address, phone, TFN. Step 6 is the binding
+Declaration. Use the prepared answers below for the business-side fields.
+
+---
+
 ## What I could not do for you, and why
 
 Two things in this application are yours to do personally:
