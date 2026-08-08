@@ -86,6 +86,21 @@ Created in the Stripe dashboard, recorded as env vars. Tracked in M1 issue #1.
 | Price (recurring, monthly, AUD) | `Pro — $69/mo`             | `STRIPE_PRO_PRICE_ID`   | checkout         |
 | Webhook endpoint                | app `/api/billing/webhook` | `STRIPE_WEBHOOK_SECRET` | signature verify |
 
+- **Webhook host — point Stripe at the backend directly, not at Vercel.** The
+  frontend is on Vercel and proxies `/api/*` through to the self-hosted backend
+  (`docs/DEPLOY.md` §2.1), which is right for the browser and wrong for Stripe.
+  Signature verification hashes the **exact raw bytes** of the request body
+  (`app.ts` captures `rawBody` in the `express.json` verify hook), so any
+  intermediary that re-encodes or re-chunks the body invalidates the signature
+  and every event fails to verify. Stripe is a server, not a browser, and has no
+  cookie or origin to keep first-party — the reason the proxy exists does not
+  apply to it. Use `https://<backend-host>/api/billing/webhook`.
+- **`APP_URL` and the webhook host are different machines.** `APP_URL` is the
+  **Vercel** origin, because it builds the checkout `success_url` and
+  `cancel_url` that a customer's browser is redirected back to. The webhook URL
+  is the **backend** host. Setting both to the same value is the easy mistake:
+  point them at Vercel and webhooks break, point them at the backend and
+  customers land on a bare API host after paying.
 - **Currency:** AUD. Set the Stripe account default currency to AUD; prices are created in AUD.
 - **Tax:** see §6. Enable Stripe Tax on the account so invoices compute AU GST once turnover approaches the AU$75k/yr GST registration threshold (decision, §6).
 - **Premium (M4):** do **not** create the product or price. It is created if and when the Monitor sign-off lands; until then there is no Premium on any surface (#90).
