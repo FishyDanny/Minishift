@@ -20,8 +20,19 @@ be restarted from screen one. An in-progress application is not durable state �
 it only persists if you explicitly save it and keep the reference number
 (see [Saving your ABN application](https://www.abr.gov.au/business-super-funds-charities/applying-abn/saving-your-abn-application)).
 
-Practical consequence: have every answer ready **before** starting, and do not
-leave the form idle mid-way. That is what this document is for.
+You **can** save an application and return to it as many times as you like
+before an expiry date. Saving issues three things you must record: a **reference
+number**, a **password**, and an **expiry date**. Let the expiry pass and
+everything saved is lost anyway.
+
+The catch is that no Save control appears on steps 1–2 — the only buttons there
+are Cancel and Next — so the early screens are exactly the stretch where an idle
+pause destroys the application, and they are the screens you are on when you go
+hunting for a forgotten ABN.
+
+Practical consequence: have every answer ready **before** starting, get past the
+early steps without pausing, then save as soon as the option appears and write
+down all three values.
 
 **Step 1 — ABN entitlement: complete and locked.** The ABR states these cannot
 be changed once you pass the confirmation screen, and they were approved before
