@@ -184,7 +184,7 @@ export async function getCompanySubscription(
     status,
     trialDaysRemaining,
     trialEndsAt,
-    active: isPlanActive(plan, status),
+    active: isPlanActive(plan, status, trialEndsAt),
   };
 }
 
@@ -192,19 +192,44 @@ export async function getCompanySubscription(
  * The subscription gate. Order matters:
  *  - billing disabled (dev/test) → always active
  *  - plan NULL (pre-billing companies) → grandfathered, active
- *  - trial → active (full access for 14 days, no card)
+ *  - trial → active only while trial_ends_at is still in the future
  *  - canceled / unpaid / incomplete → blocked
  *  - small/pro/premium with active/trialing/past_due → active (past_due gets
  *    a grace window; Stripe will flip to canceled/unpaid if retries fail)
+ *
+ * `trialEndsAt` is not optional in spirit even though it has a default. This
+ * function previously ignored it entirely, which meant the 14-day trial never
+ * ended: trial_ends_at was written at signup and rendered in the banner, but
+ * nothing ever compared it to the clock, so plan 'trial' returned active
+ * forever and no company was ever asked to pay. Nothing else in the codebase
+ * expires a trial -- there is no cron, no job, no sweep -- so this check is the
+ * only thing standing between a 14-day trial and a free tier.
  */
-export function isPlanActive(plan: Plan, status: SubscriptionStatus): boolean {
+export function isPlanActive(
+  plan: Plan,
+  status: SubscriptionStatus,
+  trialEndsAt: string | Date | null = null,
+): boolean {
   if (!isBillingEnabled()) return true;
   if (plan === null) return true;
   if (plan === 'canceled') return false;
   if (status === 'canceled' || status === 'unpaid' || status === 'incomplete') {
     return false;
   }
-  return true; // trial, small, pro, premium (active/trialing/past_due)
+
+  if (plan === 'trial') {
+    // A trial is defined by the date it ends. Without one there is no trial to
+    // be inside, so this fails closed -- and the way out is the same either
+    // way: subscribe, which sets a real plan. auth.service.ts writes plan and
+    // trial_ends_at in a single INSERT, so a null here is a data anomaly
+    // rather than a normal state.
+    if (!trialEndsAt) return false;
+    const endsAt = new Date(trialEndsAt).getTime();
+    if (Number.isNaN(endsAt)) return false;
+    return endsAt > Date.now();
+  }
+
+  return true; // small, pro, premium (active/trialing/past_due)
 }
 
 /** Mark a newly-registered company as trialing. */
