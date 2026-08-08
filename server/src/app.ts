@@ -22,13 +22,13 @@ import {
   trustProxyHops,
 } from './middleware/security.middleware';
 import { httpLogger } from './middleware/logging.middleware';
+import { captureWebhookRawBody } from './middleware/raw-body.middleware';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware';
 import { logger } from './utils/logger';
 import { REQUEST_ID_HEADER } from '../../shared/types/error.types';
 import { loadRequiredEnv } from './utils/env';
 import { runMigrations } from './utils/migrate';
 import { pool, redis } from './utils/database';
-import { WebhookRequest } from './types/webhook-request';
 
 const app = express();
 const port = process.env.PORT || 3080;
@@ -54,16 +54,9 @@ app.use(
 );
 // Capture the raw body for Stripe webhook signature verification. Only the
 // webhook path needs it, so we stash the buffer there and let everything
-// else parse normally. See docs/ARCHITECTURE.md §6 (billing wiring).
-app.use(
-  express.json({
-    verify: (req, _res, buf) => {
-      if (typeof req.url === 'string' && req.url.includes('/billing/webhook')) {
-        (req as WebhookRequest).rawBody = buf;
-      }
-    },
-  }),
-);
+// else parse normally. See docs/ARCHITECTURE.md §6 (billing wiring) and
+// raw-body.middleware.ts for why this is not inline.
+app.use(express.json({ verify: captureWebhookRawBody }));
 // eslint-disable-next-line
 app.use(cookieParser() as any);
 
