@@ -11,8 +11,17 @@
 
 ## Where the application is parked
 
-The live application is open in Chrome and **saved server-side** against its own
-task id, so it survives closing the tab. It is on **step 2 of 6**.
+The live application is open in Chrome on **step 2 of 6**.
+
+**The ABR session times out, and a timeout loses the whole application.** An
+earlier attempt died exactly this way during a pause to look up a previous ABN:
+the next click landed on "Your session has timed out" and the application had to
+be restarted from screen one. An in-progress application is not durable state —
+it only persists if you explicitly save it and keep the reference number
+(see [Saving your ABN application](https://www.abr.gov.au/business-super-funds-charities/applying-abn/saving-your-abn-application)).
+
+Practical consequence: have every answer ready **before** starting, and do not
+leave the form idle mid-way. That is what this document is for.
 
 **Step 1 — ABN entitlement: complete and locked.** The ABR states these cannot
 be changed once you pass the confirmation screen, and they were approved before
