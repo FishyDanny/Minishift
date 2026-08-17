@@ -1,127 +1,56 @@
 import Container from '../components/Container';
 import Button from '../components/Button';
-
-const APP_URL = import.meta.env.VITE_APP_URL || 'http://localhost:3000';
-
-interface Tier {
-  name: string;
-  price: string;
-  period: string;
-  description: string;
-  features: string[];
-  cta: string;
-  ctaVariant: 'primary' | 'secondary' | 'outline';
-  highlighted?: boolean;
-}
-
-const tiers: Tier[] = [
-  {
-    name: 'Trial',
-    price: 'Free',
-    period: '14 days',
-    description: 'Full Small feature set. No card required.',
-    features: [
-      'Auto-scheduler with compliance',
-      'Shift trading marketplace',
-      'Shift bidding',
-      'Availability + repeat patterns',
-      'Roster templates',
-      'Invite-code onboarding',
-      'Up to 25 staff',
-    ],
-    cta: 'Start free trial',
-    ctaVariant: 'outline',
-  },
-  {
-    name: 'Small',
-    price: '$29',
-    period: '/mo',
-    description: 'For cafés, clinics, and boutiques with up to 25 staff.',
-    features: [
-      'Everything in Trial',
-      'Stripe self-serve portal',
-      'Calendar views (1/3/7/30 day)',
-      'Compliance engine',
-      'Up to 25 staff',
-    ],
-    cta: 'Start with Small',
-    ctaVariant: 'secondary',
-    highlighted: true,
-  },
-  {
-    name: 'Pro',
-    price: '$69',
-    period: '/mo',
-    description:
-      'For restaurants, gyms, and multi-role retail with up to 100 staff.',
-    features: [
-      'Everything in Small',
-      'HR — policies + acknowledgements',
-      'HR — onboarding/offboarding',
-      'HR — enriched profiles + screenings',
-      'Reporting dashboard',
-      'Up to 100 staff',
-      'Priority support',
-    ],
-    cta: 'Go Pro',
-    ctaVariant: 'primary',
-  },
-  {
-    name: 'Premium',
-    price: '~$129',
-    period: '/mo',
-    description: 'Pro + Monitor add-on for remote staff visibility. Coming M4.',
-    features: [
-      'Everything in Pro',
-      'Monitor — consented agent',
-      'Monitor — blocklist + flagging',
-      'Monitor — activity dashboard',
-      'Employee transparency + export',
-      'Coming soon',
-    ],
-    cta: 'Join waitlist',
-    ctaVariant: 'outline',
-  },
-];
+import { isBackendLive, primaryAction } from '../config';
+import { PRICING_TIERS } from '../content';
 
 export default function Pricing() {
   return (
-    <section id="pricing" className="py-16 sm:py-24">
+    <section id="pricing" className="bg-ink py-20 text-paper sm:py-28">
       <Container>
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-            Simple, transparent pricing
-          </h2>
-          <p className="mt-4 text-lg leading-8 text-gray-600">
-            All prices in AUD, billed monthly per company. Start with a 14-day
-            free trial — no card, no commitment.
+        <div className="grid gap-8 md:grid-cols-[1fr_0.8fr] md:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-moss">
+              Verified offer
+            </p>
+            <h2 className="mt-5 font-display text-5xl leading-none tracking-tight sm:text-7xl">
+              Three choices. No hidden fourth tier.
+            </h2>
+          </div>
+          <p className="max-w-xl text-lg leading-8 text-paper/70 md:justify-self-end">
+            AUD per company, billed monthly. GST is not applicable. The trial
+            lasts 14 days and does not require a card.
           </p>
         </div>
-        <div className="mt-16 grid gap-8 lg:grid-cols-4 sm:grid-cols-2">
-          {tiers.map((tier) => (
-            <div
+        <div className="mt-14 grid gap-px bg-paper/25 lg:grid-cols-3">
+          {PRICING_TIERS.map((tier) => (
+            <article
               key={tier.name}
-              className={`flex flex-col rounded-2xl p-6 ring-1 ${
-                tier.highlighted
-                  ? 'ring-2 ring-brand-600 shadow-lg scale-[1.02]'
-                  : 'ring-gray-200 shadow-sm'
-              }`}
+              className={`relative flex min-h-[34rem] flex-col p-7 sm:p-9 ${tier.recommended ? 'bg-moss-light text-ink' : 'bg-cream text-ink'}`}
             >
-              <h3 className="text-lg font-semibold text-gray-900">
+              {tier.recommended ? (
+                <span className="absolute right-0 top-0 bg-signal px-3 py-2 text-xs font-bold uppercase tracking-wider text-white">
+                  First fit
+                </span>
+              ) : null}
+              <h3 className="text-sm font-bold uppercase tracking-[0.18em]">
                 {tier.name}
               </h3>
               <div className="mt-4 flex items-baseline gap-x-1">
-                <span className="text-4xl font-bold tracking-tight text-gray-900">
-                  {tier.price}
+                <span className="font-display text-6xl tracking-tight">
+                  {tier.priceLabel}
                 </span>
-                <span className="text-sm text-gray-500">{tier.period}</span>
               </div>
-              <p className="mt-2 text-sm text-gray-600">{tier.description}</p>
-              <ul className="mt-6 flex-1 space-y-2 text-sm text-gray-600">
+              <span className="mt-1 text-xs font-bold uppercase tracking-wider text-ink-soft">
+                {tier.period}
+              </span>
+              <p className="mt-6 border-t border-ink/20 pt-5 text-sm leading-6 text-ink-soft">
+                {tier.description}
+              </p>
+              <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
                 {tier.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-x-2">
                     <svg
-                      className="mt-0.5 h-4 w-4 flex-none text-brand-600"
+                      className="mt-0.5 h-4 w-4 flex-none text-signal"
                       viewBox="0 0 20 20"
                       fill="currentColor"
                     >
@@ -135,18 +64,28 @@ export default function Pricing() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-8">
+              <div className="mt-8 border-t border-ink/20 pt-6">
                 <Button
-                  href={`${APP_URL}/register`}
-                  variant={tier.ctaVariant}
+                  href={primaryAction().href}
+                  variant={tier.recommended ? 'primary' : 'secondary'}
                   className="w-full"
+                  label={
+                    isBackendLive()
+                      ? `${tier.callToAction} in the Minishift product app`
+                      : primaryAction().ariaLabel
+                  }
                 >
-                  {tier.cta}
+                  {isBackendLive() ? tier.callToAction : primaryAction().label}
                 </Button>
               </div>
-            </div>
+            </article>
           ))}
         </div>
+        <p className="mt-6 text-sm leading-6 text-paper/60">
+          The public registration screen is available now. The hosted product
+          backend is still being prepared, so self-serve accounts are not yet
+          production-ready.
+        </p>
       </Container>
     </section>
   );
