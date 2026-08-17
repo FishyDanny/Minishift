@@ -71,7 +71,7 @@ This is the persona where the wedge lands hardest: the owner _feels_ the roster 
 1. **Compliance** — the regulated, non-negotiable reason to switch. Hardest to copy; clearest risk-reduction story.
 2. **Auto-scheduling** — the time-saver. The "one-click compliant week."
 3. **Self-service for staff** — trades, bids, availability. The retention/virality lever (staff push the owner to adopt).
-4. **Grows with you** — HR (Pro) and Monitor (Premium) come later, so the system isn't thrown away as you grow.
+4. **Grows with you** — HR is already included in Pro, so the system isn't thrown away as you grow. Monitor is not a sellable tier and must not be mentioned in positioning; see [`PRICING.md`](./PRICING.md) §1.
 
 Lead with compliance + auto-scheduling on the marketing site. Lead with "get your Friday night back" in cold outreach.
 

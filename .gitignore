@@ -64,3 +64,7 @@ cypress/downloads/
 # than committing binaries -- a 5MB MP4 per re-record bloats the history fast,
 # and the recording is only ever as current as the UI it filmed.
 media/
+
+# Playwright run artefacts (marketing-site smoke tests)
+test-results/
+playwright-report/
