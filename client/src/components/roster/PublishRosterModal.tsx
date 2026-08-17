@@ -1,27 +1,81 @@
 import type { SxProps, Theme } from '@mui/material/styles';
+import { useCallback, useEffect, useState } from 'react';
 import { Button, Box, Typography, Divider } from '@mui/material';
 import { colors } from '../../theme/colors';
-import { Modal, Callout } from '../ui';
+import { Modal, Callout, LoadingState } from '../ui';
 import { weekNumber } from './types';
+import { getPublishPreview, publishWeek } from '../../api/rosterPublish.api';
+import { errorMessageFrom } from '../../utils/errorMessage';
+import type { RosterPublishPreview } from '@shared/types/roster.types';
 
 interface PublishRosterModalProps {
   open: boolean;
   onClose: () => void;
   weekStart: Date;
-  totalShifts: number;
-  unassigned: number;
-  onPublish: () => void;
+  onPublished: (preview: RosterPublishPreview) => void;
+  onError: (message: string) => void;
 }
 
+/**
+ * The publish confirmation.
+ *
+ * Everything here is read from the week being published. The previous version
+ * of this dialog was a mockup left wired in: it always reported the same rest
+ * breach for an employee named Jordan T. whether or not the roster contained
+ * one, derived total hours as shift-count times five, and quoted a labour cost
+ * as shift-count times 197. It also promised staff would be "notified by email
+ * + push", which no part of the system does, and its Publish button closed the
+ * dialog without telling the server anything.
+ *
+ * There is no cost line now. The schema holds no pay rates, so the honest
+ * number does not exist.
+ */
 export default function PublishRosterModal({
   open,
   onClose,
   weekStart,
-  totalShifts,
-  unassigned,
-  onPublish,
+  onPublished,
+  onError,
 }: PublishRosterModalProps) {
-  const assigned = Math.max(0, totalShifts - unassigned);
+  const [preview, setPreview] = useState<RosterPublishPreview | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
+
+  const weekStartIso = weekStart.toISOString();
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      setPreview(await getPublishPreview(new Date(weekStartIso)));
+    } catch (e) {
+      setPreview(null);
+      setLoadError(errorMessageFrom(e, 'Could not read this week.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [weekStartIso]);
+
+  useEffect(() => {
+    if (open) void load();
+  }, [open, load]);
+
+  const handlePublish = async () => {
+    if (!preview) return;
+    setPublishing(true);
+    try {
+      await publishWeek(new Date(weekStartIso));
+      onPublished(preview);
+    } catch (e) {
+      onError(errorMessageFrom(e, 'Could not publish this week.'));
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const nothingToPublish = preview !== null && preview.totalShifts === 0;
+  const violations = preview?.violations ?? [];
 
   return (
     <Modal
@@ -38,46 +92,107 @@ export default function PublishRosterModal({
       foot={
         <>
           <Button onClick={onClose} sx={btnStyle}>
-            Fix first
+            {violations.length > 0 ? 'Fix first' : 'Cancel'}
           </Button>
-          <Button onClick={onPublish} sx={dangerBtn}>
-            Publish anyway
+          <Button
+            onClick={() => void handlePublish()}
+            disabled={loading || publishing || nothingToPublish || !preview}
+            sx={violations.length > 0 ? dangerBtn : primaryBtn}
+          >
+            {publishing
+              ? 'Publishing…'
+              : violations.length > 0
+                ? 'Publish anyway'
+                : 'Publish'}
           </Button>
         </>
       }
     >
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <Typography sx={{ color: colors.secondary, fontSize: 13 }}>
-          Staff will be notified by email + push once published. Review the
-          compliance summary below.
-        </Typography>
+        {loading && <LoadingState label="Checking this week…" />}
 
-        <Callout tone="warn" title="1 warning — 10-hour rest breach.">
-          Jordan T. closes Mon 21:00 and opens Tue 06:00 (9h gap). Publishing
-          may violate the rest-period rule.
-        </Callout>
+        {loadError && (
+          <Callout tone="err" title="Could not check this week.">
+            {loadError}
+          </Callout>
+        )}
 
-        <Callout
-          tone="success"
-          title={`${assigned} of ${totalShifts} shifts assigned.`}
-        >
-          {unassigned} unassigned shifts will be auto-opened for bidding.
-        </Callout>
+        {preview && !loading && (
+          <>
+            <Typography sx={{ color: colors.secondary, fontSize: 13 }}>
+              Publishing marks the week as final for your staff. Minishift does
+              not send email or push notifications yet, so tell your team the
+              roster is up however you normally would.
+            </Typography>
 
-        <Divider sx={{ borderColor: colors.border }} />
-        <SummaryRow
-          label="Total hours"
-          value={`${(totalShifts * 5).toFixed(0)}h`}
-        />
-        <SummaryRow
-          label="Estimated labour cost"
-          value={`$${(totalShifts * 197).toLocaleString('en-AU')}`}
-        />
-        <SummaryRow label="Staff notified" value={`${Math.max(1, assigned)}`} />
+            {nothingToPublish && (
+              <Callout tone="warn" title="There are no shifts in this week.">
+                Add shifts to the roster, or run the auto-scheduler, before
+                publishing.
+              </Callout>
+            )}
+
+            {violations.length === 0 && !nothingToPublish && (
+              <Callout tone="success" title="No compliance breaches found.">
+                Every rostered shift sits inside your configured daily, monthly
+                and rest limits.
+              </Callout>
+            )}
+
+            {violations.map((v, i) => (
+              <Callout
+                key={`${v.employeeId}-${v.rule}-${i}`}
+                tone="warn"
+                title={ruleTitle(v.rule)}
+              >
+                {v.detail}
+              </Callout>
+            ))}
+
+            {preview.unassignedShifts > 0 && (
+              <Callout
+                tone="warn"
+                title={`${preview.assignedShifts} of ${preview.totalShifts} shifts assigned.`}
+              >
+                {preview.unassignedShifts} shift
+                {preview.unassignedShifts === 1 ? '' : 's'} still ha
+                {preview.unassignedShifts === 1 ? 's' : 've'} nobody on them.
+              </Callout>
+            )}
+
+            {preview.alreadyPublished && (
+              <Callout
+                tone="warn"
+                title="This week has already been published."
+              >
+                Publishing again re-stamps it with the current roster.
+              </Callout>
+            )}
+
+            <Divider sx={{ borderColor: colors.border }} />
+            <SummaryRow
+              label="Shifts"
+              value={`${preview.assignedShifts} assigned / ${preview.totalShifts} total`}
+            />
+            <SummaryRow label="Total hours" value={`${preview.totalHours}h`} />
+            <SummaryRow
+              label="Staff rostered"
+              value={`${preview.staffCount}`}
+            />
+          </>
+        )}
       </Box>
     </Modal>
   );
 }
+
+const ruleTitle = (
+  rule: RosterPublishPreview['violations'][number]['rule'],
+) => {
+  if (rule === 'daily') return 'Daily maximum exceeded.';
+  if (rule === 'monthly') return 'Monthly cap exceeded.';
+  return 'Rest period breach.';
+};
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
@@ -102,6 +217,14 @@ const btnStyle: SxProps<Theme> = {
   fontWeight: 600,
   color: colors.text,
   borderColor: colors.borderStrong,
+};
+
+const primaryBtn: SxProps<Theme> = {
+  textTransform: 'none',
+  fontWeight: 600,
+  backgroundColor: colors.primary,
+  color: colors.surface,
+  '&:hover': { backgroundColor: colors.primaryHover },
 };
 
 const dangerBtn: SxProps<Theme> = {

@@ -18,6 +18,8 @@ import { ExpandMore, Person, Email, Business, Work } from '@mui/icons-material';
 
 import { getUser } from '../utils/sessionUtils';
 import ShiftCalendar from '../components/ShiftCalendar';
+import GettingStarted from '../components/onboarding/GettingStarted';
+import { Role } from '@shared/types/user.types';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -41,8 +43,15 @@ export default function Dashboard() {
 
   if (!u) return null;
 
+  // Only the people who can act on it. An employee cannot change venue
+  // settings, add staff or publish, so the checklist would be six buttons
+  // leading to screens they are not allowed to open.
+  const canSetUpVenue = u.role === Role.Admin || u.role === Role.Manager;
+
   return (
     <Container sx={{ py: 2 }}>
+      {canSetUpVenue && <GettingStarted />}
+
       {/* Profile Details Section */}
       <Accordion
         sx={{

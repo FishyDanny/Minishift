@@ -75,7 +75,11 @@ export const theme = createTheme({
     caption: { fontSize: '11.5px', color: colors.secondary },
     button: { textTransform: 'none', fontWeight: 600, fontSize: '13px' },
   },
-  shape: { borderRadius: colors.radii.r },
+  // Must stay a plain number. MUI multiplies it by any *numeric* `sx`
+  // borderRadius (`sx={{ borderRadius: 2 }}` => 16px), and if this is a string
+  // that multiplication yields undefined and those rules silently vanish.
+  // colors.radii carries units for verbatim use; this is the unitless base.
+  shape: { borderRadius: 8 },
   components: {
     MuiButton: {
       defaultProps: { disableElevation: true },
