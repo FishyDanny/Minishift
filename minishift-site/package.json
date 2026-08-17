@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "node --test --experimental-strip-types src/**/*.test.ts",
     "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
     "lint": "node --experimental-strip-types scripts/lint.ts",
     "check:generic": "node --experimental-strip-types scripts/check-generic.ts"
   },

@@ -13,8 +13,8 @@ const privacySections = [
   },
   {
     number: '02',
-    title: 'Cloudflare delivery',
-    body: 'Cloudflare serves the static files and may process ordinary request information such as IP address, browser details and requested pages in its infrastructure logs. Cloudflare Web Analytics is not enabled in this deployment.',
+    title: 'Static hosting',
+    body: 'A static hosting provider serves these files and may process ordinary request information such as IP address, browser details and requested pages in its infrastructure logs. No analytics or tracking script runs on this site. The specific provider and the production data region are named before hosted accounts open.',
   },
   {
     number: '03',
