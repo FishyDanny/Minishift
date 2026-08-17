@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://s72-minishift-site.pages.dev/sitemap.xml
+
