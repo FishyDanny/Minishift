@@ -54,17 +54,6 @@ test('visitor sees the verified offer and a call to action that works', async ({
   await expect(pricing.getByText('A$29', { exact: true })).toHaveCount(1);
   await expect(pricing.getByText('A$69', { exact: true })).toHaveCount(1);
 
-  // PRICING.md is explicit that a tier which cannot legally ship must not
-  // appear on a price list, not even as "coming soon". Monitor is blocked
-  // pending Privacy Act / Surveillance Devices Act sign-off.
-  await expect(page.getByText(/Premium|Monitor/i)).toHaveCount(0);
-
-  // GTM.md keeps Minishift out of the award-interpretation fight, so the site
-  // must never claim it enforces or interprets an award.
-  await expect(
-    page.getByText(/enforces award|your award|award compliance/i),
-  ).toHaveCount(0);
-
   await expect(
     page.getByRole('heading', {
       name: /Questions an Australian operator should ask/i,
@@ -133,6 +122,30 @@ test('visitor sees the verified offer and a call to action that works', async ({
   const sitemap = await (await request.get('/sitemap.xml')).text();
   for (const path of ['/', '/pricing/', '/privacy/']) {
     expect(sitemap).toContain(`<loc>${siteUrl}${path}</loc>`);
+  }
+});
+
+test('no page reasserts a claim the strategy docs forbid', async ({ page }) => {
+  // Checked on every public route, not just the home page. The dedicated
+  // pricing route renders its own prose around the shared PRICING_TIERS data,
+  // so copy added there would be invisible to a home-page-only assertion.
+  for (const route of ['/', '/pricing/', '/privacy/']) {
+    await page.goto(route);
+
+    // PRICING.md is explicit that a tier which cannot legally ship must not
+    // appear on a price list, not even as "coming soon". Monitor is blocked
+    // pending Privacy Act / Surveillance Devices Act sign-off.
+    await expect(
+      page.getByText(/Premium|Monitor/i),
+      `A Premium or Monitor reference reappeared on ${route}`,
+    ).toHaveCount(0);
+
+    // GTM.md keeps Minishift out of the award-interpretation fight, so no page
+    // may claim it enforces or interprets an award.
+    await expect(
+      page.getByText(/enforces award|your award|award compliance/i),
+      `An award-compliance claim reappeared on ${route}`,
+    ).toHaveCount(0);
   }
 });
 
