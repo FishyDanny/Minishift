@@ -32,8 +32,11 @@ typecheck: ## Typecheck server + client
 e2e: ## Run Cypress e2e (requires stack running)
 	npm run test:e2e
 
-migrate: ## Apply supabase migrations to local
-	supabase db push
+migrate: ## Show which migrations have been applied (the server applies them on boot)
+	@echo "db/init.sql and db/migrations/*.sql are applied by runMigrations() when"
+	@echo "the server starts, tracked in schema_migrations. Nothing to push."
+	docker compose exec -T postgres psql -U minishift -d minishift \
+		-c "SELECT name, applied_at FROM schema_migrations ORDER BY name;"
 
 clean: ## Remove build artifacts and containers
 	docker compose down -v --remove-orphans || true

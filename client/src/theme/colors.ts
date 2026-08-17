@@ -41,14 +41,26 @@ export const colors = {
   unassigned: { bg: '#fef3c7', border: '#fcd34d', text: '#92400E' },
   assigned: { bg: '#e0e7ff', border: '#a5b4fc', text: '#3730A3' },
 
-  // Radii — shape variance signals intent
+  // Radii — shape variance signals intent.
+  //
+  // These carry their units. A bare number in MUI's `sx` is not a pixel
+  // value: `sx={{ borderRadius: 10 }}` means ten times theme.shape.borderRadius,
+  // which is 8 here, so every card in the app was rendering an 80px radius
+  // instead of the 10px intended -- enough to clip the text out of a card
+  // heading. The same tokens read correctly inside theme styleOverrides,
+  // which are plain CSS, so the bug only showed up on components styled
+  // through `sx` and looked like a design choice rather than a mistake.
+  //
+  // Strings are used verbatim in both places, and they also fix shorthand
+  // like `0 ${radii.sm} ${radii.sm} 0`, which produced invalid CSS while
+  // these were numbers.
   radii: {
-    sharp: 0,
-    sm: 4,
-    r: 8,
-    md: 10,
-    lg: 14,
-    pill: 999,
+    sharp: '0',
+    sm: '4px',
+    r: '8px',
+    md: '10px',
+    lg: '14px',
+    pill: '999px',
   },
 
   // Layout

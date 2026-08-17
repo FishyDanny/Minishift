@@ -177,8 +177,13 @@ for free, and switching Stripe on later will start returning 402 to those same
 users on the same screens. Either place them on a Pro plan when billing goes
 live, or tell them up front that HR is a paid module they are previewing.
 
-This is the supported configuration until Stripe live mode (#76), which is
-blocked on an ABN and a business bank account.
+This is the supported configuration until Stripe live mode (#76). The ABN is no
+longer a blocker — 76 741 354 178 is active (see `docs/ABN_APPLICATION.md`). What
+remains is a **business bank account**, which Stripe needs before it will pay out.
+
+Note that sandbox/test price IDs are **not** valid in live mode. Whatever
+`stripe-bootstrap.ts` prints against a test key must be re-generated against the
+live key; do not copy sandbox `price_...` values into `.env.prod`.
 
 ### 2.5 The backend host
 
@@ -314,7 +319,7 @@ REDIS_URL=redis://user:pass@host:6379
 - [ ] `JWT_SECRET` is a strong random string (not the dev default)
 - [ ] `CORS_ORIGIN` set to the production domain
 - [ ] Database migrations run (`db/migrations/002–005`)
-- [ ] `npm test` green (287 tests)
+- [ ] `npm --prefix server test` green (392 tests)
 - [ ] Landing site builds and renders correctly
 - [ ] Trial signup flow works end-to-end
 - [ ] Stripe checkout → webhook → subscription active flow works

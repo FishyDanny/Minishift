@@ -15,6 +15,7 @@ import monitorRoutes from './routes/monitor.routes';
 import apiKeyRoutes from './routes/api-keys.routes';
 import apiDocsRoutes from './routes/api-docs.routes';
 import settingsRoutes from './routes/settings.routes';
+import gettingStartedRoutes from './routes/getting-started.routes';
 import {
   securityHeaders,
   apiDocsHeaders,
@@ -106,6 +107,7 @@ app.use('/hr', hrRoutes);
 app.use('/monitor', monitorRoutes);
 app.use('/api-keys', apiKeyRoutes);
 app.use('/settings', settingsRoutes);
+app.use('/getting-started', gettingStartedRoutes);
 
 // Also mount under /api prefix for Vercel serverless deployment
 app.use('/api/auth', authRoutes);
@@ -121,6 +123,7 @@ app.use('/api/hr', hrRoutes);
 app.use('/api/monitor', monitorRoutes);
 app.use('/api/api-keys', apiKeyRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/getting-started', gettingStartedRoutes);
 
 // --- Terminal handlers. Nothing may be mounted after these. ---
 app.use(notFoundHandler);

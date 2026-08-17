@@ -59,3 +59,8 @@ cypress/downloads/
 # ...but the templates must stay tracked. They carry no real values.
 !.env.example
 !.env.prod.example
+
+# Rendered demo video and its stills. Regenerate with the capture script rather
+# than committing binaries -- a 5MB MP4 per re-record bloats the history fast,
+# and the recording is only ever as current as the UI it filmed.
+media/

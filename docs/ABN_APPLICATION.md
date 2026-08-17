@@ -1,42 +1,52 @@
-# ABN application — prepared answers
+# ABN — resolved. You already have the right one.
 
-> Everything the ABN application asks that can be decided in advance, decided.
-> Fill this in at **[abr.gov.au](https://www.abr.gov.au/)** — the application is
-> **free**. Search results are full of agents charging $50–$100 to type the free
-> form for you. The government does not charge, and never will.
+> **ABN 76 741 354 178.** Active from 28 Nov 2025. Entity type
+> **Individual/Sole Trader**, entity name **LI, DANNY**, **not registered for
+> GST**, main business location **NSW 2566**.
+> ([ABN Lookup](https://abr.business.gov.au/ABN/View?abn=76741354178), record
+> extracted 09 Aug 2026.)
 >
-> Structure decided: **sole trader**. GST: **not registering yet**.
+> That matches every structural decision below — sole trader, no GST. **No new
+> application is needed.** Do not re-open the ABR form.
+>
+> **Trading identity:** the business trades as **Campsite Studios**, with
+> **Minishift as one product** under it (§4, §6). Whether Campsite Studios is a
+> business name on this ABN or a separate Pty Ltd is **open** — see §6. It blocks
+> nothing until Stripe live mode.
 
 ---
 
-## Where the application is parked
+## Why there is nothing to apply for
 
-The live application is open in Chrome on **step 2 of 6**.
+The question that prompted this — _"is this the right ABN for this type of
+business?"_ — rests on a premise that does not hold. **An ABN attaches to the
+entity, not to the activity.** It identifies _you_ to the ATO, not what you sell.
+There is no such thing as a software-publishing ABN as distinct from any other
+kind, so there is nothing to swap it for.
 
-**The ABR session times out, and a timeout loses the whole application.** An
-earlier attempt died exactly this way during a pause to look up a previous ABN:
-the next click landed on "Your session has timed out" and the application had to
-be restarted from screen one. An in-progress application is not durable state —
-it only persists if you explicitly save it and keep the reference number
-(see [Saving your ABN application](https://www.abr.gov.au/business-super-funds-charities/applying-abn/saving-your-abn-application)).
+Reinforcing that: an individual can hold **only one ABN as a sole trader**.
+Applying again would not produce a second number; at best the ABR reactivates the
+one you already have.
 
-You **can** save an application and return to it as many times as you like
-before an expiry date. Saving issues three things you must record: a **reference
-number**, a **password**, and an **expiry date**. Let the expiry pass and
-everything saved is lost anyway.
+Changing what you _do_ under the ABN — pivoting from anything prior to selling
+Minishift subscriptions — does not require a new ABN. The same sole trader is
+simply carrying on a different (or additional) enterprise.
 
-The catch is that no Save control appears on steps 1–2 — the only buttons there
-are Cancel and Next — so the early screens are exactly the stretch where an idle
-pause destroys the application, and they are the screens you are on when you go
-hunting for a forgotten ABN.
+### Why the parked application was abandoned, not resumed
 
-Practical consequence: have every answer ready **before** starting, get past the
-early steps without pausing, then save as soon as the option appears and write
-down all three values.
+An earlier attempt at a fresh application reached **step 2 of 6** before the
+Chrome tab was lost. That is a good outcome, and it should not be restarted.
 
-**Step 1 — ABN entitlement: complete and locked.** The ABR states these cannot
-be changed once you pass the confirmation screen, and they were approved before
-proceeding:
+Step 2 asks _"Currently have or previously had an ABN"_ and the prepared answer
+treated it as a **past-tense** lookup of a forgotten number. It is not past
+tense: **76 741 354 178 is currently active.** Lodging a new application while
+holding an active ABN, under a declaration carrying a penalty of up to **$12,600
+for a false or misleading statement**, is the only step in this whole document
+with real downside. It bought nothing and risked that.
+
+Retained for the record, because it was correct as a _decision_ even though the
+application itself is moot — and because it is exactly what the live ABR record
+already shows:
 
 | Question                                           | Answer                    |
 | -------------------------------------------------- | ------------------------- |
@@ -46,45 +56,51 @@ proceeding:
 | Nature of activity                                 | In the form of a business |
 | Doing things consistent with running a business?   | Yes                       |
 
-Those four determine **entitlement**, and the ABR can later ask you to evidence
-that you commenced from the start date you give. All of it is evidenceable: a
-built product, a public site, defined pricing, this plan.
+### On ABR session timeouts
 
-**Step 2 — Application detail: radios set, one field outstanding.**
-
-| Question                             | Answer |
-| ------------------------------------ | ------ |
-| Currently have or previously had ABN | Yes    |
-| Wish to apply/reapply for an ABN     | Yes    |
-| Have a Tax File Number               | Yes    |
-| Wish to apply for a TFN              | No     |
-
-Outstanding: **your previous ABN number**. The field is not marked mandatory,
-but the ABR warns that not quoting it may delay registration, and they
-cross-match regardless — so fill it. If you do not have it to hand, look it up
-by name at [ABN Lookup](https://abr.business.gov.au/).
-
-**Steps 3–6 are yours.** From here essentially every field is personal identity
-data: legal name, date of birth, address, phone, TFN. Step 6 is the binding
-Declaration. Use the prepared answers below for the business-side fields.
+Kept because it will bite again on any future ABR interaction: **the ABR session
+times out, and a timeout loses the whole application.** The first attempt died
+exactly that way during a pause to look up a previous ABN — the next click landed
+on "Your session has timed out." An in-progress application only persists if you
+explicitly save it and keep the **reference number**, **password** and **expiry
+date** it issues
+([Saving your ABN application](https://www.abr.gov.au/business-super-funds-charities/applying-abn/saving-your-abn-application)).
+No Save control appears on steps 1–2, so the early screens are precisely the
+stretch where an idle pause is fatal.
 
 ---
 
-## What I could not do for you, and why
+## The one piece of ABN hygiene left (optional, not blocking)
 
-Two things in this application are yours to do personally:
+Your ABR record carries a **main business activity / ANZSIC code**. It is not
+shown on the public ABN Lookup page, so whether it currently reads as software
+publishing is unknown from the outside. If it reflects some earlier activity,
+update it to **Software publishing (ANZSIC 5420)** — reasoning in §2 below.
 
-1. **The declaration on the first screen.** "I agree to provide true and correct
-   information" carries a penalty of up to **$12,600** for a false or misleading
-   statement. That is a personal legal attestation, not a form field.
-2. **Your TFN, date of birth and identity details.** Entering government ID
-   numbers on your behalf is a line I do not cross, whoever asks.
-
-Everything below is the rest of it, so those two steps are all that is left.
+- **This blocks nothing.** It is statistical and administrative. Stripe collects
+  its own industry code at onboarding and does not cross-check the ABR.
+- Do it at [Update your ABN details](https://www.abr.gov.au/business-super-funds-charities/updating-or-cancelling-your-abn),
+  which needs **myGovID / Digital ID + RAM**. That is an identity login, so it is
+  yours to do, not something I can drive.
 
 ---
 
-## 1. Before you start
+## What is still yours to do personally
+
+Unchanged, and worth restating because the same line applies to Stripe:
+
+1. **Legal declarations.** "I agree to provide true and correct information" is a
+   personal legal attestation, not a form field.
+2. **Your TFN, date of birth, identity documents and bank details.** Entering
+   government ID or financial account numbers on your behalf is a line I do not
+   cross, whoever asks.
+
+---
+
+## 1. Reference — what an ABN application needs
+
+Retained in case a future entity (a Pty Ltd, per the disclaimer) ever needs one.
+**Not a to-do list.**
 
 | Have ready               | Notes                                                                                                                                                                                                                                           |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -101,21 +117,22 @@ domain.
 
 ---
 
-## 2. Prepared answers
+## 2. The decisions behind the record
 
-| Field                      | Answer                             | Why                                                                                                          |
-| -------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Entity type                | **Individual / Sole trader**       | Decided. Free, no ASIC step, ABN usually immediate.                                                          |
-| Reason for application     | **New business**                   |                                                                                                              |
-| Entity legal name          | **Your own full legal name**       | A sole trader's legal entity _is_ the person. "Minishift" is a trading name, registered separately — see §4. |
-| Date ABN required          | **The date you started, or today** | Cannot be more than 6 months in the future. Do not backdate it to before you genuinely began.                |
-| Main business activity     | **Software publishing**            | Type "software" into the activity search and pick this. Maps to **ANZSIC 5420**.                             |
-| Business address           | Your residential address           | Sole traders normally use home. It becomes semi-public — see §3.                                             |
-| Postal address             | Same                               |                                                                                                              |
-| Business email             | `daniel.liu8750@gmail.com`         | Passes the prefix rule above.                                                                                |
-| GST registration           | **No**                             | Threshold is $75,000/yr turnover; the target is ~$6,000/yr. Add it later in minutes.                         |
-| PAYG withholding           | **No**                             | Only needed once you pay employees.                                                                          |
-| Business name registration | **Not here**                       | Different registry — see §4.                                                                                 |
+These were decided in advance and the live ABR record now confirms every one that
+is publicly visible. Kept so the reasoning survives.
+
+| Field                      | Answer                       | Status vs the live record                                                                                                    |
+| -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Entity type                | **Individual / Sole trader** | ✅ Confirmed — ABN Lookup reads `Individual/Sole Trader`.                                                                    |
+| Entity legal name          | **Your own full legal name** | ✅ Confirmed — `LI, DANNY`. A sole trader's legal entity _is_ the person; the trading name is **Campsite Studios** (§4, §6). |
+| Date ABN required          | —                            | ✅ Settled — active from **28 Nov 2025**. Nothing to choose.                                                                 |
+| Main business activity     | **Software publishing**      | ⚠️ Not publicly visible. Maps to **ANZSIC 5420** — verify/update via myGovID, see the hygiene section above.                 |
+| Business address           | Your residential address     | ✅ Recorded as **NSW 2566**. Becomes semi-public — see §3.                                                                   |
+| Business email             | `daniel.liu8750@gmail.com`   | Passes the ABR prefix rule above.                                                                                            |
+| GST registration           | **No**                       | ✅ Confirmed — `Not currently registered for GST`. Threshold is $75,000/yr; the target is ~$6,000/yr.                        |
+| PAYG withholding           | **No**                       | Only needed once you pay employees.                                                                                          |
+| Business name registration | **Not here**                 | Different registry — see §4.                                                                                                 |
 
 ### Why 5420 and not 7000
 
@@ -127,37 +144,88 @@ Minishift is one standard product sold by subscription, identical for every
 venue. That is 5420. Picking 7000 would describe a consultancy, which is a
 different business and a different set of expectations if anyone ever looks.
 
+**5420 still holds under the Campsite Studios framing.** A studio shipping
+several ready-made subscription products is squarely 5420; what would move it to
+7000 is taking on custom build or consulting work. Revisit only if that changes.
+
 ---
 
-## 3. Your home address becomes semi-public
+## 3. What is actually public — less than this doc used to claim
 
-An ABN puts your details on the public
-[ABN Lookup](https://abr.business.gov.au/). For a sole trader working from home,
-that means your home address is associated with the business.
+Now that the record can be read directly, the earlier warning can be made exact.
+[ABN Lookup for 76 741 354 178](https://abr.business.gov.au/ABN/View?abn=76741354178)
+publishes:
 
-You can request **non-disclosure** of ABN details, but note the ordering: in most
-cases you must get the ABN first and then apply for non-disclosure, which means
-the details are public in the interim. Only if you have exceptional circumstances
-can the two be lodged together.
+- Entity name **LI, DANNY** — your legal name, because a sole trader's entity
+  _is_ the person
+- ABN status and start date
+- Entity type, GST status
+- Main business location as **state + postcode only: `NSW 2566`**
 
-This is a genuine reason some people incorporate or use a registered office
-address instead. Worth knowing before you press submit, not after.
+Your **street address is not published**. The exposure is your name tied to a
+business and narrowed to a postcode — real, but narrower than "your home address
+is public".
+
+You can still request **non-disclosure** of ABN details. Note the ordering:
+in most cases the ABN must exist first and non-disclosure is applied for after,
+so details are public in the interim — which, here, they already have been since
+28 Nov 2025.
+
+The name-is-public point is the one that persists, and it is a genuine reason
+some people incorporate instead. See the disclaimer.
 
 ---
 
 ## 4. What comes next, in order
 
-1. **ABN** — free, today, this document.
-2. **Business name "Minishift"** — separate registration with ASIC, **$44 for
-   three years** (or ~$19 for one). A sole trader trading under anything other
-   than their own legal name must register it. This is what lets you invoice as
-   Minishift.
-3. **Business bank account** — needs the ABN. Keeps business and personal money
-   separate, which matters at tax time and is a Stripe prerequisite.
-4. **Stripe** — needs the ABN and the bank account. Unblocks #76 and turns
-   billing on. See `docs/DEPLOY.md` §2.4 for what the code does until then.
-5. **Domain** — independent of all the above, and worth doing before any
+1. ~~**ABN**~~ — ✅ **done.** 76 741 354 178, active since 28 Nov 2025.
+2. **Business name "Campsite Studios"** — see §6. Registered with ASIC under the
+   existing ABN. **$47 for one year / $108 for three.**
+   **Availability checked 09 Aug 2026: `Campsite Studios` is currently
+   available.** Needs an ASIC Connect account and a card payment, so it is yours
+   to do.
+3. ~~**Business name "Minishift"**~~ — **not needed.** Decided 09 Aug 2026: the
+   supplier on invoices and Stripe receipts is **Campsite Studios**, which makes
+   "Minishift" a **product name**. Product names are not business names and
+   require no registration. (`Minishift` was separately confirmed available on
+   09 Aug 2026 if that decision ever reverses.)
+4. **Business bank account** — needs the ABN (have it), and must belong to
+   whichever entity §6 settles on. Keeps business and personal money separate,
+   which matters at tax time and is a Stripe prerequisite.
+5. **Stripe** — **live mode** needs the bank account; **test mode needs none of
+   it.** Bootstrap and verify the whole billing flow in test mode now via
+   `server/scripts/stripe-bootstrap.ts`, and flip to live keys once the bank
+   account exists. Unblocks #76. See `docs/DEPLOY.md` §2.4 for what the code does
+   until then.
+   ⚠️ **Stripe account country is fixed at creation and cannot be changed.**
+   Already correct — `acct_1TzGjVFshiXRQtCB` is **Australia**, default currency
+   **AUD**.
+6. **Domain** — independent of all the above, and worth doing before any
    LinkedIn post. See the note in §5.
+   **`.com.au` eligibility, verified 09 Aug 2026** against the
+   [auDA Licensing Rules §2.4.4](https://www.auda.org.au/au-domain-names/au-rules-and-policies/au-domain-administration-rules-licensing-2/):
+   the applicant must be a Commercial Entity **and** the domain must be a Match
+   or Acronym of their company/business/personal name, a Match of their Australian
+   trade mark, **or a Match or Synonym of the name of a Service they provide or
+   Goods they sell**.
+   That last limb matters: **`minishift.com.au` is eligible on the strength of
+   Minishift being a service you provide** — decision #3 above (not registering
+   "Minishift") does _not_ cost you the domain. `campsitestudios.com.au` qualifies
+   via the business-name limb once #2 is registered.
+
+### A registered business name protects nothing
+
+Worth stating plainly, because it is the most common misconception here and it
+costs people money. **Registering a business name confers no proprietary
+rights.** It does not stop anyone else using the name, and it does not stop
+anyone trade-marking it out from under you. It is a disclosure obligation — a
+public record tying a trading name to an entity — not ownership.
+
+If protecting **Campsite Studios** or **Minishift** actually matters, the
+instrument is a **trade mark** through [IP Australia](https://www.ipaustralia.gov.au/),
+in the software classes (broadly 9 and 42). That is a different, slower and more
+expensive process. The ASIC availability checks above are **not** trade-mark
+clearance and should not be read as such.
 
 ---
 
@@ -170,17 +238,95 @@ cheap and it is on the critical path regardless.
 
 ---
 
+## 6. Campsite Studios — the entity question. OPEN.
+
+Decided 09 Aug 2026: the business trades as **Campsite Studios**, with
+**Minishift as one product** under it. What is _not_ decided is whether Campsite
+Studios is a trading name or a separate legal entity.
+
+### Multiple products is not what drives this
+
+The important thing first, because it removes a false reason to spend $636: **a
+sole trader can hold as many registered business names as they like under one
+ABN.** The studio-with-several-products structure works today, under
+76 741 354 178, for $108. Nothing about wanting a second or third product
+requires a company.
+
+**What drives the choice is liability, not branding.**
+
+### The two options
+
+|            | Business name under the ABN                                               | Pty Ltd company                                                                                      |
+| ---------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| What it is | A trading name on the existing sole trader                                | A separate legal entity                                                                              |
+| ABN        | Keeps 76 741 354 178                                                      | **New ABN** for the company                                                                          |
+| Up front   | **$108** (3yr) or $47 (1yr)                                               | **$636** ASIC registration, plus the business name if the trading name differs from the company name |
+| Ongoing    | Renewal every 1–3 yrs                                                     | **$342/yr** annual review fee, forever                                                               |
+| Tax        | Same personal return                                                      | Separate company tax return                                                                          |
+| Admin      | None                                                                      | Director ID, registers, ASIC obligations                                                             |
+| Liability  | **You are personally liable.** No separation between you and the business | Liability generally sits with the company, not you personally                                        |
+
+(ASIC fees verified 09 Aug 2026 against
+[Fees for commonly lodged documents](https://www.asic.gov.au/for-business-and-companies/forms-and-fees/all-fees/fees-for-commonly-lodged-documents/),
+effective 1 July 2026. They are indexed annually — re-check before relying on
+them. The earlier "$44 for three years" in this doc was stale.)
+
+### Why this is a real question here, not a formality
+
+Minishift stores **other businesses' employee personal information** — names,
+contact details, availability, HR records, onboarding screenings. As a sole
+trader, a data breach or a contractual claim reaches your personal assets,
+because there is no legal separation between you and the business. That is the
+entire substance of the decision, and it is why the disclaimer below has always
+flagged it.
+
+Against that: at the ~$500/mo target with a handful of customers, $636 + $342/yr
+is a meaningful fraction of revenue, and a company adds permanent admin.
+Reasonable people land in both places. Insurance is a third lever worth pricing
+alongside it.
+
+### The ordering consequence — this sits upstream of Stripe live mode
+
+**A Stripe account's legal entity is not an editable field.** If Campsite Studios
+later becomes a Pty Ltd, that is a **new Stripe account**, not a migration — and
+a business bank account opened as a sole trader is the wrong account for a
+company. So the real chain is:
+
+> **entity decision → business bank account → Stripe live mode**
+
+**This blocks nothing today.** The sandbox is throwaway under either outcome, and
+the test-mode bootstrap, CLI login and end-to-end checkout verification are all
+unaffected. It needs answering **before you activate payments**, not before you
+write code.
+
+### Open items if the answer is Pty Ltd
+
+`Campsite Studios` being available as a _business name_ does not mean
+`Campsite Studios Pty Ltd` is available as a _company name_ — different register,
+different rules. Re-check before committing. Note `THE CAMPSITE PTY LIMITED`
+already exists (it is a campground business, not software, but ASIC's name rules
+are their own test).
+
+---
+
 ## Disclaimer
 
 This is a prepared checklist, not legal, tax or financial advice, and I am not a
-licensed adviser. The sole trader vs Pty Ltd choice in particular has real
-liability consequences for a product that stores other businesses' employee
-records — an accountant is the right person to confirm it. The framing that gets
-a useful answer is: _"I'm building a SaaS that stores employee personal
-information for other small businesses."_
+licensed adviser. **The sole trader vs Pty Ltd choice in §6 is the live one**, and
+it has real liability consequences for a product that stores other businesses'
+employee records — an accountant is the right person to confirm it. The framing
+that gets a useful answer is: _"I'm building a SaaS that stores employee personal
+information for other small businesses, targeting around $500/month in revenue.
+Should I incorporate?"_
 
 ## Sources
 
+- [ABN Lookup — current details for ABN 76 741 354 178](https://abr.business.gov.au/ABN/View?abn=76741354178) (extracted 09 Aug 2026)
+- [ASIC — check business name availability](https://connectonline.asic.gov.au/RegistrySearch/faces/landing/bn/SearchBnRegisters.jspx) (`Minishift` and `Campsite Studios` both available, checked 09 Aug 2026)
+- [ASIC — fees for commonly lodged documents (INFO 30)](https://www.asic.gov.au/for-business-and-companies/forms-and-fees/all-fees/fees-for-commonly-lodged-documents/) (fees effective 1 Jul 2026, read 09 Aug 2026)
+- [auDA Licensing Rules §2.4.4 — com.au eligibility](https://www.auda.org.au/au-domain-names/au-rules-and-policies/au-domain-administration-rules-licensing-2/) (read 09 Aug 2026)
+- [IP Australia — trade marks](https://www.ipaustralia.gov.au/trade-marks)
+- [Updating or cancelling your ABN — ABR](https://www.abr.gov.au/business-super-funds-charities/updating-or-cancelling-your-abn)
 - [Applying for an ABN — ABR](https://www.abr.gov.au/business-super-funds-charities/applying-abn)
 - [What you need for your ABN application — ABR](https://www.abr.gov.au/business-super-funds-charities/applying-abn/what-you-need-your-abn-application)
 - [ANZSIC Class 5420 Software Publishing — ABS](https://www.abs.gov.au/statistics/classifications/australian-and-new-zealand-standard-industrial-classification-anzsic/2006-revision-2-0/detailed-classification/j/54/542/5420)

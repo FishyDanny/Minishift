@@ -101,7 +101,17 @@ Created in the Stripe dashboard, recorded as env vars. Tracked in M1 issue #1.
   is the **backend** host. Setting both to the same value is the easy mistake:
   point them at Vercel and webhooks break, point them at the backend and
   customers land on a bare API host after paying.
-- **Currency:** AUD. Set the Stripe account default currency to AUD; prices are created in AUD.
+- **Currency:** AUD. ✅ Already correct — account `acct_1TzGjVFshiXRQtCB` is
+  country **Australia** (permanent, set at creation) with default currency
+  **AUD**. Prices are created in AUD.
+- **Statement descriptor — the product name, not the entity name.** The business
+  trades as **Campsite Studios** and that is the supplier on invoices, but
+  customers buy **Minishift** and will not recognise `CAMPSITE STUDIOS` on a card
+  statement. Unrecognised descriptors are a standard source of chargebacks, and a
+  dispute costs the fee plus the revenue. Set the descriptor so `MINISHIFT` is
+  what appears — either as the descriptor itself or as the dynamic suffix on a
+  `CAMPSITE*` prefix. Decide once and record it here; it is invisible until it
+  isn't. See `docs/ABN_APPLICATION.md` §4 for the naming decision.
 - **Tax:** see §6. Enable Stripe Tax on the account so invoices compute AU GST once turnover approaches the AU$75k/yr GST registration threshold (decision, §6).
 - **Premium (M4):** do **not** create the product or price. It is created if and when the Monitor sign-off lands; until then there is no Premium on any surface (#90).
 - **Customer email:** Stripe customer email should mirror the admin's `profiles.email` for portal/receipt alignment.
@@ -221,8 +231,9 @@ These are retention mechanics, detailed in [`GTM.md`](./GTM.md) §7.
 
 ## 9. Changelog
 
-| Date       | Change                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------ |
-| 2026-07-08 | Initial PRICING.md. Tiers $29/$69/~$129, trial 14d no-card, GST-deferred, experiment plan. |
+| Date       | Change                                                                                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-07-08 | Initial PRICING.md. Tiers $29/$69/~$129, trial 14d no-card, GST-deferred, experiment plan.                                                                                                       |
+| 2026-08-09 | Supplier of record is **Campsite Studios**, Minishift is a product under it. Statement descriptor must still surface `MINISHIFT` (§3). Stripe account confirmed AU/AUD. No tier or price change. |
 
 _Pricing decisions are recorded here so the §2 math stays interpretable over time. Append, don't overwrite._
