@@ -36,6 +36,7 @@ import Progress from '../components/ui/Progress';
 import SectionCard from '../components/ui/SectionCard';
 import { colors } from '../theme/colors';
 import { errorMessageFrom } from '../utils/errorMessage';
+import LegalLinks from '../components/LegalLinks';
 
 const CONTACT_EMAIL = 'hello.campsitestudio@gmail.com';
 
@@ -179,7 +180,8 @@ export default function Billing() {
                   pricing and are{' '}
                   {LIMITS_ENFORCED ? 'enforced' : 'not enforced yet'}. Want to
                   know when billing starts, or have a question?{' '}
-                  <Link href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</Link>
+                  <Link href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</Link>.
+                  Before any charge starts, see the draft <LegalLinks />.
                 </Callout>
               )}
 
