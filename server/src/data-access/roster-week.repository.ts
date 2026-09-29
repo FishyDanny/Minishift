@@ -265,6 +265,8 @@ export interface SolverAvailabilityRow {
   employee_id: string;
   start: Date;
   end: Date;
+  /** Start of the window this one repeats, if it is a repeat. */
+  parent_start: Date | null;
 }
 
 /**
@@ -277,9 +279,10 @@ export async function getAvailabilityOverlapping(
   toIso: string,
 ): Promise<SolverAvailabilityRow[]> {
   const { rows } = await pool.query<SolverAvailabilityRow>(
-    `SELECT a.employee_id, a.start, a."end"
+    `SELECT a.employee_id, a.start, a."end", par.start AS parent_start
      FROM availabilities a
      JOIN profiles p ON p.id = a.employee_id AND p.company_id = $1
+     LEFT JOIN availabilities par ON par.id = a.parent_id
      WHERE a.start < $3 AND a."end" > $2
      ORDER BY a.employee_id, a.start ASC`,
     [companyId, fromIso, toIso],

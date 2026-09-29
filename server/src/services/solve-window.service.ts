@@ -5,6 +5,8 @@ import {
 } from '../data-access/roster-week.repository';
 import { venueMonthBounds } from '../utils/venue-time';
 import { utcOffsetHoursFor } from '../utils/timezone';
+import { realignToParent } from '../utils/repeat-wallclock';
+import type { SolverAvailabilityRow } from '../data-access/roster-week.repository';
 
 /**
  * What the auto-scheduler is given for one calendar month, worked out on the
@@ -116,11 +118,28 @@ export async function availabilityForSolve(
     window.start.toISOString(),
     window.end.toISOString(),
   );
+  return groupAvailability(rows, window.timezone);
+}
+
+/**
+ * Availability keyed by employee, with repeated windows put back on their
+ * parent's wall clock across daylight-saving changes (see
+ * utils/repeat-wallclock.ts).
+ */
+export function groupAvailability(
+  rows: SolverAvailabilityRow[],
+  timeZone: string,
+): Record<string, Array<{ start: string; end: string }>> {
   const out: Record<string, Array<{ start: string; end: string }>> = {};
   for (const r of rows) {
+    const fixed = realignToParent(
+      { start: new Date(r.start), end: new Date(r.end) },
+      r.parent_start ? new Date(r.parent_start) : null,
+      timeZone,
+    );
     (out[r.employee_id] ??= []).push({
-      start: new Date(r.start).toISOString(),
-      end: new Date(r.end).toISOString(),
+      start: fixed.start.toISOString(),
+      end: fixed.end.toISOString(),
     });
   }
   return out;

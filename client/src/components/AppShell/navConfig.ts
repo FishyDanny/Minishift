@@ -70,7 +70,15 @@ export const NAV_GROUPS: NavGroup[] = [
         roles: [Role.Manager, Role.Admin],
       },
       { label: 'Onboarding Portal', icon: 'grad', path: '/onboarding' },
-      { label: 'Policies', icon: 'doc', path: '/policies', tag: 'pro' },
+      // Manager and owner only: the policy list API is manager-only, so
+      // staff saw a link that answered 403.
+      {
+        label: 'Policies',
+        icon: 'doc',
+        path: '/policies',
+        tag: 'pro',
+        roles: [Role.Manager, Role.Admin],
+      },
       { label: 'My Profile', icon: 'id', path: '/profile' },
     ],
   },
@@ -194,5 +202,10 @@ export const COMMANDS: CommandEntry[] = [
     icon: 'doc',
     path: '/policies',
   },
-  { group: 'Actions', label: 'Upgrade to Pro', icon: 'card', path: '/billing' },
+  {
+    group: 'Actions',
+    label: 'Plan and pricing',
+    icon: 'card',
+    path: '/billing',
+  },
 ];
