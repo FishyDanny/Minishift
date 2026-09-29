@@ -200,6 +200,7 @@ export default function Sidebar({
                             fontFamily: colors.fontMono,
                             fontSize: 10.5,
                             color: colors.tertiary,
+                            '@media (hover: none)': { display: 'none' },
                           }}
                         >
                           {formatShortcut(item.kbd)}

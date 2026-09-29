@@ -23,6 +23,8 @@ export default function Kbd({
         borderRadius: 4,
         padding: '1px 5px',
         lineHeight: 1.4,
+        // No keyboard on a phone, so no shortcut hints either.
+        '@media (hover: none), (max-width: 600px)': { display: 'none' },
         ...sx,
       }}
     >

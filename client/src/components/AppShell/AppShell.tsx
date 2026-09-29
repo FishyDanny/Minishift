@@ -98,6 +98,27 @@ export default function AppShell() {
         minHeight: '100vh',
       }}
     >
+      {/* First tab stop on every signed-in page, ahead of the sidebar. */}
+      <Box
+        component="a"
+        href="#main-content"
+        sx={{
+          position: 'absolute',
+          left: 12,
+          top: -48,
+          zIndex: 1300,
+          padding: '8px 12px',
+          borderRadius: colors.radii.sm,
+          backgroundColor: colors.heading,
+          color: colors.surface,
+          fontSize: 13,
+          fontWeight: 600,
+          textDecoration: 'none',
+          '&:focus': { top: 12 },
+        }}
+      >
+        Skip to content
+      </Box>
       <Box sx={{ display: { xs: 'none', md: 'block' } }}>
         <Sidebar trialDaysRemaining={isAdmin ? trialDaysRemaining : null} />
       </Box>
@@ -121,11 +142,15 @@ export default function AppShell() {
       >
         <Topbar onOpenCommand={openCmd} onOpenNav={openNav} />
         <Box
+          id="main-content"
+          tabIndex={-1}
           sx={{
-            padding: '22px',
+            padding: { xs: '16px', md: '22px' },
             maxWidth: 1240,
             margin: '0 auto',
             width: '100%',
+            minWidth: 0,
+            '&:focus': { outline: 'none' },
           }}
         >
           {/* Only an admin can act on this: /billing is admin-gated, so

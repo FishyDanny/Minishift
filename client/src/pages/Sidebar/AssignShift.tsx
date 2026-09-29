@@ -258,7 +258,7 @@ export default function RosterScheduler() {
   const displayRosters = rosters;
 
   return (
-    <Box sx={{ maxWidth: 1200, mx: 'auto', px: 3, py: 2 }}>
+    <Box sx={{ maxWidth: 1200, mx: 'auto', px: { xs: 0, md: 3 }, py: 2 }}>
       <Snackbar
         open={!!toast}
         autoHideDuration={4000}
@@ -314,6 +314,7 @@ export default function RosterScheduler() {
                 onClick={() => navigateWeek('prev')}
                 sx={navBtnStyle}
                 title="Previous week"
+                aria-label="Previous week"
               >
                 <Icon name="chevron-left" size={18} />
               </IconButton>
@@ -323,6 +324,7 @@ export default function RosterScheduler() {
                 onClick={() => navigateWeek('next')}
                 sx={navBtnStyle}
                 title="Next week"
+                aria-label="Next week"
               >
                 <Icon name="chevron-right" size={18} />
               </IconButton>
@@ -769,6 +771,8 @@ function LegendDot({
 
 interface ListRow {
   id: string;
+  /** "2026-10-05", for sorting; `day` is the label. */
+  date: string;
   day: string;
   time: string;
   role: string;
@@ -893,6 +897,7 @@ function listRows(rosters: Roster[]): ListRow[] {
     r.shifts.forEach((s) => {
       out.push({
         id: String(s.shiftId),
+        date: s.date,
         day: shortDayLabel(s.date),
         time: `${s.startTime}–${s.endTime}`,
         role: friendlyRole(s.role),
@@ -901,7 +906,9 @@ function listRows(rosters: Roster[]): ListRow[] {
       });
     }),
   );
-  return out.sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time));
+  // By date, then time. Sorting by the label put "Fri 9 Oct" before
+  // "Mon 5 Oct".
+  return out.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
 function shortDayLabel(dateStr: string): string {
