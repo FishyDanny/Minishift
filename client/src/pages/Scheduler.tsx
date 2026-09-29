@@ -218,7 +218,21 @@ export default function Scheduler() {
     }
   };
 
-  const statusCopy = result ? STATUS_COPY[result.status] : null;
+  // A run that fills nothing but leaves shifts open (every open shift is
+  // blocked) is not a success, whatever status the solver reports.
+  const nothingFilled =
+    result !== null &&
+    result.statistics.total_shifts_scheduled === 0 &&
+    result.unassigned_shifts.length > 0;
+  const statusCopy = !result
+    ? null
+    : nothingFilled
+      ? {
+          tone: 'warn' as const,
+          title: 'Nothing more could be filled',
+          body: 'Every open shift in this month would break one of your limits for everyone available. The reasons are below.',
+        }
+      : STATUS_COPY[result.status];
   const unfilled = result?.unassigned_shifts ?? [];
 
   return (

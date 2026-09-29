@@ -13,7 +13,9 @@ export const colors = {
   heading: '#18181b',
   text: '#3f3f46',
   secondary: '#71717a',
-  tertiary: '#a1a1aa',
+  // Was #a1a1aa, 2.56:1 on white and used for real text (sidebar section
+  // labels, hints). Now the same ink as secondary, 4.8:1, so it passes AA.
+  tertiary: '#71717a',
   border: '#e4e4e7',
   borderStrong: '#d4d4d8',
 
@@ -87,7 +89,7 @@ export const colors = {
   // the colour.
   calendar: {
     headerBg: '#f4f4f1',
-    headerText: '#a1a1aa',
+    headerText: '#71717a',
     todayBg: '#ffffff',
     todayBorder: '#18181b',
     todayText: '#18181b',

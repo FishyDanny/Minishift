@@ -84,12 +84,6 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Billing', icon: 'card', path: '/billing', roles: [Role.Admin] },
       { label: 'Settings', icon: 'gear', path: '/settings' },
-      {
-        label: 'Modals & Elements',
-        icon: 'blocks',
-        path: '/modals',
-        roles: [Role.Admin],
-      },
     ],
   },
 ];

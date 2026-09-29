@@ -35,7 +35,6 @@ import BlocklistManager from './pages/Monitor/BlocklistManager';
 // Account
 import Billing from './pages/Billing';
 import Settings from './pages/Settings';
-import ModalsReference from './pages/ModalsReference';
 
 const managerUp = [Role.Manager, Role.Admin];
 // Team leaders build and edit the roster, so they clear the roster-side gates
@@ -153,14 +152,6 @@ export const router = createBrowserRouter([
             ),
           },
           { path: '/settings', element: <Settings /> },
-          {
-            path: '/modals',
-            element: (
-              <RoleRoute allow={[Role.Admin]}>
-                <ModalsReference />
-              </RoleRoute>
-            ),
-          },
         ],
       },
 

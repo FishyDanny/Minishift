@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, ButtonBase, IconButton, Typography } from '@mui/material';
 import { Role } from '@shared/types/user.types';
 import { colors } from '../../theme/colors';
 import { getUser } from '../../utils/sessionUtils';
@@ -21,7 +21,9 @@ export interface TopbarProps {
   onOpenNav?: () => void;
 }
 
-// `.topbar` — sticky page title + ⌘K search trigger + notifications + user chip.
+// `.topbar` — sticky page title + ⌘K search trigger + user chip. There is no
+// notification bell: Minishift sends no notifications yet, and a bell with an
+// unread dot that opened nothing implied otherwise.
 export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,11 +43,12 @@ export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
         borderBottom: `1px solid ${colors.border}`,
         display: 'flex',
         alignItems: 'center',
-        gap: '12px',
-        padding: '0 22px',
+        gap: { xs: '6px', sm: '12px' },
+        padding: { xs: '0 10px', sm: '0 22px' },
         position: 'sticky',
         top: 0,
         zIndex: 20,
+        minWidth: 0,
       }}
     >
       {onOpenNav && (
@@ -53,26 +56,36 @@ export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
           onClick={onOpenNav}
           aria-label="Open navigation"
           size="small"
-          sx={{ display: { xs: 'inline-flex', md: 'none' }, ml: '-6px' }}
+          sx={{ display: { xs: 'inline-flex', md: 'none' } }}
         >
           <Icon name="menu" size={18} />
         </IconButton>
       )}
       <Typography
+        component="p"
         sx={{
           fontSize: 14.5,
           fontWeight: 600,
           color: colors.heading,
           letterSpacing: '-0.01em',
+          minWidth: 0,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
         }}
       >
         {title}
       </Typography>
       <Box sx={{ flex: 1 }} />
+      {/* Full search pill from sm up; a plain icon button on a phone, where
+          the pill alone was wider than the space left beside the title. */}
       <Box
+        component="button"
+        type="button"
         onClick={onOpenCommand}
+        aria-label="Search or run a command"
         sx={{
-          display: 'flex',
+          display: { xs: 'none', sm: 'flex' },
           alignItems: 'center',
           gap: '8px',
           backgroundColor: colors.surface2,
@@ -82,10 +95,16 @@ export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
           width: 240,
           color: colors.secondary,
           cursor: 'pointer',
+          font: 'inherit',
+          textAlign: 'left',
           transition: `border-color ${colors.motion}, background ${colors.motion}`,
           '&:hover': {
             borderColor: colors.borderStrong,
             backgroundColor: colors.surface,
+          },
+          '&:focus-visible': {
+            outline: `2px solid ${colors.primary}`,
+            outlineOffset: 1,
           },
         }}
       >
@@ -105,6 +124,7 @@ export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
         </Typography>
         <Typography
           component="span"
+          aria-hidden
           sx={{
             fontFamily: colors.fontMono,
             fontSize: 10.5,
@@ -114,57 +134,36 @@ export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
             borderRadius: '4px',
             padding: '1px 6px',
             color: colors.secondary,
+            '@media (hover: none)': { display: 'none' },
           }}
         >
           {formatShortcut('⌘K')}
         </Typography>
       </Box>
-      <Box
-        component="button"
-        sx={{
-          width: 32,
-          height: 32,
-          borderRadius: colors.radii.sm,
-          border: '1px solid transparent',
-          background: 'transparent',
-          display: 'grid',
-          placeItems: 'center',
-          cursor: 'pointer',
-          position: 'relative',
-          color: colors.secondary,
-          transition: `background ${colors.motion}, color ${colors.motion}`,
-          '&:hover': {
-            backgroundColor: colors.surface2,
-            color: colors.heading,
-          },
-        }}
+      <IconButton
+        onClick={onOpenCommand}
+        aria-label="Search or run a command"
+        size="small"
+        sx={{ display: { xs: 'inline-flex', sm: 'none' } }}
       >
-        <Icon name="bell" size={16} />
-        <Box
-          sx={{
-            position: 'absolute',
-            top: '6px',
-            right: '7px',
-            width: 7,
-            height: 7,
-            borderRadius: '50%',
-            backgroundColor: colors.error,
-            border: `2px solid ${colors.surface}`,
-          }}
-        />
-      </Box>
-      <Box
+        <Icon name="search" size={18} />
+      </IconButton>
+      <ButtonBase
         onClick={() => navigate('/profile')}
+        aria-label={`Your profile: ${name}, ${ROLE_LABEL[role]}`}
         sx={{
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
           padding: '4px 8px 4px 4px',
           borderRadius: colors.radii.pill,
-          border: '1px solid transparent',
-          cursor: 'pointer',
+          flex: 'none',
           transition: `background ${colors.motion}`,
           '&:hover': { backgroundColor: colors.surface2 },
+          '&.Mui-focusVisible': {
+            outline: `2px solid ${colors.primary}`,
+            outlineOffset: 1,
+          },
         }}
       >
         <Avatar name={name} size={26} />
@@ -172,11 +171,12 @@ export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
           sx={{
             display: { xs: 'none', sm: 'flex' },
             flexDirection: 'column',
+            alignItems: 'flex-start',
             lineHeight: 1.1,
           }}
         >
           <Typography
-            component="b"
+            component="span"
             sx={{ color: colors.heading, fontSize: 12.5, fontWeight: 600 }}
           >
             {name}
@@ -188,7 +188,7 @@ export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
             {ROLE_LABEL[role]}
           </Typography>
         </Box>
-      </Box>
+      </ButtonBase>
     </Box>
   );
 }
