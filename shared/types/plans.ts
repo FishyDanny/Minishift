@@ -115,3 +115,56 @@ export function staffUsage(used: number, tier: PlanTier): StaffUsage {
 export function smallestTierFor(staff: number): PlanTier | null {
   return PLAN_ORDER.find((t) => PLANS[t].staffLimit >= staff) ?? null;
 }
+
+export interface PlanLimitNotice {
+  tone: 'info' | 'warn';
+  title: string;
+  body: string;
+  /** True only when the limit is enforced and inviting would pass it. */
+  blocksInvite: boolean;
+  /** Where the prompt points: the billing page, when there is a tier up. */
+  upgradeTo: PlanTier | null;
+}
+
+/**
+ * What the invite dialog says about the staff limit. `billingOn` is whether
+ * the server can take payments; while it cannot, the limits are shown for the
+ * planned pricing and never block an invite.
+ */
+export function planLimitNotice(
+  used: number,
+  tier: PlanTier,
+  billingOn: boolean,
+  enforced: boolean = LIMITS_ENFORCED,
+): PlanLimitNotice {
+  const usage = staffUsage(used, tier);
+  const plan = PLANS[tier];
+  const planned = billingOn ? '' : ' planned';
+  const next = usage.upgradeTo ? PLANS[usage.upgradeTo] : null;
+  const active = enforced && billingOn;
+
+  if (!usage.atLimit) {
+    return {
+      tone: 'info',
+      title: `${usage.used} of ${usage.limit} staff`,
+      body: billingOn
+        ? `Your ${plan.name} plan covers up to ${plan.staffLimit} staff, including you.`
+        : `The${planned} ${plan.name} plan covers up to ${plan.staffLimit} staff. Payments are not switched on yet, so every workspace has the Pro features and no limit is enforced.`,
+      blocksInvite: false,
+      upgradeTo: null,
+    };
+  }
+
+  const move = next
+    ? `${next.name} covers up to ${next.staffLimit} staff for ${formatPlanPrice(next)}.`
+    : 'For a bigger team, get in touch.';
+  return {
+    tone: 'warn',
+    title: `You have reached the${planned} ${plan.name} limit of ${plan.staffLimit} staff`,
+    body: active
+      ? `${move} Upgrade to invite more people.`
+      : `${move} While payments are off this is not enforced, so you can still invite.`,
+    blocksInvite: active,
+    upgradeTo: usage.upgradeTo,
+  };
+}
