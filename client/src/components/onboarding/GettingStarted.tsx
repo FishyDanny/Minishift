@@ -71,14 +71,14 @@ const STEPS: StepDefinition[] = [
   {
     id: 'schedule',
     title: 'Run the auto-scheduler',
-    body: 'One click fills the week without breaching a limit. This is the part worth watching.',
+    body: 'One click fills the open shifts inside your limits, and says why any shift it could not fill is still open.',
     cta: 'Auto-schedule',
     to: '/scheduler',
   },
   {
     id: 'publish',
     title: 'Publish the week',
-    body: 'Commit the roster. Minishift checks it against your limits one more time first.',
+    body: 'Minishift checks the week against your limits one more time, then saves a receipt of what you published.',
     cta: 'Go to roster',
     to: '/roster',
   },
@@ -130,7 +130,7 @@ export default function GettingStarted() {
       } else {
         const result = await loadSampleData();
         setNotice(
-          `Loaded ${result.staffCreated} staff and ${result.shiftsCreated} open shifts for the week of ${result.weekStart}. Run the auto-scheduler to fill them.`,
+          `Loaded ${result.staffCreated} sample staff and ${result.shiftsCreated} open shifts for next week (from ${result.weekStart}). Run the auto-scheduler to fill them.`,
         );
       }
       await load();

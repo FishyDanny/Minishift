@@ -1,7 +1,13 @@
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import { pool } from '../utils/database';
-import { utcOffsetHoursFor } from '../utils/timezone';
+import {
+  addLocalDays,
+  formatLocalDate,
+  nextVenueMonday,
+  venueInstant,
+  type LocalDateParts,
+} from '../utils/venue-time';
 import { getCompanySettings } from '../data-access/settings.repository';
 import {
   getOnboardingCounts,
@@ -22,14 +28,73 @@ import { conflict } from '../utils/errors';
  * These are rostering records, not accounts. Each gets an unusable password
  * (see createSampleStaff) so nobody can sign in as a fictional employee.
  */
-const SAMPLE_CREW = [
-  { firstName: 'Sara', lastName: 'Kaur', employmentType: 'part-time' },
-  { firstName: 'Jordan', lastName: 'Tan', employmentType: 'full-time' },
-  { firstName: 'Mia', lastName: 'Rossi', employmentType: 'casual' },
-  { firstName: 'Alex', lastName: 'Brown', employmentType: 'casual' },
-  { firstName: 'Lisa', lastName: 'Park', employmentType: 'part-time' },
-  { firstName: 'Sam', lastName: 'Wu', employmentType: 'casual' },
-] as const;
+/** One availability window: a weekday (0 = Monday) and local hours. */
+export interface SampleWindow {
+  day: number;
+  from: number;
+  to: number;
+}
+
+export interface SampleCrewMember {
+  firstName: string;
+  lastName: string;
+  employmentType: 'full-time' | 'part-time' | 'casual';
+  availability: readonly SampleWindow[];
+}
+
+const weekdays = (days: number[], from: number, to: number): SampleWindow[] =>
+  days.map((day) => ({ day, from, to }));
+
+/**
+ * Availability is written out per person rather than generated, so the week
+ * behaves like a real one: weekday openers, evening casuals, and a thin
+ * weekend. Jordan is the only person who can open or close on Saturday and
+ * the only one available at 06:00 on Sunday, so one of those three shifts
+ * cannot be filled without a 9-hour turnaround. That leaves one honest gap
+ * for the "why couldn't this shift be filled?" explanation to show, instead
+ * of a sample that fills itself perfectly and teaches nothing.
+ */
+export const SAMPLE_CREW: readonly SampleCrewMember[] = [
+  {
+    firstName: 'Sara',
+    lastName: 'Kaur',
+    employmentType: 'part-time',
+    availability: weekdays([0, 1, 2, 3, 4], 6, 16),
+  },
+  {
+    firstName: 'Jordan',
+    lastName: 'Tan',
+    employmentType: 'full-time',
+    availability: weekdays([1, 2, 3, 4, 5, 6], 6, 21),
+  },
+  {
+    firstName: 'Mia',
+    lastName: 'Rossi',
+    employmentType: 'casual',
+    availability: [
+      ...weekdays([0, 2, 4], 11, 21),
+      { day: 5, from: 11, to: 16 },
+    ],
+  },
+  {
+    firstName: 'Alex',
+    lastName: 'Brown',
+    employmentType: 'casual',
+    availability: weekdays([0, 1, 2, 3], 16, 21),
+  },
+  {
+    firstName: 'Lisa',
+    lastName: 'Park',
+    employmentType: 'part-time',
+    availability: weekdays([2, 3, 4, 6], 11, 21),
+  },
+  {
+    firstName: 'Sam',
+    lastName: 'Wu',
+    employmentType: 'casual',
+    availability: [...weekdays([3, 4], 11, 21), { day: 6, from: 7, to: 21 }],
+  },
+];
 
 /** Open, mid and close — the pattern a cafe actually rosters. */
 const SHIFT_PATTERN = [
@@ -38,32 +103,17 @@ const SHIFT_PATTERN = [
   { startHour: 16, endHour: 21 },
 ];
 
-/** Monday of the week containing `d`, at local midnight. */
-const mondayOf = (d: Date): Date => {
-  const out = new Date(d);
-  const dow = out.getDay(); // 0 = Sunday
-  out.setDate(out.getDate() + (dow === 0 ? -6 : 1 - dow));
-  out.setHours(0, 0, 0, 0);
-  return out;
-};
-
 /**
- * The instant at which it is `hour` o'clock at the venue on `day`.
- *
- * Date#setHours would give the hour in the *server's* zone. The backend
- * container runs in UTC, so that would put a Sydney venue's 06:00 opening at
- * 17:00 local — the first thing a prospect looks at, eleven hours out.
+ * The instant at which it is `hour` o'clock at the venue on `day`, with the
+ * offset for that date. Date#setHours would give the hour in the *server's*
+ * zone (UTC in the container), and a fixed offset would put every shift after
+ * a daylight-saving change an hour out.
  */
-const atVenueHour = (day: Date, hour: number, timeZone: string): Date => {
-  const asIfUtc = new Date(
-    Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), hour),
-  );
-  const offset = utcOffsetHoursFor(timeZone, asIfUtc);
-  return new Date(asIfUtc.getTime() - offset * 60 * 60 * 1000);
-};
-
-const ymd = (d: Date): string =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const atVenueHour = (
+  day: LocalDateParts,
+  hour: number,
+  timeZone: string,
+): Date => venueInstant(timeZone, day, hour);
 
 export class GettingStartedService {
   /**
@@ -122,13 +172,15 @@ export class GettingStartedService {
       );
     }
 
+    // Next week on the venue's clock: the week an owner rosters on a Sunday
+    // night. The current week was used before, which on a Tuesday put two
+    // of the seven days in the past and could straddle a month, so a
+    // one-month solve filled half of it and the rest looked like a failure.
     const { timezone } = await getCompanySettings(companyId);
-    const weekStart = mondayOf(new Date());
-    const days = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(weekStart);
-      d.setDate(d.getDate() + i);
-      return d;
-    });
+    const weekStart = nextVenueMonday(timezone);
+    const days = Array.from({ length: 7 }, (_, i) =>
+      addLocalDays(weekStart, i),
+    );
 
     // A sample employee is a roster record, never a login. The password hash
     // column is NOT NULL, so it gets a hash of bytes nobody has ever seen —
@@ -164,13 +216,10 @@ export class GettingStartedService {
         staffIds.push(rows[0].id);
       }
 
-      // Five available days each, rotated per person, so the solver has to
-      // make real choices instead of a uniform assignment that would look
-      // impressive and prove nothing.
       let availabilityCreated = 0;
       for (const [i, employeeId] of staffIds.entries()) {
-        for (const [dayIndex, day] of days.entries()) {
-          if ((dayIndex + i) % 7 >= 5) continue;
+        for (const window of SAMPLE_CREW[i].availability) {
+          const day = days[window.day];
           await client.query(
             `INSERT INTO availabilities
                (employee_id, company_id, start, "end", full_day, repeat, is_sample)
@@ -178,8 +227,8 @@ export class GettingStartedService {
             [
               employeeId,
               companyId,
-              atVenueHour(day, 6, timezone).toISOString(),
-              atVenueHour(day, 21, timezone).toISOString(),
+              atVenueHour(day, window.from, timezone).toISOString(),
+              atVenueHour(day, window.to, timezone).toISOString(),
             ],
           );
           availabilityCreated += 1;
@@ -193,7 +242,12 @@ export class GettingStartedService {
           `INSERT INTO rosters (date, roster_name, company_id, created_by, is_sample)
            VALUES ($1, $2, $3, $4, true)
            RETURNING id`,
-          [ymd(day), `Sample week — ${ymd(day)}`, companyId, createdBy],
+          [
+            formatLocalDate(day),
+            `Sample week — ${formatLocalDate(day)}`,
+            companyId,
+            createdBy,
+          ],
         );
         const rosterId = roster.rows[0].id;
         rostersCreated += 1;
@@ -212,7 +266,7 @@ export class GettingStartedService {
               atVenueHour(day, pattern.startHour, timezone).toISOString(),
               atVenueHour(day, pattern.endHour, timezone).toISOString(),
               'Main floor',
-              ymd(day),
+              formatLocalDate(day),
               createdBy,
             ],
           );
@@ -234,7 +288,7 @@ export class GettingStartedService {
         availabilityCreated,
         shiftsCreated,
         rostersCreated,
-        weekStart: ymd(weekStart),
+        weekStart: formatLocalDate(weekStart),
       };
     } catch (err) {
       await client.query('ROLLBACK');
