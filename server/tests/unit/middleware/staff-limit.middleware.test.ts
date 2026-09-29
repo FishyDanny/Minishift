@@ -18,8 +18,8 @@ import { LIMITS_ENFORCED } from '../../../../shared/types/plans';
 interface FakeRes {
   statusCode: number;
   body: Record<string, unknown> | null;
-  status: (code: number) => FakeRes;
-  json: (body: Record<string, unknown>) => FakeRes;
+  status: (_code: number) => FakeRes;
+  json: (_body: Record<string, unknown>) => FakeRes;
 }
 
 const fakeRes = (): FakeRes => {

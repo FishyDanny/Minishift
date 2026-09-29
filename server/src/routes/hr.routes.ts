@@ -7,12 +7,23 @@ import { Role } from '../../../shared/types/user.types';
 import { Plan } from '../../../shared/types/billing.types';
 // requirePlan takes Plan values; Plan is a string-literal union, so pass the
 // literals directly.
+import { asyncHandler } from '../middleware/error.middleware';
+import { AuthRequest } from '../types/auth-request';
 import {
-  createPolicy,
-  publishPolicy,
-  listPolicies,
-  pendingPolicies,
   acknowledgePolicy,
+  createPolicy,
+  deletePolicyDraft,
+  employeeAcknowledgements,
+  getPolicy,
+  listPolicies,
+  listPolicyVersions,
+  pendingPolicies,
+  policyAcknowledgements,
+  publishPolicy,
+  updatePolicyDraft,
+  withdrawPolicy,
+} from '../controllers/policy.controller';
+import {
   getOnboarding,
   completeOnboardingTask,
   createOffboarding,
@@ -34,22 +45,34 @@ const hrGate = [
   requirePlan('pro', 'premium' as Plan),
 ];
 
-// Policies
-router.post('/policies', ...hrGate, requireRole(Role.Admin), createPolicy);
-router.post(
-  '/policies/:id/publish',
-  ...hrGate,
-  requireRole(Role.Admin),
-  publishPolicy,
-);
+// Policies (#110, #112, #113, #115, #116). Everyone in the company can read
+// the library and the versions in force; drafts, tracking and exports are for
+// managers; writing is for the owner. /pending is registered before /:id.
+const admin = requireRole(Role.Admin);
+const managers = requireRole(Role.Manager, Role.Admin);
+const h = asyncHandler<AuthRequest>;
+
+router.get('/policies', ...hrGate, h(listPolicies));
+router.get('/policies/pending', ...hrGate, h(pendingPolicies));
 router.get(
-  '/policies',
+  '/policies/by-employee/:profileId',
   ...hrGate,
-  requireRole(Role.Manager, Role.Admin),
-  listPolicies,
+  h(employeeAcknowledgements),
 );
-router.get('/policies/pending', ...hrGate, pendingPolicies);
-router.post('/policies/:id/acknowledge', ...hrGate, acknowledgePolicy);
+router.post('/policies', ...hrGate, admin, h(createPolicy));
+router.get('/policies/:id', ...hrGate, h(getPolicy));
+router.patch('/policies/:id', ...hrGate, admin, h(updatePolicyDraft));
+router.delete('/policies/:id', ...hrGate, admin, h(deletePolicyDraft));
+router.get('/policies/:id/versions', ...hrGate, h(listPolicyVersions));
+router.get(
+  '/policies/:id/acknowledgements',
+  ...hrGate,
+  managers,
+  h(policyAcknowledgements),
+);
+router.post('/policies/:id/publish', ...hrGate, admin, h(publishPolicy));
+router.post('/policies/:id/withdraw', ...hrGate, admin, h(withdrawPolicy));
+router.post('/policies/:id/acknowledge', ...hrGate, h(acknowledgePolicy));
 
 // Onboarding (employee may read/complete their own; manager/admin anyone)
 router.get('/onboarding/:profileId', ...hrGate, getOnboarding);

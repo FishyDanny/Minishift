@@ -1,9 +1,9 @@
 import { pool } from '../utils/database';
 import { getCompanySettings } from './settings.repository';
+import { IN_FORCE_SQL } from './policy.repository';
 import type { ComplianceLimits } from '../../../shared/types/settings.types';
 import type {
   Policy,
-  PolicyAcknowledgement,
   OnboardingTask,
   OffboardingTask,
   Screening,
@@ -25,86 +25,15 @@ import type {
 // Policies
 // ---------------------------------------------------------------------------
 
-/** Create a draft policy version (version = next available for this title). */
-export const createPolicyDraft = async (
-  companyId: string,
-  title: string,
-  body: string,
-): Promise<Policy> => {
-  const { rows } = await pool.query(
-    `INSERT INTO policies (company_id, title, body, version)
-     VALUES ($1, $2, $3,
-       COALESCE((SELECT MAX(version) FROM policies WHERE company_id = $1 AND title = $2), 0) + 1
-     )
-     RETURNING *`,
-    [companyId, title, body],
-  );
-  return rows[0] as Policy;
-};
-
 /**
- * Publish a policy version: stamp published_at and supersede any previously
- * published version of the same title. Idempotent re-publish just re-stamps.
- */
-export const publishPolicyVersion = async (
-  policyId: string,
-  companyId: string,
-): Promise<Policy> => {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    const { rows } = await client.query(
-      `UPDATE policies
-       SET published_at = now()
-       WHERE id = $1::uuid AND company_id = $2
-       RETURNING *`,
-      [policyId, companyId],
-    );
-    if (rows.length === 0) {
-      await client.query('ROLLBACK');
-      throw new Error('Policy not found');
-    }
-    const published = rows[0] as Policy;
-    // Supersede prior published versions of the same title.
-    await client.query(
-      `UPDATE policies
-       SET superseded_by = $1
-       WHERE company_id = $2 AND title = $3 AND id <> $1
-         AND published_at IS NOT NULL AND superseded_by IS NULL`,
-      [published.id, companyId, published.title],
-    );
-    await client.query('COMMIT');
-    return published;
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
-};
-
-/** Latest version per policy title for a company. */
-export const listPolicies = async (companyId: string): Promise<Policy[]> => {
-  const { rows } = await pool.query(
-    `SELECT DISTINCT ON (title) *
-     FROM policies
-     WHERE company_id = $1
-     ORDER BY title, version DESC`,
-    [companyId],
-  );
-  return rows as Policy[];
-};
-
-/**
- * The versions of a policy that are in force: published and not replaced by a
- * later version. Every "what does this person still need to acknowledge"
+ * The versions of a policy that are in force: published, not replaced by a
+ * later version and not withdrawn (policy.repository.ts). Every "what does this person still need to acknowledge"
  * query uses this one predicate, so the pending list, the profile count and
  * any tracking view cannot disagree (#114). A superseded version stays in the
  * table, and its acknowledgements stay true, but nobody is asked to agree to
  * it any more.
  */
-export const CURRENT_POLICY_SQL = `p.published_at IS NOT NULL
-       AND p.superseded_by IS NULL`;
+export const CURRENT_POLICY_SQL = IN_FORCE_SQL('p');
 
 /** Published policies this profile has not yet acknowledged. */
 export const pendingPolicyAcks = async (
@@ -126,23 +55,6 @@ export const pendingPolicyAcks = async (
     [companyId, profileId],
   );
   return rows as Policy[];
-};
-
-/** Idempotent acknowledgement (UNIQUE policy+profile+version). */
-export const acknowledgePolicy = async (
-  policyId: string,
-  profileId: string,
-  companyId: string,
-  version: number,
-): Promise<PolicyAcknowledgement | null> => {
-  const { rows } = await pool.query(
-    `INSERT INTO policy_acknowledgements (policy_id, profile_id, company_id, policy_version)
-     VALUES ($1::uuid, $2::uuid, $3, $4)
-     ON CONFLICT (policy_id, profile_id, policy_version) DO NOTHING
-     RETURNING *`,
-    [policyId, profileId, companyId, version],
-  );
-  return rows.length > 0 ? (rows[0] as PolicyAcknowledgement) : null;
 };
 
 /** Count of published policies a profile still needs to acknowledge. */

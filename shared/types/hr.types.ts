@@ -37,16 +37,122 @@ export type ViolationSource = 'shift_compliance' | 'monitor';
 /** Severity of a violation row. */
 export type ViolationSeverity = 'low' | 'medium' | 'high';
 
-/** A versioned company policy. */
+/**
+ * How a policy body is written (#110). Bodies from before Markdown existed are
+ * `plain` and render exactly as typed; new ones are `markdown`.
+ */
+export type PolicyBodyFormat = 'plain' | 'markdown';
+
+/**
+ * Where one version of a policy stands.
+ *   draft      - not published yet; only admins and managers see it.
+ *   current    - the published version in force.
+ *   superseded - replaced by a later published version.
+ *   withdrawn  - taken out of force without a replacement (#115).
+ */
+export type PolicyState = 'draft' | 'current' | 'superseded' | 'withdrawn';
+
+/**
+ * One version of a company policy. Every version of the same policy shares a
+ * `policy_group_id` (its lineage, #115), so a rename does not fork history.
+ */
 export interface Policy {
   id: string;
   company_id: string;
+  policy_group_id: string;
   title: string;
   body: string;
+  body_format: PolicyBodyFormat;
   version: number;
   published_at: string | null;
   superseded_by: string | null;
+  archived_at: string | null;
   created_at: string;
+}
+
+/**
+ * One row of the policy library (#112): a policy lineage, without its body.
+ * Staff see only lineages with a version in force. Acknowledgement counts are
+ * for managers and admins, and count active staff only (#116).
+ */
+export interface PolicySummary {
+  /** The version this row opens: the one in force, else the latest. */
+  id: string;
+  policy_group_id: string;
+  title: string;
+  version: number;
+  state: PolicyState;
+  published_at: string | null;
+  /** An unpublished draft waiting in this lineage, for admins. */
+  draft_id: string | null;
+  draft_version: number | null;
+  /** Whether the viewer has acknowledged the version in force. */
+  viewer_acknowledged: boolean;
+  /** Active staff who have acknowledged the version in force (managers). */
+  acknowledged_count: number | null;
+  /** Active staff who should acknowledge it (managers). */
+  staff_count: number | null;
+}
+
+/** GET /hr/policies/:id: one version with its body and where it stands. */
+export interface PolicyDetail extends Policy {
+  state: PolicyState;
+  /** When the viewer acknowledged this exact version, if they have. */
+  viewer_acknowledged_at: string | null;
+  /** The lineage's version in force, if any (may be this one). */
+  current_id: string | null;
+  current_version: number | null;
+  /** An unpublished draft in this lineage, for admins. */
+  draft_id: string | null;
+}
+
+/** GET /hr/policies/:id/versions: every version of a lineage, no bodies. */
+export interface PolicyVersionSummary {
+  id: string;
+  version: number;
+  title: string;
+  state: PolicyState;
+  published_at: string | null;
+  archived_at: string | null;
+  created_at: string;
+  acknowledged_count: number;
+}
+
+/** One person against the version in force (#116). */
+export interface PolicyAckStatusRow {
+  profile_id: string;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  role: string;
+  /** When they acknowledged the version in force, or null if outstanding. */
+  acknowledged_at: string | null;
+  /** The newest version of this policy they have acknowledged, if any. */
+  last_acknowledged_version: number | null;
+  /** Whole days since the version in force was published, if outstanding. */
+  days_outstanding: number | null;
+}
+
+/** GET /hr/policies/:id/acknowledgements. */
+export interface PolicyAckReport {
+  policy_id: string;
+  title: string;
+  version: number;
+  published_at: string;
+  acknowledged: number;
+  outstanding: number;
+  rows: PolicyAckStatusRow[];
+}
+
+/** One acknowledgement on an employee's record (#116). */
+export interface EmployeePolicyAck {
+  policy_id: string;
+  policy_group_id: string;
+  title: string;
+  version: number;
+  acknowledged_at: string;
+  /** The version in force now, or null if the policy was withdrawn. */
+  current_version: number | null;
 }
 
 /** A policy acknowledgement (UNIQUE policy+profile+version). */
@@ -128,10 +234,23 @@ export interface Violation {
   ts: string;
 }
 
-/** Body for POST /hr/policies. */
+/**
+ * Body for POST /hr/policies. With `policy_group_id` the draft is the next
+ * version of that policy; without it, a new policy (or, for older clients,
+ * the next version of the policy currently carrying this exact title).
+ */
 export interface CreatePolicyRequest {
   title: string;
   body: string;
+  body_format?: PolicyBodyFormat;
+  policy_group_id?: string;
+}
+
+/** Body for PATCH /hr/policies/:id (drafts only, #115). */
+export interface UpdatePolicyDraftRequest {
+  title?: string;
+  body?: string;
+  body_format?: PolicyBodyFormat;
 }
 
 /** Body for POST /hr/policies/:id/acknowledge. */
