@@ -8,16 +8,21 @@ Assigns workers to shifts for the month based on constraints:
 - (4) Minimum rest periods between shifts on consecutive days
 - (5) No overlapping shifts for the same worker
 - (6) Workers must have appropriate role level for the shift
+
+Solves in two phases: first for the most shifts filled, then, holding that
+count fixed, for the most even spread of hours across staff.
 """
 
 import calendar
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Tuple
+from datetime import datetime, timezone
+from typing import Dict, List, Optional, Tuple
 
 from ortools.sat.python import cp_model
 
 from constraints import LABOUR_LAW_CONFIG, ROLE_HIERARCHY, SchedulingConstraints
+from explain import SOURCE_EXISTING, SOURCE_ROSTER, explain_unfilled
+from venue_time import parse_instant, resolve_zone, to_venue_local
 
 
 class ShiftAutoScheduler:
@@ -26,8 +31,9 @@ class ShiftAutoScheduler:
 
     This class provides optimal shift assignment for employees based on multiple
     constraints including availability, labour laws, role requirements, and rest
-    periods. Uses constraint programming to find feasible schedules that maximize
-    the number of assigned shifts while respecting all business rules.
+    periods. Uses constraint programming to find feasible schedules that maximise
+    the number of assigned shifts while respecting all business rules, then
+    spreads the hours as evenly as it can without filling fewer shifts.
 
     Attributes:
         LABOUR_LAW_CONFIG: Australian labour law limits (12h daily, 152h monthly, 10h rest)
@@ -35,7 +41,8 @@ class ShiftAutoScheduler:
         company_id: Company identifier for multi-tenant support
         month: Target month for scheduling (1-12)
         year: Target year for scheduling
-        timezone_offset_hours: Timezone correction for timestamp storage issues
+        timezone_offset_hours: Fixed venue offset, used when timezone_name is absent
+        timezone_name: IANA zone of the venue (e.g. "Australia/Sydney")
         existing_shifts: Previously assigned shifts for rest period validation
 
     Constraints Applied:
@@ -64,9 +71,10 @@ class ShiftAutoScheduler:
         max_daily_hours: float = None,
         max_monthly_hours: float = None,
         min_rest_hours: float = None,
+        timezone_name: Optional[str] = None,
     ):
         """
-        Initialize the scheduler for a specific company and month.
+        Initialise the scheduler for a specific company and month.
 
         Args:
             company_id: The company identifier
@@ -74,10 +82,17 @@ class ShiftAutoScheduler:
             year: Year
             existing_shifts: Optional list of assigned shifts from adjacent months for rest checks
             timezone_offset_hours: Venue offset east of UTC, used to convert
-                every timestamp to local wall-clock time
+                every timestamp to local wall-clock time when timezone_name
+                is not given
             max_daily_hours: Per-company daily cap; falls back to the statutory default
             max_monthly_hours: Per-company monthly cap; falls back to the statutory default
             min_rest_hours: Per-company rest period; falls back to the statutory default
+            timezone_name: IANA zone of the venue. When given, each timestamp
+                is converted with the offset in force at that instant, so
+                daylight saving is right for every shift.
+
+        Raises:
+            ValueError: If timezone_name is not a known zone
         """
         self.company_id = company_id
         self.month = month
@@ -85,7 +100,12 @@ class ShiftAutoScheduler:
         self.model = None
         self.assign = None
         self.timezone_offset_hours = timezone_offset_hours
+        self.timezone_name = timezone_name
+        self._zone = resolve_zone(timezone_name)
         self.existing_shifts = existing_shifts or []
+        # (worker index, shift index) pairs that got a real decision variable
+        self._candidates: List[Tuple[int, int]] = []
+        self._constraints: Optional[SchedulingConstraints] = None
 
         # Instance limits shadow the class defaults so one company's settings
         # can never leak into another's solve.
@@ -111,15 +131,18 @@ class ShiftAutoScheduler:
         local: the 12-hour daily cap is a rule about the venue's day, not
         about UTC days.
 
+        With timezone_name the offset is looked up per instant, so an October
+        solve gets AEST (+10) before the daylight-saving change and AEDT (+11)
+        after it. Otherwise the fixed timezone_offset_hours is used. A naive
+        input is taken to be UTC.
+
         Args:
             dt: UTC datetime to convert
 
         Returns:
-            Local-time datetime
+            Naive local-time datetime
         """
-        if self.timezone_offset_hours != 0:
-            return dt + timedelta(hours=self.timezone_offset_hours)
-        return dt
+        return to_venue_local(dt, self._zone, self.timezone_offset_hours)
 
     def _make_naive(self, dt: datetime) -> datetime:
         """Convert timezone-aware datetime to naive UTC datetime."""
@@ -194,6 +217,49 @@ class ShiftAutoScheduler:
 
         return filtered_shifts
 
+    def _localise_availabilities(
+        self, availabilities: Dict[str, List[Tuple[datetime, datetime]]]
+    ) -> Dict[str, List[Tuple[datetime, datetime]]]:
+        """
+        Convert every availability window to local naive time.
+
+        Availabilities go through the same UTC -> local conversion as shifts
+        and existing shifts. Comparing a converted shift against an
+        unconverted availability window is off by the offset, which made
+        every shift look unavailable and produced empty rosters.
+        """
+        return {
+            emp_id: [
+                (
+                    self._make_naive(self._apply_timezone_offset(a_start)),
+                    self._make_naive(self._apply_timezone_offset(a_end)),
+                )
+                for (a_start, a_end) in avail_list
+            ]
+            for emp_id, avail_list in availabilities.items()
+        }
+
+    def _localise_existing_shifts(self) -> List[Dict]:
+        """Existing shifts in local naive time, tagged as source 'existing'."""
+        localised = []
+        for existing in self.existing_shifts:
+            if existing.get("employee_id") is None:
+                continue
+            localised.append(
+                {
+                    "shift_id": existing.get("id", existing.get("shift_id")),
+                    "employee_id": existing["employee_id"],
+                    "start": self._make_naive(
+                        self._apply_timezone_offset(parse_instant(existing["start"]))
+                    ),
+                    "end": self._make_naive(
+                        self._apply_timezone_offset(parse_instant(existing["end"]))
+                    ),
+                    "source": SOURCE_EXISTING,
+                }
+            )
+        return localised
+
     def _create_model(
         self,
         shifts: List[Dict],
@@ -217,22 +283,11 @@ class ShiftAutoScheduler:
         num_workers = len(employee_ids)
         num_shifts = len(shifts)
 
-        # Availabilities go through the same UTC -> local conversion as shifts
-        # and existing shifts. Comparing a converted shift against an
-        # unconverted availability window is off by the offset, which made
-        # every shift look unavailable and produced empty rosters.
-        availabilities_naive = {}
-        for emp_id, avail_list in availabilities.items():
-            availabilities_naive[emp_id] = [
-                (
-                    self._make_naive(self._apply_timezone_offset(a_start)),
-                    self._make_naive(self._apply_timezone_offset(a_end)),
-                )
-                for (a_start, a_end) in avail_list
-            ]
+        availabilities_naive = self._localise_availabilities(availabilities)
 
         # Decision variables: assign[(worker_index, shift_idx)]
         assign = {}
+        self._candidates = []
         for w in range(num_workers):
             employee_id = employee_ids[w]
             employee_role = employee_roles.get(employee_id, "employee")
@@ -253,15 +308,16 @@ class ShiftAutoScheduler:
 
                 if available and role_qualified:
                     assign[(w, s)] = model.NewBoolVar(f"assign_w{w}_s{s}")
+                    self._candidates.append((w, s))
                 else:
                     # Worker not available or not qualified - force to 0
                     assign[(w, s)] = model.NewConstant(0)
 
         # Create constraints handler and apply all constraints
-        constraints = SchedulingConstraints(
+        self._constraints = SchedulingConstraints(
             self.MAX_DAILY_MINS, self.MAX_MONTHLY_MINS, self.MIN_REST_MINS
         )
-        constraints.apply_all_constraints(
+        self._constraints.apply_all_constraints(
             model=model,
             assign=assign,
             num_workers=num_workers,
@@ -276,6 +332,68 @@ class ShiftAutoScheduler:
 
         return model, assign
 
+    def _balance_hours(
+        self,
+        shifts: List[Dict],
+        employee_ids: List[str],
+        phase1_solver: cp_model.CpSolver,
+        max_solve_time_seconds: int,
+    ) -> Tuple[Optional[cp_model.CpSolver], int]:
+        """
+        Phase 2: re-solve for an even spread of hours at the phase-1 fill.
+
+        The phase-1 model gets a new objective (see
+        SchedulingConstraints.set_objective_balance_hours) plus a constraint
+        pinning the filled count to phase 1's best, and the phase-1 answer is
+        given as a hint so the solver starts from a known-good roster.
+
+        Returns:
+            (solver, status) for phase 2. solver is None if phase 2 found no
+            solution, in which case the caller keeps the phase-1 answer.
+        """
+        num_workers = len(employee_ids)
+        num_shifts = len(shifts)
+        filled_count = int(round(phase1_solver.ObjectiveValue()))
+
+        worker_options: Dict[int, List[int]] = defaultdict(list)
+        for w, s in self._candidates:
+            worker_options[w].append(s)
+
+        existing_minutes = {
+            w: self._constraints.existing_minutes_in_month(
+                employee_ids[w],
+                self.existing_shifts,
+                self._apply_timezone_offset,
+                self._make_naive,
+                self._is_in_month,
+            )
+            for w in worker_options
+        }
+
+        self._constraints.set_objective_balance_hours(
+            model=self.model,
+            assign=self.assign,
+            num_workers=num_workers,
+            num_shifts=num_shifts,
+            shifts=shifts,
+            worker_options=worker_options,
+            existing_minutes=existing_minutes,
+            filled_count=filled_count,
+        )
+
+        # Hint only real decision variables; the forced-zero cells are
+        # constants and may share one underlying variable.
+        self.model.ClearHints()
+        for key in self._candidates:
+            self.model.AddHint(self.assign[key], phase1_solver.Value(self.assign[key]))
+
+        solver = cp_model.CpSolver()
+        solver.parameters.max_time_in_seconds = max_solve_time_seconds
+        status = solver.Solve(self.model)
+        if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            return solver, status
+        return None, status
+
     def generate_schedule(
         self,
         shifts: List[Dict],
@@ -286,11 +404,19 @@ class ShiftAutoScheduler:
         """
         Generate an optimal shift schedule for the company and month
 
+        Solves twice, each with max_solve_time_seconds:
+        1. Maximise the number of filled shifts.
+        2. Keep that number fixed and minimise the sum of squared per-worker
+           loads (this solve's minutes plus existing in-month minutes), so
+           the work is spread fairly instead of landing on one person.
+        If phase 2 finds nothing, the phase-1 roster is returned. The status
+        is "optimal" only when both phases proved optimality.
+
         Args:
             shifts: List of shift dicts with 'id', 'start', 'end', 'role_tag'
             availabilities: Dict mapping employee_id (UUID) to availability windows
             employee_roles: Dict mapping employee_id to their role
-            max_solve_time_seconds: Maximum time for solver (default: 10s)
+            max_solve_time_seconds: Maximum time for each solver phase (default: 10s)
 
         Returns:
             Dict with 'status', 'scheduled_shifts', and 'statistics'
@@ -307,6 +433,7 @@ class ShiftAutoScheduler:
                     "total_shifts_requested": 0,
                     "total_shifts_scheduled": 0,
                     "unassigned_shifts": 0,
+                    "worker_minutes": {},
                 },
             }
 
@@ -322,11 +449,7 @@ class ShiftAutoScheduler:
         solver.parameters.max_time_in_seconds = max_solve_time_seconds
         status = solver.Solve(self.model)
 
-        if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            return self._extract_solution(
-                processed_shifts, availabilities, solver, status, employee_ids
-            )
-        else:
+        if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             return {
                 "status": "infeasible",
                 "message": "No feasible schedule found with current constraints",
@@ -335,8 +458,24 @@ class ShiftAutoScheduler:
                     "total_shifts_requested": len(processed_shifts),
                     "total_shifts_scheduled": 0,
                     "unassigned_shifts": len(processed_shifts),
+                    "worker_minutes": {},
                 },
             }
+
+        fair_solver, fair_status = self._balance_hours(
+            processed_shifts, employee_ids, solver, max_solve_time_seconds
+        )
+        both_optimal = status == cp_model.OPTIMAL and fair_status == cp_model.OPTIMAL
+        final_solver = fair_solver if fair_solver is not None else solver
+
+        return self._extract_solution(
+            processed_shifts,
+            availabilities,
+            final_solver,
+            cp_model.OPTIMAL if both_optimal else cp_model.FEASIBLE,
+            employee_ids,
+            employee_roles,
+        )
 
     def _extract_solution(
         self,
@@ -345,9 +484,14 @@ class ShiftAutoScheduler:
         solver: cp_model.CpSolver,
         status: int,
         employee_ids: List[str],
+        employee_roles: Optional[Dict[str, str]] = None,
     ) -> Dict:
         """
         Extract the solution from the solver
+
+        Each unassigned shift also carries 'blockers' and 'unexplained' (see
+        explain.explain_unfilled): who could not take it and why, judged
+        against existing shifts plus this solve's assignments.
 
         Args:
             shifts: List of shifts
@@ -355,6 +499,7 @@ class ShiftAutoScheduler:
             solver: The CP-SAT solver with solution
             status: Solution status
             employee_ids: Ordered list of employee IDs (index = worker index)
+            employee_roles: Dict mapping employee_id to their role
 
         Returns:
             Dict with scheduled shifts and statistics
@@ -364,6 +509,8 @@ class ShiftAutoScheduler:
 
         scheduled_shifts = []
         unassigned_shifts = []
+        unfilled = []
+        roster_assignments = []
 
         for s_idx in range(num_shifts):
             shift = shifts[s_idx]
@@ -385,6 +532,15 @@ class ShiftAutoScheduler:
                         "duration_mins": shift["duration_mins"],
                     }
                 )
+                roster_assignments.append(
+                    {
+                        "shift_id": shift["id"],
+                        "employee_id": employee_id,
+                        "start": shift["start"],
+                        "end": shift["end"],
+                        "source": SOURCE_ROSTER,
+                    }
+                )
             else:
                 unassigned_shifts.append(
                     {
@@ -394,11 +550,29 @@ class ShiftAutoScheduler:
                         "role_tag": shift.get("role_tag", "employee"),
                     }
                 )
+                unfilled.append(shift)
+
+        # Say why each unfilled shift stayed empty. Everything here is already
+        # local naive time, so no converter is needed.
+        explanations = explain_unfilled(
+            unfilled_shifts=unfilled,
+            assigned_shifts=self._localise_existing_shifts() + roster_assignments,
+            availabilities=self._localise_availabilities(availabilities),
+            employee_roles=employee_roles or {},
+            limits={
+                "max_daily_mins": self.MAX_DAILY_MINS,
+                "max_monthly_mins": self.MAX_MONTHLY_MINS,
+                "min_rest_mins": self.MIN_REST_MINS,
+            },
+        )
+        for entry, explanation in zip(unassigned_shifts, explanations):
+            entry["blockers"] = explanation["blockers"]
+            entry["unexplained"] = explanation["unexplained"]
 
         # Calculate worker statistics (use employee IDs)
-        worker_hours = defaultdict(int)
+        worker_minutes = defaultdict(int)
         for assigned_shift in scheduled_shifts:
-            worker_hours[assigned_shift["employee_id"]] += assigned_shift[
+            worker_minutes[assigned_shift["employee_id"]] += assigned_shift[
                 "duration_mins"
             ]
 
@@ -413,9 +587,11 @@ class ShiftAutoScheduler:
                 "total_shifts_requested": len(shifts),
                 "total_shifts_scheduled": len(scheduled_shifts),
                 "unassigned_shifts": len(unassigned_shifts),
-                "workers_used": len(worker_hours),
+                "workers_used": len(worker_minutes),
                 "worker_hours": {
-                    emp_id: mins // 60 for emp_id, mins in worker_hours.items()
+                    emp_id: mins // 60 for emp_id, mins in worker_minutes.items()
                 },
+                # Exact minutes; worker_hours floors to whole hours
+                "worker_minutes": dict(worker_minutes),
             },
         }

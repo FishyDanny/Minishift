@@ -3,3 +3,4 @@ uvicorn==0.24.0
 ortools==9.14.6206
 python-dotenv==1.0.0
 pydantic==2.12.3
+tzdata==2025.2
