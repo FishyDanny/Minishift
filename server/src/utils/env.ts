@@ -98,6 +98,17 @@ export function loadRequiredEnv(
     }
   }
 
+  // Email has no provider yet (#73). An unknown transport name would otherwise
+  // surface as the first reset request quietly failing, so it fails here.
+  const emailTransport = (env.EMAIL_TRANSPORT ?? '').trim().toLowerCase();
+  if (!['', 'log', 'memory'].includes(emailTransport)) {
+    throw new Error(
+      `EMAIL_TRANSPORT=${emailTransport} is not supported. Use "log" (the ` +
+        'default, which only logs) or "memory". No email provider is ' +
+        'configured yet; see #73.',
+    );
+  }
+
   return {
     DATABASE_URL: env.DATABASE_URL as string,
     REDIS_URL: env.REDIS_URL as string,
