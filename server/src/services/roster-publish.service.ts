@@ -7,7 +7,7 @@ import {
   attachLooseShifts,
   getCompanyRostersBetween,
 } from '../data-access/roster-week.repository';
-import { venueDateOf } from '../utils/venue-time';
+import { venueDateOf, venueWeek } from '../utils/venue-time';
 import { PublishReceiptService } from './publish-receipt.service';
 import { ComplianceService } from './compliance.service';
 import { RosterNoticeService } from './roster-notice.service';
@@ -17,10 +17,6 @@ import type {
   RosterPublishResult,
 } from '../../../shared/types/roster.types';
 import { badRequest } from '../utils/errors';
-
-/** A week runs from the given instant to just before the same time 7 days on. */
-const weekEndFrom = (weekStart: Date): Date =>
-  new Date(weekStart.getTime() + 7 * 24 * 60 * 60 * 1000 - 1);
 
 const parseWeekStart = (value: unknown): Date => {
   if (typeof value !== 'string' || value.trim() === '') {
@@ -48,10 +44,13 @@ export class RosterPublishService {
     companyId: string,
     weekStartInput: unknown,
   ): Promise<RosterPublishPreview> {
-    const weekStart = parseWeekStart(weekStartInput);
-    const weekEnd = weekEndFrom(weekStart);
-
     const settings = await getCompanySettings(companyId);
+    // The venue's calendar week, not 7 x 24 hours: the week daylight saving
+    // starts is 167 hours long and the week it ends is 169 (#129).
+    const { start: weekStart, end: weekEnd } = venueWeek(
+      parseWeekStart(weekStartInput),
+      settings.timezone,
+    );
     const [shifts, rosters] = await Promise.all([
       getShiftsInRange(
         companyId,
@@ -108,10 +107,12 @@ export class RosterPublishService {
     // existed) has no roster row, and publishing marks roster rows. Give
     // each such shift the roster for its venue-local date first, so a
     // published week means every shift in it.
-    const weekStart = parseWeekStart(weekStartInput);
-    const weekEnd = weekEndFrom(weekStart);
     const settings = await getCompanySettings(companyId);
     const { timezone } = settings;
+    const { start: weekStart, end: weekEnd } = venueWeek(
+      parseWeekStart(weekStartInput),
+      timezone,
+    );
     await attachLooseShifts(
       companyId,
       weekStart.toISOString(),

@@ -99,6 +99,25 @@ export function nextVenueMonday(
   return addLocalDays(today, daysAhead);
 }
 
+/**
+ * The seven local days starting on the venue-local date of `start`: from local
+ * midnight on that day to 1 ms before local midnight seven days later. The
+ * week daylight saving starts in is 167 hours long and the week it ends in is
+ * 169, so adding 7 x 24 hours to the start takes in the next Monday's first
+ * hour, or drops the last hour of Sunday.
+ */
+export function venueWeek(
+  start: Date,
+  timeZone: string,
+): { start: Date; end: Date } {
+  const first = localDateParts(start, timeZone);
+  const next = venueInstant(timeZone, addLocalDays(first, 7));
+  return {
+    start: venueInstant(timeZone, first),
+    end: new Date(next.getTime() - 1),
+  };
+}
+
 /** The Monday of the week containing `date`. */
 export function mondayOf(date: LocalDateParts): LocalDateParts {
   return addLocalDays(date, 1 - isoWeekday(date));

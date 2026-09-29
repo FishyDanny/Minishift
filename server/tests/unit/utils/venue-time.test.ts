@@ -8,6 +8,7 @@ import {
   venueInstant,
   venueMonthBounds,
   venueOffsetAtMonthStart,
+  venueWeek,
 } from '../../../src/utils/venue-time';
 
 const SYD = 'Australia/Sydney';
@@ -100,5 +101,35 @@ describe('local calendar helpers', () => {
     });
     expect(parseLocalDate('2026-02-30')).toBeNull();
     expect(parseLocalDate('5/10/2026')).toBeNull();
+  });
+});
+
+describe('venueWeek (#129)', () => {
+  it('ends the spring-forward week at Sunday midnight, not in Monday', () => {
+    // Mon 28 Sep 00:00 AEST to Mon 5 Oct 00:00 AEDT is 167 hours.
+    const week = venueWeek(new Date('2026-09-27T14:00:00.000Z'), SYD);
+    expect(week.start.toISOString()).toBe('2026-09-27T14:00:00.000Z');
+    expect(week.end.toISOString()).toBe('2026-10-04T12:59:59.999Z');
+  });
+
+  it('keeps the last hour of Sunday in the fall-back week', () => {
+    // Mon 30 Mar 00:00 AEDT to Mon 6 Apr 00:00 AEST is 169 hours.
+    const week = venueWeek(new Date('2026-03-29T13:00:00.000Z'), SYD);
+    expect(week.end.toISOString()).toBe('2026-04-05T13:59:59.999Z');
+    // 23:30 on Sunday 5 April, AEST.
+    expect(new Date('2026-04-05T13:30:00.000Z') <= week.end).toBe(true);
+  });
+
+  it('snaps a start that is not local midnight to the start of its local day', () => {
+    // 02:00 on Monday in Sydney, e.g. Monday midnight in a Perth browser.
+    const week = venueWeek(new Date('2026-10-04T15:00:00.000Z'), SYD);
+    expect(week.start.toISOString()).toBe('2026-10-04T13:00:00.000Z');
+  });
+
+  it('is exactly seven days where there is no daylight saving', () => {
+    const week = venueWeek(new Date('2026-09-27T14:00:00.000Z'), BNE);
+    expect(week.end.getTime() - week.start.getTime()).toBe(
+      7 * 24 * 3_600_000 - 1,
+    );
   });
 });
