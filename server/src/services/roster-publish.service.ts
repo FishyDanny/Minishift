@@ -10,6 +10,8 @@ import {
 import { venueDateOf } from '../utils/venue-time';
 import { PublishReceiptService } from './publish-receipt.service';
 import { ComplianceService } from './compliance.service';
+import { RosterNoticeService } from './roster-notice.service';
+import { EmailService } from './email.service';
 import type {
   RosterPublishPreview,
   RosterPublishResult,
@@ -85,6 +87,7 @@ export class RosterPublishService {
       violations: audit.violations,
       alreadyPublished:
         rosters.length > 0 && rosters.every((r) => r.published_at !== null),
+      emailEnabled: EmailService.enabled(),
     };
   }
 
@@ -149,11 +152,21 @@ export class RosterPublishService {
       shifts,
     });
 
+    // Tell each rostered person their shifts (#122). After the commit and
+    // the receipt on purpose: a mail failure cannot un-publish the week.
+    const notices = await RosterNoticeService.notifyPublished({
+      companyId,
+      shifts,
+      timeZone: timezone,
+      weekStart,
+    });
+
     return {
       publishedAt: new Date().toISOString(),
       rosterIds: published,
       shiftsPublished: preview.totalShifts,
       receiptId,
+      notices,
     };
   }
 }

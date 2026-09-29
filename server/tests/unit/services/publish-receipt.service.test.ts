@@ -86,6 +86,7 @@ describe('PublishReceiptService.record', () => {
       staffCount: 2,
       violations: [],
       alreadyPublished: false,
+      emailEnabled: false,
     };
     const id = await PublishReceiptService.record({
       companyId: 'co-1',
