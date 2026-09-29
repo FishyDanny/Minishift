@@ -612,6 +612,7 @@ function AssignModal({
                 <Radio
                   checked={selectedBidder === b.id}
                   onChange={() => onSelectBidder(b.id)}
+                  inputProps={{ 'aria-label': `Choose ${b.name}` }}
                 />
                 <Avatar name={b.name} size={36} tone={b.tone} />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -1017,7 +1018,7 @@ export default function Bids() {
           <EmptyState
             icon="target"
             title="No open shifts right now — check back tomorrow."
-            body="When shifts open for bidding, the highest-fit bidder is pre-selected so you can assign in one click."
+            body="When you open a shift for bidding, staff bids show up here for you to review and assign."
           />
         </SectionCard>
       );
@@ -1153,7 +1154,7 @@ export default function Bids() {
           <EmptyState
             icon="target"
             title="No open shifts right now — check back tomorrow."
-            body="When shifts open for bidding, the highest-fit bidder is pre-selected so you can assign in one click."
+            body="When you open a shift for bidding, staff bids show up here for you to review and assign."
           />
         </SectionCard>
       );
@@ -1229,7 +1230,7 @@ export default function Bids() {
     <>
       <PageHead
         title="Shift Bidding"
-        subtitle="Open shifts go out to eligible staff. Bids are ranked by fit score — assign the best match in one click."
+        subtitle="Open shifts go out to your staff. See who wants each one and assign it here."
         actions={
           <Button
             variant="contained"
@@ -1242,8 +1243,10 @@ export default function Bids() {
       />
 
       <Callout tone="info" sx={{ mb: 2 }}>
-        Bids are ranked by fit score. Assigning updates the roster immediately,
-        and the shift shows as theirs next time they open Minishift.
+        Bids are listed in the order they were placed, and each was checked
+        against your hour and rest limits when it was placed. Assigning updates
+        the roster straight away, and the shift shows as theirs next time they
+        open Minishift.
       </Callout>
 
       {error && (

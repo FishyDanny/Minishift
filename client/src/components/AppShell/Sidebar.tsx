@@ -252,7 +252,7 @@ export default function Sidebar({
           </Box>
         ) : (
           <Box sx={{ cursor: 'pointer' }} onClick={() => navigate('/billing')}>
-            Manage plan
+            Plan and pricing
           </Box>
         )}
       </Box>

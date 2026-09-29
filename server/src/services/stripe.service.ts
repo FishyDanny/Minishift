@@ -164,6 +164,7 @@ export async function getCompanySubscription(
       trialDaysRemaining: null,
       trialEndsAt: null,
       active: false,
+      billingEnabled: isBillingEnabled(),
     };
   }
 
@@ -185,6 +186,7 @@ export async function getCompanySubscription(
     trialDaysRemaining,
     trialEndsAt,
     active: isPlanActive(plan, status, trialEndsAt),
+    billingEnabled: isBillingEnabled(),
   };
 }
 

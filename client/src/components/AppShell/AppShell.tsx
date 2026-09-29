@@ -37,8 +37,13 @@ export default function AppShell() {
     };
   }, []);
 
+  // No countdown while billing is off: nothing happens when a trial "ends" on
+  // a server that cannot charge, so counting down to it would be a false
+  // deadline.
   const trialDaysRemaining =
-    sub && sub.status === 'trialing' ? sub.trialDaysRemaining : null;
+    sub && sub.billingEnabled && sub.status === 'trialing'
+      ? sub.trialDaysRemaining
+      : null;
 
   const openCmd = useCallback(() => setCmdOpen(true), []);
   const closeCmd = useCallback(() => setCmdOpen(false), []);

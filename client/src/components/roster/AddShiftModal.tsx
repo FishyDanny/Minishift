@@ -18,8 +18,6 @@ import {
   AddShiftValues,
   AssignableOption,
   ROLE_OPTIONS,
-  BREAK_OPTIONS,
-  LOCATION_OPTIONS,
   buildShiftRange,
   shiftHours,
   toInputDate,
@@ -40,8 +38,6 @@ const blankForm = (defaultDate: string): AddShiftValues => ({
   endTime: '16:00',
   role: ROLE_OPTIONS[0].value,
   employeeId: '',
-  location: LOCATION_OPTIONS[0],
-  breakLength: BREAK_OPTIONS[0],
 });
 
 export default function AddShiftModal({
@@ -112,7 +108,6 @@ export default function AddShiftModal({
   }, [open, values.role, values.startTime, values.endTime, values.date]);
 
   const hours = shiftHours(values.startTime, values.endTime);
-  const complianceOk = hours > 0 && hours <= 5 ? true : hours > 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -211,23 +206,6 @@ export default function AddShiftModal({
             />
           </Field>
 
-          <Field label="Unpaid break" hint="Auto-deducted for shifts over 5h.">
-            <FormControl fullWidth size="small">
-              <Select
-                value={values.breakLength}
-                onChange={(e) =>
-                  setValues({ ...values, breakLength: e.target.value })
-                }
-              >
-                {BREAK_OPTIONS.map((b) => (
-                  <MenuItem key={b} value={b}>
-                    {b}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Field>
-
           <Field label="Employee">
             <FormControl fullWidth size="small">
               <InputLabel id="addshift-employee-label">Employee</InputLabel>
@@ -254,30 +232,18 @@ export default function AddShiftModal({
           </Field>
         </Box>
 
-        <Field label="Location">
-          <FormControl fullWidth size="small">
-            <Select
-              value={values.location}
-              onChange={(e) =>
-                setValues({ ...values, location: e.target.value })
-              }
-            >
-              {LOCATION_OPTIONS.map((l) => (
-                <MenuItem key={l} value={l}>
-                  {l}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Field>
-
+        {/* The break and location pickers that sat here were never sent to
+            the server, and the break note claimed award compliance nobody
+            checks. Only what is saved is asked for. */}
         <Callout
-          tone="success"
-          title={complianceOk ? 'OK — no rest breach.' : 'Check shift length'}
+          tone={hours > 0 ? 'info' : 'warn'}
+          title={
+            hours > 0 ? `${hours.toFixed(1)}h shift` : 'Check the shift times'
+          }
         >
           {hours > 0
-            ? `${hours.toFixed(1)}h shift, ${values.breakLength.toLowerCase()} meets Hospitality Award requirements.`
-            : 'End time must be after start time.'}
+            ? 'Your daily, monthly and rest limits are checked when someone is assigned to this shift.'
+            : 'The end time must be after the start time.'}
         </Callout>
       </Box>
     </Modal>

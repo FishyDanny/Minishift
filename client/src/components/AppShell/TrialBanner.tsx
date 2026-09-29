@@ -8,8 +8,8 @@ export interface TrialBannerProps {
 }
 
 // `.trial-banner` — warning-soft strip shown above page content while the
-// company is on trial. Renders nothing once the trial has ended or once a
-// paid plan is active (daysLeft === null).
+// company is on trial. Renders nothing once the trial has ended, once a paid
+// plan is active, or while billing is switched off (daysLeft === null).
 export default function TrialBanner({ daysLeft, onUpgrade }: TrialBannerProps) {
   if (daysLeft === null || daysLeft <= 0) return null;
   return (
@@ -44,8 +44,10 @@ export default function TrialBanner({ daysLeft, onUpgrade }: TrialBannerProps) {
         TRIAL
       </Typography>
       <Box>
-        <b>{daysLeft} days left</b> — upgrade to keep rosters publishing after
-        the trial ends.
+        <b>
+          {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left
+        </b>{' '}
+        in your trial. Choose a plan to keep publishing rosters after it ends.
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }} />
       <Box
@@ -63,7 +65,7 @@ export default function TrialBanner({ daysLeft, onUpgrade }: TrialBannerProps) {
           '&:hover': { backgroundColor: colors.primaryHover },
         }}
       >
-        Upgrade to Pro
+        Choose a plan
       </Box>
     </Box>
   );
