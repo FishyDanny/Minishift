@@ -37,6 +37,8 @@ export const logger: Logger = pino({
       'req.body.password',
       'req.body.newPassword',
       'req.body.currentPassword',
+      // A password reset token is a credential until it is redeemed (#74).
+      'req.body.token',
       'res.headers["set-cookie"]',
     ],
     remove: true,

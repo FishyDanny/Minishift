@@ -71,3 +71,30 @@ export async function sessionExists(jti: string): Promise<boolean> {
 export async function destroySession(jti: string) {
   await redis.del(`session:${jti}`);
 }
+
+/**
+ * End every session a user has, e.g. after a password reset. Sessions are
+ * keyed by jti with the user id as the value and there is no per-user index,
+ * so this walks the session keys with SCAN (non-blocking, and it sees every
+ * key that exists for the whole walk) and deletes the ones that are theirs.
+ * Sessions live 24 hours, so the key space stays small. Returns the count.
+ */
+export async function destroyUserSessions(userId: string): Promise<number> {
+  let cursor = '0';
+  let ended = 0;
+  do {
+    const [next, keys] = await redis.scan(
+      cursor,
+      'MATCH',
+      'session:*',
+      'COUNT',
+      500,
+    );
+    cursor = next;
+    if (keys.length === 0) continue;
+    const owners = await redis.mget(...keys);
+    const mine = keys.filter((_, i) => owners[i] === userId);
+    if (mine.length > 0) ended += await redis.del(...mine);
+  } while (cursor !== '0');
+  return ended;
+}

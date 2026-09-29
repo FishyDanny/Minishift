@@ -13,6 +13,8 @@ import { Role } from '@shared/types/user.types';
 import Home from './pages/Home';
 import Login from './pages/Login';
 const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const AppShellLayout = lazy(() => import('./layouts/AppShellLayout'));
 
 // Workforce
@@ -74,6 +76,17 @@ export const router = createBrowserRouter([
               </AnonOnlyRoute>
             ),
           },
+          {
+            path: '/forgot-password',
+            element: (
+              <AnonOnlyRoute>
+                <ForgotPassword />
+              </AnonOnlyRoute>
+            ),
+          },
+          // Not anon-only: someone still signed in on this browser who
+          // follows a reset link should be able to use it.
+          { path: '/reset-password', element: <ResetPassword /> },
         ],
       },
 

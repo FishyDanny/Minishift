@@ -79,10 +79,10 @@ describe('EmailService.send', () => {
 
   beforeEach(() => {
     outbox = new MemoryTransport();
-    previous = EmailService.useTransport(outbox);
+    previous = EmailService.setTransport(outbox);
   });
   afterEach(() => {
-    if (previous) EmailService.useTransport(previous);
+    if (previous) EmailService.setTransport(previous);
   });
 
   it('hands a message to the transport and reports that nothing was delivered', async () => {
@@ -108,7 +108,7 @@ describe('EmailService.send', () => {
     const errorSpy = jest
       .spyOn(logger, 'error')
       .mockImplementation(() => undefined);
-    EmailService.useTransport({
+    EmailService.setTransport({
       name: 'memory',
       delivers: false,
       send: async () => {
