@@ -12,6 +12,7 @@ import {
   getStaffNames,
   listPublishReceipts,
   getPublishReceipt,
+  solveRange,
 } from '../controllers/roster-week.controller';
 
 /**
@@ -75,6 +76,16 @@ router.post(
   requireActiveSubscription,
   requireRole(...writers),
   asyncHandler<AuthRequest>(createRosterShift),
+);
+
+// Fill a week's open shifts in one run, even across two months (#125).
+// Managers and the owner, like the month solve on /scheduler.
+router.post(
+  '/solve',
+  requireAuth,
+  requireActiveSubscription,
+  requireRole(...writers),
+  asyncHandler<AuthRequest>(solveRange),
 );
 
 export default router;

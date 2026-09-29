@@ -1,3 +1,5 @@
+import type { SchedulerResult } from './scheduler.types';
+
 /**
  * The roster page's view of a date range, read in one request.
  *
@@ -54,4 +56,14 @@ export interface CreateRosterShiftRequest {
   startTime: string;
   endTime: string;
   roleTag: 'employee' | 'team_leader';
+}
+
+/**
+ * POST /roster-week/solve (#125): the open shifts in a run of days, filled
+ * one calendar month at a time and combined. `months` says how many open
+ * shifts each month part held, so a week across two months shows both.
+ */
+export interface RangeSolveResult extends SchedulerResult {
+  range: { from: string; days: number };
+  months: { year: number; month: number; openShifts: number }[];
 }

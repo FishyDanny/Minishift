@@ -3,6 +3,7 @@ import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 import type {
   CreateRosterShiftRequest,
+  RangeSolveResult,
   RosterWeek,
 } from '@shared/types/roster-week.types';
 import type {
@@ -86,6 +87,25 @@ export const getPublishReceipt = async (
 ): Promise<PublishReceipt> => {
   const { data } = await axios.get<{ success: boolean; data: PublishReceipt }>(
     `${BACKEND_URL}/roster-week/receipts/${id}`,
+    { headers: authHeaders() },
+  );
+  return data.data;
+};
+
+/**
+ * POST /roster-week/solve: fill the open shifts in a week, one calendar month
+ * at a time when it spans two (#125). Assignments are saved by the server.
+ */
+export const solveWeek = async (
+  from: string,
+  days = 7,
+): Promise<RangeSolveResult> => {
+  const { data } = await axios.post<{
+    success: boolean;
+    data: RangeSolveResult;
+  }>(
+    `${BACKEND_URL}/roster-week/solve`,
+    { from, days },
     { headers: authHeaders() },
   );
   return data.data;

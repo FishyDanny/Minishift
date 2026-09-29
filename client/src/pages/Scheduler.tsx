@@ -3,9 +3,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box,
   Button,
+  FormControlLabel,
   MenuItem,
+  Radio,
+  RadioGroup,
   Select,
   Stack,
+  TextField,
   Typography,
 } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material/Select';
@@ -23,10 +27,11 @@ import { colors } from '../theme/colors';
 import { getUser } from '../utils/sessionUtils';
 import { generateSchedule } from '../api/scheduler.api';
 import { getSettings } from '../api/settings.api';
-import { getStaffNames } from '../api/rosterWeek.api';
+import { getStaffNames, solveWeek } from '../api/rosterWeek.api';
 import { errorMessageFrom } from '../utils/errorMessage';
 import { getMondayStart, toInputDate } from '../components/roster/types';
 import type { SchedulerResult, StaffName } from '@shared/types/scheduler.types';
+import type { RangeSolveResult } from '@shared/types/roster-week.types';
 import {
   DEFAULT_COMPLIANCE_LIMITS,
   type ComplianceLimits,
@@ -91,7 +96,7 @@ const STATUS_COPY: Record<
   no_shifts: {
     tone: 'info',
     title: 'Nothing to fill',
-    body: 'There are no open shifts in this month. Add shifts on the roster and leave them unassigned, then run it.',
+    body: 'There are no open shifts in this period. Add shifts on the roster and leave them unassigned, then run it.',
   },
 };
 
@@ -104,6 +109,15 @@ function defaultTarget(now: Date): { month: number; year: number } {
   nextMonday.setDate(nextMonday.getDate() + 7);
   return { month: nextMonday.getMonth() + 1, year: nextMonday.getFullYear() };
 }
+
+/** The Monday after `now`, as YYYY-MM-DD: the week an owner rosters next. */
+function nextMondayInput(now: Date): string {
+  const monday = getMondayStart(now);
+  monday.setDate(monday.getDate() + 7);
+  return toInputDate(monday);
+}
+
+type SolveMode = 'week' | 'month';
 
 /** "20h" or "17.5h" from minutes. */
 const hoursLabel = (mins: number): string =>
@@ -121,6 +135,15 @@ export default function Scheduler() {
     if (m >= 1 && m <= 12 && y >= 2000) return { month: m, year: y };
     return defaultTarget(now);
   }, [params, now]);
+  // A week is the default job (#125); ?month= links from elsewhere still open
+  // the month view.
+  const [mode, setMode] = useState<SolveMode>(
+    params.get('month') ? 'month' : 'week',
+  );
+  const [weekStart, setWeekStart] = useState<string>(
+    params.get('week') ?? nextMondayInput(now),
+  );
+  const [months, setMonths] = useState<RangeSolveResult['months'] | null>(null);
   const [month, setMonth] = useState<number>(initial.month);
   const [year, setYear] = useState<number>(initial.year);
   const [running, setRunning] = useState(false);
@@ -208,9 +231,15 @@ export default function Scheduler() {
     setRunning(true);
     setError(null);
     setResult(null);
+    setMonths(null);
     try {
-      const res = await generateSchedule(user.company_id, month, year);
-      setResult(res);
+      if (mode === 'week') {
+        const res = await solveWeek(weekStart, 7);
+        setResult(res);
+        setMonths(res.months);
+      } else {
+        setResult(await generateSchedule(user.company_id, month, year));
+      }
     } catch (err: unknown) {
       setError(errorMessageFrom(err, 'The scheduler could not be reached.'));
     } finally {
@@ -230,7 +259,7 @@ export default function Scheduler() {
       ? {
           tone: 'warn' as const,
           title: 'Nothing more could be filled',
-          body: 'Every open shift in this month would break one of your limits for everyone available. The reasons are below.',
+          body: `Every open shift in this ${mode} would break one of your limits for everyone available. The reasons are below.`,
         }
       : STATUS_COPY[result.status];
   const unfilled = result?.unassigned_shifts ?? [];
@@ -239,7 +268,7 @@ export default function Scheduler() {
     <>
       <PageHead
         title="Auto-Scheduler"
-        subtitle="Fills a month's open shifts from staff availability, inside the limits you set in Settings, and tells you why any shift stays open."
+        subtitle="Fills a week's or a month's open shifts from staff availability, inside the limits you set in Settings, and tells you why any shift stays open."
         actions={
           <Button
             variant="contained"
@@ -253,49 +282,80 @@ export default function Scheduler() {
       />
 
       <Stack spacing={2}>
-        <SectionCard title="Which month">
-          <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+        <SectionCard title="What to fill">
+          <RadioGroup
+            row
+            aria-label="What to fill"
+            value={mode}
+            onChange={(e) => setMode(e.target.value as SolveMode)}
+            sx={{ mb: 1.5 }}
+          >
+            <FormControlLabel value="week" control={<Radio />} label="A week" />
+            <FormControlLabel
+              value="month"
+              control={<Radio />}
+              label="A whole month"
+            />
+          </RadioGroup>
+          {mode === 'week' ? (
             <Field
-              label="Month"
-              htmlFor="solve-month"
-              hint="Open shifts in this month are filled."
+              label="Week starting"
+              htmlFor="solve-week"
+              hint="The seven days from this date. A week that runs into the next month is filled in one go."
             >
-              <Select
+              <TextField
+                id="solve-week"
+                type="date"
                 size="small"
-                value={String(month)}
-                labelId="solve-month-label"
-                id="solve-month"
-                onChange={(e: SelectChangeEvent) =>
-                  setMonth(Number(e.target.value))
-                }
-                sx={{ minWidth: 160 }}
-              >
-                {MONTH_LABELS.map((label, i) => (
-                  <MenuItem key={label} value={String(i + 1)}>
-                    {label}
-                  </MenuItem>
-                ))}
-              </Select>
+                value={weekStart}
+                onChange={(e) => setWeekStart(e.target.value)}
+                sx={{ minWidth: 180 }}
+              />
             </Field>
-            <Field label="Year" htmlFor="solve-year">
-              <Select
-                size="small"
-                value={String(year)}
-                labelId="solve-year-label"
-                id="solve-year"
-                onChange={(e: SelectChangeEvent) =>
-                  setYear(Number(e.target.value))
-                }
-                sx={{ minWidth: 120 }}
+          ) : (
+            <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+              <Field
+                label="Month"
+                htmlFor="solve-month"
+                hint="Open shifts in this month are filled."
               >
-                {yearOptions.map((y) => (
-                  <MenuItem key={y} value={String(y)}>
-                    {y}
-                  </MenuItem>
-                ))}
-              </Select>
-            </Field>
-          </Stack>
+                <Select
+                  size="small"
+                  value={String(month)}
+                  labelId="solve-month-label"
+                  id="solve-month"
+                  onChange={(e: SelectChangeEvent) =>
+                    setMonth(Number(e.target.value))
+                  }
+                  sx={{ minWidth: 160 }}
+                >
+                  {MONTH_LABELS.map((label, i) => (
+                    <MenuItem key={label} value={String(i + 1)}>
+                      {label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Year" htmlFor="solve-year">
+                <Select
+                  size="small"
+                  value={String(year)}
+                  labelId="solve-year-label"
+                  id="solve-year"
+                  onChange={(e: SelectChangeEvent) =>
+                    setYear(Number(e.target.value))
+                  }
+                  sx={{ minWidth: 120 }}
+                >
+                  {yearOptions.map((y) => (
+                    <MenuItem key={y} value={String(y)}>
+                      {y}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Field>
+            </Stack>
+          )}
         </SectionCard>
 
         <SectionCard title="Rules it will not break">
@@ -347,7 +407,13 @@ export default function Scheduler() {
 
         {running && (
           <SectionCard>
-            <LoadingState label="Working through every shift and person. A full month takes a few seconds." />
+            <LoadingState
+              label={
+                mode === 'week'
+                  ? 'Working through every shift and person in the week.'
+                  : 'Working through every shift and person. A full month takes a few seconds.'
+              }
+            />
           </SectionCard>
         )}
 
@@ -356,6 +422,16 @@ export default function Scheduler() {
             <Callout tone={statusCopy.tone} title={statusCopy.title}>
               {statusCopy.body}
             </Callout>
+
+            {months && months.filter((m) => m.openShifts > 0).length > 1 && (
+              <Callout tone="info" title="This week runs across two months">
+                It was filled in two parts, {MONTH_LABELS[months[0].month - 1]}{' '}
+                then {MONTH_LABELS[months[1].month - 1]}, in one run. Each part
+                keeps to the monthly limit for its own month, counting hours
+                people already have there, and the rest rule carries across the
+                change of month.
+              </Callout>
+            )}
 
             <Box
               sx={{
@@ -429,7 +505,7 @@ export default function Scheduler() {
                 <EmptyState
                   icon="check"
                   title="Every open shift was filled"
-                  body="No gaps left in this month."
+                  body={`No gaps left in this ${mode}.`}
                 />
               </SectionCard>
             )}
@@ -523,7 +599,7 @@ export default function Scheduler() {
             <EmptyState
               icon="zap"
               title="Nothing filled yet"
-              body="Pick a month and run it. The scheduler reads the open shifts on your roster, your staff’s availability and the shifts people already have, then fills what it can without breaking a limit."
+              body="Pick a week or a month and run it. The scheduler reads the open shifts on your roster, your staff’s availability and the shifts people already have, then fills what it can without breaking a limit."
               action={
                 <Button variant="contained" onClick={handleGenerate}>
                   Fill open shifts
