@@ -9,7 +9,11 @@ import {
   updateRoster,
   getMyRosterFromId,
   deleteRoster,
+  previewPublish,
+  publishWeek,
 } from '../controllers/roster.controller';
+import { asyncHandler } from '../middleware/error.middleware';
+import { AuthRequest } from '../types/auth-request';
 
 const router = express.Router();
 
@@ -47,6 +51,23 @@ router.delete(
   requireActiveSubscription,
   requireRole(Role.Manager, Role.Admin),
   deleteRoster,
+);
+
+// Publishing a week. The preview is a read, so it clears the same gates as
+// reading the roster; publishing writes, and is a manager-or-above action.
+router.get(
+  '/publish-preview',
+  requireApiAuth,
+  requireActiveSubscription,
+  requireRole(Role.Manager, Role.Admin),
+  asyncHandler<AuthRequest>(previewPublish),
+);
+router.post(
+  '/publish',
+  requireApiAuth,
+  requireActiveSubscription,
+  requireRole(Role.Manager, Role.Admin),
+  asyncHandler<AuthRequest>(publishWeek),
 );
 
 export default router;

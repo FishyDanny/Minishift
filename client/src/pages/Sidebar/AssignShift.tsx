@@ -515,17 +515,17 @@ export default function RosterScheduler() {
         open={publishOpen}
         onClose={() => setPublishOpen(false)}
         weekStart={weekStart}
-        totalShifts={
-          allShifts.length ||
-          displayRosters.reduce((n, r) => n + r.shifts.length, 0)
-        }
-        unassigned={unassignedCount}
-        onPublish={() => {
+        onPublished={(preview) => {
           setPublishOpen(false);
           setToast({
             tone: 'success',
-            text: 'Roster published. Staff notified.',
+            text: `Week published — ${preview.assignedShifts} of ${preview.totalShifts} shifts assigned.`,
           });
+          void load();
+        }}
+        onError={(text) => {
+          setPublishOpen(false);
+          setToast({ tone: 'error', text });
         }}
       />
 
