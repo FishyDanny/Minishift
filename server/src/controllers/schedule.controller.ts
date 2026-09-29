@@ -3,7 +3,12 @@ import axios from 'axios';
 import { ShiftService } from '../services/shift.service';
 import { AvailabilityService } from '../services/availability.service';
 import { getCompanySettings } from '../data-access/settings.repository';
-import { utcOffsetHoursFor } from '../utils/timezone';
+import {
+  venueSolveWindow,
+  openShiftsForSolve,
+  assignedShiftsForSolve,
+  availabilityForSolve,
+} from '../services/solve-window.service';
 
 const SCHEDULER_URL = process.env.SCHEDULER_URL || 'http://localhost:3081';
 
@@ -19,22 +24,12 @@ export async function autogenerateSchedule(req: Request, res: Response) {
 
     const settings = await getCompanySettings(company_id);
 
-    // The venue's offset, not the server's. Reading it from the Node process
-    // meant the same roster was scheduled differently depending on where the
-    // backend happened to run — a container in UTC would place an Australian
-    // venue's days ten hours out.
-    const utcOffsetHours = utcOffsetHoursFor(settings.timezone);
-    // The shift queries use the opposite (JS getTimezoneOffset) convention,
-    // where east of Greenwich is negative.
-    const timezone = -utcOffsetHours;
+    // The month on the venue's calendar, daylight saving included (see
+    // services/solve-window.service.ts).
+    const window = venueSolveWindow(settings.timezone, year, month);
 
     // Fetch unassigned shifts for the month
-    const shifts = await ShiftService.getUnassignedShiftsForMonth(
-      company_id,
-      month,
-      year,
-      timezone,
-    );
+    const shifts = await openShiftsForSolve(company_id, window);
 
     if (!shifts || shifts.length === 0) {
       return res.status(200).json({
@@ -55,11 +50,7 @@ export async function autogenerateSchedule(req: Request, res: Response) {
     }
 
     // Fetch availabilities for all employees
-    const availabilities = await AvailabilityService.getAvailabilitiesForMonth(
-      company_id,
-      month,
-      year,
-    );
+    const availabilities = await availabilityForSolve(company_id, window);
 
     if (!availabilities || Object.keys(availabilities).length === 0) {
       return res.status(400).json({
@@ -78,12 +69,7 @@ export async function autogenerateSchedule(req: Request, res: Response) {
     }
 
     // Fetch existing assigned shifts for rest period validation
-    const existingShifts = await ShiftService.getExistingShiftsForScheduling(
-      company_id,
-      month,
-      year,
-      timezone,
-    );
+    const existingShifts = await assignedShiftsForSolve(company_id, window);
 
     // Call the Python scheduler with all required data
     const response = await axios.post(
@@ -98,7 +84,9 @@ export async function autogenerateSchedule(req: Request, res: Response) {
         existing_shifts: existingShifts,
         // The solver's field name. Sending `timezone` silently fell through to
         // the service's hardcoded default of 11 hours.
-        timezone_offset_hours: utcOffsetHours,
+        timezone_offset_hours: window.offsetAtStartHours,
+        // Converted per shift by the solver, so each date gets its own offset.
+        timezone_name: settings.timezone,
         // The company's own thresholds, so what Settings shows is what the
         // solver actually enforces.
         max_daily_hours: settings.maxDailyHours,
