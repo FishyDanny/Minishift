@@ -32,6 +32,7 @@ const Employees = lazy(() => import('./pages/Employees'));
 const HRDashboard = lazy(() => import('./pages/HR/HRDashboard'));
 const OnboardingPortal = lazy(() => import('./pages/HR/OnboardingPortal'));
 const PolicyManager = lazy(() => import('./pages/HR/PolicyManager'));
+const PolicyView = lazy(() => import('./pages/HR/PolicyView'));
 const Profile = lazy(() => import('./pages/Profile'));
 
 // Monitor
@@ -145,14 +146,9 @@ export const router = createBrowserRouter([
             ),
           },
           { path: '/onboarding', element: <OnboardingPortal /> },
-          {
-            path: '/policies',
-            element: (
-              <RoleRoute allow={managerUp}>
-                <PolicyManager />
-              </RoleRoute>
-            ),
-          },
+          // Everyone reads policies (#112); the API decides what each role sees.
+          { path: '/policies', element: <PolicyManager /> },
+          { path: '/policies/:id', element: <PolicyView /> },
           { path: '/profile', element: <Profile /> },
 
           {

@@ -3,6 +3,7 @@ import {
   Container,
   Typography,
   Box,
+  Link,
   Card,
   CardContent,
   Button,
@@ -31,6 +32,8 @@ import type {
   Policy,
   HrTaskStatus,
 } from '@shared/types/hr.types';
+import { Link as RouterLink } from 'react-router-dom';
+import MarkdownView from '../../components/MarkdownView';
 
 /**
  * onboarding_tasks.kind is a database enum. It was rendered straight into a
@@ -165,20 +168,22 @@ export default function OnboardingPortal() {
                     </Stack>
                   </AccordionSummary>
                   <AccordionDetails>
-                    <Typography
-                      variant="body2"
-                      sx={{ whiteSpace: 'pre-wrap', mb: 2 }}
-                    >
-                      {p.body}
-                    </Typography>
-                    <Button
-                      variant="contained"
-                      size="small"
-                      disabled={busy}
-                      onClick={() => ack(p)}
-                    >
-                      I acknowledge
-                    </Button>
+                    <Box sx={{ mb: 2 }}>
+                      <MarkdownView source={p.body} format={p.body_format} />
+                    </Box>
+                    <Stack direction="row" spacing={1.5} alignItems="center">
+                      <Button
+                        variant="contained"
+                        size="small"
+                        disabled={busy}
+                        onClick={() => ack(p)}
+                      >
+                        I have read this policy
+                      </Button>
+                      <Link component={RouterLink} to={`/policies/${p.id}`}>
+                        Open in the policy library
+                      </Link>
+                    </Stack>
                   </AccordionDetails>
                 </Accordion>
               ))}
@@ -209,6 +214,7 @@ export default function OnboardingPortal() {
             <LinearProgress
               variant="determinate"
               value={pct}
+              aria-label="Onboarding checklist progress"
               sx={{ mb: 1.5, height: 8, borderRadius: 4 }}
             />
           )}

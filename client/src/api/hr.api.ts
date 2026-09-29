@@ -3,6 +3,12 @@ import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 import type {
   Policy,
+  PolicyAckReport,
+  PolicyDetail,
+  PolicySummary,
+  PolicyVersionSummary,
+  EmployeePolicyAck,
+  UpdatePolicyDraftRequest,
   OnboardingProgress,
   OffboardingTask,
   Screening,
@@ -33,20 +39,52 @@ const unwrap = async <T>(
 
 const base = `${BACKEND_URL}/hr`;
 
-// --- Policies ---------------------------------------------------------------
-export const listPolicies = (): Promise<Policy[]> =>
+// --- Policies (#110, #112, #113, #115, #116) --------------------------------
+/** The policy library: one row per policy, no bodies. */
+export const listPolicies = (): Promise<PolicySummary[]> =>
   unwrap(axios.get(`${base}/policies`, { headers: authHeaders() }));
 
 export const pendingPolicies = (): Promise<Policy[]> =>
   unwrap(axios.get(`${base}/policies/pending`, { headers: authHeaders() }));
 
+export const getPolicy = (id: string): Promise<PolicyDetail> =>
+  unwrap(axios.get(`${base}/policies/${id}`, { headers: authHeaders() }));
+
+export const listPolicyVersions = (
+  id: string,
+): Promise<PolicyVersionSummary[]> =>
+  unwrap(
+    axios.get(`${base}/policies/${id}/versions`, { headers: authHeaders() }),
+  );
+
 export const createPolicy = (body: CreatePolicyRequest): Promise<Policy> =>
   unwrap(axios.post(`${base}/policies`, body, { headers: authHeaders() }));
+
+export const updatePolicyDraft = (
+  id: string,
+  body: UpdatePolicyDraftRequest,
+): Promise<Policy> =>
+  unwrap(
+    axios.patch(`${base}/policies/${id}`, body, { headers: authHeaders() }),
+  );
+
+export const deletePolicyDraft = async (id: string): Promise<void> => {
+  await axios.delete(`${base}/policies/${id}`, { headers: authHeaders() });
+};
 
 export const publishPolicy = (id: string): Promise<Policy> =>
   unwrap(
     axios.post(
       `${base}/policies/${id}/publish`,
+      {},
+      { headers: authHeaders() },
+    ),
+  );
+
+export const withdrawPolicy = (id: string): Promise<Policy> =>
+  unwrap(
+    axios.post(
+      `${base}/policies/${id}/withdraw`,
       {},
       { headers: authHeaders() },
     ),
@@ -62,6 +100,28 @@ export const acknowledgePolicy = (
       { policy_version: policyVersion },
       { headers: authHeaders() },
     ),
+  );
+
+export const getPolicyAcknowledgements = (
+  id: string,
+): Promise<PolicyAckReport> =>
+  unwrap(
+    axios.get(`${base}/policies/${id}/acknowledgements`, {
+      headers: authHeaders(),
+    }),
+  );
+
+/** The CSV export: a plain link, so the browser downloads it with the cookie. */
+export const policyAcknowledgementsCsvUrl = (id: string): string =>
+  `${base}/policies/${id}/acknowledgements?format=csv`;
+
+export const getEmployeePolicyAcks = (
+  profileId: string,
+): Promise<EmployeePolicyAck[]> =>
+  unwrap(
+    axios.get(`${base}/policies/by-employee/${profileId}`, {
+      headers: authHeaders(),
+    }),
   );
 
 // --- Onboarding ------------------------------------------------------------
