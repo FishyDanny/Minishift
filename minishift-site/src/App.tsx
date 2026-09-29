@@ -4,16 +4,20 @@ import Features from './sections/Features';
 import Pricing from './sections/Pricing';
 import FAQ from './sections/FAQ';
 import Footer from './sections/Footer';
+import MobileTrialAction from './components/MobileTrialAction';
 
 export default function App() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden bg-paper text-ink">
       <Hero />
-      <Problem />
-      <Features />
-      <Pricing />
-      <FAQ />
+      <main>
+        <Problem />
+        <Features />
+        <Pricing />
+        <FAQ />
+      </main>
       <Footer />
+      <MobileTrialAction />
     </div>
   );
 }

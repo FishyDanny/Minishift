@@ -2,7 +2,7 @@
 
 > A B2B SaaS for Australian small businesses with shift workers. Starts as roster/shift management and grows into a full workforce platform — onboarding/offboarding + policy management (HR) and consent-based activity monitoring for remote staff (Monitor).
 
-**Status:** Rostering built · Billing/SaaS built (M1) · HR planned (M3) · Monitor planned (M4). Revenue target: AU$500/mo (side-business).
+**Status:** Rostering built · Billing/SaaS built (M1) · HR built (M3) · Monitor backend built, desktop agent legally-blocked (M4). Not yet deployed — the backend has no production host and `vercel.json` still points at a placeholder. Revenue target: AU$500/mo (side-business).
 
 📖 **For product, architecture, pricing, and go-to-market detail, see [`docs/`](./docs).** This README is the project front door — what Minishift is, how to run it, how to test it, and where the repo lives.
 
@@ -10,12 +10,12 @@
 
 ## 🗺️ Modules & roadmap
 
-| Module             | Status          | What it is                                                                                                                                       | Spec                                                                                        |
-| ------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| **Rostering**      | ✅ Built        | Auto-scheduling (OR-Tools CP-SAT), shift trading marketplace, bidding, availability, templates, calendar, compliance engine, RBAC, multi-tenancy | [`docs/FEATURES.md`](./docs/FEATURES.md) §1                                                 |
-| **Billing / SaaS** | ✅ Built (M1)   | Stripe subscriptions, 14-day no-card trial, paywall, marketing site (planned), deploy                                                            | [`docs/PRICING.md`](./docs/PRICING.md), [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §6 |
-| **HR**             | 📋 Planned (M3) | Onboarding/offboarding pipelines, versioned policies + acknowledgements, screenings, enriched profiles, unified violation feed                   | [`docs/HR_MODULE.md`](./docs/HR_MODULE.md)                                                  |
-| **Monitor**        | 📋 Planned (M4) | Consent-first, shift-bounded activity monitoring for remote staff (screenshots, URL flagging)                                                    | [`docs/MONITOR_MODULE.md`](./docs/MONITOR_MODULE.md)                                        |
+| Module             | Status         | What it is                                                                                                                                         | Spec                                                                                        |
+| ------------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Rostering**      | ✅ Built       | Auto-scheduling (OR-Tools CP-SAT), shift trading marketplace, bidding, availability, templates, calendar, compliance engine, RBAC, multi-tenancy   | [`docs/FEATURES.md`](./docs/FEATURES.md) §1                                                 |
+| **Billing / SaaS** | ✅ Built (M1)  | Stripe subscriptions, 14-day no-card trial, paywall, marketing site (planned), deploy                                                              | [`docs/PRICING.md`](./docs/PRICING.md), [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §6 |
+| **HR**             | ✅ Built (M3)  | Onboarding/offboarding pipelines, versioned policies + acknowledgements, screenings, enriched profiles, unified violation feed                     | [`docs/HR_MODULE.md`](./docs/HR_MODULE.md)                                                  |
+| **Monitor**        | ⚠️ Partly (M4) | Backend, consent model, ingest, dashboard built. The Tauri desktop agent is legally-blocked pending surveillance-law sign-off, so nothing captures | [`docs/MONITOR_MODULE.md`](./docs/MONITOR_MODULE.md)                                        |
 
 Full phased plan, sequencing rationale, and IP/legal boundaries: [`ROADMAP.md`](./ROADMAP.md). Live work is tracked in GitHub issues (milestones M1–M4).
 

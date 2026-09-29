@@ -63,8 +63,8 @@ export function loadRequiredEnv(
   // 500s, or webhooks that cannot be verified -- so that is what throws.
   //
   // Wholly absent is a supported deployment. Stripe live mode (#76) is gated on
-  // an ABN and a business bank account, which is paperwork with an external
-  // turnaround, and a soft launch to a handful of friendly venues collects no
+  // a business bank account (the ABN is done), which is paperwork with an
+  // external turnaround, and a soft launch to a handful of venues collects no
   // payment. With STRIPE_SECRET_KEY unset, requireActiveSubscription treats
   // every company as active: nobody is paying, so nobody is gated. Refusing to
   // boot instead would mean the product cannot ship until the paperwork clears.

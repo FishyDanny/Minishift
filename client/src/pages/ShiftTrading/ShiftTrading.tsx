@@ -697,93 +697,6 @@ function ManagerActionModal({
 }
 
 // ---------------------------------------------------------------------------
-// Sample rows for the Available shifts tab, shown when the backend is down.
-// Sourced verbatim from the mockup so the layout is never empty during outages.
-// ---------------------------------------------------------------------------
-
-interface SampleRow {
-  initials: string;
-  tone: number;
-  poster: string;
-  when: string;
-  time: string;
-  tod: string;
-  role: string;
-  note: string;
-  offers: number;
-}
-
-const SAMPLE_AVAILABLE: SampleRow[] = [
-  {
-    initials: 'LP',
-    tone: 3,
-    poster: 'Lisa P.',
-    when: 'Tue 7 Jul',
-    time: '16:00–21:00',
-    tod: 'Close',
-    role: 'Barista',
-    note: 'School pickup conflict',
-    offers: 2,
-  },
-  {
-    initials: 'SK',
-    tone: 0,
-    poster: 'Sara K.',
-    when: 'Wed 8 Jul',
-    time: '06:00–11:00',
-    tod: 'Open',
-    role: 'Barista',
-    note: "Doctor's appointment",
-    offers: 1,
-  },
-  {
-    initials: 'JT',
-    tone: 1,
-    poster: 'Jordan T.',
-    when: 'Sat 11 Jul',
-    time: '11:00–16:00',
-    tod: 'Mid',
-    role: 'Chef',
-    note: 'Family event',
-    offers: 0,
-  },
-];
-
-function SampleRowCard({ row }: { row: SampleRow }) {
-  return (
-    <Stack
-      direction="row"
-      spacing={1.5}
-      alignItems="center"
-      sx={{
-        py: 1.5,
-        borderTop: `1px solid ${colors.border}`,
-        opacity: 0.7,
-      }}
-    >
-      <Avatar name={row.poster} size={38} tone={row.tone} />
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-          <ShiftChip state="assigned">
-            {row.when} · {row.time} {row.tod}
-          </ShiftChip>
-          <Box sx={{ fontSize: 13.5, fontWeight: 600, color: colors.heading }}>
-            {row.role}
-          </Box>
-        </Stack>
-        <Box sx={{ fontSize: 12, color: colors.secondary, mt: 0.5 }}>
-          Posted by <b>{row.poster}</b> · “{row.note}” · {row.offers} offer
-          {row.offers === 1 ? '' : 's'}
-        </Box>
-      </Box>
-      <Badge tone={row.offers ? 'primary' : 'mono'}>
-        {row.offers} offer{row.offers === 1 ? '' : 's'}
-      </Badge>
-    </Stack>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Main page
 // ---------------------------------------------------------------------------
 
@@ -1087,22 +1000,11 @@ export default function ShiftTrading() {
           {loading ? (
             <LoadingState label="Loading available shifts…" />
           ) : error && availableShifts.length === 0 ? (
-            <>
-              <ErrorAlert message={error} onRetry={loadData} />
-              <SectionCard
-                title="Open shifts — posted by your team"
-                actions={
-                  <Badge tone="warning">
-                    {SAMPLE_AVAILABLE.length} awaiting offers
-                  </Badge>
-                }
-                pad={0}
-              >
-                {SAMPLE_AVAILABLE.map((row) => (
-                  <SampleRowCard key={row.initials} row={row} />
-                ))}
-              </SectionCard>
-            </>
+            // An outage shows the outage. This used to fall back to three
+            // invented swaps copied from the mockup so the tab was "never
+            // empty", which meant a user offering cover on a shift nobody had
+            // posted -- and a manager reading team activity that did not exist.
+            <ErrorAlert message={error} onRetry={loadData} />
           ) : availableShifts.length === 0 ? (
             <EmptyState
               icon="repeat"

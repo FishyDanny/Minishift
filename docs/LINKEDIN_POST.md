@@ -3,6 +3,11 @@
 > Two posts. **Post A is the one to use now.** Post B is for when someone can go
 > from post to paying customer without you in the loop — you only get one launch
 > post, so do not spend it while the backend is unreachable and Stripe is off.
+>
+> **The operational half — the demo video, reply templates, the DM sequence and
+> what to do when someone says yes — is in [`SOFT_LAUNCH.md`](./SOFT_LAUNCH.md).**
+> It also revises Post A's closing line: with no hosted backend you cannot
+> promise to "get them set up", so the ask there is a walkthrough instead.
 
 ---
 

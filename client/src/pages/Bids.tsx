@@ -147,135 +147,6 @@ function PriorityPill({ priority }: { priority: Priority }) {
 }
 
 // ---------------------------------------------------------------------------
-// Sample data (used as a graceful fallback when the backend is down or empty,
-// so the page always matches the mockup)
-// ---------------------------------------------------------------------------
-
-const SAMPLE_OPEN_SHIFTS: AvailableShift[] = [
-  {
-    id: 601,
-    company_id: 'demo',
-    employee_id: null,
-    role_tag: 'All-rounder',
-    location: 'Brew & Co — Surry Hills',
-    status: 'scheduled',
-    date: '2026-07-06',
-    time_start: '2026-07-06T11:00:00',
-    time_end: '2026-07-06T16:00:00',
-    bid_count: 3,
-    hasBid: false,
-  },
-  {
-    id: 602,
-    company_id: 'demo',
-    employee_id: null,
-    role_tag: 'Barista',
-    location: 'Brew & Co — Surry Hills',
-    status: 'scheduled',
-    date: '2026-07-07',
-    time_start: '2026-07-07T16:00:00',
-    time_end: '2026-07-07T21:00:00',
-    bid_count: 1,
-    hasBid: false,
-  },
-  {
-    id: 603,
-    company_id: 'demo',
-    employee_id: null,
-    role_tag: 'All-rounder',
-    location: 'Brew & Co — Surry Hills',
-    status: 'scheduled',
-    date: '2026-07-09',
-    time_start: '2026-07-09T11:00:00',
-    time_end: '2026-07-09T16:00:00',
-    bid_count: 2,
-    hasBid: false,
-  },
-  {
-    id: 604,
-    company_id: 'demo',
-    employee_id: null,
-    role_tag: 'Barista',
-    location: 'Brew & Co — Surry Hills',
-    status: 'scheduled',
-    date: '2026-07-10',
-    time_start: '2026-07-10T16:00:00',
-    time_end: '2026-07-10T21:00:00',
-    bid_count: 0,
-    hasBid: false,
-  },
-  {
-    id: 605,
-    company_id: 'demo',
-    employee_id: null,
-    role_tag: 'Barista',
-    location: 'Brew & Co — Surry Hills',
-    status: 'scheduled',
-    date: '2026-07-12',
-    time_start: '2026-07-12T06:00:00',
-    time_end: '2026-07-12T11:00:00',
-    bid_count: 4,
-    hasBid: false,
-  },
-];
-
-const SAMPLE_MY_BIDS: MyBidShift[] = [
-  {
-    ...SAMPLE_OPEN_SHIFTS[3],
-    id: 604,
-    hasBid: true,
-    derivedStatus: 'pending',
-  },
-  {
-    ...SAMPLE_OPEN_SHIFTS[4],
-    id: 605,
-    hasBid: true,
-    derivedStatus: 'accepted',
-  },
-];
-
-const SAMPLE_BIDDERS: Array<{
-  id: string;
-  name: string;
-  roleLine: string;
-  note: string;
-  priority: Priority;
-  fit: number;
-  tone: number;
-  flag?: string;
-}> = [
-  {
-    id: 'ab',
-    name: 'Alex B.',
-    roleLine: 'All-rounder',
-    note: 'Available all day, no conflicting shifts.',
-    priority: 'really',
-    fit: 92,
-    tone: 0,
-    flag: 'Best fit',
-  },
-  {
-    id: 'sw',
-    name: 'Sam W.',
-    roleLine: 'All-rounder',
-    note: 'Can cover if needed.',
-    priority: 'interested',
-    fit: 78,
-    tone: 3,
-  },
-  {
-    id: 'mr',
-    name: 'Mia R.',
-    roleLine: 'Barista (cross-role)',
-    note: 'Happy to help.',
-    priority: 'urgent',
-    fit: 64,
-    tone: 2,
-    flag: 'Cross-role',
-  },
-];
-
-// ---------------------------------------------------------------------------
 // Open-shift card (employee view)
 // ---------------------------------------------------------------------------
 
@@ -697,14 +568,19 @@ function AssignModal({
             onClick={onAssign}
             sx={{ backgroundColor: colors.primary }}
           >
-            Assign &amp; notify
+            Assign shift
           </Button>
         </>
       }
     >
+      {/* No fit score is claimed here. The ranking blurb this replaces
+          described "a blend of availability match, hours balance, role
+          competency and recent shift history" -- none of which is computed;
+          the fit numbers it referred to only ever existed on the sample
+          bidders. Bids come back in the order they were placed. */}
       <Typography sx={{ color: colors.secondary, fontSize: 13, mb: 2 }}>
-        Bids are ranked by fit score — a blend of availability match, hours
-        balance, role competency and recent shift history.
+        Everyone who bid on this shift, in the order they bid. Assigning gives
+        the shift to the person you pick.
       </Typography>
 
       {loadingBidders ? (
@@ -854,7 +730,6 @@ export default function Bids() {
   const [error, setError] = useState<string | null>(null);
   const [available, setAvailable] = useState<AvailableShift[]>([]);
   const [mine, setMine] = useState<MyBidShift[]>([]);
-  const [usedSample, setUsedSample] = useState(false);
 
   // Bulk select state (employee)
   const [bulkMode, setBulkMode] = useState(false);
@@ -899,10 +774,10 @@ export default function Bids() {
       setLoading(true);
       const data = await listAvailableShifts();
       setAvailable(data);
-      setUsedSample(false);
     } catch (e) {
-      setAvailable(SAMPLE_OPEN_SHIFTS);
-      setUsedSample(true);
+      // Empty, plus the error. This used to substitute five invented open
+      // shifts at a fictional venue, which a user could then place a bid on.
+      setAvailable([]);
       setError(e instanceof Error ? e.message : 'Failed to load open shifts');
     } finally {
       setLoading(false);
@@ -915,10 +790,8 @@ export default function Bids() {
       setLoading(true);
       const data = await listMyBids();
       setMine(data);
-      setUsedSample(false);
     } catch (e) {
-      setMine(SAMPLE_MY_BIDS);
-      setUsedSample(true);
+      setMine([]);
       setError(e instanceof Error ? e.message : 'Failed to load your bids');
     } finally {
       setLoading(false);
@@ -1093,20 +966,23 @@ export default function Bids() {
     setAssignBidders([]);
     setLoadingBidders(true);
     try {
+      // Only the people who actually bid. This used to fall back to three
+      // invented bidders whenever the real list came back empty, so a manager
+      // could open a shift nobody had bid on and be shown a ranked shortlist
+      // -- and assigning from it acted on ids belonging to nobody.
       const bidders = await resolveBidders(shift.id);
-      // If real bidder data is empty (e.g. sample shift ids), fall back to the
-      // mockup sample bidders so the review UI is demonstrable.
       setAssignBidders(
-        bidders.length > 0
-          ? bidders.map((b, i) => ({ ...b, tone: i, roleLine: 'Employee' }))
-          : SAMPLE_BIDDERS,
+        bidders.map((b, i) => ({ ...b, tone: i, roleLine: 'Employee' })),
       );
-      setSelectedBidder(
-        bidders.length > 0 ? bidders[0].id : SAMPLE_BIDDERS[0].id,
+      setSelectedBidder(bidders.length > 0 ? bidders[0].id : null);
+    } catch (e) {
+      setAssignBidders([]);
+      setSelectedBidder(null);
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'Failed to load bidders for this shift',
       );
-    } catch {
-      setAssignBidders(SAMPLE_BIDDERS);
-      setSelectedBidder(SAMPLE_BIDDERS[0].id);
     } finally {
       setLoadingBidders(false);
     }
@@ -1134,8 +1010,7 @@ export default function Bids() {
   // ----- Render helpers ----------------------------------------------------
 
   const renderOpenShifts = () => {
-    const list =
-      available.length > 0 ? available : usedSample ? SAMPLE_OPEN_SHIFTS : [];
+    const list = available;
     if (list.length === 0) {
       return (
         <SectionCard>
@@ -1149,11 +1024,6 @@ export default function Bids() {
     }
     return (
       <Box>
-        {usedSample && (
-          <Typography sx={{ fontSize: 11, color: colors.tertiary, mb: 1.5 }}>
-            Showing sample data — connect a backend to see live shifts.
-          </Typography>
-        )}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.5 }}>
           {eligibleForBulk.length > 0 && (
             <Button
@@ -1208,7 +1078,7 @@ export default function Bids() {
   };
 
   const renderMyBids = () => {
-    const list = mine.length > 0 ? mine : usedSample ? SAMPLE_MY_BIDS : [];
+    const list = mine;
     if (list.length === 0) {
       return (
         <SectionCard>
@@ -1226,11 +1096,6 @@ export default function Bids() {
         actions={<Badge tone="mono">{list.length} active</Badge>}
         pad="0 18px"
       >
-        {usedSample && (
-          <Typography sx={{ fontSize: 11, color: colors.tertiary, py: 1 }}>
-            Showing sample data — connect a backend to see live bids.
-          </Typography>
-        )}
         <Box>
           {list.map((shift) => (
             <MyBidRow
@@ -1281,8 +1146,7 @@ export default function Bids() {
   };
 
   const renderManagerBids = () => {
-    const list =
-      available.length > 0 ? available : usedSample ? SAMPLE_OPEN_SHIFTS : [];
+    const list = available;
     if (list.length === 0) {
       return (
         <SectionCard>
@@ -1296,11 +1160,6 @@ export default function Bids() {
     }
     return (
       <Box>
-        {usedSample && (
-          <Typography sx={{ fontSize: 11, color: colors.tertiary, mb: 1.5 }}>
-            Showing sample data — connect a backend to see live shifts.
-          </Typography>
-        )}
         <SectionCard
           title="Bids received"
           actions={<Badge tone="primary">{list.length} open</Badge>}
