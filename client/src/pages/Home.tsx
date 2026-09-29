@@ -296,6 +296,7 @@ export default function Home() {
           <Reveal delay={80}>
             <Typography
               variant="h2"
+              component="h1"
               sx={{
                 fontWeight: 700,
                 lineHeight: 1.1,
@@ -331,11 +332,11 @@ export default function Home() {
                 onClick={() => navigate('/register')}
                 sx={{ px: 3.5, py: 1.25, fontSize: 15 }}
               >
-                Start 14-day trial
+                Create a free account
               </Button>
               <Button
                 variant="text"
-                onClick={() => navigate('/login')}
+                href="#product"
                 sx={{ color: 'text.secondary', fontWeight: 600, fontSize: 14 }}
               >
                 See how it works →
@@ -357,11 +358,37 @@ export default function Home() {
           </Reveal>
         </Box>
 
-        {/* The window itself fades in, but nothing inside it moves: it is a
-            still of the real UI, not a simulation of someone using it. */}
-        <Reveal delay={200} distance={22}>
-          <ProductWindow />
-        </Reveal>
+        {/* A real screenshot of the product, not a drawing of one: the
+            Auto-Scheduler explaining the one gap in the sample week. */}
+        <Box component="figure" sx={{ m: 0 }}>
+          <Box
+            component="img"
+            src="/screenshots/why-unfilled.webp"
+            srcSet="/screenshots/why-unfilled-840.webp 840w, /screenshots/why-unfilled.webp 1680w"
+            sizes="(min-width: 900px) 520px, 100vw"
+            width={1680}
+            height={704}
+            alt="Minishift explaining why the Saturday 16:00 to 21:00 shift is still open: five staff are not available that evening, and Jordan Tan would get only 9 hours rest before opening on Sunday."
+            fetchPriority="high"
+            sx={{
+              display: 'block',
+              width: '100%',
+              height: 'auto',
+              borderRadius: 2,
+              border: '1px solid',
+              borderColor: 'divider',
+              boxShadow: '0 18px 40px -24px rgba(15,23,42,0.45)',
+              backgroundColor: 'background.paper',
+            }}
+          />
+          <Typography
+            component="figcaption"
+            sx={{ mt: 1.25, fontSize: 12.5, color: 'text.secondary' }}
+          >
+            From the sample week every new account can load. The staff are
+            fictional.
+          </Typography>
+        </Box>
       </Box>
 
       {/* Honest proof line instead of fake logos */}
@@ -373,11 +400,9 @@ export default function Home() {
               fontSize: 12.5,
               fontFamily:
                 '"JetBrains Mono", "SFMono-Regular", Menlo, monospace',
-              opacity: 0.8,
             }}
           >
-            Built for cafés · restaurants · retail · gyms · clinics · hospo —
-            across Australia
+            Made for cafés · gyms · clinics · small hospitality venues
           </Typography>
         </Reveal>
       </Box>
@@ -389,8 +414,8 @@ export default function Home() {
         id="reliability"
         heading={
           <SectionHeading
-            title="Built to be depended on."
-            subtitle="Rosters are how people know when they work. That makes the tool one you have to trust — so trust is designed in, not bolted on."
+            title="What you can rely on."
+            subtitle="Four things the scheduler does every time, and nothing it does not."
           />
         }
       >
@@ -414,7 +439,10 @@ export default function Home() {
                 }}
               >
                 <Box sx={{ color: 'primary.main', mb: 1.5 }}>{r.icon}</Box>
-                <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 16 }}>
+                <Typography
+                  component="h3"
+                  sx={{ fontWeight: 600, mb: 1, fontSize: 16 }}
+                >
                   {r.title}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -549,7 +577,10 @@ export default function Home() {
                     alignItems="center"
                     sx={{ mb: 1 }}
                   >
-                    <Typography sx={{ fontWeight: 600, fontSize: 16 }}>
+                    <Typography
+                      component="h3"
+                      sx={{ fontWeight: 600, fontSize: 16 }}
+                    >
                       {f.title}
                     </Typography>
                     {f.badge && (
@@ -592,6 +623,36 @@ export default function Home() {
           <SectionHeading title="From empty week to published roster in three moves." />
         }
       >
+        <Reveal>
+          <Box component="figure" sx={{ m: 0, mb: 5 }}>
+            <Box
+              component="img"
+              src="/screenshots/week-filled.webp"
+              srcSet="/screenshots/week-filled-840.webp 840w, /screenshots/week-filled.webp 1680w"
+              sizes="(min-width: 1180px) 1084px, 100vw"
+              width={1680}
+              height={776}
+              loading="lazy"
+              alt="A filled week on the Minishift roster: open, mid and close shifts from Monday to Sunday with a named person on each, and one Saturday close still open."
+              sx={{
+                display: 'block',
+                width: '100%',
+                height: 'auto',
+                borderRadius: 2,
+                border: '1px solid',
+                borderColor: 'divider',
+                backgroundColor: 'background.paper',
+              }}
+            />
+            <Typography
+              component="figcaption"
+              sx={{ mt: 1.25, fontSize: 12.5, color: 'text.secondary' }}
+            >
+              The sample week after one run of the Auto-Scheduler: 21 of 22
+              shifts filled, hours shared between six fictional staff.
+            </Typography>
+          </Box>
+        </Reveal>
         <Box
           sx={{
             display: 'grid',
@@ -613,7 +674,10 @@ export default function Home() {
                 >
                   {s.n}
                 </Typography>
-                <Typography sx={{ fontWeight: 600, mb: 1, fontSize: 17 }}>
+                <Typography
+                  component="h3"
+                  sx={{ fontWeight: 600, mb: 1, fontSize: 17 }}
+                >
                   {s.title}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -773,6 +837,7 @@ export default function Home() {
           >
             <Typography
               variant="h4"
+              component="h2"
               sx={{
                 color: '#fff',
                 fontWeight: 700,
@@ -881,171 +946,6 @@ function Section({
           two fades together and blur the stagger into one soft blob. */}
       <Reveal>{heading}</Reveal>
       {children}
-    </Box>
-  );
-}
-
-/* A static representation of the app. Its container fades in with the rest of
-   the hero, but nothing inside here moves: no fake cursors, no numbers
-   counting up, no shifts filling themselves in. It is a still of what a
-   manager actually sees, and animating it into a simulated live feed would
-   turn a screenshot into a claim. */
-function ProductWindow() {
-  const nav = ['Dashboard', 'Roster', 'Scheduler', 'Trading', 'Bidding', 'HR'];
-  return (
-    <Box
-      sx={{
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
-        bgcolor: 'background.paper',
-        overflow: 'hidden',
-        boxShadow: '0 10px 30px -12px rgba(15,23,42,0.18)',
-      }}
-    >
-      {/* window bar */}
-      <Stack
-        direction="row"
-        spacing={1}
-        alignItems="center"
-        sx={{
-          px: 2,
-          py: 1.25,
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <Box sx={{ display: 'flex', gap: 0.75 }}>
-          {[0, 1, 2].map((i) => (
-            <Box
-              key={i}
-              sx={{
-                width: 10,
-                height: 10,
-                borderRadius: '50%',
-                bgcolor: 'divider',
-              }}
-            />
-          ))}
-        </Box>
-        <Typography
-          sx={{
-            ml: 1.5,
-            fontSize: 12,
-            color: 'text.secondary',
-            fontFamily: '"JetBrains Mono", "SFMono-Regular", Menlo, monospace',
-          }}
-        >
-          minishift.app/roster
-        </Typography>
-      </Stack>
-
-      {/* body */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: '140px 1fr' }}>
-        {/* sidebar */}
-        <Stack
-          spacing={0.5}
-          sx={{
-            borderRight: '1px solid',
-            borderColor: 'divider',
-            py: 2,
-            px: 1.5,
-          }}
-        >
-          {nav.map((item, i) => (
-            <Box
-              key={item}
-              sx={{
-                px: 1.5,
-                py: 1,
-                borderRadius: 1,
-                fontSize: 13,
-                fontWeight: i === 0 ? 600 : 400,
-                color: i === 0 ? 'primary.main' : 'text.secondary',
-                bgcolor: i === 0 ? 'rgba(99,102,241,0.08)' : 'transparent',
-              }}
-            >
-              {item}
-            </Box>
-          ))}
-        </Stack>
-
-        {/* main */}
-        <Box sx={{ p: 2.5 }}>
-          {/* KPI row */}
-          <Stack direction="row" spacing={2} sx={{ mb: 2.5 }}>
-            {[
-              { l: 'Shifts', v: '38' },
-              { l: 'Unfilled', v: '5' },
-              { l: 'Alerts', v: '1' },
-            ].map((k) => (
-              <Box
-                key={k.l}
-                sx={{
-                  flex: 1,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  borderRadius: 1.5,
-                  px: 1.5,
-                  py: 1.25,
-                }}
-              >
-                <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
-                  {k.l}
-                </Typography>
-                <Typography sx={{ fontWeight: 700, fontSize: 20 }}>
-                  {k.v}
-                </Typography>
-              </Box>
-            ))}
-          </Stack>
-
-          {/* mini calendar */}
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(5, 1fr)',
-              gap: 1,
-            }}
-          >
-            {[
-              { d: 'M', shifts: [false, false] },
-              { d: 'T', shifts: [false, true] },
-              { d: 'W', shifts: [false, false] },
-              { d: 'T', shifts: [false, false] },
-              { d: 'F', shifts: [true, false] },
-            ].map((day) => (
-              <Box
-                key={day.d}
-                sx={{
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  borderRadius: 1.5,
-                  p: 1.25,
-                }}
-              >
-                <Typography
-                  sx={{ fontSize: 11, color: 'text.secondary', mb: 1 }}
-                >
-                  {day.d}
-                </Typography>
-                <Stack spacing={0.75}>
-                  {day.shifts.map((on, j) => (
-                    <Box
-                      key={j}
-                      sx={{
-                        height: 14,
-                        borderRadius: 0.75,
-                        bgcolor: on ? 'primary.main' : 'divider',
-                      }}
-                    />
-                  ))}
-                </Stack>
-              </Box>
-            ))}
-          </Box>
-        </Box>
-      </Box>
     </Box>
   );
 }

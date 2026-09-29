@@ -37,15 +37,28 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
   return (
     <Stack sx={styles.headerContainer}>
       <Stack direction="row" alignItems="center">
-        <IconButton onClick={() => navigateDate('prev')} sx={styles.iconButton}>
+        <IconButton
+          onClick={() => navigateDate('prev')}
+          sx={styles.iconButton}
+          aria-label="Previous"
+        >
           <ChevronLeft sx={styles.icon} />
         </IconButton>
 
-        <IconButton onClick={goToToday} size="medium" sx={styles.todayButton}>
+        <IconButton
+          onClick={goToToday}
+          size="medium"
+          sx={styles.todayButton}
+          aria-label="Go to today"
+        >
           <CalendarToday sx={styles.icon} />
         </IconButton>
 
-        <IconButton onClick={() => navigateDate('next')} sx={styles.iconButton}>
+        <IconButton
+          onClick={() => navigateDate('next')}
+          sx={styles.iconButton}
+          aria-label="Next"
+        >
           <ChevronRight sx={styles.icon} />
         </IconButton>
 

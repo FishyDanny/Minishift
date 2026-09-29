@@ -3,7 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
 import { Link as RouterLink } from 'react-router-dom';
-import { TextField, Button, Stack, Alert } from '@mui/material';
+import {
+  Button,
+  Stack,
+  Alert,
+  FormControl,
+  InputLabel,
+  OutlinedInput,
+} from '@mui/material';
 
 import AuthLayout from '../components/AuthLayout';
 import { BACKEND_URL } from '../config';
@@ -87,24 +94,33 @@ export default function Login() {
 
       <form onSubmit={handleSubmit}>
         <Stack spacing={2}>
-          <TextField
-            label="Email"
-            type="email"
-            name="email"
-            required
-            value={form.email}
-            onChange={handleChange}
-            fullWidth
-          />
-          <TextField
-            label="Password"
-            type="password"
-            name="password"
-            required
-            value={form.password}
-            onChange={handleChange}
-            fullWidth
-          />
+          {/* Built from FormControl + OutlinedInput rather than TextField:
+              TextField always bundles Select, Menu and Popover, and this page
+              is loaded with the landing page. */}
+          <FormControl required fullWidth variant="outlined">
+            <InputLabel htmlFor="login-email">Email</InputLabel>
+            <OutlinedInput
+              id="login-email"
+              label="Email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={handleChange}
+            />
+          </FormControl>
+          <FormControl required fullWidth variant="outlined">
+            <InputLabel htmlFor="login-password">Password</InputLabel>
+            <OutlinedInput
+              id="login-password"
+              label="Password"
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              value={form.password}
+              onChange={handleChange}
+            />
+          </FormControl>
 
           <Button
             type="submit"

@@ -1,40 +1,46 @@
+import { lazy } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import App from './App';
-import AppShellLayout from './layouts/AppShellLayout';
 import PublicLayout from './layouts/PublicLayout';
 import AnonOnlyRoute from './routing/AnonOnlyRoute';
 import RoleRoute from './routing/RoleRoute';
 import { Role } from '@shared/types/user.types';
 
-// Public pages
+// The landing and login pages are loaded up front. Everything else is its
+// own chunk, so a first visit does not download the whole signed-in app (it
+// was one 343 KB script, and the landing page scored 73 for mobile
+// performance). Suspense boundaries live in App, PublicLayout and AppShell.
 import Home from './pages/Home';
 import Login from './pages/Login';
-import Register from './pages/Register';
+const Register = lazy(() => import('./pages/Register'));
+const AppShellLayout = lazy(() => import('./layouts/AppShellLayout'));
 
 // Workforce
-import Dashboard from './pages/Dashboard';
-import AssignShift from './pages/Sidebar/AssignShift';
-import Scheduler from './pages/Scheduler';
-import ShiftTrading from './pages/ShiftTrading/ShiftTrading';
-import Bids from './pages/Bids';
-import Availability from './pages/Sidebar/Availability';
-import ShiftTemplate from './pages/ShiftTemplate';
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const AssignShift = lazy(() => import('./pages/Sidebar/AssignShift'));
+const Scheduler = lazy(() => import('./pages/Scheduler'));
+const ShiftTrading = lazy(() => import('./pages/ShiftTrading/ShiftTrading'));
+const Bids = lazy(() => import('./pages/Bids'));
+const Availability = lazy(() => import('./pages/Sidebar/Availability'));
+const ShiftTemplate = lazy(() => import('./pages/ShiftTemplate'));
 
 // People & HR
-import Employees from './pages/Employees';
-import HRDashboard from './pages/HR/HRDashboard';
-import OnboardingPortal from './pages/HR/OnboardingPortal';
-import PolicyManager from './pages/HR/PolicyManager';
-import Profile from './pages/Profile';
+const Employees = lazy(() => import('./pages/Employees'));
+const HRDashboard = lazy(() => import('./pages/HR/HRDashboard'));
+const OnboardingPortal = lazy(() => import('./pages/HR/OnboardingPortal'));
+const PolicyManager = lazy(() => import('./pages/HR/PolicyManager'));
+const Profile = lazy(() => import('./pages/Profile'));
 
 // Monitor
-import MonitorDashboard from './pages/Monitor/MonitorDashboard';
-import EmployeeMonitorView from './pages/Monitor/EmployeeMonitorView';
-import BlocklistManager from './pages/Monitor/BlocklistManager';
+const MonitorDashboard = lazy(() => import('./pages/Monitor/MonitorDashboard'));
+const EmployeeMonitorView = lazy(
+  () => import('./pages/Monitor/EmployeeMonitorView'),
+);
+const BlocklistManager = lazy(() => import('./pages/Monitor/BlocklistManager'));
 
 // Account
-import Billing from './pages/Billing';
-import Settings from './pages/Settings';
+const Billing = lazy(() => import('./pages/Billing'));
+const Settings = lazy(() => import('./pages/Settings'));
 
 const managerUp = [Role.Manager, Role.Admin];
 // Team leaders build and edit the roster, so they clear the roster-side gates

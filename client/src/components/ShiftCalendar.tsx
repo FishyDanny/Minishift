@@ -733,12 +733,15 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
           )}
 
           <FormControl size="small" sx={{ minWidth: 220 }}>
-            <Select value={calendarMode} onChange={handleCalendarModeChange}>
-              <MenuItem value="my-shifts">My Shifts</MenuItem>(
+            <Select
+              value={calendarMode}
+              onChange={handleCalendarModeChange}
+              SelectDisplayProps={{ 'aria-label': 'Whose shifts to show' }}
+            >
+              <MenuItem value="my-shifts">My Shifts</MenuItem>
               {(user?.role === 'manager' || user?.role === 'admin') && (
                 <MenuItem value="department-shifts">Department Shifts</MenuItem>
               )}
-              )
               {(user?.role === 'manager' || user?.role === 'admin') && (
                 <MenuItem value="search-shifts">Search Shifts</MenuItem>
               )}

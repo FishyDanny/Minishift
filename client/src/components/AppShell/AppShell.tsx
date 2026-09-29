@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { Box, Drawer } from '@mui/material';
 import { colors } from '../../theme/colors';
@@ -7,6 +7,7 @@ import Topbar from './Topbar';
 import CommandPalette from './CommandPalette';
 import ErrorBoundary from '../ErrorBoundary';
 import TrialBanner from './TrialBanner';
+import LoadingState from '../ui/LoadingState';
 import { getSubscription } from '../../api/billing.api';
 import { getUser } from '../../utils/sessionUtils';
 import type { SubscriptionInfo } from '@shared/types/billing.types';
@@ -166,7 +167,9 @@ export default function AppShell() {
           {/* Inner boundary: a page crash keeps the sidebar and topbar usable
               so the user can navigate somewhere else. */}
           <ErrorBoundary>
-            <Outlet />
+            <Suspense fallback={<LoadingState label="Loading…" />}>
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </Box>
       </Box>

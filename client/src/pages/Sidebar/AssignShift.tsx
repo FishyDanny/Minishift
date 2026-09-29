@@ -683,39 +683,58 @@ function ShiftCard({
         },
       }}
     >
+      {/* Segment, then who, then when, each on its own line so a name is
+          not cut to "S..." in a seven-column week. */}
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-          <Box
-            component="span"
-            sx={{
-              fontSize: 11,
-              fontWeight: 600,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {shiftSegment(shift.startTime)} ·{' '}
-            {isUnassigned ? friendlyRole(shift.role) : shift.assignedName}
-          </Box>
+        <Box
+          component="span"
+          sx={{
+            display: 'block',
+            fontSize: 10.5,
+            fontWeight: 600,
+            textTransform: 'uppercase',
+            letterSpacing: '0.04em',
+            opacity: 0.85,
+          }}
+        >
+          {shiftSegment(shift.startTime)}
         </Box>
         <Box
           component="span"
           sx={{
             display: 'block',
-            fontSize: 10,
+            fontSize: 12,
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {isUnassigned ? 'Open shift' : shortName(shift.assignedName)}
+        </Box>
+        <Box
+          component="span"
+          sx={{
+            display: 'block',
+            fontSize: 10.5,
             fontWeight: 500,
-            opacity: 0.8,
             fontFamily: colors.fontMono,
+            whiteSpace: 'nowrap',
           }}
         >
           {shift.startTime}–{shift.endTime}
         </Box>
       </Box>
-      {!isUnassigned && !past && <Avatar name={shift.assignedName} size={18} />}
       <ShiftStateDot state={state} />
     </Box>
   );
+}
+
+/** "Sara K." from "Sara Kaur". */
+function shortName(full: string): string {
+  const parts = full.trim().split(/\s+/);
+  if (parts.length < 2) return full;
+  return `${parts[0]} ${parts[parts.length - 1][0]}.`;
 }
 
 function ShiftStateDot({
@@ -1018,16 +1037,21 @@ const assignSmBtn: SxProps<Theme> = {
   backgroundColor: colors.primary,
 };
 
+// minmax(0, 1fr) lets the seven columns shrink to fit; plain 1fr would not
+// go below the widest chip and pushed Saturday and Sunday out of the card.
+// On a phone the days stack.
 const calStyle: SxProps<Theme> = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(7, 1fr)',
+  gridTemplateColumns: { xs: '1fr', md: 'repeat(7, minmax(0, 1fr))' },
   gap: 0,
 };
 
 const dayColStyle: SxProps<Theme> = {
   padding: '10px 8px',
-  borderRight: `1px solid ${colors.border}`,
-  minHeight: 220,
+  borderRight: { xs: 'none', md: `1px solid ${colors.border}` },
+  borderBottom: { xs: `1px solid ${colors.border}`, md: 'none' },
+  minHeight: { xs: 0, md: 220 },
+  minWidth: 0,
 };
 
 const dayHeadStyle: SxProps<Theme> = {

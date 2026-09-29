@@ -234,6 +234,7 @@ export default function Employees() {
           <Select
             size="small"
             value={row.role}
+            SelectDisplayProps={{ 'aria-label': `Role for ${fullName(row)}` }}
             onChange={(e: SelectChangeEvent) =>
               void handleRoleChange(row, e.target.value as Role)
             }
