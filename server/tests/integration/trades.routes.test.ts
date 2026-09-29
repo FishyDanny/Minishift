@@ -6,6 +6,12 @@ import { createTestUser, createTestShift } from '../helpers/factories';
 import { Role, Employee } from '../../../shared/types/user.types';
 import { Shift } from '../../../shared/types/shift.types';
 
+// Ownership checks answer from the in-memory tables, like every other
+// repository here.
+jest.mock('../../src/data-access/tenancy.repository', () =>
+  jest.requireActual('../helpers/tenancyMock').tenancyMock(),
+);
+
 jest.mock('../../src/middleware/auth.middleware', () => ({
   requireAuth: (req: Request, res: Response, next: NextFunction) => {
     const employeeId = req.headers['x-employee-id'] as string;

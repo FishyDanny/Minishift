@@ -1,24 +1,35 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import { AuthRequest } from '../types/auth-request';
 import { RosterService } from '../services/roster.service';
+import { allInCompany, inCompany } from '../data-access/tenancy.repository';
+import { actorOf, requireCompany, respondNotFound } from '../utils/tenant';
 
-export async function getMyRoster(req: Request, res: Response) {
-  const { date, companyId } = req.query;
+// Every handler here acts for the caller's own company. A companyId or
+// createdBy in the request is ignored, and a roster or shift id from another
+// company is answered exactly as a missing one.
+
+export async function getMyRoster(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
+  const { date } = req.query;
 
   try {
-    const roster = await RosterService.getRoster(
-      date as string,
-      companyId as string,
-    );
+    const roster = await RosterService.getRoster(date as string, companyId);
     res.status(200).json({ success: true, data: roster });
   } catch (error) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }
 }
 
-export async function getMyRosterFromId(req: Request, res: Response) {
+export async function getMyRosterFromId(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   const { id } = req.query;
 
   try {
+    if (!(await inCompany('rosters', id as string, companyId))) {
+      return respondNotFound(res, 'Roster not found');
+    }
     const roster = await RosterService.getRosterFromId(id as string);
     res.status(200).json({ success: true, data: roster });
   } catch (error) {
@@ -26,16 +37,22 @@ export async function getMyRosterFromId(req: Request, res: Response) {
   }
 }
 
-export async function createNewRoster(req: Request, res: Response) {
-  const { date, rosterName, shifts, assigned, companyId, createdBy } = req.body;
+export async function createNewRoster(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
+  const { date, rosterName, shifts, assigned } = req.body;
+  const shiftIds: number[] = Array.isArray(shifts) ? shifts : [];
 
   try {
+    if (!(await allInCompany('shifts', shiftIds, companyId))) {
+      return respondNotFound(res, 'Shift not found');
+    }
     const newRoster = await RosterService.createRoster(
       date as string,
       rosterName as string,
-      shifts as number[],
-      companyId as string,
-      createdBy as string,
+      shiftIds,
+      companyId,
+      actorOf(req),
       assigned as number,
     );
     res.status(200).json({ success: true, data: newRoster });
@@ -44,10 +61,18 @@ export async function createNewRoster(req: Request, res: Response) {
   }
 }
 
-export async function updateRoster(req: Request, res: Response) {
+export async function updateRoster(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   const { shiftId, rosterId } = req.body;
 
   try {
+    const [shiftOk, rosterOk] = await Promise.all([
+      inCompany('shifts', shiftId, companyId),
+      inCompany('rosters', rosterId, companyId),
+    ]);
+    if (!shiftOk || !rosterOk) return respondNotFound(res);
+
     const changeRoster = await RosterService.updateRoster(
       shiftId as number,
       rosterId as number,
@@ -58,10 +83,15 @@ export async function updateRoster(req: Request, res: Response) {
   }
 }
 
-export async function deleteRoster(req: Request, res: Response) {
+export async function deleteRoster(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   const { id } = req.query;
 
   try {
+    if (!(await inCompany('rosters', id as string, companyId))) {
+      return respondNotFound(res, 'Roster not found');
+    }
     await RosterService.deleteRoster(id as string);
     res.status(200).json({ success: true });
   } catch (error) {

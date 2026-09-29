@@ -188,6 +188,7 @@ export const createTemplateRoster = (): TemplateRoster => {
     id: `templateRoster-${timestamp}-${random}`,
     roster_name: 'new_template_roster',
     shifts: [],
+    company_id: 'test-company-123',
   };
 
   mockData.template_roster.set(String(templateRoster.id), templateRoster);
@@ -203,6 +204,7 @@ export const createLeaderTemplateShift = (): TemplateShift => {
     time_start: '1:52',
     time_stop: '3:52',
     role: Role.TeamLeader,
+    company_id: 'test-company-123',
   };
 
   mockData.template_shifts.set(String(templateShift.id), templateShift);

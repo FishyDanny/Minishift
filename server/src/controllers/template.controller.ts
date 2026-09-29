@@ -1,11 +1,36 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import { AuthRequest } from '../types/auth-request';
 import { TemplateService } from '../services/template.service';
+import {
+  allInCompany,
+  inCompany,
+  TenantId,
+  TenantTable,
+} from '../data-access/tenancy.repository';
+import { actorOf, requireCompany, respondNotFound } from '../utils/tenant';
 
-export async function getTemplateFromStatus(req: Request, res: Response) {
+// Templates are built from three tables -- templates hold template_roster ids,
+// which hold template_shifts ids. Every id a handler is given is checked
+// against the caller's company before it is read or changed, and a foreign id
+// is answered exactly as a missing one.
+
+type Check = [TenantTable, TenantId | null | undefined];
+
+/** True when every (table, id) pair belongs to `companyId`. */
+async function allOwned(checks: Check[], companyId: string): Promise<boolean> {
+  const results = await Promise.all(
+    checks.map(([table, id]) => inCompany(table, id, companyId)),
+  );
+  return results.every(Boolean);
+}
+
+export async function getTemplateFromStatus(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
-    const { companyId, status, created_by } = req.query;
+    const { status, created_by } = req.query;
     const template = await TemplateService.getTemplateFromStatus(
-      companyId as string,
+      companyId,
       status as string,
       created_by as string,
     );
@@ -18,9 +43,14 @@ export async function getTemplateFromStatus(req: Request, res: Response) {
   }
 }
 
-export async function getRoster(req: Request, res: Response) {
+export async function getRoster(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { id } = req.query;
+    if (!(await inCompany('template_roster', id as string, companyId))) {
+      return respondNotFound(res, 'Roster not found');
+    }
     const roster = await TemplateService.getRoster(id as string);
 
     res.status(200).json({ success: true, data: roster });
@@ -31,9 +61,14 @@ export async function getRoster(req: Request, res: Response) {
   }
 }
 
-export async function getShift(req: Request, res: Response) {
+export async function getShift(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { id } = req.query;
+    if (!(await inCompany('template_shifts', id as string, companyId))) {
+      return respondNotFound(res, 'Shift not found');
+    }
     const shift = await TemplateService.getShift(id as string);
     res.status(200).json({ success: true, data: shift });
   } catch (error: unknown) {
@@ -43,9 +78,14 @@ export async function getShift(req: Request, res: Response) {
   }
 }
 
-export async function getTemplate(req: Request, res: Response) {
+export async function getTemplate(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { id } = req.query;
+    if (!(await inCompany('templates', id as string, companyId))) {
+      return respondNotFound(res, 'Template not found');
+    }
 
     const template = await TemplateService.getTemplate(id as string);
     res.status(200).json({ success: true, data: template });
@@ -56,9 +96,20 @@ export async function getTemplate(req: Request, res: Response) {
   }
 }
 
-export async function patchRoster(req: Request, res: Response) {
+export async function patchRoster(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { id, templateId } = req.body;
+    const owned = await allOwned(
+      [
+        ['template_roster', id],
+        ['templates', templateId],
+      ],
+      companyId,
+    );
+    if (!owned) return respondNotFound(res);
+
     const roster = await TemplateService.patchRoster(
       id as string,
       templateId as string,
@@ -71,9 +122,20 @@ export async function patchRoster(req: Request, res: Response) {
   }
 }
 
-export async function patchShift(req: Request, res: Response) {
+export async function patchShift(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { id, rosterId } = req.body;
+    const owned = await allOwned(
+      [
+        ['template_shifts', id],
+        ['template_roster', rosterId],
+      ],
+      companyId,
+    );
+    if (!owned) return respondNotFound(res);
+
     const shift = await TemplateService.patchShift(
       id as string,
       rosterId as string,
@@ -86,9 +148,14 @@ export async function patchShift(req: Request, res: Response) {
   }
 }
 
-export async function publishDraft(req: Request, res: Response) {
+export async function publishDraft(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { id, role } = req.body;
+    if (!(await inCompany('templates', id, companyId))) {
+      return respondNotFound(res, 'Template not found');
+    }
     const draft = await TemplateService.publishDraft(
       id as string,
       role as string,
@@ -101,7 +168,9 @@ export async function publishDraft(req: Request, res: Response) {
   }
 }
 
-export async function postShiftTemplate(req: Request, res: Response) {
+export async function postShiftTemplate(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { time_start, time_end, role } = req.body;
 
@@ -126,6 +195,7 @@ export async function postShiftTemplate(req: Request, res: Response) {
       time_start as string,
       time_end as string,
       role as string,
+      companyId,
     );
     res.status(200).json({ success: true, data: shiftTemplate });
   } catch (error: unknown) {
@@ -135,13 +205,20 @@ export async function postShiftTemplate(req: Request, res: Response) {
   }
 }
 
-export async function postRosterTemplate(req: Request, res: Response) {
+export async function postRosterTemplate(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { name, shifts } = req.body;
+    const shiftIds: number[] = Array.isArray(shifts) ? shifts : [];
+    if (!(await allInCompany('template_shifts', shiftIds, companyId))) {
+      return respondNotFound(res, 'Shift not found');
+    }
 
     const rosterTemplate = await TemplateService.postRosterTemplate(
       name as string,
-      shifts as number[],
+      shiftIds,
+      companyId,
     );
     res.status(200).json({ success: true, data: rosterTemplate });
   } catch (error: unknown) {
@@ -151,15 +228,22 @@ export async function postRosterTemplate(req: Request, res: Response) {
   }
 }
 
-export async function postTemplate(req: Request, res: Response) {
+export async function postTemplate(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
-    const { company_id, name, status, roster, created_by } = req.body;
+    const { name, status, roster } = req.body;
+    const rosterIds: number[] = Array.isArray(roster) ? roster : [];
+    if (!(await allInCompany('template_roster', rosterIds, companyId))) {
+      return respondNotFound(res, 'Roster not found');
+    }
+
     const template = await TemplateService.postTemplate(
-      company_id as string,
+      companyId,
       name as string,
       status as string,
-      roster as number[],
-      created_by as string,
+      rosterIds,
+      actorOf(req),
     );
     res.status(200).json({ success: true, data: template });
   } catch (error: unknown) {
@@ -169,9 +253,14 @@ export async function postTemplate(req: Request, res: Response) {
   }
 }
 
-export async function archiveTemplate(req: Request, res: Response) {
+export async function archiveTemplate(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { id, role } = req.body;
+    if (!(await inCompany('templates', id, companyId))) {
+      return respondNotFound(res, 'Template not found');
+    }
     const template = await TemplateService.archiveTemplate(
       id as string,
       role as string,
@@ -184,9 +273,19 @@ export async function archiveTemplate(req: Request, res: Response) {
   }
 }
 
-export async function deleteShift(req: Request, res: Response) {
+export async function deleteShift(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { id, rosterId } = req.query;
+    const owned = await allOwned(
+      [
+        ['template_shifts', id as string],
+        ['template_roster', rosterId as string],
+      ],
+      companyId,
+    );
+    if (!owned) return respondNotFound(res);
 
     await TemplateService.deleteShift(id as string, rosterId as string);
     res.status(200).json({ success: true });
@@ -197,9 +296,19 @@ export async function deleteShift(req: Request, res: Response) {
   }
 }
 
-export async function deleteRoster(req: Request, res: Response) {
+export async function deleteRoster(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { id, templateId } = req.query;
+    const owned = await allOwned(
+      [
+        ['template_roster', id as string],
+        ['templates', templateId as string],
+      ],
+      companyId,
+    );
+    if (!owned) return respondNotFound(res);
 
     await TemplateService.deleteRoster(id as string, templateId as string);
     res.status(200).json({ success: true });
@@ -210,9 +319,14 @@ export async function deleteRoster(req: Request, res: Response) {
   }
 }
 
-export async function deleteTemplate(req: Request, res: Response) {
+export async function deleteTemplate(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { id } = req.query;
+    if (!(await inCompany('templates', id as string, companyId))) {
+      return respondNotFound(res, 'Template not found');
+    }
 
     await TemplateService.deleteTemplate(id as string);
     res.status(200).json({ success: true });

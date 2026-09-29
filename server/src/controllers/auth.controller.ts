@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { AuthService } from '../services/auth.service';
 import { destroySession, verifyAccessToken } from '../utils/auth';
+import { inCompany } from '../data-access/tenancy.repository';
+import { companyOf, requireCompany, respondNotFound } from '../utils/tenant';
 
 /**
  * Clear the session cookie and revoke the Redis session so the token cannot be
@@ -100,9 +102,12 @@ export async function login(req: Request, res: Response) {
   }
 }
 
-export async function getAssignableUsers(req: Request, res: Response) {
+export async function getAssignableUsers(req: AuthRequest, res: Response) {
+  // The caller's own staff; a companyId in the query is ignored.
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
-    const { role, companyId, startTime, endTime } = req.query;
+    const { role, startTime, endTime } = req.query;
 
     const roles: string[] =
       role === 'team_leader'
@@ -111,7 +116,7 @@ export async function getAssignableUsers(req: Request, res: Response) {
 
     const profile = await AuthService.getAssignableUsers(
       roles as string[],
-      companyId as string,
+      companyId,
       startTime as string,
       endTime as string,
     );
@@ -143,7 +148,18 @@ export async function generateInviteCode(req: AuthRequest, res: Response) {
 export async function getProfile(req: AuthRequest, res: Response) {
   try {
     // Check params (for GET), body (for POST), or fallback to authenticated user
-    const userId = req.params.userId || req.body.userId || req.user!.id;
+    const userId = req.params.userId || req.body?.userId || req.user?.id;
+
+    // The caller's own profile is how the client learns who is signed in, so
+    // it never depends on a company. Anyone else's carries their name and
+    // email, and is readable only within the caller's company.
+    if (!userId) return respondNotFound(res, 'Profile not found');
+    if (userId !== req.user?.id) {
+      const companyId = companyOf(req);
+      if (!companyId || !(await inCompany('profiles', userId, companyId))) {
+        return respondNotFound(res, 'Profile not found');
+      }
+    }
 
     const profile = await AuthService.getProfile(userId as string);
     return res.json(profile);

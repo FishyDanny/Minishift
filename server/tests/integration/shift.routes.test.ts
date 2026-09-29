@@ -1,7 +1,7 @@
 import request from 'supertest';
 import express, { Request, Response, NextFunction } from 'express';
 import { authHeaders } from '../helpers/testUtils';
-import { resetMockData } from '../helpers/mockDatabase';
+import { mockData, resetMockData } from '../helpers/mockDatabase';
 import { createTestUser, createTestShift } from '../helpers/factories';
 import { Role, Employee } from '../../../shared/types/user.types';
 import { Shift } from '../../../shared/types/shift.types';
@@ -15,6 +15,12 @@ jest.mock('../../src/services/compliance.service', () => ({
     })),
   },
 }));
+
+// Ownership checks answer from the in-memory tables, like every other
+// repository here.
+jest.mock('../../src/data-access/tenancy.repository', () =>
+  jest.requireActual('../helpers/tenancyMock').tenancyMock(),
+);
 
 // Mock the middleware BEFORE importing routes
 jest.mock('../../src/middleware/auth.middleware', () => ({
@@ -399,6 +405,91 @@ describe('Shift Routes Integration Tests', () => {
 
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('data');
+    });
+  });
+
+  // Every id below belongs to another company. Each must be answered as if it
+  // did not exist, and nothing of the other company's may change.
+  describe('ids from another company', () => {
+    const OTHER = 'other-company-999';
+
+    it('does not read a shift from another company', async () => {
+      const foreign: Shift = createTestShift({ company_id: OTHER });
+
+      const response = await request(app)
+        .get(`/shifts/shift-id/${foreign.id}`)
+        .set(authHeaders(testUser.id));
+
+      expect(response.status).toBe(404);
+      expect(JSON.stringify(response.body)).not.toContain(OTHER);
+    });
+
+    it("does not list another company's employee's shifts", async () => {
+      const outsider = createTestUser({ company_id: OTHER });
+      createTestShift({ company_id: OTHER, employee_id: outsider.id });
+
+      const response = await request(app)
+        .get(`/shifts/employee/${outsider.id}`)
+        .set(authHeaders(managerUser.id));
+
+      expect(response.status).toBe(404);
+    });
+
+    it('does not assign a shift to an employee of another company', async () => {
+      const outsider = createTestUser({ company_id: OTHER });
+      const shift: Shift = createTestShift({ employee_id: null as any });
+
+      const response = await request(app)
+        .patch('/shifts/assignShift')
+        .set(authHeaders(managerUser.id))
+        .send({ shiftId: shift.id, employeeId: outsider.id });
+
+      expect(response.status).toBe(404);
+      expect(mockData.shifts.get(shift.id)?.employee_id).toBeNull();
+    });
+
+    it('rejects a bulk assignment that touches another company at all', async () => {
+      const own: Shift = createTestShift({ employee_id: null as any });
+      const foreign: Shift = createTestShift({
+        company_id: OTHER,
+        employee_id: null as any,
+      });
+
+      const response = await request(app)
+        .patch('/shifts/bulk-assign')
+        .set(authHeaders(managerUser.id))
+        .send({
+          assignments: [
+            { shift_id: parseInt(own.id), employee_id: testUser.id },
+            { shift_id: parseInt(foreign.id), employee_id: testUser.id },
+          ],
+        });
+
+      expect(response.status).toBe(404);
+      expect(mockData.shifts.get(own.id)?.employee_id).toBeNull();
+      expect(mockData.shifts.get(foreign.id)?.employee_id).toBeNull();
+    });
+
+    it('ignores a company_id in the query and answers for the caller', async () => {
+      const foreign: Shift = createTestShift({
+        employee_id: null as any,
+        company_id: OTHER,
+        time_start: new Date('2025-11-03T09:00:00Z'),
+      });
+      const own: Shift = createTestShift({
+        employee_id: null as any,
+        time_start: new Date('2025-11-04T09:00:00Z'),
+      });
+
+      const response = await request(app)
+        .get('/shifts/unassigned')
+        .query({ month: 11, year: 2025, company_id: OTHER })
+        .set(authHeaders(testUser.id));
+
+      expect(response.status).toBe(200);
+      const ids = (response.body.data as { id: string }[]).map((s) => s.id);
+      expect(ids).toContain(own.id);
+      expect(ids).not.toContain(foreign.id);
     });
   });
 });
