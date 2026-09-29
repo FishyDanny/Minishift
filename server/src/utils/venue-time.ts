@@ -143,3 +143,48 @@ export function venueMonthOf(
   const { year, month } = localDateParts(instant, timeZone);
   return { year, month };
 }
+
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/** "06:00" for an instant on the venue's clock (24-hour). */
+export function venueTimeOfDay(
+  instant: Date | string,
+  timeZone: string,
+): string {
+  let dtf = timeFormatters.get(timeZone);
+  if (!dtf) {
+    try {
+      dtf = new Intl.DateTimeFormat('en-GB', {
+        timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      });
+    } catch {
+      dtf = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'UTC',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      });
+    }
+    timeFormatters.set(timeZone, dtf);
+  }
+  const parts = dtf.formatToParts(new Date(instant));
+  const hour = parts.find((p) => p.type === 'hour')?.value ?? '00';
+  const minute = parts.find((p) => p.type === 'minute')?.value ?? '00';
+  return `${hour}:${minute}`;
+}
+
+/** "2026-10-05" for an instant on the venue's clock. */
+export const venueDateOf = (instant: Date | string, timeZone: string): string =>
+  formatLocalDate(localDateParts(instant, timeZone));
+
+/** Parse "HH:MM" (24-hour). Returns null for anything else. */
+export function parseTimeOfDay(
+  value: string,
+): { hour: number; minute: number } | null {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+  if (!m) return null;
+  return { hour: Number(m[1]), minute: Number(m[2]) };
+}
