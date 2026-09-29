@@ -631,9 +631,9 @@ export default function Home() {
               srcSet="/screenshots/week-filled-840.webp 840w, /screenshots/week-filled.webp 1680w"
               sizes="(min-width: 1180px) 1084px, 100vw"
               width={1680}
-              height={776}
+              height={636}
               loading="lazy"
-              alt="A filled week on the Minishift roster: open, mid and close shifts from Monday to Sunday with a named person on each, and one Saturday close still open."
+              alt="A filled week on the Minishift roster: open, mid and close shifts from Monday to Sunday with a named person on each, and the Saturday close still unassigned."
               sx={{
                 display: 'block',
                 width: '100%',
@@ -648,7 +648,7 @@ export default function Home() {
               component="figcaption"
               sx={{ mt: 1.25, fontSize: 12.5, color: 'text.secondary' }}
             >
-              The sample week after one run of the Auto-Scheduler: 21 of 22
+              The sample week after one run of the Auto-Scheduler: 20 of 21
               shifts filled, hours shared between six fictional staff.
             </Typography>
           </Box>
