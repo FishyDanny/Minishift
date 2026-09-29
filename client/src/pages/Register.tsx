@@ -10,13 +10,16 @@ import {
   Radio,
   Stack,
   Alert,
+  Typography,
 } from '@mui/material';
 
 import AuthLayout from '../components/AuthLayout';
+import { colors } from '../theme/colors';
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 import { errorMessageFrom } from '../utils/errorMessage';
 import { useAuth } from '../context/AuthContext';
+import LegalLinks from '../components/LegalLinks';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -178,6 +181,13 @@ export default function Register() {
           >
             {loading ? 'Creating your account…' : 'Create account'}
           </Button>
+          <Typography
+            variant="body2"
+            sx={{ color: colors.secondary, textAlign: 'center' }}
+          >
+            Read how your information is handled: <LegalLinks />. Both are
+            drafts pending legal review.
+          </Typography>
         </Stack>
       </form>
     </AuthLayout>

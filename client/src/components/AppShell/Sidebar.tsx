@@ -7,6 +7,7 @@ import { getUser } from '../../utils/sessionUtils';
 import { formatShortcut } from '../../utils/platform';
 import Icon from '../ui/Icon';
 import { NAV_GROUPS, type NavItem, type NavTag } from './navConfig';
+import LegalLinks from '../LegalLinks';
 
 const TAG_STYLE: Record<NavTag, { bg: string; color: string }> = {
   pro: { bg: '#f3f0ff', color: '#6d28d9' },
@@ -256,6 +257,9 @@ export default function Sidebar({
             Plan and pricing
           </Box>
         )}
+      </Box>
+      <Box sx={{ padding: '0 12px 10px', fontSize: 11.5 }}>
+        <LegalLinks />
       </Box>
     </Box>
   );

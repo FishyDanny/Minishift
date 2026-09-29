@@ -27,6 +27,7 @@ import {
   TRIAL_DAYS,
   formatPlanPrice,
 } from '@shared/types/plans';
+import LegalLinks from '../components/LegalLinks';
 
 const CONTACT_EMAIL = 'hello.campsitestudio@gmail.com';
 
@@ -912,9 +913,16 @@ export default function Home() {
                 Start trial
               </Link>
             </Stack>
-            <Typography variant="body2" color="text.secondary">
-              © 2026 Minishift
-            </Typography>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={{ xs: 1, sm: 2 }}
+              alignItems={{ sm: 'center' }}
+            >
+              <LegalLinks fontSize={14} />
+              <Typography variant="body2" color="text.secondary">
+                © 2026 Minishift
+              </Typography>
+            </Stack>
           </Stack>
         </Container>
       </Box>
