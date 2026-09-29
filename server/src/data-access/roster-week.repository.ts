@@ -210,3 +210,79 @@ export async function attachLooseShifts(
     client.release();
   }
 }
+
+export interface SolverShiftRow {
+  id: number;
+  time_start: Date;
+  time_end: Date;
+  role_tag: string;
+}
+
+export interface SolverAssignedRow {
+  id: number;
+  employee_id: string;
+  time_start: Date;
+  time_end: Date;
+}
+
+/** Open (unassigned) shifts starting in [from, to), for the solver. */
+export async function getOpenShiftsBetween(
+  companyId: string,
+  fromIso: string,
+  toIso: string,
+): Promise<SolverShiftRow[]> {
+  const { rows } = await pool.query<SolverShiftRow>(
+    `SELECT id, time_start, time_end, role_tag
+     FROM shifts
+     WHERE company_id = $1 AND employee_id IS NULL
+       AND time_start >= $2 AND time_start < $3
+       AND status <> 'cancelled'
+     ORDER BY time_start ASC, id ASC`,
+    [companyId, fromIso, toIso],
+  );
+  return rows;
+}
+
+/** Assigned shifts starting in [from, to), for rest and hour checks. */
+export async function getAssignedShiftsBetween(
+  companyId: string,
+  fromIso: string,
+  toIso: string,
+): Promise<SolverAssignedRow[]> {
+  const { rows } = await pool.query<SolverAssignedRow>(
+    `SELECT id, employee_id, time_start, time_end
+     FROM shifts
+     WHERE company_id = $1 AND employee_id IS NOT NULL
+       AND time_start >= $2 AND time_start < $3
+       AND status <> 'cancelled'
+     ORDER BY time_start ASC, id ASC`,
+    [companyId, fromIso, toIso],
+  );
+  return rows;
+}
+
+export interface SolverAvailabilityRow {
+  employee_id: string;
+  start: Date;
+  end: Date;
+}
+
+/**
+ * Availability windows of a company's staff that overlap [from, to). Joined
+ * through profiles so only this company's people are returned.
+ */
+export async function getAvailabilityOverlapping(
+  companyId: string,
+  fromIso: string,
+  toIso: string,
+): Promise<SolverAvailabilityRow[]> {
+  const { rows } = await pool.query<SolverAvailabilityRow>(
+    `SELECT a.employee_id, a.start, a."end"
+     FROM availabilities a
+     JOIN profiles p ON p.id = a.employee_id AND p.company_id = $1
+     WHERE a.start < $3 AND a."end" > $2
+     ORDER BY a.employee_id, a.start ASC`,
+    [companyId, fromIso, toIso],
+  );
+  return rows;
+}
