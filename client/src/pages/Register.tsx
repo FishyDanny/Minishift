@@ -16,9 +16,11 @@ import AuthLayout from '../components/AuthLayout';
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 import { errorMessageFrom } from '../utils/errorMessage';
+import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [loading, setLoading] = useState(false);
   const [orgOption, setOrgOption] = useState('create');
 
@@ -45,15 +47,37 @@ export default function Register() {
     setMsg(null);
     try {
       await axios.post(`${BACKEND_URL}/auth/register`, form);
-      setMsg({ type: 'success', text: 'Registered! Please log in.' });
-      setTimeout(() => navigate('/login'), 900);
     } catch (err: unknown) {
-      const errorMessage = errorMessageFrom(err, 'Registration failed.');
-
       setMsg({
         type: 'error',
-        text: errorMessage,
+        text: errorMessageFrom(err, 'Registration failed.'),
       });
+      setLoading(false);
+      return;
+    }
+
+    // Sign straight in with the details just entered, rather than sending a
+    // new owner to the login page to type them a second time.
+    try {
+      const loginRes = await axios.post(`${BACKEND_URL}/auth/login`, {
+        email: form.email,
+        password: form.password,
+      });
+      const user = {
+        id: loginRes.data.user.id as string,
+        email: loginRes.data.user.email as string,
+      };
+      const profileRes = await axios.post(`${BACKEND_URL}/auth/profile`, {
+        userId: user.id,
+      });
+      login({ ...user, ...profileRes.data });
+      navigate('/dashboard', { replace: true });
+    } catch (err: unknown) {
+      setMsg({
+        type: 'success',
+        text: `Your account is ready, but signing in failed (${errorMessageFrom(err, 'unknown error')}). Log in to continue.`,
+      });
+      setTimeout(() => navigate('/login'), 1500);
     } finally {
       setLoading(false);
     }
@@ -62,7 +86,7 @@ export default function Register() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="14 days free. No card required."
+      subtitle="Free while payments are switched off. No card."
       foot={
         <>
           Already have an account?{' '}
@@ -152,7 +176,7 @@ export default function Register() {
             size="large"
             disabled={loading}
           >
-            {loading ? 'Creating your account…' : 'Start free trial'}
+            {loading ? 'Creating your account…' : 'Create account'}
           </Button>
         </Stack>
       </form>

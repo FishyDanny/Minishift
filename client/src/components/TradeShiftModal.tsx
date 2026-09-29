@@ -922,8 +922,9 @@ export default function TradeShiftModal({
           />
 
           <Alert severity="info" sx={{ mt: 2 }}>
-            The server will check compliance with labor laws. If compliant, the
-            shift owner will review your request, followed by manager approval.
+            The swap is checked against your venue's hour and rest limits first.
+            If it passes, the shift owner reviews it, then a manager approves
+            it.
           </Alert>
         </DialogContent>
         <DialogActions>

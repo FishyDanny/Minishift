@@ -21,6 +21,12 @@ export interface CompanySettings extends ComplianceLimits {
    */
   timezone: string;
   updatedAt: string;
+  /**
+   * False until the venue has saved its settings once, even unchanged. The
+   * getting-started checklist asks an owner to confirm their limits, and the
+   * defaults are often right, so saving them as they are has to count.
+   */
+  confirmed?: boolean;
 }
 
 /** Timezone used when a company has not chosen one. */

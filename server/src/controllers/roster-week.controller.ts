@@ -1,6 +1,9 @@
 import { Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { RosterWeekService, parseRange } from '../services/roster-week.service';
+import { WhyUnfilledService } from '../services/why-unfilled.service';
+import { PublishReceiptService } from '../services/publish-receipt.service';
+import { parseLocalDate } from '../utils/venue-time';
 import { badRequest } from '../utils/errors';
 
 const ok = (res: Response, data: unknown, status = 200) =>
@@ -27,4 +30,33 @@ export async function createRosterShift(req: AuthRequest, res: Response) {
     await RosterWeekService.createShift(companyId, userId, req.body ?? {}),
     201,
   );
+}
+
+export async function getWhyUnfilled(req: AuthRequest, res: Response) {
+  const { companyId } = sessionOf(req);
+  const range = parseRange(req.query.from, req.query.days);
+  return ok(res, await WhyUnfilledService.forRange(companyId, range));
+}
+
+export async function getStaffNames(req: AuthRequest, res: Response) {
+  const { companyId } = sessionOf(req);
+  return ok(res, await WhyUnfilledService.staffNames(companyId));
+}
+
+/** Receipts for weeks starting between ?from and ?to (local dates). */
+export async function listPublishReceipts(req: AuthRequest, res: Response) {
+  const { companyId } = sessionOf(req);
+  const from = String(req.query.from ?? '');
+  const to = String(req.query.to ?? from);
+  if (!parseLocalDate(from) || !parseLocalDate(to)) {
+    throw badRequest('from and to must be dates like 2026-10-05');
+  }
+  return ok(res, await PublishReceiptService.list(companyId, from, to));
+}
+
+export async function getPublishReceipt(req: AuthRequest, res: Response) {
+  const { companyId } = sessionOf(req);
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw badRequest('Invalid receipt id');
+  return ok(res, await PublishReceiptService.get(companyId, id));
 }

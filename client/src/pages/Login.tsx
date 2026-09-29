@@ -74,7 +74,7 @@ export default function Login() {
         <>
           No account yet?{' '}
           <RouterLink to="/register" style={{ color: 'inherit' }}>
-            Start a 14-day trial
+            Create an account
           </RouterLink>
         </>
       }

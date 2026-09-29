@@ -46,14 +46,28 @@ import {
 import AddShiftModal from '../../components/roster/AddShiftModal';
 import ShiftDetailModal from '../../components/roster/ShiftDetailModal';
 import PublishRosterModal from '../../components/roster/PublishRosterModal';
+import WhyUnfilled from '../../components/roster/WhyUnfilled';
+import ReceiptDialog from '../../components/roster/ReceiptDialog';
+import { getWhyUnfilled, listPublishReceipts } from '../../api/rosterWeek.api';
+import type { PublishReceiptSummary } from '@shared/types/receipt.types';
+import type { UnassignedShift } from '@shared/types/scheduler.types';
+import { useSearchParams } from 'react-router-dom';
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function RosterScheduler() {
   const user = getUser();
-  const [weekStart, setWeekStart] = useState<Date>(() =>
-    getMondayStart(new Date()),
-  );
+  const [params] = useSearchParams();
+  // ?week=2026-10-05 opens that week, which is where the Auto-Scheduler and
+  // the getting-started checklist send you.
+  const [weekStart, setWeekStart] = useState<Date>(() => {
+    const week = params.get('week');
+    return getMondayStart(
+      week && /^\d{4}-\d{2}-\d{2}$/.test(week)
+        ? parseInputDate(week)
+        : new Date(),
+    );
+  });
   const [view, setView] = useState<ViewMode>('week');
   const [rosters, setRosters] = useState<Roster[]>([]);
   const [loading, setLoading] = useState(false);
@@ -65,6 +79,10 @@ export default function RosterScheduler() {
   const [detailShift, setDetailShift] = useState<RosterShift | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [why, setWhy] = useState<UnassignedShift[]>([]);
+  const [receipts, setReceipts] = useState<PublishReceiptSummary[]>([]);
+  const [receiptId, setReceiptId] = useState<number | null>(null);
+  const [whyError, setWhyError] = useState<string | null>(null);
 
   /** All shifts across the loaded rosters, flattened for the list view. */
   const allShifts = useMemo(() => {
@@ -121,6 +139,54 @@ export default function RosterScheduler() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // The latest publish receipt for the week on screen, if any.
+  const weekKey = toInputDate(weekStart);
+  const loadReceipts = useCallback(() => {
+    listPublishReceipts(weekKey, weekKey)
+      .then(setReceipts)
+      .catch(() => setReceipts([]));
+  }, [weekKey]);
+  useEffect(() => {
+    loadReceipts();
+  }, [loadReceipts]);
+  const latestReceipt = receipts[0] ?? null;
+
+  // Once the shifts are in, ask why any open ones are open. Separate from
+  // `load` so a scheduler outage costs the explanation, not the roster.
+  const openIds = useMemo(
+    () =>
+      allShifts
+        .filter((s) => !s.assignedId)
+        .map((s) => s.shiftId)
+        .join(','),
+    [allShifts],
+  );
+  useEffect(() => {
+    if (!openIds) {
+      setWhy([]);
+      setWhyError(null);
+      return;
+    }
+    let live = true;
+    const days = view === 'day' ? 1 : view === 'month' ? 31 : 7;
+    getWhyUnfilled(toInputDate(weekStart), days)
+      .then((res) => {
+        if (!live) return;
+        setWhy(res.shifts);
+        setWhyError(null);
+      })
+      .catch((err: unknown) => {
+        if (!live) return;
+        setWhy([]);
+        setWhyError(
+          errorMessageFrom(err, 'The reasons could not be worked out.'),
+        );
+      });
+    return () => {
+      live = false;
+    };
+  }, [openIds, weekStart, view]);
 
   const navigateWeek = (direction: 'prev' | 'next') => {
     const d = new Date(weekStart);
@@ -310,6 +376,35 @@ export default function RosterScheduler() {
 
       {error && <ErrorAlert message={error} onRetry={() => void load()} />}
 
+      {!error && latestReceipt && (
+        <Callout
+          tone="success"
+          title={`Published by ${latestReceipt.publishedByName}, ${new Date(
+            latestReceipt.publishedAt,
+          ).toLocaleString('en-AU', {
+            timeZone: latestReceipt.timezone,
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            hour: 'numeric',
+            minute: '2-digit',
+          })}`}
+          action={
+            <Button
+              onClick={() => setReceiptId(latestReceipt.id)}
+              sx={subtleBtn}
+            >
+              View receipt
+            </Button>
+          }
+          sx={{ mb: 2 }}
+        >
+          {latestReceipt.violations.length === 0
+            ? 'Every check against your limits passed when it was published.'
+            : `Published with ${latestReceipt.violations.length} known ${latestReceipt.violations.length === 1 ? 'breach' : 'breaches'}.`}
+        </Callout>
+      )}
+
       {!error && uncoveredCount > 0 && (
         <Callout
           tone="warn"
@@ -321,7 +416,35 @@ export default function RosterScheduler() {
           }
           sx={{ mb: 2 }}
         >
-          Unassigned shifts can be opened for bidding so staff can claim them.
+          The reasons are below. Open a shift for bidding so staff can claim it,
+          or change someone’s availability and run the scheduler again.
+        </Callout>
+      )}
+
+      {!error && why.length > 0 && (
+        <SectionCard
+          title={
+            why.length === 1
+              ? 'Why this shift is still open'
+              : `Why these ${why.length} shifts are still open`
+          }
+          sx={{ mb: 2 }}
+        >
+          <Box sx={{ display: 'grid', gap: 1 }}>
+            {why.map((shift, i) => (
+              <WhyUnfilled
+                key={shift.shift_id}
+                shift={shift}
+                defaultOpen={i === 0}
+                context="roster"
+              />
+            ))}
+          </Box>
+        </SectionCard>
+      )}
+      {!error && whyError && uncoveredCount > 0 && (
+        <Callout tone="info" title="Reasons not available" sx={{ mb: 2 }}>
+          {whyError}
         </Callout>
       )}
 
@@ -452,19 +575,23 @@ export default function RosterScheduler() {
         open={publishOpen}
         onClose={() => setPublishOpen(false)}
         weekStart={weekStart}
-        onPublished={(preview) => {
+        onPublished={(preview, result) => {
           setPublishOpen(false);
           setToast({
             tone: 'success',
-            text: `Week published — ${preview.assignedShifts} of ${preview.totalShifts} shifts assigned.`,
+            text: `Week published: ${preview.assignedShifts} of ${preview.totalShifts} shifts assigned. Receipt saved.`,
           });
+          setReceiptId(result.receiptId);
           void load();
+          loadReceipts();
         }}
         onError={(text) => {
           setPublishOpen(false);
           setToast({ tone: 'error', text });
         }}
       />
+
+      <ReceiptDialog receiptId={receiptId} onClose={() => setReceiptId(null)} />
 
       <ShiftDetailModal
         open={detailOpen}

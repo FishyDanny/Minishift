@@ -16,6 +16,7 @@ import {
   loadSampleData,
   clearSampleData,
 } from '../../api/gettingStarted.api';
+import { getMondayStart, toInputDate } from '../roster/types';
 import type {
   OnboardingStatus,
   OnboardingStepId,
@@ -83,6 +84,21 @@ const STEPS: StepDefinition[] = [
     to: '/roster',
   },
 ];
+
+/**
+ * Roster steps open next week, which is the week the sample data fills and
+ * the week an owner is usually rostering.
+ */
+function destinationFor(step: StepDefinition): string {
+  if (step.to !== '/roster') return step.to;
+  return `/roster?week=${toInputDate(nextMonday(new Date()))}`;
+}
+
+function nextMonday(now: Date): Date {
+  const d = getMondayStart(now);
+  d.setDate(d.getDate() + 7);
+  return d;
+}
 
 /**
  * The getting-started checklist, shown on the dashboard until it is finished.
@@ -238,7 +254,7 @@ export default function GettingStarted() {
                 {!complete && (
                   <Button
                     size="small"
-                    onClick={() => navigate(step.to)}
+                    onClick={() => navigate(destinationFor(step))}
                     sx={{
                       textTransform: 'none',
                       fontWeight: 600,

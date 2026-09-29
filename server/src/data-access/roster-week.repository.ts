@@ -286,3 +286,22 @@ export async function getAvailabilityOverlapping(
   );
   return rows;
 }
+
+export interface StaffRow {
+  id: string;
+  first_name: string;
+  last_name: string;
+  role: string;
+}
+
+/** Everyone in the company, for names and the solver's role map. */
+export async function getCompanyStaff(companyId: string): Promise<StaffRow[]> {
+  const { rows } = await pool.query<StaffRow>(
+    `SELECT id, first_name, last_name, role
+     FROM profiles
+     WHERE company_id = $1
+     ORDER BY first_name ASC, last_name ASC`,
+    [companyId],
+  );
+  return rows;
+}
