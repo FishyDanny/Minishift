@@ -6,10 +6,7 @@ import { requirePlan } from '../middleware/plan.middleware';
 import { requireAgentToken } from '../middleware/agent-auth.middleware';
 import { Role } from '../../../shared/types/user.types';
 import { Plan } from '../../../shared/types/billing.types';
-import {
-  isBillingEnabled,
-  getCompanySubscription,
-} from '../services/stripe.service';
+import { requireAuth } from '../middleware/auth.middleware';
 import {
   // agent
   agentConsent,
@@ -111,10 +108,24 @@ router.post(
 router.get('/export', requireApiAuth, requireActiveSubscription, exportSelf);
 router.post('/delete', requireApiAuth, requireActiveSubscription, deleteSelf);
 
+// --- Consent bootstrap: the employee's own session ----------------------
+// Consent is something a person gives for themselves, so it needs that
+// person's session (cookie or Bearer JWT, the agent signs in with the
+// employee's credentials per docs/AGENT.md). An API key is deliberately not
+// accepted: a key belongs to the company, and a company must not be able to
+// record consent on an employee's behalf. The controller takes the profile and
+// company from the session, never from the body. The plan gate applies too;
+// like every plan gate it passes while billing is off, which is why the auth
+// here cannot depend on billing.
+router.post(
+  '/consent',
+  requireAuth,
+  requireActiveSubscription,
+  requirePlan('premium' as Plan),
+  agentConsent,
+);
+
 // --- Agent routes: agent-token only, no session --------------------------
-// Consent bootstrap additionally requires the company to be on Premium —
-// enforced inline (the agent has no session to carry the plan gate).
-router.post('/consent', requireAgentTokenBootstrap, agentConsent);
 router.get('/active-shift', requireAgentToken, agentActiveShift);
 router.post('/agent/token', requireAgentToken, agentRotateToken);
 router.post('/ingest/events', requireAgentToken, agentIngestEvents);
@@ -122,29 +133,3 @@ router.post('/ingest/screenshot', requireAgentToken, agentIngestScreenshot);
 router.post('/ingest/flag', requireAgentToken, agentIngestFlag);
 
 export default router;
-
-/**
- * Bootstrap guard for /monitor/consent: the agent has no token yet (it's
- * requesting one), so it can't go through requireAgentToken. Instead it must
- * prove the company is Premium before a consent row can be created. We accept
- * company_id in the body and check the plan. When billing is not configured
- * (dev/test) everyone passes.
- */
-function requireAgentTokenBootstrap(
-  req: import('express').Request,
-  res: import('express').Response,
-  next: import('express').NextFunction,
-) {
-  const companyId: string | undefined = req.body?.company_id;
-  if (!isBillingEnabled()) return next();
-  if (!companyId)
-    return res.status(400).json({ error: 'company_id is required' });
-  getCompanySubscription(companyId)
-    .then((info) => {
-      if (info.plan === 'premium') return next();
-      return res
-        .status(402)
-        .json({ error: 'Premium plan required for Monitor', plan: info.plan });
-    })
-    .catch(() => res.status(500).json({ error: 'Failed to verify plan' }));
-}

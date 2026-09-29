@@ -74,14 +74,14 @@ Two distinct auth domains on the same router:
 
 **B. Agent routes** — **agent-token auth only, no session**, rate-limited, consent-gated. Non-consented / wrong-agent / revoked → 401/403; off-shift upload → 409.
 
-| Method | Endpoint                     | Description                                                             |
-| ------ | ---------------------------- | ----------------------------------------------------------------------- |
-| `POST` | `/monitor/consent`           | First-run consent (writes `monitor_consents`, returns agent token)      |
-| `GET`  | `/monitor/active-shift`      | Return current shift window or "off-shift" (drives shift-aware capture) |
-| `POST` | `/monitor/agent/token`       | Rotate agent token (consent-gated)                                      |
-| `POST` | `/monitor/ingest/events`     | Activity events (active window, URL, duration, idle)                    |
-| `POST` | `/monitor/ingest/screenshot` | Screenshot upload (storage layer TBD — planned), `retention_until` set  |
-| `POST` | `/monitor/ingest/flag`       | Flagged site (blocklist match)                                          |
+| Method | Endpoint                     | Description                                                                                                                                                                                                                           |
+| ------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/monitor/consent`           | First-run consent. The exception to this table: it needs the employee's own session (not an API key), takes the profile and company from that session, and passes the Premium gate. Writes `monitor_consents`, returns an agent token |
+| `GET`  | `/monitor/active-shift`      | Return current shift window or "off-shift" (drives shift-aware capture)                                                                                                                                                               |
+| `POST` | `/monitor/agent/token`       | Rotate agent token (consent-gated)                                                                                                                                                                                                    |
+| `POST` | `/monitor/ingest/events`     | Activity events (active window, URL, duration, idle)                                                                                                                                                                                  |
+| `POST` | `/monitor/ingest/screenshot` | Screenshot upload (storage layer TBD — planned), `retention_until` set                                                                                                                                                                |
+| `POST` | `/monitor/ingest/flag`       | Flagged site (blocklist match)                                                                                                                                                                                                        |
 
 ### Gating rules
 
