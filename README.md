@@ -2,7 +2,11 @@
 
 > A B2B SaaS for Australian small businesses with shift workers. Starts as roster/shift management and grows into a full workforce platform — onboarding/offboarding + policy management (HR) and consent-based activity monitoring for remote staff (Monitor).
 
-**Status:** Rostering built · Billing/SaaS built (M1) · HR built (M3) · Monitor backend built, desktop agent legally-blocked (M4). Not yet deployed — the backend has no production host and `vercel.json` still points at a placeholder. Revenue target: AU$500/mo (side-business).
+**Status (29 Sep 2026):** Deployed at https://minishift.campsitestudios.net on the owner's self-hosted server, with **billing switched off** (no Stripe keys): every workspace gets the Pro features, prices are shown as planned pricing, and nothing can be charged. The deployed build is `main`; the `quality-pass` branch (fixes in [`docs/AUDIT.md`](./docs/AUDIT.md)) is not deployed yet. Not ready to charge: tenant isolation is being fixed on a separate branch, and there is no email (no password reset, no roster notifications). Revenue target: AU$500/mo (side-business).
+
+**Planned pricing:** 14-day trial, then Small A$29/month (up to 25 staff) or Pro A$69/month (up to 100 staff, adds HR). Defined once in [`shared/types/plans.ts`](./shared/types/plans.ts); limits are displayed but not enforced while payments are off.
+
+Demo: a 74-second walkthrough of the core job (fictional venue and staff) is recorded by [`scripts/demo/record-demo.mjs`](./scripts/demo/record-demo.mjs).
 
 📖 **For product, architecture, pricing, and go-to-market detail, see [`docs/`](./docs).** This README is the project front door — what Minishift is, how to run it, how to test it, and where the repo lives.
 
@@ -10,12 +14,12 @@
 
 ## 🗺️ Modules & roadmap
 
-| Module             | Status         | What it is                                                                                                                                         | Spec                                                                                        |
-| ------------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Rostering**      | ✅ Built       | Auto-scheduling (OR-Tools CP-SAT), shift trading marketplace, bidding, availability, templates, calendar, compliance engine, RBAC, multi-tenancy   | [`docs/FEATURES.md`](./docs/FEATURES.md) §1                                                 |
-| **Billing / SaaS** | ✅ Built (M1)  | Stripe subscriptions, 14-day no-card trial, paywall, marketing site (planned), deploy                                                              | [`docs/PRICING.md`](./docs/PRICING.md), [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §6 |
-| **HR**             | ✅ Built (M3)  | Onboarding/offboarding pipelines, versioned policies + acknowledgements, screenings, enriched profiles, unified violation feed                     | [`docs/HR_MODULE.md`](./docs/HR_MODULE.md)                                                  |
-| **Monitor**        | ⚠️ Partly (M4) | Backend, consent model, ingest, dashboard built. The Tauri desktop agent is legally-blocked pending surveillance-law sign-off, so nothing captures | [`docs/MONITOR_MODULE.md`](./docs/MONITOR_MODULE.md)                                        |
+| Module             | Status                      | What it is                                                                                                                                         | Spec                                                                                        |
+| ------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Rostering**      | ✅ Built                    | Auto-scheduling (OR-Tools CP-SAT), shift trading marketplace, bidding, availability, templates, calendar, compliance engine, RBAC, multi-tenancy   | [`docs/FEATURES.md`](./docs/FEATURES.md) §1                                                 |
+| **Billing / SaaS** | ✅ Built (M1), switched off | Stripe subscriptions, 14-day no-card trial, paywall. Off in production; planned pricing shown instead                                              | [`docs/PRICING.md`](./docs/PRICING.md), [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §6 |
+| **HR**             | ✅ Built (M3)               | Onboarding/offboarding pipelines, versioned policies + acknowledgements, screenings, enriched profiles, unified violation feed                     | [`docs/HR_MODULE.md`](./docs/HR_MODULE.md)                                                  |
+| **Monitor**        | ⚠️ Partly (M4)              | Backend, consent model, ingest, dashboard built. The Tauri desktop agent is legally-blocked pending surveillance-law sign-off, so nothing captures | [`docs/MONITOR_MODULE.md`](./docs/MONITOR_MODULE.md)                                        |
 
 Full phased plan, sequencing rationale, and IP/legal boundaries: [`ROADMAP.md`](./ROADMAP.md). Live work is tracked in GitHub issues (milestones M1–M4).
 
@@ -23,7 +27,13 @@ Full phased plan, sequencing rationale, and IP/legal boundaries: [`ROADMAP.md`](
 
 ### The wedge
 
-Minishift's differentiator is **compliance-enforced auto-scheduling at a self-serve SMB price**: the OR-Tools solver refuses to propose a roster that breaches AU labour rules (12h daily cap, 152h monthly cap, 10h rest between consecutive-day shifts). Most roster tools either don't enforce labour rules (digital spreadsheets) or are enterprise-priced with procurement cycles. See [`docs/GTM.md`](./docs/GTM.md) for positioning and competitive analysis.
+Minishift's differentiator is **auto-scheduling that keeps to the venue's own limits and explains itself, at a flat per-venue price**:
+
+- The OR-Tools solver treats the venue's limits (default 12h a day, 152h a month, 10h rest between days, all set in Settings) as hard constraints, then spreads the hours across available staff.
+- **Why couldn't this shift be filled?** For every shift it leaves open, it names each person and the rule that ruled them out ("Jordan would get only 9h rest before opening Sunday").
+- **Publish receipts:** every publish saves who published, when, the limits in force, what the check found, and every shift.
+
+These are the owner's limits, not award interpretation or legal advice. See [`docs/GTM.md`](./docs/GTM.md) for positioning and [`docs/AUDIT.md`](./docs/AUDIT.md) for the current state.
 
 ---
 
@@ -83,12 +93,13 @@ Stripe + `APP_URL` vars are optional in dev (when `STRIPE_SECRET_KEY` is unset t
 
 ## 🧪 Testing
 
-| Suite                | Command                                                                                   | What it covers                                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Server (Jest)**    | `npm --prefix server test`                                                                | Unit + integration: shift, bid, trade, availability, compliance services & routes           |
-| **Client**           | `npm --prefix client test`                                                                | CRA test runner + Testing Library                                                           |
-| **Python scheduler** | `cd server/microservices/python-autoscheduler && python -m unittest test_scheduler.py -v` | Timezone, availability, hour caps, rest periods, role hierarchy, overlaps, month boundaries |
-| **e2e (Cypress)**    | `npm run cypress:run`                                                                     | Browser flows (requires Postgres + Redis running via `docker compose`)                      |
+| Suite                | Command                                                                                                          | What it covers                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Server (Jest)**    | `npm --prefix server test`                                                                                       | Unit + integration: shift, bid, trade, availability, compliance services & routes        |
+| **Client**           | `npm --prefix client test`                                                                                       | CRA test runner + Testing Library                                                        |
+| **Python scheduler** | `python -m unittest discover -p "test_*.py"` in the scheduler container (see [`docs/AUDIT.md`](./docs/AUDIT.md)) | Timezone and DST, availability, hour caps, rest, roles, overlaps, fairness, why-unfilled |
+| **Click-through**    | `node scripts/demo/click-through.mjs <url> <outDir>` (Playwright)                                                | Register to publish at 1440 and 375, fails on console errors or sideways scroll          |
+| **e2e (Cypress)**    | `npm run cypress:run`                                                                                            | Browser flows (requires Postgres + Redis running via `docker compose`)                   |
 
 > Do **not** run the root `jest.config.ts` — it is stale and points at a nonexistent root `tests/` dir. Use `npm --prefix server test`.
 
@@ -124,7 +135,7 @@ Tag scheme: `latest` on `main`, `sha-<short>` on every push, semver tags (`v1.2.
 
 ### Deploy
 
-Primary deploy: **Docker containers published to GHCR** (backend, client, scheduler) running on a container host (**to be confirmed** — candidates: Render / Railway / Fly), with self-hosted or managed **Postgres + Redis**. The Python scheduler runs as its own container reached via `SCHEDULER_URL`. [`render.yaml`](./render.yaml) is kept as a backup declarative config. Full topology + env vars: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §8.
+Live deploy: the owner's self-hosted server, reached at https://minishift.campsitestudios.net, running the Docker images (backend, client, scheduler) with Postgres and Redis, billing off. The images are also published to GHCR. The Python scheduler runs as its own container reached via `SCHEDULER_URL`. [`render.yaml`](./render.yaml) is kept as a backup declarative config. Full topology + env vars: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §8.
 
 ---
 
@@ -138,7 +149,7 @@ Minishift/
 │   ├── src/{controllers,services,data-access,routes,middleware,utils,types,constants}
 │   └── microservices/python-autoscheduler/   # OR-Tools CP-SAT
 ├── shared/                 # TypeScript type contracts (client + server)
-├── db/                     # DB schema (init.sql core + migrations/ — 002 built, 003–004 planned)
+├── db/                     # DB schema (init.sql core + migrations/ 002-011, applied on server boot)
 ├── cypress/                # e2e tests
 ├── docs/                   # product, architecture, features, flows, GTM, pricing, module specs
 ├── mockups/                # design mockups

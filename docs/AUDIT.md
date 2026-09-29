@@ -1,6 +1,6 @@
 # Minishift product audit
 
-> Quality-pass audit, phase 1 (audit only, nothing fixed).
+> Quality-pass audit, phase 1, then the phase 2 fixes (see "Changes made").
 > Audited commit: `main` at `959a0e7`, which is what is deployed. The live
 > bundle hash at https://minishift.campsitestudios.net (`main.f948a570.js`) is
 > identical to a local production build of this commit.
@@ -485,6 +485,241 @@ The scheduler tests run with
 
 ## Changes made
 
-None yet (audit only).
+Phase 2, on branch `quality-pass` (29 September 2026). Hashes are the
+commits on this branch.
+
+### Brought in from `site-merge`
+
+- `f3333d7` Merged `site-merge` at `ea49121` as instructed (a normal merge,
+  no conflicts): the getting-started checklist, sample week, real publish
+  preview and publish endpoint (migration 009), and the `minishift-site`
+  work. `site-merge` has since moved on to `1a035f4` (docs only:
+  `docs/SOFT_LAUNCH.md` and `scripts/recut-demo.sh`); that commit is not
+  merged.
+- Contrary to the brief, `bb2e976` did **not** fix New shift sending
+  `rosterId: -1` or scheduler-filled shifts missing from `/roster`. Both are
+  fixed below (`fe7ec52`).
+
+### Security
+
+- `6c6014e` `POST /api/monitor/consent` now needs the employee's own session
+  (cookie or Bearer JWT; API keys refused), then the subscription and
+  Premium plan gates. Profile and company come from the session; a body
+  naming anyone else gets 403. Seven route tests, six of which fail on the
+  old route. (Broken 2.)
+
+### False claims and fake data (Broken 8 to 11)
+
+- `5546b54` Landing page: removed tenant isolation, audit trail, nightly
+  backups and "refuses to publish"; the reliability section now states only
+  what is true after this branch (hard limits, why-unfilled, hours spread,
+  publish receipt). FAQ says it does not interpret awards and is not legal
+  advice, and that staff are not notified yet. Pricing is labelled planned,
+  with no "cancel anytime". Billing page shows planned pricing with no
+  Choose buttons while billing is off, staff usage against the planned
+  limit, and a contact address. The trial countdown only shows when billing
+  is on (`billingEnabled` added to the subscription response). Add shift
+  lost the "meets Hospitality Award requirements" line and the break and
+  location pickers (never saved; the "Brew & Co" venues were hard-coded).
+  Bids lost its fit-score and pre-selection claims. Live metadata points at
+  the real domain. The invented bidders and sample fallbacks were already
+  removed by `site-merge`.
+- `8e3eda7` Share card: "limits you set", not "Australian labour limits".
+- Also in later commits: Settings, Scheduler, Trade and Register copy (no
+  "labor laws", no "returns no roster on a breach", no "reads templates",
+  no "staff see shifts once published"); the notification bell with an
+  unread dot that opened nothing is gone (`c8c8509`); the landing hero's
+  drawn product mock with invented numbers is replaced by real screenshots
+  of the fictional sample week (`0f29dc6`).
+
+### Core flow (Broken 3 to 5, UX 3)
+
+- `6a207e6` Sample week is next week on the venue's clock (it was the
+  current week in UTC, which today straddles a month and a DST change), with
+  per-person availability written like a real cafe and one honest gap.
+  `server/src/utils/venue-time.ts` holds the DST-correct date helpers.
+- `fe7ec52` New shift works: `POST /roster-week/shifts` takes a venue-local
+  date and times and files the shift under the roster for that date,
+  creating it if needed. The roster page reads every shift in the range in
+  one request (`GET /roster-week`), whichever roster it hangs off. Publish
+  attaches roster-less shifts first, and finds rosters by venue-local date
+  (it cast instants to UTC dates and picked up the neighbouring days).
+- `24c2e90` Registering signs you in. The owner can confirm default limits
+  (the checklist step needed a changed value to tick).
+
+### Scheduling quality (Broken 6 and 7)
+
+- `50b9048` Fairness: two-phase CP-SAT solve (fill the most shifts, then
+  minimise the sum of squared hours per person with that count fixed).
+  Four staff free all week now share 14 shifts at most 4 each (was 14 to
+  one person). Timezone name sent to the solver and converted per instant
+  with zoneinfo.
+- `138f536` The controller now bounds the month at local midnight at each
+  end and reads open shifts, assigned shifts (a day either side) and
+  availability through `services/solve-window.service.ts`. The old month
+  edges for zones east of UTC started at 20:00 on the 1st, so opening shifts
+  on the 1st were never offered and their availability was missing.
+- `4c48cfd` Repeated availability expanded in UTC steps is realigned to its
+  parent's wall clock where it is read for the solver
+  (`utils/repeat-wallclock.ts`). The write side is left for the tenant
+  branch (Merge notes).
+
+### Signature features
+
+- `50b9048`, `24c2e90`, `dea9fa4` **Why couldn't this shift be filled?**
+  `explain.py` applies the solver's exact rules to each open shift and each
+  non-admin person: no availability, unavailable (with their windows that
+  day), role, overlap, daily, monthly, rest, each marked as coming from
+  fixed facts or from this run. The Auto-Scheduler shows it after a run with
+  hours per person; the roster page shows it for any blocked open shift via
+  `GET /roster-week/why-unfilled` and the solver's `POST /explain`, and
+  separates shifts someone could still take.
+- `24c2e90` **Publish receipt.** Migration `011_publish_receipts.sql`. Each
+  publish saves who, when, limits in force, check results (named breaches
+  if published anyway), every shift and hours per person. Opens after
+  publishing, reopens from the roster, prints on its own. Worded as a
+  record of the owner's limits, not an award check.
+
+### Plan limits
+
+- `5546b54`, `e8291c2` `shared/types/plans.ts`: trial 14 days, Small A$29
+  (25 staff), Pro A$69 (100 staff, HR), `formatPlanPrice`, `staffUsage`,
+  `planLimitNotice`. The invite dialog shows usage and an upgrade prompt at
+  the limit.
+- **Decision: limits are displayed, not enforced.** `LIMITS_ENFORCED` is
+  false while billing is off, and every workspace has the Pro feature set
+  (`EARLY_ACCESS_TIER`). The UI says so on Billing and in the invite dialog.
+  `planLimitNotice` only blocks an invite when limits are enforced and
+  billing is on; the server does not check the limit yet.
+
+### Mobile, keyboard, contrast (UX 1, 2, 4 to 7)
+
+- `c8c8509` Top bar collapses at 375 (search becomes an icon, user chip is a
+  named button). Skip link is the first tab stop. Tertiary text contrast.
+  Keyboard chips hidden on touch. Component gallery out of the navigation.
+  Roster list sorted by date.
+- `0f29dc6` Main bundle 286 KB to 177 KB gzipped (lazy routes, non-blocking
+  fonts, lighter login form). Axe fixes: secondary grey `#65656d`, named
+  calendar buttons and selects, availability chip and out-of-month contrast.
+  Week grid fits seven columns and stacks on phones.
+- The 80px card radius (`SectionCard`) was already fixed on `site-merge`
+  (radii carry units); two `8pxpx` radii fixed in `e8291c2`.
+- `4c48cfd` Policies is manager-only in nav and router (Minor 13); team
+  leaders no longer see roster write buttons (Minor 14).
+
+## Merge notes
+
+For whoever merges `fix/tenant-scoping` and `quality-pass`:
+
+- Tenant-branch files touched here (expect conflicts):
+  - by the `site-merge` merge (`f3333d7`): `server/src/app.ts`,
+    `controllers/roster.controller.ts`, `data-access/roster.repository.ts`,
+    `routes/roster.routes.ts`.
+  - by this branch: `app.ts` (two `app.use` lines for `/roster-week`),
+    `controllers/schedule.controller.ts` (four reads swapped for
+    `solve-window.service`, plus `timezone_name`; it still trusts the body's
+    `company_id`, which is the tenant branch's to fix).
+- New modules, all taking the company from the session:
+  `routes/roster-week.routes.ts`, `controllers/roster-week.controller.ts`,
+  `services/roster-week.service.ts`, `services/why-unfilled.service.ts`,
+  `services/solve-window.service.ts`, `services/publish-receipt.service.ts`,
+  `data-access/roster-week.repository.ts`,
+  `data-access/publish-receipt.repository.ts`, `utils/venue-time.ts`,
+  `utils/repeat-wallclock.ts`.
+- `roster.repository.getRosterIdsInRange` is no longer used (publish looks
+  rosters up by venue-local date instead).
+- Migration `011_publish_receipts.sql` does not depend on 010; the runner
+  tracks files by name, so either order applies.
+- Still to do on the tenant side: `availability.service.generateRepeats`
+  steps in UTC days (five call sites). It should step in venue-local days
+  (`venueInstant` in `utils/venue-time.ts` does the conversion); the
+  read-side correction can then go.
+- After the tenant branch lands, re-run the six probes in Broken 1, plus
+  `getProfile`, `changeUserRole` and `getAssignableUsers`.
+
+## Verification
+
+Run on 29 September 2026 in the worktree, Windows, Node 24, against the
+local production stack above (`minishift-local`, ports 5200 to 5281, billing
+off).
+
+| Check                  | Command                                                                                             | Result                                                                                                                                                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server tests           | `npm --prefix server test`                                                                          | 48 suites, 450 tests, all passed (was 38 / 384)                                                                                                                                                                                                   |
+| Client tests           | `CI=true npm --prefix client test -- --watchAll=false`                                              | 3 suites, 24 tests, all passed (was 2 / 15)                                                                                                                                                                                                       |
+| Scheduler tests        | `python -m unittest discover -p "test_*.py"` in the `minishift-local-scheduler` image (Python 3.11) | 73 tests OK (was 23)                                                                                                                                                                                                                              |
+| Scheduler lint         | `black --check`, `isort --check-only`, `flake8 --max-line-length=120` in `python:3.11-slim`         | clean                                                                                                                                                                                                                                             |
+| Type check             | `npx tsc --noEmit` in `server` and `client`                                                         | clean                                                                                                                                                                                                                                             |
+| Lint                   | `npm run lint`                                                                                      | 0 errors, 41 warnings (was 37; the new four are the base `no-unused-vars` rule on parameter names in function types)                                                                                                                              |
+| Click-through          | `node scripts/demo/click-through.mjs http://localhost:5200 <dir>`                                   | register, confirm limits, sample week, New shift, solve, why-unfilled, publish, receipt, pricing at 1440; dashboard, roster, scheduler (with a solve), employees, billing, settings, landing, login at 375. No console errors, no sideways scroll |
+| Axe (WCAG 2.2 AA tags) | `node scripts/demo/axe-check.mjs`                                                                   | 0 violations on dashboard, roster, scheduler (after a solve), employees, settings, billing, availability                                                                                                                                          |
+| Lighthouse             | demo kit `lh.mjs`, production nginx build, medians of 3                                             | see below                                                                                                                                                                                                                                         |
+
+Lighthouse (`docs/lighthouse/lighthouse-summary.json`):
+
+| Page     | Preset  | Performance | Accessibility | Best practices | SEO |
+| -------- | ------- | ----------- | ------------- | -------------- | --- |
+| `/`      | mobile  | 93          | 100           | 100            | 92  |
+| `/`      | desktop | 100         | 100           | 100            | 92  |
+| `/login` | mobile  | 94          | 100           | 100            | 91  |
+| `/login` | desktop | 100         | 100           | 100            | 91  |
+
+Before this branch: `/` mobile 73, `/login` mobile 79. The landing page's
+mobile score varies run to run (one earlier set of three gave 87, 88, 92):
+the hero screenshot is the LCP element and cannot start until the React and
+MUI bundle has run, so total blocking time of 250 to 380 ms decides it.
+
+Screenshots: `docs/screenshots/` (landing at 1440 and 375, checklist,
+limits, open week, scheduler with why-unfilled, filled roster, publish
+check, receipt, pricing at 1440 and 375, phone roster, scheduler and
+dashboard).
+
+Demo video: 73.9 s, 1920x1080, fictional venue (Laneway Coffee) and the
+sample crew; recorded by `scripts/demo/record-demo.mjs` and encoded with
+`scripts/demo/encode.mjs`. Files: `minishift-demo.mp4` (6.2 MB), `.webm`
+(5.0 MB), `-poster.jpg`, `.vtt`, in the lead's
+`scratchpad/videos/minishift/` and copied to this worktree's `media/`
+(gitignored; the older copies in the original checkout were not touched).
+The first recording after a fresh client build timed out once; a re-run
+succeeded.
+
+Local stack note: building the client from Git Bash needs
+`MSYS_NO_PATHCONV=1 REACT_APP_BACKEND_URL=/api npm run build`, otherwise
+Git Bash rewrites `/api` into a Windows path and every API call fails.
 
 ## What's left
+
+In priority order:
+
+1. **Tenant isolation** (Broken 1): on `fix/tenant-scoping`, not here.
+   Blocks charging anyone.
+2. **Deploy this branch** so the live site matches the fixes and the demo
+   video (owner only, see Blocked).
+3. **Email**: no outbound provider, so no password reset and no roster
+   notifications. Needs a provider and a sending domain. Not built here,
+   not even behind a disabled transport.
+4. **Server-side plan limit** if payments go on: flip `LIMITS_ENFORCED`
+   and check the limit in the invite-code route.
+5. **Repeated availability write path** (Merge notes): stored rows still
+   drift an hour after a DST change, so the Availability page shows 07:00
+   for a 06:00 window; the scheduler and why-unfilled correct for it.
+6. The Auto-Scheduler solves one calendar month, so a week that straddles
+   two months needs two runs.
+7. Owner's `employment_type` defaults to casual on signup (Minor 18, in
+   `auth.service`, a tenant-branch file).
+8. Operational (Minor 16, 17): compose file container names and ports,
+   `.gitattributes`, stale root `jest.config.ts`, security headers on the
+   HTML, `/sitemap.xml`. `docs/DEPLOY.md` §7 test count is stale.
+9. Design identity is still the generic indigo system inside the app; the
+   landing page now uses real screenshots but has no distinct look.
+10. Backups with a tested restore, terms of service and a privacy policy
+    before charging (Monetisation gates).
+
+## Blocked (owner only)
+
+- Deploying `quality-pass` to the Pi so the live site matches the video.
+- Choosing and configuring an email provider and sending domain.
+- Stripe live mode and ABN steps (#76), and deciding when limits become
+  enforced.
+- Confirming Pi backups and restore.
+- Merging `fix/tenant-scoping` with this branch.
