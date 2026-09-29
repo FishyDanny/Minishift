@@ -70,14 +70,13 @@ export const NAV_GROUPS: NavGroup[] = [
         roles: [Role.Manager, Role.Admin],
       },
       { label: 'Onboarding Portal', icon: 'grad', path: '/onboarding' },
-      // Manager and owner only: the policy list API is manager-only, so
-      // staff saw a link that answered 403.
+      // Everyone: staff read and acknowledge the policies in force here, and
+      // can come back to one they agreed to (#112).
       {
         label: 'Policies',
         icon: 'doc',
         path: '/policies',
         tag: 'pro',
-        roles: [Role.Manager, Role.Admin],
       },
       { label: 'My Profile', icon: 'id', path: '/profile' },
     ],

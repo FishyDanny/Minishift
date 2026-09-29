@@ -13,6 +13,7 @@ import {
   LinearProgress,
 } from '@mui/material';
 import { getUser } from '../../utils/sessionUtils';
+import EmployeePolicyAcks from '../../components/policies/EmployeePolicyAcks';
 import { Role } from '@shared/types/user.types';
 import {
   getProfile,
@@ -298,6 +299,8 @@ export default function EmployeeProfile({ profileId }: { profileId: string }) {
           </CardContent>
         </Card>
       )}
+
+      <EmployeePolicyAcks profileId={profileId} />
 
       {/* Documents */}
       <Card variant="outlined">
