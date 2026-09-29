@@ -46,6 +46,7 @@ import {
 import AddShiftModal from '../../components/roster/AddShiftModal';
 import ShiftDetailModal from '../../components/roster/ShiftDetailModal';
 import PublishRosterModal from '../../components/roster/PublishRosterModal';
+import { publishNoticeText } from '../../components/roster/publishNotice';
 import WhyUnfilled from '../../components/roster/WhyUnfilled';
 import ReceiptDialog from '../../components/roster/ReceiptDialog';
 import { getWhyUnfilled, listPublishReceipts } from '../../api/rosterWeek.api';
@@ -618,7 +619,7 @@ export default function RosterScheduler() {
           setPublishOpen(false);
           setToast({
             tone: 'success',
-            text: `Week published: ${preview.assignedShifts} of ${preview.totalShifts} shifts assigned. Receipt saved.`,
+            text: `Week published: ${preview.assignedShifts} of ${preview.totalShifts} shifts assigned. Receipt saved.${publishNoticeText(result)}`,
           });
           setReceiptId(result.receiptId);
           void load();

@@ -127,10 +127,10 @@ export default function PublishRosterModal({
           <>
             <Typography sx={{ color: colors.secondary, fontSize: 13 }}>
               Publishing records this week as final and saves a receipt: who
-              published, when, your limits and what this check found. Staff
-              already see their shifts when they sign in; Minishift does not
-              send email or push notifications yet, so tell your team the roster
-              is up however you normally would.
+              published, when, your limits and what this check found.{' '}
+              {preview.emailEnabled
+                ? 'Each rostered person is emailed their shifts for the week.'
+                : 'Staff see their shifts when they sign in. Email is not switched on yet, so nobody is emailed: tell your team the roster is up however you normally would.'}
             </Typography>
 
             {nothingToPublish && (

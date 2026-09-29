@@ -42,6 +42,19 @@ export interface RosterPublishPreview {
   staffCount: number;
   violations: RosterViolation[];
   alreadyPublished: boolean;
+  /**
+   * Whether publishing will actually email staff. False until an email
+   * provider is configured (#73): notices are prepared but only logged.
+   */
+  emailEnabled: boolean;
+}
+
+/** What happened to the staff notices a publish prepares (#122). */
+export interface RosterNoticeSummary {
+  /** Rostered people a notice was prepared for (sample staff excluded). */
+  staffNotified: number;
+  /** False while email only logs locally, so nobody actually received it. */
+  emailEnabled: boolean;
 }
 
 /** The outcome of committing a week. */
@@ -51,4 +64,5 @@ export interface RosterPublishResult {
   shiftsPublished: number;
   /** The saved receipt for this publish (see receipt.types.ts). */
   receiptId: number;
+  notices: RosterNoticeSummary;
 }
