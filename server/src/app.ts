@@ -103,7 +103,13 @@ app.use('/templates', templatesRoutes);
 app.use('/bids', bidsRoutes);
 app.use('/billing', billingRoutes);
 app.use('/hr', hrRoutes);
-app.use('/monitor', monitorRoutes);
+// Monitor is off unless explicitly enabled. It is blocked on Privacy Act and
+// Surveillance Devices Act sign-off, and its agent consent endpoint takes a
+// profile and company from an unauthenticated body -- with billing off, its
+// only other check, anyone could record "consent" for any staff member and
+// receive an ingest token. Unmounted, every /monitor path is an ordinary 404.
+const monitorEnabled = process.env.MONITOR_ENABLED === 'true';
+if (monitorEnabled) app.use('/monitor', monitorRoutes);
 app.use('/api-keys', apiKeyRoutes);
 app.use('/settings', settingsRoutes);
 
@@ -118,7 +124,7 @@ app.use('/api/templates', templatesRoutes);
 app.use('/api/bids', bidsRoutes);
 app.use('/api/billing', billingRoutes);
 app.use('/api/hr', hrRoutes);
-app.use('/api/monitor', monitorRoutes);
+if (monitorEnabled) app.use('/api/monitor', monitorRoutes);
 app.use('/api/api-keys', apiKeyRoutes);
 app.use('/api/settings', settingsRoutes);
 

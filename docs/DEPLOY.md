@@ -254,7 +254,7 @@ PORT=3081
 
 ### Cron jobs (Railway cron or external)
 
-- **Retention purge:** `POST /api/monitor/retention/purge` with `CRON_SECRET` header — daily at 3am AEST.
+- **Retention purge:** `POST /api/monitor/retention/purge` with `CRON_SECRET` header — daily at 3am AEST. Only once Monitor is enabled (`MONITOR_ENABLED=true`); until then every `/api/monitor` path is a 404.
 - **Trial expiry emails:** `POST /api/billing/trial-expiry-check` with `CRON_SECRET` — daily at 9am AEST.
 
 ---
@@ -329,7 +329,7 @@ REDIS_URL=redis://user:pass@host:6379
 3. Create a roster → publish → no errors.
 4. Go to `/billing` → shows trial status.
 5. Trigger a Stripe checkout (test mode first, then live) → subscription activates.
-6. `GET /api/monitor/health` → 200 (if monitor module is deployed).
+6. `GET /api/monitor/health` → 404 while `MONITOR_ENABLED` is unset (the default), 200 once it is `true`.
 7. Check Vercel/Railway logs for errors.
 
 ---
