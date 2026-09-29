@@ -27,6 +27,7 @@ import { colors } from '../theme/colors';
 import { getUser } from '../utils/sessionUtils';
 import {
   changeUserRole,
+  emailInvite,
   generateInviteCode,
   getEmployees,
   type InviteCode,
@@ -36,8 +37,8 @@ import type { Employee } from '@shared/types/user.types';
 import { errorMessageFrom } from '../utils/errorMessage';
 import { getSubscription } from '../api/billing.api';
 import {
-  EARLY_ACCESS_TIER,
   planLimitNotice,
+  workspaceTier,
   type PlanTier,
 } from '@shared/types/plans';
 import type { SubscriptionInfo } from '@shared/types/billing.types';
@@ -89,6 +90,12 @@ export default function Employees() {
   const [inviteRole, setInviteRole] = useState<Role>(Role.Employee);
   const [inviteBusy, setInviteBusy] = useState(false);
   const [invite, setInvite] = useState<InviteCode | null>(null);
+  const [inviteEmail, setInviteEmail] = useState('');
+  // Set when the code was also sent by email: whether it really went out.
+  const [invitedBy, setInvitedBy] = useState<{
+    to: string;
+    delivered: boolean;
+  } | null>(null);
   const [sub, setSub] = useState<SubscriptionInfo | null>(null);
 
   useEffect(() => {
@@ -102,10 +109,7 @@ export default function Employees() {
   // Staff limits live in shared/types/plans.ts. While payments are off they
   // are shown for the planned pricing and never block an invite.
   const billingOn = sub?.billingEnabled === true;
-  const tier: PlanTier =
-    billingOn && (sub?.plan === 'small' || sub?.plan === 'pro')
-      ? sub.plan
-      : EARLY_ACCESS_TIER;
+  const tier: PlanTier = workspaceTier(sub?.plan, billingOn);
   const limitNotice = planLimitNotice(employees.length, tier, billingOn);
 
   const load = useCallback(async () => {
@@ -160,7 +164,15 @@ export default function Employees() {
   const handleGenerateInvite = async () => {
     setInviteBusy(true);
     try {
-      setInvite(await generateInviteCode(inviteRole));
+      const to = inviteEmail.trim();
+      if (to) {
+        const sent = await emailInvite(to, inviteRole);
+        setInvite({ code: sent.code, expiresAt: sent.expiresAt });
+        setInvitedBy({ to, delivered: sent.emailed });
+      } else {
+        setInvite(await generateInviteCode(inviteRole));
+        setInvitedBy(null);
+      }
     } catch (err: unknown) {
       setToast({
         severity: 'error',
@@ -187,6 +199,8 @@ export default function Employees() {
   const closeInvite = () => {
     setInviteOpen(false);
     setInvite(null);
+    setInviteEmail('');
+    setInvitedBy(null);
     void load();
   };
 
@@ -369,7 +383,11 @@ export default function Employees() {
               onClick={handleGenerateInvite}
               disabled={inviteBusy || limitNotice.blocksInvite}
             >
-              {invite ? 'Generate another' : 'Generate code'}
+              {inviteEmail.trim()
+                ? 'Send invite'
+                : invite
+                  ? 'Generate another'
+                  : 'Generate code'}
             </Button>
           </>
         }
@@ -410,6 +428,37 @@ export default function Employees() {
               ))}
             </Select>
           </Field>
+
+          <Field
+            label="Their email (optional)"
+            htmlFor="invite-email"
+            hint="We make the code and send them a sign-up link with it filled in."
+          >
+            <TextField
+              id="invite-email"
+              type="email"
+              size="small"
+              fullWidth
+              value={inviteEmail}
+              onChange={(e) => setInviteEmail(e.target.value)}
+              placeholder="sam@example.com"
+            />
+          </Field>
+
+          {invitedBy && (
+            <Callout
+              tone={invitedBy.delivered ? 'success' : 'warn'}
+              title={
+                invitedBy.delivered
+                  ? `Invite emailed to ${invitedBy.to}.`
+                  : 'Email is not switched on yet.'
+              }
+            >
+              {invitedBy.delivered
+                ? 'They can also use the code below.'
+                : `Nothing was sent to ${invitedBy.to}. Share the code below with them yourself.`}
+            </Callout>
+          )}
 
           {invite && (
             <Box>

@@ -8,6 +8,7 @@ import {
   staffUsage,
   smallestTierFor,
   planLimitNotice,
+  workspaceTier,
 } from '../../../shared/types/plans';
 
 describe('planned pricing constants', () => {
@@ -116,5 +117,19 @@ describe('planLimitNotice', () => {
     const n = planLimitNotice(100, 'pro', true, true);
     expect(n.upgradeTo).toBeNull();
     expect(n.body).toMatch(/get in touch/);
+  });
+});
+
+describe('workspaceTier (#123)', () => {
+  it('uses the chosen plan only once payments are on', () => {
+    expect(workspaceTier('small', true)).toBe('small');
+    expect(workspaceTier('pro', true)).toBe('pro');
+    expect(workspaceTier('small', false)).toBe(EARLY_ACCESS_TIER);
+  });
+
+  it('treats a trial, a cancelled plan or no plan as early access', () => {
+    expect(workspaceTier('trial', true)).toBe(EARLY_ACCESS_TIER);
+    expect(workspaceTier(null, true)).toBe(EARLY_ACCESS_TIER);
+    expect(workspaceTier(undefined, false)).toBe(EARLY_ACCESS_TIER);
   });
 });

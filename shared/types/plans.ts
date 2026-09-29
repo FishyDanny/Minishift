@@ -33,8 +33,9 @@ export const TRIAL_DAYS = 14;
 
 /**
  * False while billing is off. Limits are then shown for planned pricing only
- * and nothing is blocked; flip this (and wire the server check) when payments
- * go live.
+ * and nothing is blocked. Flip this when payments go live: the invite dialog
+ * and the server's check (middleware/staff-limit.middleware.ts, #123) both
+ * read it, and the server check also needs billing to be on.
  */
 export const LIMITS_ENFORCED = false;
 
@@ -167,4 +168,19 @@ export function planLimitNotice(
     blocksInvite: active,
     upgradeTo: usage.upgradeTo,
   };
+}
+
+/**
+ * The tier whose limits apply to a workspace: its own plan once payments are
+ * on and it has chosen Small or Pro, otherwise the early-access tier (a trial
+ * is sold as a Pro trial). One rule for the invite dialog, Billing and the
+ * server's staff-limit check (#123).
+ */
+export function workspaceTier(
+  plan: string | null | undefined,
+  billingOn: boolean,
+): PlanTier {
+  return billingOn && (plan === 'small' || plan === 'pro')
+    ? plan
+    : EARLY_ACCESS_TIER;
 }
