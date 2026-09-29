@@ -21,27 +21,40 @@ const fail = (res: Response, error: unknown, status = 400) => {
 const isManager = (r: AuthRequest) =>
   r.user?.role === Role.Manager || r.user?.role === Role.Admin;
 
-// ============ Agent routes (agent-token, no session) =====================
+// ============ Agent routes =================================================
+// Consent is made with the employee's session; everything after it uses the
+// agent token and no session.
 
-export async function agentConsent(req: Request, res: Response) {
-  const { profile_id, policy_version, agent_id } = req.body ?? {};
-  if (!profile_id || !policy_version || !agent_id) {
+/**
+ * First-run consent from the desktop agent, made with the employee's own
+ * session. The consenting profile and its company always come from the
+ * session. A body that names a different profile or company is refused rather
+ * than silently corrected, so a client bug cannot record consent for the
+ * wrong person.
+ */
+export async function agentConsent(req: AuthRequest, res: Response) {
+  const user = req.user;
+  if (!user?.id || !user.company_id) {
+    return res.status(401).json({ error: 'Sign in to give consent' });
+  }
+  const { profile_id, company_id, policy_version, agent_id } = req.body ?? {};
+  if (!policy_version || !agent_id) {
     return res
       .status(400)
-      .json({ error: 'profile_id, policy_version, agent_id are required' });
+      .json({ error: 'policy_version and agent_id are required' });
   }
-  // Company is resolved from... we need the company for the consent row. The
-  // agent doesn't send company_id (it shouldn't know it). Resolve via the
-  // profile's company. A manager must first invite the agent / pre-authorise;
-  // for M4 we accept company_id from the body too (the agent learns it from
-  // /monitor/active-shift bootstrap). Defensive: pull company_id from body.
-  const company_id = req.body?.company_id;
-  if (!company_id)
-    return res.status(400).json({ error: 'company_id is required' });
+  if (
+    (profile_id !== undefined && profile_id !== user.id) ||
+    (company_id !== undefined && company_id !== user.company_id)
+  ) {
+    return res
+      .status(403)
+      .json({ error: 'You can only give consent for your own account' });
+  }
   try {
     const result = await ConsentService.consent(
-      profile_id,
-      company_id,
+      user.id,
+      user.company_id,
       policy_version,
       agent_id,
     );

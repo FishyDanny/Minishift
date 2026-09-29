@@ -88,7 +88,7 @@ minishift-agent/           # Separate repo (issue #31)
 1. Employee downloads + installs the agent.
 2. Agent opens → shows consent screen: what we capture, when, who sees it, how to revoke.
 3. Employee enters their Minishift credentials (or an agent pairing code from the web app).
-4. Agent calls `POST /api/monitor/consent` with `profile_id`, `company_id`, `policy_version`, `agent_id`.
+4. Agent calls `POST /api/monitor/consent` with the employee's session and `policy_version`, `agent_id`. The server takes the profile and company from the session and refuses a body that names anyone else (401 without a session, 403 for another profile).
 5. Server returns an agent token (JWT, 90-day expiry).
 6. Agent stores the token in the OS keychain (not plaintext).
 
