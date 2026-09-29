@@ -95,6 +95,17 @@ export const listPolicies = async (companyId: string): Promise<Policy[]> => {
   return rows as Policy[];
 };
 
+/**
+ * The versions of a policy that are in force: published and not replaced by a
+ * later version. Every "what does this person still need to acknowledge"
+ * query uses this one predicate, so the pending list, the profile count and
+ * any tracking view cannot disagree (#114). A superseded version stays in the
+ * table, and its acknowledgements stay true, but nobody is asked to agree to
+ * it any more.
+ */
+export const CURRENT_POLICY_SQL = `p.published_at IS NOT NULL
+       AND p.superseded_by IS NULL`;
+
 /** Published policies this profile has not yet acknowledged. */
 export const pendingPolicyAcks = async (
   companyId: string,
@@ -104,7 +115,7 @@ export const pendingPolicyAcks = async (
     `SELECT p.*
      FROM policies p
      WHERE p.company_id = $1
-       AND p.published_at IS NOT NULL
+       AND ${CURRENT_POLICY_SQL}
        AND NOT EXISTS (
          SELECT 1 FROM policy_acknowledgements a
          WHERE a.policy_id = p.id
@@ -143,7 +154,7 @@ export const pendingAckCount = async (
     `SELECT COUNT(*)::int AS count
      FROM policies p
      WHERE p.company_id = $1
-       AND p.published_at IS NOT NULL
+       AND ${CURRENT_POLICY_SQL}
        AND NOT EXISTS (
          SELECT 1 FROM policy_acknowledgements a
          WHERE a.policy_id = p.id AND a.profile_id = $2::uuid
