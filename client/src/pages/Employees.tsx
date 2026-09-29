@@ -34,6 +34,13 @@ import {
 import { Role } from '@shared/types/user.types';
 import type { Employee } from '@shared/types/user.types';
 import { errorMessageFrom } from '../utils/errorMessage';
+import { getSubscription } from '../api/billing.api';
+import {
+  EARLY_ACCESS_TIER,
+  planLimitNotice,
+  type PlanTier,
+} from '@shared/types/plans';
+import type { SubscriptionInfo } from '@shared/types/billing.types';
 
 const ROLE_LABEL: Record<Role, string> = {
   [Role.Admin]: 'Owner / Admin',
@@ -82,6 +89,24 @@ export default function Employees() {
   const [inviteRole, setInviteRole] = useState<Role>(Role.Employee);
   const [inviteBusy, setInviteBusy] = useState(false);
   const [invite, setInvite] = useState<InviteCode | null>(null);
+  const [sub, setSub] = useState<SubscriptionInfo | null>(null);
+
+  useEffect(() => {
+    getSubscription()
+      .then(setSub)
+      .catch(() => {
+        /* without it the notice assumes billing is off, which it is */
+      });
+  }, []);
+
+  // Staff limits live in shared/types/plans.ts. While payments are off they
+  // are shown for the planned pricing and never block an invite.
+  const billingOn = sub?.billingEnabled === true;
+  const tier: PlanTier =
+    billingOn && (sub?.plan === 'small' || sub?.plan === 'pro')
+      ? sub.plan
+      : EARLY_ACCESS_TIER;
+  const limitNotice = planLimitNotice(employees.length, tier, billingOn);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -258,17 +283,23 @@ export default function Employees() {
         <SectionCard
           title="Directory"
           actions={
-            <Stack direction="row" spacing={1}>
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ flexWrap: 'wrap', rowGap: 1, justifyContent: 'flex-end' }}
+            >
               <TextField
                 size="small"
                 placeholder="Search name or email"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                sx={{ width: 220 }}
+                inputProps={{ 'aria-label': 'Search staff by name or email' }}
+                sx={{ width: { xs: '100%', sm: 220 } }}
               />
               <Select
                 size="small"
                 value={roleFilter}
+                SelectDisplayProps={{ 'aria-label': 'Filter by role' }}
                 onChange={(e: SelectChangeEvent) =>
                   setRoleFilter(e.target.value as 'all' | Role)
                 }
@@ -335,7 +366,7 @@ export default function Employees() {
             <Button
               variant="contained"
               onClick={handleGenerateInvite}
-              disabled={inviteBusy}
+              disabled={inviteBusy || limitNotice.blocksInvite}
             >
               {invite ? 'Generate another' : 'Generate code'}
             </Button>
@@ -343,13 +374,29 @@ export default function Employees() {
         }
       >
         <Stack spacing={2}>
+          <Callout
+            tone={limitNotice.tone}
+            title={limitNotice.title}
+            action={
+              limitNotice.upgradeTo ? (
+                <Button href="/billing" size="small">
+                  {billingOn ? 'Upgrade' : 'See planned pricing'}
+                </Button>
+              ) : undefined
+            }
+          >
+            {limitNotice.body}
+          </Callout>
           <Field
             label="Role they will join as"
+            htmlFor="invite-role"
             hint="They can be moved to another role later from the directory."
           >
             <Select
               size="small"
               fullWidth
+              labelId="invite-role-label"
+              id="invite-role"
               value={inviteRole}
               onChange={(e: SelectChangeEvent) =>
                 setInviteRole(e.target.value as Role)
@@ -382,7 +429,7 @@ export default function Employees() {
                     color: colors.heading,
                     backgroundColor: colors.surface2,
                     border: `1px solid ${colors.border}`,
-                    borderRadius: `${colors.radii.r}px`,
+                    borderRadius: colors.radii.r,
                     padding: '10px 12px',
                   }}
                 >

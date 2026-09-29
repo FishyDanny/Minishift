@@ -43,7 +43,7 @@ export default function AuthLayout({
             sx={{
               width: 28,
               height: 28,
-              borderRadius: `${colors.radii.r}px`,
+              borderRadius: colors.radii.r,
               backgroundColor: colors.heading,
               color: colors.surface,
               display: 'flex',
@@ -64,7 +64,7 @@ export default function AuthLayout({
           sx={{
             backgroundColor: colors.surface,
             border: `1px solid ${colors.border}`,
-            borderRadius: `${colors.radii.lg}px`,
+            borderRadius: colors.radii.lg,
             padding: '26px 24px',
             boxShadow: colors.shadowPop,
           }}

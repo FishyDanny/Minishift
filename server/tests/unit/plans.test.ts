@@ -7,6 +7,7 @@ import {
   formatPlanPrice,
   staffUsage,
   smallestTierFor,
+  planLimitNotice,
 } from '../../../shared/types/plans';
 
 describe('planned pricing constants', () => {
@@ -81,5 +82,39 @@ describe('smallestTierFor', () => {
     expect(smallestTierFor(26)).toBe('pro');
     expect(smallestTierFor(100)).toBe('pro');
     expect(smallestTierFor(101)).toBeNull();
+  });
+});
+
+describe('planLimitNotice', () => {
+  it('shows usage and says nothing is enforced while payments are off', () => {
+    const n = planLimitNotice(7, 'pro', false);
+    expect(n.tone).toBe('info');
+    expect(n.title).toBe('7 of 100 staff');
+    expect(n.body).toMatch(/no limit is enforced/);
+    expect(n.blocksInvite).toBe(false);
+  });
+
+  it('prompts an upgrade at the limit but still lets you invite while billing is off', () => {
+    const n = planLimitNotice(25, 'small', false);
+    expect(n.tone).toBe('warn');
+    expect(n.title).toBe(
+      'You have reached the planned Small limit of 25 staff',
+    );
+    expect(n.body).toMatch(/Pro covers up to 100 staff for A\$69\/month/);
+    expect(n.body).toMatch(/not enforced/);
+    expect(n.blocksInvite).toBe(false);
+    expect(n.upgradeTo).toBe('pro');
+  });
+
+  it('blocks an invite past the limit only when enforced and billing is on', () => {
+    expect(planLimitNotice(25, 'small', true, true).blocksInvite).toBe(true);
+    expect(planLimitNotice(25, 'small', true, false).blocksInvite).toBe(false);
+    expect(planLimitNotice(24, 'small', true, true).blocksInvite).toBe(false);
+  });
+
+  it('has no tier to offer past Pro', () => {
+    const n = planLimitNotice(100, 'pro', true, true);
+    expect(n.upgradeTo).toBeNull();
+    expect(n.body).toMatch(/get in touch/);
   });
 });
