@@ -25,19 +25,13 @@ import {
   DataTable,
 } from '../../components/ui';
 import { getUser } from '../../utils/sessionUtils';
-import {
-  getRoster,
-  getShiftFromId,
-  getProfileFromId,
-  postShift,
-  patchRoster,
-} from '../../api/ShiftAssign.api';
+import { errorMessageFrom } from '../../utils/errorMessage';
+import { getRosterRange, createRosterShift } from '../../api/rosterWeek.api';
+import { shiftAssign } from '../../api/ShiftAssign.api';
+import type { RosterWeek } from '@shared/types/roster-week.types';
 import {
   Roster,
   RosterShift,
-  RosterApiRow,
-  ShiftApiRow,
-  ProfileApiRow,
   ViewMode,
   Toast,
   AddShiftValues,
@@ -46,7 +40,6 @@ import {
   weekNumber,
   toInputDate,
   parseInputDate,
-  buildShiftRange,
   shiftSegment,
   friendlyRole,
 } from '../../components/roster/types';
@@ -101,88 +94,29 @@ export default function RosterScheduler() {
     [unassignedCount, rosters],
   );
 
-  /** Fetch rosters + their shifts + assigned profiles for one date string. */
-  const fetchRostersForDate = useCallback(
-    async (dateStr: string): Promise<Roster[]> => {
-      if (!user) return [];
-      // Errors propagate to `load`, which surfaces them on the page.
-      const rosterRes = await getRoster(dateStr, user.company_id);
-      const rows = (rosterRes.data?.data ?? []) as RosterApiRow[];
-      const rosters: Roster[] = await Promise.all(
-        rows.map(async (row): Promise<Roster> => {
-          const shifts: RosterShift[] = await Promise.all(
-            row.shifts.map(async (id: number): Promise<RosterShift> => {
-              const shiftRes = await getShiftFromId(id);
-              const sd = shiftRes.data?.data as ShiftApiRow;
-              const start = new Date(sd.time_start);
-              const end = new Date(sd.time_end);
-              const startTime = start.toTimeString().slice(0, 5);
-              const endTime = end.toTimeString().slice(0, 5);
-
-              let assignedName = 'Unassigned';
-              let assignedId: string | null = null;
-              if (sd.employee_id) {
-                try {
-                  const nameRes = await getProfileFromId(sd.employee_id);
-                  const p = nameRes.data as ProfileApiRow;
-                  assignedName = `${p.first_name} ${p.last_name}`;
-                  assignedId = sd.employee_id;
-                } catch {
-                  assignedName = 'Unknown';
-                  assignedId = sd.employee_id;
-                }
-              }
-
-              return {
-                shiftId: sd.id ?? id,
-                startTime,
-                endTime,
-                role: sd.role_tag,
-                assignedName,
-                assignedId,
-                rosterId: sd.roster_id ?? row.id,
-                creatorId: sd.created_by,
-                companyId: sd.company_id,
-                isOvernight: Boolean(sd.is_overnight),
-                location: sd.location ?? '',
-                date: dateStr,
-              };
-            }),
-          );
-          return {
-            id: row.id,
-            rosterName: row.roster_name,
-            date: row.date,
-            shifts,
-          };
-        }),
-      );
-      return rosters;
-    },
-    [user],
-  );
-
-  /** Load every day in the current view range. */
+  /**
+   * Load every shift in the view range in one request. The server reads
+   * shifts by date rather than through roster rows, so a shift the
+   * auto-scheduler filled shows here whichever roster it hangs off, and
+   * times come back on the venue's clock.
+   */
   const load = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     setError(null);
     try {
-      const days = viewDays(weekStart, view);
-      const results = await Promise.all(
-        days.map((d) => fetchRostersForDate(toInputDate(d))),
-      );
-      const merged = results.flat();
-      setRosters(merged);
+      const days = view === 'day' ? 1 : view === 'month' ? 31 : 7;
+      const week = await getRosterRange(toInputDate(weekStart), days);
+      setRosters(groupByDate(week, user.company_id ?? ''));
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Failed to load the roster.';
-      setError(message);
+      setError(errorMessageFrom(err, 'Could not load the roster.'));
       setRosters([]);
     } finally {
       setLoading(false);
     }
-  }, [user, weekStart, view, fetchRostersForDate]);
+    // user is read from the session on every render; its id is what matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, weekStart, view]);
 
   useEffect(() => {
     void load();
@@ -210,36 +144,39 @@ export default function RosterScheduler() {
     if (!user) return;
     setSubmitting(true);
     try {
-      const { start, end } = buildShiftRange(
-        values.date,
-        values.startTime,
-        values.endTime,
-      );
-      const res = await postShift(
-        start,
-        end,
-        values.role,
-        -1,
-        user.id,
-        user.company_id ?? '',
-      );
-      const shiftId = res.data?.data?.id;
-      const rosterId = res.data?.data?.roster_id;
-      if (shiftId != null && rosterId != null) {
-        await patchRoster(String(shiftId), rosterId);
-      }
+      // The server files the shift under the roster for its date, creating
+      // that roster if needed. The client used to send rosterId -1, which
+      // broke the foreign key and failed every "New shift" on a new venue.
+      const created = await createRosterShift({
+        date: values.date,
+        startTime: values.startTime,
+        endTime: values.endTime,
+        roleTag: values.role === 'team_leader' ? 'team_leader' : 'employee',
+      });
       if (values.employeeId) {
-        // Assign immediately via a separate import to avoid a cycle.
-        const { shiftAssign } = await import('../../api/ShiftAssign.api');
-        await shiftAssign(String(shiftId), values.employeeId);
+        try {
+          await shiftAssign(String(created.id), values.employeeId);
+        } catch (assignErr: unknown) {
+          setAddOpen(false);
+          await load();
+          setToast({
+            tone: 'error',
+            text: `Shift added, but not assigned: ${errorMessageFrom(assignErr, 'the assignment was refused.')}`,
+          });
+          return;
+        }
       }
-      setToast({ tone: 'success', text: 'Shift created successfully!' });
+      setToast({
+        tone: 'success',
+        text: values.employeeId ? 'Shift added and assigned.' : 'Shift added.',
+      });
       setAddOpen(false);
       await load();
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Shift creation failed';
-      setToast({ tone: 'error', text: message });
+      setToast({
+        tone: 'error',
+        text: errorMessageFrom(err, 'The shift could not be added.'),
+      });
     } finally {
       setSubmitting(false);
     }
@@ -547,8 +484,8 @@ export default function RosterScheduler() {
       {!loading && !error && rosters.length === 0 && (
         <EmptyState
           icon="calendar"
-          title="No rosters published yet"
-          body="Create your first shift to start building this week's roster."
+          title="No shifts in this week yet"
+          body="Add the shifts you need covered, leave them unassigned, then run the auto-scheduler to fill them."
           action={
             <Button
               onClick={() => setAddOpen(true)}
@@ -763,24 +700,35 @@ function ListEmployee({ row }: { row: ListRow }) {
 
 /* ------------------------------ helpers --------------------------------- */
 
-function viewDays(weekStart: Date, view: ViewMode): Date[] {
-  if (view === 'day') return [weekStart];
-  if (view === 'month') {
-    const d = new Date(weekStart);
-    const out: Date[] = [];
-    for (let i = 0; i < 31; i++) {
-      out.push(new Date(d));
-      d.setDate(d.getDate() + 1);
-    }
-    return out;
+/** One Roster per venue-local date, which is how the grid and list read. */
+function groupByDate(week: RosterWeek, companyId: string): Roster[] {
+  const byDate = new Map<string, Roster>();
+  for (const s of week.shifts) {
+    const roster = byDate.get(s.date) ?? {
+      id: s.rosterId ?? 0,
+      rosterName: '',
+      date: s.date,
+      shifts: [],
+    };
+    roster.shifts.push({
+      shiftId: s.id,
+      startTime: s.startTime,
+      endTime: s.endTime,
+      role: s.roleTag,
+      assignedName: s.employeeName ?? 'Unassigned',
+      assignedId: s.employeeId,
+      rosterId: s.rosterId ?? 0,
+      creatorId: s.createdBy ?? '',
+      companyId,
+      isOvernight: s.isOvernight,
+      location: s.location ?? '',
+      date: s.date,
+    });
+    byDate.set(s.date, roster);
   }
-  const out: Date[] = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(weekStart);
-    d.setDate(weekStart.getDate() + i);
-    out.push(d);
-  }
-  return out;
+  return Array.from(byDate.values()).sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
 }
 
 function shiftsForDay(rosters: Roster[], day: Date): RosterShift[] {

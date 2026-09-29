@@ -1,9 +1,13 @@
 import {
   getShiftsInRange,
-  getRosterIdsInRange,
   markRostersPublished,
 } from '../data-access/roster.repository';
 import { getCompanySettings } from '../data-access/settings.repository';
+import {
+  attachLooseShifts,
+  getCompanyRostersBetween,
+} from '../data-access/roster-week.repository';
+import { venueDateOf } from '../utils/venue-time';
 import { ComplianceService } from './compliance.service';
 import type {
   RosterPublishPreview,
@@ -51,10 +55,13 @@ export class RosterPublishService {
         weekStart.toISOString(),
         weekEnd.toISOString(),
       ),
-      getRosterIdsInRange(
+      // Roster rows are dated on the venue's calendar. Casting the instants
+      // to dates in the database's UTC session picked up the Sunday before
+      // and the Monday after a Sydney week as well.
+      getCompanyRostersBetween(
         companyId,
-        weekStart.toISOString(),
-        weekEnd.toISOString(),
+        venueDateOf(weekStart, settings.timezone),
+        venueDateOf(weekEnd, settings.timezone),
       ),
     ]);
 
@@ -93,6 +100,20 @@ export class RosterPublishService {
     userId: string,
     weekStartInput: unknown,
   ): Promise<RosterPublishResult> {
+    // A shift created outside the roster page (the API, or before rosters
+    // existed) has no roster row, and publishing marks roster rows. Give
+    // each such shift the roster for its venue-local date first, so a
+    // published week means every shift in it.
+    const weekStart = parseWeekStart(weekStartInput);
+    const { timezone } = await getCompanySettings(companyId);
+    await attachLooseShifts(
+      companyId,
+      weekStart.toISOString(),
+      new Date(weekEndFrom(weekStart).getTime() + 1).toISOString(),
+      userId,
+      (instant) => venueDateOf(instant, timezone),
+    );
+
     const preview = await RosterPublishService.preview(
       companyId,
       weekStartInput,
