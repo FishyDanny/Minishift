@@ -78,20 +78,11 @@ export interface AddShiftValues {
   endTime: string; // "11:00"
   role: string; // 'employee' | 'team_leader'
   employeeId: string; // '' => leave unassigned
-  location: string;
-  breakLength: string;
 }
 
 export const ROLE_OPTIONS: { value: string; label: string }[] = [
   { value: 'employee', label: 'Team Member' },
   { value: 'team_leader', label: 'Team Leader' },
-];
-
-export const BREAK_OPTIONS = ['30 min', '60 min', 'No break'];
-
-export const LOCATION_OPTIONS = [
-  'Brew & Co — Surry Hills',
-  'Brew & Co — Newtown',
 ];
 
 /**

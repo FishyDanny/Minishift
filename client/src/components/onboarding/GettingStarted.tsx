@@ -163,7 +163,11 @@ export default function GettingStarted() {
     >
       <Stack spacing={2}>
         <Box>
-          <Progress value={percent} tone={done === 0 ? 'warn' : 'primary'} />
+          <Progress
+            value={percent}
+            tone={done === 0 ? 'warn' : 'primary'}
+            label="Getting started progress"
+          />
         </Box>
 
         {error && (

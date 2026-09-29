@@ -47,6 +47,12 @@ export interface SubscriptionInfo {
   trialEndsAt: string | null;
   /** True when requireActiveSubscription would currently pass. */
   active: boolean;
+  /**
+   * False while the server has no Stripe keys. The client then shows planned
+   * pricing with no checkout, and hides the trial countdown, because nothing
+   * happens when a trial "ends" on a server that cannot charge.
+   */
+  billingEnabled: boolean;
 }
 
 /** A Stripe webhook event as stored in subscription_events (payload subset). */

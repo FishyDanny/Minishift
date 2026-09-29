@@ -1,0 +1,117 @@
+/**
+ * Planned pricing and plan limits, in one place.
+ *
+ * Every screen that mentions a price or a staff limit reads it from here: the
+ * landing page, the Billing page and the invite prompt on Employees. Keeping
+ * them together means a price change is one edit, and the copy on each screen
+ * cannot drift apart.
+ *
+ * Payments are not switched on (no Stripe keys in production), so these are
+ * *planned* prices. While that is true the limits are displayed but not
+ * enforced, and every workspace gets the Pro feature set. `LIMITS_ENFORCED`
+ * records that decision so the UI can say it plainly rather than implying a
+ * cap that nothing applies. See docs/AUDIT.md "Plan limits".
+ */
+
+/** The two tiers that will be sold. Premium (Monitor) is not offered. */
+export type PlanTier = 'small' | 'pro';
+
+export interface PlanDefinition {
+  tier: PlanTier;
+  name: string;
+  /** Monthly price in whole Australian dollars, GST-free until registration. */
+  priceAudMonthly: number;
+  /** Maximum staff profiles in the workspace, owner included. */
+  staffLimit: number;
+  /** HR: policies, onboarding and offboarding, screenings, violation feed. */
+  includesHr: boolean;
+  summary: string;
+  features: readonly string[];
+}
+
+export const TRIAL_DAYS = 14;
+
+/**
+ * False while billing is off. Limits are then shown for planned pricing only
+ * and nothing is blocked; flip this (and wire the server check) when payments
+ * go live.
+ */
+export const LIMITS_ENFORCED = false;
+
+/** The tier every workspace effectively has while payments are off. */
+export const EARLY_ACCESS_TIER: PlanTier = 'pro';
+
+export const PLANS: Record<PlanTier, PlanDefinition> = {
+  small: {
+    tier: 'small',
+    name: 'Small',
+    priceAudMonthly: 29,
+    staffLimit: 25,
+    includesHr: false,
+    summary: 'One venue, up to 25 staff.',
+    features: [
+      'Auto-scheduler that keeps to your hour and rest limits',
+      'Why-unfilled explanations for every gap',
+      'Roster publishing with a saved receipt',
+      'Availability, shift trading and open-shift bidding',
+    ],
+  },
+  pro: {
+    tier: 'pro',
+    name: 'Pro',
+    priceAudMonthly: 69,
+    staffLimit: 100,
+    includesHr: true,
+    summary: 'One venue, up to 100 staff, with HR.',
+    features: [
+      'Everything in Small',
+      'Policies and acknowledgements',
+      'Onboarding and offboarding checklists',
+      'Screenings and a rule-breach feed',
+    ],
+  },
+};
+
+export const PLAN_ORDER: readonly PlanTier[] = ['small', 'pro'];
+
+/** "A$29/month", the one way a price is written anywhere in the product. */
+export function formatPlanPrice(plan: PlanDefinition): string {
+  return `A$${plan.priceAudMonthly}/month`;
+}
+
+export interface StaffUsage {
+  used: number;
+  limit: number;
+  remaining: number;
+  /** True once another invite would take the workspace past the limit. */
+  atLimit: boolean;
+  /** True when the workspace already holds more staff than the plan allows. */
+  overLimit: boolean;
+  /** The next tier up with room, or null when there is none. */
+  upgradeTo: PlanTier | null;
+}
+
+/**
+ * Staff usage against a tier's limit. `used` counts every profile in the
+ * workspace, the owner included, which is how the limit is described.
+ */
+export function staffUsage(used: number, tier: PlanTier): StaffUsage {
+  const limit = PLANS[tier].staffLimit;
+  const safeUsed = Math.max(0, Math.floor(used));
+  const nextTier = PLAN_ORDER.find(
+    (t) => PLANS[t].staffLimit > limit && PLANS[t].staffLimit > safeUsed,
+  );
+  return {
+    used: safeUsed,
+    limit,
+    remaining: Math.max(0, limit - safeUsed),
+    atLimit: safeUsed >= limit,
+    overLimit: safeUsed > limit,
+    upgradeTo: nextTier ?? null,
+  };
+}
+
+/** The smallest tier whose limit fits a team of `staff` people, or null. */
+export function smallestTierFor(staff: number): PlanTier | null {
+  return PLAN_ORDER.find((t) => PLANS[t].staffLimit >= staff) ?? null;
+}

@@ -5,10 +5,14 @@ import { colors } from '../../theme/colors';
 export default function Progress({
   value,
   tone = 'primary',
+  label,
 }: {
   value: number; // 0-100
   tone?: 'primary' | 'success' | 'warn';
+  /** Accessible name, e.g. "Onboarding progress". */
+  label?: string;
 }) {
+  const clamped = Math.max(0, Math.min(100, value));
   const fill =
     tone === 'success'
       ? colors.success
@@ -17,6 +21,11 @@ export default function Progress({
         : colors.primary;
   return (
     <Box
+      role="progressbar"
+      aria-label={label ?? 'Progress'}
+      aria-valuenow={Math.round(clamped)}
+      aria-valuemin={0}
+      aria-valuemax={100}
       sx={{
         height: 6,
         width: '100%',
@@ -28,7 +37,7 @@ export default function Progress({
       <Box
         sx={{
           height: '100%',
-          width: `${Math.max(0, Math.min(100, value))}%`,
+          width: `${clamped}%`,
           backgroundColor: fill,
           borderRadius: colors.radii.pill,
           transition: `width ${colors.motion}`,

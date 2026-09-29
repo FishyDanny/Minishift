@@ -11,9 +11,9 @@ import {
 } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
-import BackupOutlinedIcon from '@mui/icons-material/BackupOutlined';
-import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import BalanceOutlinedIcon from '@mui/icons-material/BalanceOutlined';
 import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined';
 import SyncAltOutlinedIcon from '@mui/icons-material/SyncAltOutlined';
 import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
@@ -21,6 +21,14 @@ import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 
 import { getUser } from '../utils/sessionUtils';
 import Reveal from '../components/Reveal';
+import {
+  PLANS,
+  PLAN_ORDER,
+  TRIAL_DAYS,
+  formatPlanPrice,
+} from '@shared/types/plans';
+
+const CONTACT_EMAIL = 'hello.campsitestudio@gmail.com';
 
 /* Motion is presentational only: things fade and lift as they scroll into
    view. Nothing on this page animates to imply activity the product is not
@@ -32,38 +40,38 @@ import Reveal from '../components/Reveal';
    no "most popular" ribbons. The product is a dependable tool, not a pitch. */
 
 const COMPLIANCE_LIMITS = [
-  { cap: '12 hrs', label: 'maximum per shift, per day' },
-  { cap: '152 hrs', label: 'maximum per employee per month' },
-  { cap: '10 hrs', label: 'minimum rest between consecutive shifts' },
+  { cap: '12 hrs', label: 'most any one person works in a day' },
+  { cap: '152 hrs', label: 'most any one person works in a month' },
+  { cap: '10 hrs', label: 'least rest between one shift and the next' },
 ];
 
 const FEATURES = [
   {
     icon: <BoltOutlinedIcon />,
-    title: 'Auto-rostering that respects the law',
-    body: 'Generate a week of shifts in seconds. The scheduler enforces 12-hour daily limits, 152-hour monthly caps and 10-hour rest periods — so you publish without a compliance worry.',
+    title: 'Auto-rostering inside the limits you set',
+    body: 'Fill a week of open shifts in seconds. The scheduler will not assign anyone past your daily and monthly hour limits or inside your rest period, and it spreads the hours across the people who are available instead of piling them on one.',
     featured: true,
   },
   {
     icon: <SyncAltOutlinedIcon />,
     title: 'Shift trading',
-    body: 'Staff post shifts and propose swaps. Managers approve in a click, with a compliance check run before the swap is allowed through.',
+    body: 'Staff post shifts and propose swaps. You approve each one, and the swap is checked against your hour and rest limits first.',
   },
   {
     icon: <GavelOutlinedIcon />,
     title: 'Open-shift bidding',
-    body: 'Post an open shift, let eligible staff bid, and assign the best fit by score — not by who shouted first in the group chat.',
+    body: 'Open a shift for bidding, see who wants it, and assign it in the app instead of the group chat. A bid that would break your hour or rest limits is refused.',
   },
   {
     icon: <ShieldOutlinedIcon />,
-    title: 'Compliance engine',
-    body: 'Catches rest, hours and overlapping-assignment breaches before a roster is published, not after the fact.',
+    title: 'A check before you publish',
+    body: 'Publishing re-reads the week and lists anyone over a daily or monthly limit or short on rest, including shifts you assigned by hand. You decide whether to publish.',
   },
   {
     icon: <GroupsOutlinedIcon />,
     title: 'HR & onboarding',
     badge: 'Pro',
-    body: 'Invite staff with a code, walk them through onboarding, collect policies and acknowledgements, and track screenings — all tied to their roster profile.',
+    body: 'Invite staff with a code, walk them through an onboarding checklist, collect policy acknowledgements and track screenings, all on their roster profile.',
   },
   // Monitor is deliberately not advertised here. See Billing.tsx and
   // ROADMAP.md M4 -- the module is built but cannot be sold until the
@@ -73,23 +81,23 @@ const FEATURES = [
 const RELIABILITY = [
   {
     icon: <ShieldOutlinedIcon />,
-    title: 'Compliance, enforced — not advisory',
-    body: 'Every roster, trade and bid is validated against Australian labour limits before it is saved. The system refuses to let you publish a roster that breaches a rule.',
+    title: 'Your limits are hard rules for the scheduler',
+    body: 'The auto-scheduler cannot assign a shift that breaks your daily cap, monthly cap or rest period. If that means a shift stays open, it stays open.',
   },
   {
-    icon: <HistoryOutlinedIcon />,
-    title: 'Audit trail on every change',
-    body: 'Each roster version, swap and assignment is recorded. When something shifts at the last minute, you can see who changed what and when.',
+    icon: <HelpOutlineOutlinedIcon />,
+    title: 'It tells you why a shift is still open',
+    body: 'For every shift it could not fill, you see each person and what ruled them out: not available, already over the day, short on rest.',
   },
   {
-    icon: <LockOutlinedIcon />,
-    title: 'Tenant isolation by design',
-    body: 'Every record is scoped to your company. Staff in one venue cannot see another venue’s roster, shifts or people.',
+    icon: <BalanceOutlinedIcon />,
+    title: 'Hours shared out, not piled up',
+    body: 'Once it has filled what it can, the scheduler spreads the hours across everyone available, so one keen casual does not end up with the whole week.',
   },
   {
-    icon: <BackupOutlinedIcon />,
-    title: 'Your data stays recoverable',
-    body: 'Postgres with nightly backups. If a manager deletes the wrong shift, the week is not gone.',
+    icon: <ReceiptLongOutlinedIcon />,
+    title: 'A receipt every time you publish',
+    body: 'Each publish saves who published, when, the limits in force and what the check found, so you can look back at exactly what went out.',
   },
 ];
 
@@ -101,63 +109,32 @@ const STEPS = [
   },
   {
     n: '02',
-    title: 'Generate a compliant roster',
-    body: 'The scheduler fills the week against your rules and your staff’s availability.',
+    title: 'Fill the week',
+    body: 'The scheduler fills open shifts from your staff’s availability, inside your limits, and explains any it could not fill.',
   },
   {
     n: '03',
     title: 'Staff trade and bid',
-    body: 'Publish. Staff handle swaps and open shifts themselves — you just approve.',
+    body: 'Publish, then staff handle swaps and open shifts themselves. You approve.',
   },
 ];
 
 const FAQS = [
   {
-    q: 'Do I need a credit card to start?',
-    a: 'No. The 14-day trial needs no card. Add one only when you decide to keep publishing rosters past the trial.',
+    q: 'What does it cost?',
+    a: `Planned pricing is ${formatPlanPrice(PLANS.small)} for up to ${PLANS.small.staffLimit} staff, or ${formatPlanPrice(PLANS.pro)} for up to ${PLANS.pro.staffLimit} staff with HR, after a ${TRIAL_DAYS}-day trial. Payments are not switched on yet, so there is nothing to pay and no card to enter. Every workspace gets the Pro features for now.`,
   },
   {
     q: 'Can staff swap shifts without me?',
-    a: 'Staff post trades and propose swaps themselves. You approve each one — with a compliance check run automatically before it goes through.',
+    a: 'Staff post trades and propose swaps themselves. You approve each one, and it is checked against your hour and rest limits before it goes through.',
   },
   {
-    q: 'Does it handle Australian compliance rules?',
-    a: 'Yes. The scheduler enforces configurable limits: 12-hour daily max, 152-hour monthly cap, 10-hour rest period, and no overlapping assignments. All editable in Settings.',
+    q: 'Does it know my award?',
+    a: 'No. Minishift enforces the limits you set (by default 12 hours a day, 152 hours a month and 10 hours between shifts). It does not interpret awards or work out pay rates, and it is not legal advice. Check your award, or the Fair Work Ombudsman, for what applies to your staff.',
   },
   {
-    q: 'Can I cancel anytime?',
-    a: 'Yes. Manage or cancel your subscription in the self-serve Stripe portal — no email back-and-forth.',
-  },
-];
-
-const PLANS = [
-  {
-    tier: 'Small',
-    price: '$29',
-    unit: '/mo · up to 25 staff',
-    desc: 'For a single venue running weekly rosters.',
-    features: [
-      'Auto-scheduler + compliance engine',
-      'Shift trading and bidding',
-      'Availability and time-off',
-      'Roster templates',
-    ],
-    cta: 'Start free trial',
-  },
-  {
-    tier: 'Pro',
-    price: '$69',
-    unit: '/mo · up to 100 staff',
-    desc: 'For growing teams that need HR on top of rosters.',
-    features: [
-      'Everything in Small',
-      'Onboarding and offboarding pipelines',
-      'Versioned policies + acknowledgements',
-      'Screenings and enriched profiles',
-      'Reporting and violation feed',
-    ],
-    cta: 'Start free trial',
-    recommended: true,
+    q: 'Do my staff get notified?',
+    a: 'Not yet. Staff see their shifts when they sign in. Email notifications are planned.',
   },
 ];
 
@@ -336,9 +313,10 @@ export default function Home() {
               color="text.secondary"
               sx={{ fontSize: 17, maxWidth: 520, mb: 4 }}
             >
-              Auto-generate a compliant roster, let staff trade and bid for
-              shifts, and handle onboarding and policies in one place. Built for
-              Australian small businesses with shift workers.
+              Minishift fills next week’s open shifts from your staff’s
+              availability without breaking your hour and rest limits, and tells
+              you why any shift is still open. Built for Australian cafés, gyms
+              and clinics with 5 to 100 shift staff.
             </Typography>
           </Reveal>
           <Reveal delay={240}>
@@ -370,15 +348,11 @@ export default function Home() {
               spacing={1.5}
               sx={{ mt: 3, color: 'text.secondary', fontSize: 13.5 }}
             >
-              <span>14-day free trial</span>
+              <span>No card</span>
               <Box component="span" sx={{ opacity: 0.4 }}>
                 ·
               </Box>
-              <span>no card required</span>
-              <Box component="span" sx={{ opacity: 0.4 }}>
-                ·
-              </Box>
-              <span>cancel anytime</span>
+              <span>Payments not switched on yet</span>
             </Stack>
           </Reveal>
         </Box>
@@ -503,8 +477,9 @@ export default function Home() {
             color="text.secondary"
             sx={{ mt: 3, textAlign: 'center', fontSize: 13 }}
           >
-            Configurable in Settings. The scheduler will not publish a roster
-            that breaks them.
+            Change them in Settings. The auto-scheduler will not assign a shift
+            that breaks them, and the publish check flags any shift assigned by
+            hand that does. These are your limits, not an award interpretation.
           </Typography>
         </Reveal>
       </Section>
@@ -514,8 +489,8 @@ export default function Home() {
         id="features"
         heading={
           <SectionHeading
-            title="Everything you need to run the floor."
-            subtitle="Stop wrestling spreadsheets and group chats. Minishift covers scheduling, swaps and HR in one quiet, fast tool."
+            title="What it does."
+            subtitle="Rostering first. Swaps, bidding and HR sit around it so the week does not end up back in a spreadsheet and a group chat."
           />
         }
       >
@@ -655,8 +630,8 @@ export default function Home() {
         id="pricing"
         heading={
           <SectionHeading
-            title="Simple pricing. Cancel anytime."
-            subtitle="14-day free trial on every plan. No credit card to start."
+            title="Planned pricing."
+            subtitle={`A flat price per venue, not per person, after a ${TRIAL_DAYS}-day trial. Payments are not switched on yet, so every workspace gets the Pro features for now.`}
           />
         }
       >
@@ -669,94 +644,92 @@ export default function Home() {
             mx: 'auto',
           }}
         >
-          {PLANS.map((p, i) => (
-            <Reveal key={p.tier} delay={i * 90}>
-              <Box
-                sx={{
-                  p: 4,
-                  height: '100%',
-                  border: '1px solid',
-                  borderColor: p.recommended ? 'primary.main' : 'divider',
-                  borderRadius: 2,
-                  bgcolor: 'background.paper',
-                  position: 'relative',
-                  boxShadow: p.recommended
-                    ? '0 1px 3px rgba(0,0,0,0.06)'
-                    : 'none',
-                  transition: 'transform 240ms ease, box-shadow 240ms ease',
-                  '&:hover': {
-                    transform: 'translateY(-4px)',
-                    boxShadow: '0 16px 34px -20px rgba(15,23,42,0.5)',
-                  },
-                  '@media (prefers-reduced-motion: reduce)': {
-                    transition: 'none',
-                    '&:hover': { transform: 'none' },
-                  },
-                }}
-              >
-                {p.recommended && (
+          {PLAN_ORDER.map((tier, i) => {
+            const p = PLANS[tier];
+            const recommended = tier === 'pro';
+            return (
+              <Reveal key={p.tier} delay={i * 90}>
+                <Box
+                  sx={{
+                    p: 4,
+                    height: '100%',
+                    border: '1px solid',
+                    borderColor: recommended ? 'primary.main' : 'divider',
+                    borderRadius: 2,
+                    bgcolor: 'background.paper',
+                  }}
+                >
                   <Typography
-                    sx={{
-                      position: 'absolute',
-                      top: 16,
-                      right: 16,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: 'primary.main',
-                    }}
+                    sx={{ fontWeight: 600, color: 'text.secondary', mb: 1 }}
                   >
-                    Recommended
-                  </Typography>
-                )}
-                <Typography
-                  sx={{ fontWeight: 600, color: 'text.secondary', mb: 1 }}
-                >
-                  {p.tier}
-                </Typography>
-                <Typography sx={{ mb: 1.5 }}>
-                  <Box component="span" sx={{ fontWeight: 700, fontSize: 32 }}>
-                    {p.price}
-                  </Box>
-                  <Box
-                    component="span"
-                    sx={{ color: 'text.secondary', fontSize: 14, ml: 0.5 }}
-                  >
-                    {p.unit}
-                  </Box>
-                </Typography>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ mb: 3 }}
-                >
-                  {p.desc}
-                </Typography>
-                <Stack spacing={1.5} sx={{ mb: 3 }}>
-                  {p.features.map((feat) => (
-                    <Stack
-                      key={feat}
-                      direction="row"
-                      spacing={1.5}
-                      alignItems="flex-start"
+                    {p.name}{' '}
+                    <Box
+                      component="span"
+                      sx={{ fontSize: 12, fontWeight: 500, ml: 0.5 }}
                     >
-                      <CheckIcon
-                        sx={{ fontSize: 18, color: 'success.main', mt: '2px' }}
-                      />
-                      <Typography variant="body2">{feat}</Typography>
-                    </Stack>
-                  ))}
-                </Stack>
-                <Button
-                  variant={p.recommended ? 'contained' : 'outlined'}
-                  fullWidth
-                  onClick={() => navigate('/register')}
-                >
-                  {p.cta}
-                </Button>
-              </Box>
-            </Reveal>
-          ))}
+                      planned
+                    </Box>
+                  </Typography>
+                  <Typography sx={{ mb: 1.5 }}>
+                    <Box
+                      component="span"
+                      sx={{ fontWeight: 700, fontSize: 32 }}
+                    >
+                      A${p.priceAudMonthly}
+                    </Box>
+                    <Box
+                      component="span"
+                      sx={{ color: 'text.secondary', fontSize: 14, ml: 0.5 }}
+                    >
+                      /month · up to {p.staffLimit} staff
+                    </Box>
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mb: 3 }}
+                  >
+                    {p.summary}
+                  </Typography>
+                  <Stack component="ul" spacing={1.5} sx={{ mb: 1, p: 0 }}>
+                    {p.features.map((feat) => (
+                      <Stack
+                        component="li"
+                        key={feat}
+                        direction="row"
+                        spacing={1.5}
+                        alignItems="flex-start"
+                        sx={{ listStyle: 'none' }}
+                      >
+                        <CheckIcon
+                          aria-hidden
+                          sx={{
+                            fontSize: 18,
+                            color: 'success.main',
+                            mt: '2px',
+                          }}
+                        />
+                        <Typography variant="body2">{feat}</Typography>
+                      </Stack>
+                    ))}
+                  </Stack>
+                </Box>
+              </Reveal>
+            );
+          })}
         </Box>
+        <Reveal delay={200}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 3, textAlign: 'center', fontSize: 13.5 }}
+          >
+            Payments aren’t switched on yet. Prices are in AUD and GST-free
+            until the business registers for GST. Questions or want to be told
+            when billing starts?{' '}
+            <Link href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</Link>
+          </Typography>
+        </Reveal>
       </Section>
 
       {/* FAQ */}
@@ -810,8 +783,8 @@ export default function Home() {
             >
               Stop spending your Sunday on next week’s roster.
             </Typography>
-            <Typography sx={{ color: 'rgba(255,255,255,0.8)', mb: 3 }}>
-              Free for 14 days. No card.
+            <Typography sx={{ color: 'rgba(255,255,255,0.85)', mb: 3 }}>
+              Free while payments are off. No card.
             </Typography>
             <Button
               variant="contained"
