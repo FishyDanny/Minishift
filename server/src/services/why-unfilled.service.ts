@@ -104,7 +104,7 @@ export class WhyUnfilledService {
       start.toISOString(),
       end.toISOString(),
     );
-    if (open.length === 0) return { timezone, shifts: [] };
+    if (open.length === 0) return { timezone, shifts: [], names: {} };
 
     const ctx = contextWindow(timezone, start, end);
     const [assigned, availability, staff] = await Promise.all([
@@ -155,6 +155,7 @@ export class WhyUnfilledService {
     return {
       timezone,
       shifts: nameBlockers(data.data.unassigned_shifts, staff),
+      names: Object.fromEntries(staff.map((s) => [s.id, fullName(s)])),
     };
   }
 

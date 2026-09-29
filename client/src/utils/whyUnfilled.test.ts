@@ -194,3 +194,28 @@ describe('summariseShift', () => {
     ).toBe('Someone could take it; run the scheduler again.');
   });
 });
+
+describe('summariseShift on a saved roster', () => {
+  it('says a shift someone could take is fillable, not a timeout', () => {
+    expect(
+      summariseShift(
+        {
+          shift_id: 1,
+          start: '2026-10-05T06:00:00',
+          end: '2026-10-05T11:00:00',
+          role_tag: 'employee',
+          blockers: [
+            {
+              employee_id: 'sam',
+              reasons: [
+                { code: 'unavailable', source: 'existing', windows: [] },
+              ],
+            },
+          ],
+          unexplained: ['sara', 'jordan'],
+        },
+        'roster',
+      ),
+    ).toBe('2 people could take it');
+  });
+});

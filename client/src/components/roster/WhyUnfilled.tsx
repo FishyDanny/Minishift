@@ -97,7 +97,9 @@ export default function WhyUnfilled({
             </Box>
           </Typography>
           <Typography sx={{ fontSize: 12.5, color: colors.secondary }}>
-            Why it is open: {summariseShift(shift)}
+            {context === 'roster' && unexplained.length > 0
+              ? summariseShift(shift, context)
+              : `Why it is open: ${summariseShift(shift, context)}`}
           </Typography>
         </Box>
         <Box
@@ -193,8 +195,9 @@ export default function WhyUnfilled({
                   >
                     {label(id)}
                   </Box>{' '}
-                  breaks none of your rules for this shift. The scheduler ran
-                  out of time before it got to them; run it again.
+                  {context === 'solve'
+                    ? 'breaks none of your rules for this shift. The scheduler ran out of time before it got to them; run it again.'
+                    : 'could take this shift without breaking any of your rules.'}
                 </Typography>
               </Box>
             ))}
