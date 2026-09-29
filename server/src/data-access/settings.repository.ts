@@ -14,6 +14,7 @@ interface SettingsRow {
   min_rest_hours: string | number;
   timezone: string;
   updated_at: Date | string;
+  confirmed?: boolean;
 }
 
 // NUMERIC comes back from pg as a string to avoid float precision loss.
@@ -31,6 +32,7 @@ const toSettings = (row: SettingsRow): CompanySettings => ({
     row.updated_at instanceof Date
       ? row.updated_at.toISOString()
       : String(row.updated_at),
+  confirmed: row.confirmed ?? true,
 });
 
 /**
@@ -48,7 +50,8 @@ export const getCompanySettings = async (
             COALESCE(s.max_monthly_hours, $3) AS max_monthly_hours,
             COALESCE(s.min_rest_hours, $4)    AS min_rest_hours,
             COALESCE(s.timezone, $5)          AS timezone,
-            COALESCE(s.updated_at, c.created_at) AS updated_at
+            COALESCE(s.updated_at, c.created_at) AS updated_at,
+            (s.company_id IS NOT NULL) AS confirmed
      FROM companies c
      LEFT JOIN company_settings s ON s.company_id = c.id
      WHERE c.id = $1`,

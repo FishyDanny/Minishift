@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box,
   Button,
@@ -16,43 +16,40 @@ import KpiTile from '../components/ui/KpiTile';
 import Callout from '../components/ui/Callout';
 import EmptyState from '../components/ui/EmptyState';
 import LoadingState from '../components/ui/LoadingState';
-import DataTable, { type Column } from '../components/ui/DataTable';
 import Field from '../components/ui/Field';
 import Icon from '../components/ui/Icon';
-import Badge from '../components/ui/Badge';
+import WhyUnfilled from '../components/roster/WhyUnfilled';
 import { colors } from '../theme/colors';
 import { getUser } from '../utils/sessionUtils';
 import { generateSchedule } from '../api/scheduler.api';
 import { getSettings } from '../api/settings.api';
+import { getStaffNames } from '../api/rosterWeek.api';
 import { errorMessageFrom } from '../utils/errorMessage';
-import type {
-  SchedulerResult,
-  UnassignedShift,
-} from '@shared/types/scheduler.types';
+import { getMondayStart, toInputDate } from '../components/roster/types';
+import type { SchedulerResult, StaffName } from '@shared/types/scheduler.types';
 import {
   DEFAULT_COMPLIANCE_LIMITS,
   type ComplianceLimits,
 } from '@shared/types/settings.types';
 
 // The hard limits the solver enforces, read from the company's settings so
-// this page always states what a run actually guarantees rather than the
-// statutory defaults.
+// this page always states what a run actually guarantees.
 const hardConstraints = (limits: ComplianceLimits) => [
   {
-    title: 'Respect availability',
-    body: 'Staff are only assigned to windows they marked available.',
+    title: 'Only when they are available',
+    body: 'Nobody is given a shift outside the availability they entered.',
   },
   {
-    title: `${limits.maxDailyHours}h daily maximum`,
-    body: `No employee is scheduled for more than ${limits.maxDailyHours} hours in a day.`,
+    title: `${limits.maxDailyHours}h a day at most`,
+    body: `No one is scheduled for more than ${limits.maxDailyHours} hours on any day.`,
   },
   {
-    title: `${limits.maxMonthlyHours}h monthly cap`,
-    body: 'Full-time equivalent hour ceiling per calendar month.',
+    title: `${limits.maxMonthlyHours}h a month at most`,
+    body: `No one is scheduled for more than ${limits.maxMonthlyHours} hours in a calendar month.`,
   },
   {
-    title: `${limits.minRestHours}h rest period`,
-    body: `Minimum ${limits.minRestHours} hours of rest between consecutive shifts.`,
+    title: `${limits.minRestHours}h rest between days`,
+    body: `At least ${limits.minRestHours} hours between finishing one day and starting the next.`,
   },
 ];
 
@@ -78,51 +75,58 @@ const STATUS_COPY: Record<
 > = {
   optimal: {
     tone: 'success',
-    title: 'Optimal roster found',
-    body: 'Every hard constraint is satisfied and the solver proved no better assignment exists.',
+    title: 'Roster filled as far as your limits allow',
+    body: 'The solver filled every shift it could without breaking a limit, then shared the hours out as evenly as it could.',
   },
   feasible: {
     tone: 'success',
-    title: 'Compliant roster found',
-    body: 'Every hard constraint is satisfied. The solver stopped before proving optimality.',
+    title: 'Roster filled within your limits',
+    body: 'Every assignment keeps to your limits. The solver stopped at its time limit, so running it again may fill or balance a little more.',
   },
   infeasible: {
     tone: 'warn',
-    title: 'No compliant roster possible',
-    body: 'These shifts cannot all be filled without breaching a hard limit, so nothing was assigned. Widen availability, add staff, or open the gaps for bidding.',
+    title: 'Nothing could be assigned',
+    body: 'None of these shifts can be filled without breaking one of your limits.',
   },
   no_shifts: {
     tone: 'info',
-    title: 'Nothing to schedule',
-    body: 'There are no unassigned shifts in this month. Create shifts on the roster first, then generate.',
+    title: 'Nothing to fill',
+    body: 'There are no open shifts in this month. Add shifts on the roster and leave them unassigned, then run it.',
   },
 };
 
-const formatShiftTime = (iso: string): string => {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString(undefined, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
+/**
+ * The month to solve by default: the one containing next Monday, because
+ * the job is rostering next week. On 29 September that is October.
+ */
+function defaultTarget(now: Date): { month: number; year: number } {
+  const nextMonday = getMondayStart(now);
+  nextMonday.setDate(nextMonday.getDate() + 7);
+  return { month: nextMonday.getMonth() + 1, year: nextMonday.getFullYear() };
+}
 
-const errorMessage = (err: unknown): string =>
-  errorMessageFrom(err, 'The scheduler could not be reached.');
+/** "20h" or "17.5h" from minutes. */
+const hoursLabel = (mins: number): string =>
+  `${Math.round((mins / 60) * 10) / 10}h`;
 
 export default function Scheduler() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const user = getUser();
 
   const now = useMemo(() => new Date(), []);
-  const [month, setMonth] = useState<number>(now.getMonth() + 1);
-  const [year, setYear] = useState<number>(now.getFullYear());
+  const initial = useMemo(() => {
+    const m = Number(params.get('month'));
+    const y = Number(params.get('year'));
+    if (m >= 1 && m <= 12 && y >= 2000) return { month: m, year: y };
+    return defaultTarget(now);
+  }, [params, now]);
+  const [month, setMonth] = useState<number>(initial.month);
+  const [year, setYear] = useState<number>(initial.year);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<SchedulerResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [staff, setStaff] = useState<StaffName[]>([]);
   // Falls back to the statutory defaults if settings cannot be read, which is
   // also what the solver does.
   const [limits, setLimits] = useState<ComplianceLimits>(
@@ -144,13 +148,29 @@ export default function Scheduler() {
       .catch(() => {
         /* keep the defaults */
       });
+    getStaffNames()
+      .then((list) => {
+        if (mounted) setStaff(list);
+      })
+      .catch(() => {
+        /* names fall back to "A staff member" */
+      });
     return () => {
       mounted = false;
     };
   }, []);
 
+  const nameOf = useMemo(() => {
+    const map = new Map(
+      staff.map((s) => [s.id, `${s.firstName} ${s.lastName}`.trim()]),
+    );
+    return (id: string) => map.get(id) ?? 'A staff member';
+  }, [staff]);
+
   // Rosters are not built further out than next year.
-  const yearOptions = [now.getFullYear(), now.getFullYear() + 1];
+  const yearOptions = Array.from(
+    new Set([now.getFullYear(), now.getFullYear() + 1, year]),
+  ).sort();
 
   const coverage = useMemo(() => {
     if (!result) return null;
@@ -160,17 +180,29 @@ export default function Scheduler() {
     return Math.round((filled / total) * 100);
   }, [result]);
 
-  const totalHours = useMemo(() => {
-    if (!result?.statistics.worker_hours) return null;
-    return Object.values(result.statistics.worker_hours).reduce(
-      (sum, h) => sum + h,
-      0,
-    );
+  const perPerson = useMemo(() => {
+    const minutes = result?.statistics.worker_minutes;
+    if (!minutes) return [];
+    return Object.entries(minutes)
+      .map(([id, mins]) => ({ id, name: nameOf(id), mins }))
+      .sort((a, b) => b.mins - a.mins || a.name.localeCompare(b.name));
+  }, [result, nameOf]);
+
+  const totalMinutes = perPerson.reduce((sum, p) => sum + p.mins, 0);
+  const maxMinutes = perPerson.reduce((m, p) => Math.max(m, p.mins), 0);
+
+  /** The Monday of the week the first open (or filled) shift falls in. */
+  const rosterWeek = useMemo(() => {
+    const first =
+      result?.unassigned_shifts[0]?.start ?? result?.scheduled_shifts[0]?.start;
+    if (!first) return null;
+    const [y, m, d] = first.slice(0, 10).split('-').map(Number);
+    return toInputDate(getMondayStart(new Date(y, m - 1, d)));
   }, [result]);
 
   const handleGenerate = async () => {
     if (!user?.company_id) {
-      setError('Your account is not linked to a company yet.');
+      setError('Your account is not linked to a venue yet.');
       return;
     }
     setRunning(true);
@@ -180,39 +212,20 @@ export default function Scheduler() {
       const res = await generateSchedule(user.company_id, month, year);
       setResult(res);
     } catch (err: unknown) {
-      setError(errorMessage(err));
+      setError(errorMessageFrom(err, 'The scheduler could not be reached.'));
     } finally {
       setRunning(false);
     }
   };
 
-  const unassignedColumns: Column<UnassignedShift>[] = [
-    {
-      key: 'start',
-      header: 'Starts',
-      mono: true,
-      render: (row) => formatShiftTime(row.start),
-    },
-    {
-      key: 'end',
-      header: 'Ends',
-      mono: true,
-      render: (row) => formatShiftTime(row.end),
-    },
-    {
-      key: 'role_tag',
-      header: 'Role',
-      render: (row) => <Badge tone="outline">{row.role_tag}</Badge>,
-    },
-  ];
-
   const statusCopy = result ? STATUS_COPY[result.status] : null;
+  const unfilled = result?.unassigned_shifts ?? [];
 
   return (
     <>
       <PageHead
         title="Auto-Scheduler"
-        subtitle="Fill a month of open shifts with an OR-Tools CP-SAT solve that will not breach Australian labour limits."
+        subtitle="Fills a month's open shifts from staff availability, inside the limits you set in Settings, and tells you why any shift stays open."
         actions={
           <Button
             variant="contained"
@@ -220,21 +233,24 @@ export default function Scheduler() {
             disabled={running}
             startIcon={<Icon name="zap" size={15} />}
           >
-            {running ? 'Solving…' : 'Generate roster'}
+            {running ? 'Solving…' : 'Fill open shifts'}
           </Button>
         }
       />
 
       <Stack spacing={2}>
-        <SectionCard title="Configuration">
+        <SectionCard title="Which month">
           <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
             <Field
               label="Month"
-              hint="Unassigned shifts in this month are solved."
+              htmlFor="solve-month"
+              hint="Open shifts in this month are filled."
             >
               <Select
                 size="small"
                 value={String(month)}
+                labelId="solve-month-label"
+                id="solve-month"
                 onChange={(e: SelectChangeEvent) =>
                   setMonth(Number(e.target.value))
                 }
@@ -247,10 +263,12 @@ export default function Scheduler() {
                 ))}
               </Select>
             </Field>
-            <Field label="Year">
+            <Field label="Year" htmlFor="solve-year">
               <Select
                 size="small"
                 value={String(year)}
+                labelId="solve-year-label"
+                id="solve-year"
                 onChange={(e: SelectChangeEvent) =>
                   setYear(Number(e.target.value))
                 }
@@ -266,7 +284,7 @@ export default function Scheduler() {
           </Stack>
         </SectionCard>
 
-        <SectionCard title="Constraints enforced on every run">
+        <SectionCard title="Rules it will not break">
           <Stack spacing={1.25}>
             {hardConstraints(limits).map((c) => (
               <Stack
@@ -298,21 +316,24 @@ export default function Scheduler() {
               variant="body2"
               sx={{ color: colors.secondary, pt: 0.5 }}
             >
-              These are hard constraints: if they cannot all be met the solver
-              returns no roster rather than publishing a breach.
+              A shift that cannot be filled without breaking one of these is
+              left open, and you are shown who was ruled out and why. Once it
+              has filled what it can, the scheduler shares the hours out as
+              evenly as availability allows. These are your limits, not an award
+              interpretation.
             </Typography>
           </Stack>
         </SectionCard>
 
         {error && (
-          <Callout tone="err" title="Could not generate a roster">
+          <Callout tone="err" title="Could not fill the roster">
             {error}
           </Callout>
         )}
 
         {running && (
           <SectionCard>
-            <LoadingState label="Solving the CP-SAT model — a full month can take a few seconds." />
+            <LoadingState label="Working through every shift and person. A full month takes a few seconds." />
           </SectionCard>
         )}
 
@@ -326,8 +347,7 @@ export default function Scheduler() {
               sx={{
                 display: 'grid',
                 gridTemplateColumns: {
-                  xs: '1fr',
-                  sm: 'repeat(2, 1fr)',
+                  xs: '1fr 1fr',
                   md: 'repeat(4, 1fr)',
                 },
                 gap: '12px',
@@ -350,66 +370,137 @@ export default function Scheduler() {
               />
               <KpiTile
                 label="Hours assigned"
-                value={totalHours === null ? '—' : `${totalHours}h`}
+                value={totalMinutes ? hoursLabel(totalMinutes) : '—'}
                 icon="activity"
               />
             </Box>
 
-            {result.statistics.total_shifts_scheduled > 0 && (
+            {unfilled.length > 0 && (
               <SectionCard
-                title="Assignments applied"
-                actions={
-                  <Button variant="text" onClick={() => navigate('/roster')}>
-                    Open in roster →
-                  </Button>
+                title={
+                  unfilled.length === 1
+                    ? 'Why this shift is still open'
+                    : `Why these ${unfilled.length} shifts are still open`
                 }
-              >
-                <Typography variant="body2" sx={{ color: colors.secondary }}>
-                  {result.statistics.total_shifts_scheduled} shift
-                  {result.statistics.total_shifts_scheduled === 1
-                    ? ' has'
-                    : 's have'}{' '}
-                  been assigned and saved to the roster. Review the week and
-                  publish when you are ready — staff see the shifts once the
-                  roster is published.
-                </Typography>
-              </SectionCard>
-            )}
-
-            <SectionCard
-              title={`Could not be filled (${result.unassigned_shifts.length})`}
-              actions={
-                result.unassigned_shifts.length > 0 ? (
+                actions={
                   <Button variant="text" onClick={() => navigate('/bidding')}>
                     Open for bidding →
                   </Button>
-                ) : undefined
-              }
-            >
-              {result.unassigned_shifts.length === 0 ? (
+                }
+              >
+                <Typography
+                  variant="body2"
+                  sx={{ color: colors.secondary, mb: 1.5 }}
+                >
+                  Everyone who could be considered, and the rule that ruled them
+                  out. Widen someone’s availability, move a shift, or open it
+                  for bidding.
+                </Typography>
+                <Stack spacing={1}>
+                  {unfilled.map((shift, i) => (
+                    <WhyUnfilled
+                      key={shift.shift_id}
+                      shift={shift}
+                      nameOf={nameOf}
+                      defaultOpen={i === 0}
+                      context="solve"
+                    />
+                  ))}
+                </Stack>
+              </SectionCard>
+            )}
+
+            {result.status !== 'no_shifts' && unfilled.length === 0 && (
+              <SectionCard>
                 <EmptyState
                   icon="check"
-                  title="Every shift was covered"
-                  body="No gaps left for this month."
+                  title="Every open shift was filled"
+                  body="No gaps left in this month."
                 />
-              ) : (
-                <>
-                  <Typography
-                    variant="body2"
-                    sx={{ color: colors.secondary, mb: 1.5 }}
+              </SectionCard>
+            )}
+
+            {perPerson.length > 0 && (
+              <SectionCard
+                title="Hours given to each person this run"
+                actions={
+                  <Button
+                    variant="text"
+                    onClick={() =>
+                      navigate(
+                        rosterWeek ? `/roster?week=${rosterWeek}` : '/roster',
+                      )
+                    }
                   >
-                    No eligible staff member could take these without breaching
-                    a limit. Open them for bidding, widen availability, or add
-                    casual staff.
-                  </Typography>
-                  <DataTable<UnassignedShift>
-                    columns={unassignedColumns}
-                    rows={result.unassigned_shifts}
-                    rowKey={(row) => String(row.shift_id)}
-                  />
-                </>
-              )}
-            </SectionCard>
+                    Open the roster →
+                  </Button>
+                }
+              >
+                <Stack spacing={1}>
+                  {perPerson.map((p) => (
+                    <Box
+                      key={p.id}
+                      sx={{
+                        display: 'grid',
+                        gridTemplateColumns: {
+                          xs: '110px 1fr 48px',
+                          sm: '160px 1fr 56px',
+                        },
+                        alignItems: 'center',
+                        gap: 1.5,
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontSize: 13,
+                          color: colors.heading,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {p.name}
+                      </Typography>
+                      <Box
+                        aria-hidden
+                        sx={{
+                          height: 8,
+                          borderRadius: colors.radii.pill,
+                          backgroundColor: colors.surface3,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            height: '100%',
+                            width: `${maxMinutes ? (p.mins / maxMinutes) * 100 : 0}%`,
+                            backgroundColor: colors.primary,
+                          }}
+                        />
+                      </Box>
+                      <Typography
+                        sx={{
+                          fontSize: 13,
+                          fontFamily: colors.fontMono,
+                          color: colors.text,
+                          textAlign: 'right',
+                        }}
+                      >
+                        {hoursLabel(p.mins)}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+                <Typography
+                  variant="body2"
+                  sx={{ color: colors.secondary, mt: 1.5 }}
+                >
+                  These assignments are saved, and staff can see their shifts
+                  when they sign in. Review the week on the roster and publish
+                  it to record it.
+                </Typography>
+              </SectionCard>
+            )}
           </>
         )}
 
@@ -417,11 +508,11 @@ export default function Scheduler() {
           <SectionCard>
             <EmptyState
               icon="zap"
-              title="No roster generated yet"
-              body="Pick a month and generate. The solver reads your shift templates, staff availability and existing assignments, then fills what it can without breaching a limit."
+              title="Nothing filled yet"
+              body="Pick a month and run it. The scheduler reads the open shifts on your roster, your staff’s availability and the shifts people already have, then fills what it can without breaking a limit."
               action={
                 <Button variant="contained" onClick={handleGenerate}>
-                  Generate roster
+                  Fill open shifts
                 </Button>
               }
             />

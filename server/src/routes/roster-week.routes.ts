@@ -8,6 +8,10 @@ import { AuthRequest } from '../types/auth-request';
 import {
   getRosterRange,
   createRosterShift,
+  getWhyUnfilled,
+  getStaffNames,
+  listPublishReceipts,
+  getPublishReceipt,
 } from '../controllers/roster-week.controller';
 
 /**
@@ -29,6 +33,40 @@ router.get(
   requireActiveSubscription,
   requireRole(...readers),
   asyncHandler<AuthRequest>(getRosterRange),
+);
+
+// Why each open shift in the range is still open: the signature feature.
+router.get(
+  '/why-unfilled',
+  requireAuth,
+  requireActiveSubscription,
+  requireRole(...readers),
+  asyncHandler<AuthRequest>(getWhyUnfilled),
+);
+
+// Names for labelling solver output on the Auto-Scheduler page.
+router.get(
+  '/staff',
+  requireAuth,
+  requireActiveSubscription,
+  requireRole(...readers),
+  asyncHandler<AuthRequest>(getStaffNames),
+);
+
+// Publish receipts: the saved record of each publish.
+router.get(
+  '/receipts',
+  requireAuth,
+  requireActiveSubscription,
+  requireRole(...readers),
+  asyncHandler<AuthRequest>(listPublishReceipts),
+);
+router.get(
+  '/receipts/:id',
+  requireAuth,
+  requireActiveSubscription,
+  requireRole(...readers),
+  asyncHandler<AuthRequest>(getPublishReceipt),
 );
 
 router.post(

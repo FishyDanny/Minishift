@@ -8,6 +8,7 @@ import {
   getCompanyRostersBetween,
 } from '../data-access/roster-week.repository';
 import { venueDateOf } from '../utils/venue-time';
+import { PublishReceiptService } from './publish-receipt.service';
 import { ComplianceService } from './compliance.service';
 import type {
   RosterPublishPreview,
@@ -105,11 +106,13 @@ export class RosterPublishService {
     // each such shift the roster for its venue-local date first, so a
     // published week means every shift in it.
     const weekStart = parseWeekStart(weekStartInput);
-    const { timezone } = await getCompanySettings(companyId);
+    const weekEnd = weekEndFrom(weekStart);
+    const settings = await getCompanySettings(companyId);
+    const { timezone } = settings;
     await attachLooseShifts(
       companyId,
       weekStart.toISOString(),
-      new Date(weekEndFrom(weekStart).getTime() + 1).toISOString(),
+      new Date(weekEnd.getTime() + 1).toISOString(),
       userId,
       (instant) => venueDateOf(instant, timezone),
     );
@@ -129,10 +132,28 @@ export class RosterPublishService {
       userId,
     );
 
+    // The receipt: what went out, as it stood at this moment.
+    const shifts = await getShiftsInRange(
+      companyId,
+      weekStart.toISOString(),
+      weekEnd.toISOString(),
+    );
+    const receiptId = await PublishReceiptService.record({
+      companyId,
+      publishedBy: userId,
+      weekStart,
+      weekEnd,
+      timezone,
+      limits: settings,
+      preview,
+      shifts,
+    });
+
     return {
       publishedAt: new Date().toISOString(),
       rosterIds: published,
       shiftsPublished: preview.totalShifts,
+      receiptId,
     };
   }
 }

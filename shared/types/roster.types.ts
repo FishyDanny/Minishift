@@ -49,4 +49,6 @@ export interface RosterPublishResult {
   publishedAt: string;
   rosterIds: number[];
   shiftsPublished: number;
+  /** The saved receipt for this publish (see receipt.types.ts). */
+  receiptId: number;
 }

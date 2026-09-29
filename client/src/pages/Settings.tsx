@@ -142,7 +142,11 @@ export default function Settings() {
       parsed.minRestHours !== settings.minRestHours ||
       timezone !== settings.timezone);
 
-  const canSave = isAdmin && dirty && !hasFieldError && !combinationError;
+  // Saving the defaults unchanged still counts: it is how an owner confirms
+  // them, which is the first step on the getting-started checklist.
+  const unconfirmed = settings !== null && settings.confirmed === false;
+  const canSave =
+    isAdmin && (dirty || unconfirmed) && !hasFieldError && !combinationError;
 
   const handleSave = async () => {
     setSaving(true);
@@ -175,7 +179,7 @@ export default function Settings() {
     <>
       <PageHead
         title="Settings"
-        subtitle="Workspace identity and the compliance limits every roster is checked against."
+        subtitle="Your venue, its timezone, and the hour and rest limits every roster is checked against."
       />
 
       <Stack spacing={2}>
@@ -200,7 +204,7 @@ export default function Settings() {
         </SectionCard>
 
         <SectionCard
-          title="Compliance limits"
+          title="Hour and rest limits"
           actions={
             isAdmin ? (
               <Stack direction="row" spacing={1}>
@@ -212,7 +216,11 @@ export default function Settings() {
                   onClick={handleSave}
                   disabled={!canSave || saving}
                 >
-                  {saving ? 'Saving…' : 'Save limits'}
+                  {saving
+                    ? 'Saving…'
+                    : unconfirmed && !dirty
+                      ? 'Confirm limits'
+                      : 'Save limits'}
                 </Button>
               </Stack>
             ) : undefined
@@ -223,10 +231,11 @@ export default function Settings() {
           ) : (
             <Stack spacing={2}>
               <Typography variant="body2" sx={{ color: colors.secondary }}>
-                The auto-scheduler treats these as hard constraints: it returns
-                no roster rather than one that breaches them, and the HR
-                violation feed reports against the same numbers. Defaults follow
-                Australian full-time equivalent limits.
+                The auto-scheduler treats these as hard rules: a shift that
+                would break one stays open, and it tells you why. The publish
+                check and the HR rule-breach feed use the same numbers. These
+                are your venue's limits, not an award interpretation; check your
+                award for what applies to your staff.
               </Typography>
 
               <Box
@@ -265,10 +274,13 @@ export default function Settings() {
 
               <Field
                 label="Venue timezone"
+                htmlFor="venue-timezone"
                 hint="Decides where a day starts, so the daily cap and the rest period are measured against your trading day."
               >
                 <Select
                   size="small"
+                  labelId="venue-timezone-label"
+                  id="venue-timezone"
                   value={timezone}
                   disabled={!isAdmin}
                   onChange={(e: SelectChangeEvent) =>

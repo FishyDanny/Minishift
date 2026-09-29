@@ -6,13 +6,19 @@ import { Modal, Callout, LoadingState } from '../ui';
 import { weekNumber } from './types';
 import { getPublishPreview, publishWeek } from '../../api/rosterPublish.api';
 import { errorMessageFrom } from '../../utils/errorMessage';
-import type { RosterPublishPreview } from '@shared/types/roster.types';
+import type {
+  RosterPublishPreview,
+  RosterPublishResult,
+} from '@shared/types/roster.types';
 
 interface PublishRosterModalProps {
   open: boolean;
   onClose: () => void;
   weekStart: Date;
-  onPublished: (preview: RosterPublishPreview) => void;
+  onPublished: (
+    preview: RosterPublishPreview,
+    result: RosterPublishResult,
+  ) => void;
   onError: (message: string) => void;
 }
 
@@ -65,8 +71,8 @@ export default function PublishRosterModal({
     if (!preview) return;
     setPublishing(true);
     try {
-      await publishWeek(new Date(weekStartIso));
-      onPublished(preview);
+      const result = await publishWeek(new Date(weekStartIso));
+      onPublished(preview, result);
     } catch (e) {
       onError(errorMessageFrom(e, 'Could not publish this week.'));
     } finally {
@@ -120,9 +126,11 @@ export default function PublishRosterModal({
         {preview && !loading && (
           <>
             <Typography sx={{ color: colors.secondary, fontSize: 13 }}>
-              Publishing marks the week as final for your staff. Minishift does
-              not send email or push notifications yet, so tell your team the
-              roster is up however you normally would.
+              Publishing records this week as final and saves a receipt: who
+              published, when, your limits and what this check found. Staff
+              already see their shifts when they sign in; Minishift does not
+              send email or push notifications yet, so tell your team the roster
+              is up however you normally would.
             </Typography>
 
             {nothingToPublish && (
@@ -133,7 +141,7 @@ export default function PublishRosterModal({
             )}
 
             {violations.length === 0 && !nothingToPublish && (
-              <Callout tone="success" title="No compliance breaches found.">
+              <Callout tone="success" title="No shift breaks your limits.">
                 Every rostered shift sits inside your configured daily, monthly
                 and rest limits.
               </Callout>

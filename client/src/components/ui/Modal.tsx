@@ -44,6 +44,7 @@ export default function Modal({
           <IconButton
             onClick={onClose}
             size="small"
+            aria-label="Close"
             sx={{ color: colors.secondary }}
           >
             <Icon name="x" size={18} />
