@@ -63,31 +63,44 @@ real OR-Tools solve, the real publish check. Nothing is mocked up, and every
 number on screen came out of the database. They live in `media/`, which is
 gitignored; re-record rather than committing them.
 
-| File                                 | Length | What it shows                                                                      |
-| ------------------------------------ | ------ | ---------------------------------------------------------------------------------- |
-| `media/minishift-teaser-silent.mp4`  | 0:37   | **The teaser.** Empty week → constraints → solve → publish → end card. Needs music |
-| `media/minishift-demo.mp4`           | 1:38   | Signup → venue limits → sample week → empty roster → solve → publish               |
-| `media/minishift-demo-short.mp4`     | 0:53   | Opens on the unassigned week, then solve → publish                                 |
-| `media/minishift-demo-thumbnail.jpg` | —      | The filled week, no caption bar. Use as the post thumbnail                         |
+| File                                        | Length | What it shows                                                                         |
+| ------------------------------------------- | ------ | ------------------------------------------------------------------------------------- |
+| `media/minishift-demo-social.mp4`           | 0:48   | **Post this one.** 4:5, cold open on the empty week → limits → solve → publish        |
+| `media/minishift-demo-social-thumbnail.jpg` | —      | The filled week, framed 4:5 to match. Use as the post thumbnail                       |
+| `media/minishift-teaser-silent.mp4`         | 0:37   | **The teaser.** Empty week → constraints → solve → publish → end card. Needs music    |
+| `media/minishift-demo.mp4`                  | 1:38   | The 16:9 master. Signup → venue limits → sample week → empty roster → solve → publish |
+| `media/minishift-demo-short.mp4`            | 0:53   | Opens on the unassigned week, then solve → publish                                    |
+| `media/minishift-demo-thumbnail.jpg`        | —      | The filled week, 16:9, no caption bar                                                 |
 
 The teaser is a separate recording, not a cut of the long one — the long
 version's captions are timed to a 98-second read, so any trim lands
 mid-sentence. Its venue sits on the statutory defaults, so the constraint panel
 reads 12h/152h/10h: the same three numbers as the post copy.
 
-**Post the long one first.** The extra 45 seconds are the setup that makes the
-solve mean anything — an operator who has not seen the empty week does not
-feel the payoff. Fall back to the short cut only if watch-through is poor.
+**Post the social cut.** `scripts/recut-demo.sh` builds it from the 16:9
+master: it cold-opens on the empty week, drops the login screen and the 40
+seconds of onboarding checklist and sample-week admin that followed it, reframes
+to 4:5 for the phone feed, and re-renders the captions — the source ones are
+burned into the bottom of the 1600×900 frame and do not survive the crop.
+
+The empty week stays because it is the setup that makes the solve mean
+anything; an operator who has not seen it does not feel the payoff. It is the
+admin around it that goes. Fall back to the 1:38 master only if you want the
+onboarding flow on screen for a specific conversation.
+
+Re-run the script after any re-record — everything in it is derived, so nothing
+is lost by regenerating, and `media/` is gitignored.
 
 ### Video-specific notes
 
-| Thing      | Do                                                                                                                |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| Sound      | There is none, and that is fine — most feed video is watched muted. The captions carry it.                        |
-| Captions   | Burned in, so they survive LinkedIn's player. Do not rely on auto-captions — there is no audio to caption.        |
-| Resolution | 1600×900, H.264, ~5MB. Well inside LinkedIn's limits.                                                             |
-| Opening    | The long cut opens on a login screen, which is the weakest frame in it. If you re-cut, start on the empty roster. |
-| Thumbnail  | Use the supplied still of the filled week, never the login screen.                                                |
+| Thing      | Do                                                                                                                                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sound      | There is none, and that is fine — most feed video is watched muted. The captions carry it.                                                                                                                             |
+| Captions   | Burned in, so they survive LinkedIn's player. Do not rely on auto-captions — there is no audio to caption.                                                                                                             |
+| Resolution | Social cut 1080×1350 (4:5), H.264, ~2.6MB. The master is 1600×900. Both well inside LinkedIn's limits.                                                                                                                 |
+| Opening    | The social cut opens on the empty week. Never post a cut that opens on the login screen.                                                                                                                               |
+| Thumbnail  | Set it manually to the supplied still — LinkedIn otherwise picks frame one.                                                                                                                                            |
+| Legibility | The week grid is still small on a phone. Only a re-record with the browser zoomed in at capture time fixes that; the cut zooms the constraints card and the publish dialog instead, where a narrower crop is possible. |
 
 ### Music
 
