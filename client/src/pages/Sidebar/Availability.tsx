@@ -98,10 +98,11 @@ const pillStyleFor = (avail: AvailabilityEntry, isPast: boolean) => {
       border: `1px solid ${colors.primary}`,
     };
   }
+  // successText (#15803d) rather than success: white on #16a34a is 3.3:1.
   return {
-    bgcolor: colors.success,
+    bgcolor: colors.successText,
     color: colors.surface,
-    border: `1px solid ${colors.success}`,
+    border: `1px solid ${colors.successText}`,
   };
 };
 
@@ -378,9 +379,14 @@ const Availability = () => {
                         borderTop: `1px solid ${colors.border}`,
                         borderLeft: `1px solid ${colors.border}`,
                         ':nth-of-type(7n+1)': { borderLeft: 'none' },
-                        bgcolor: today ? colors.primarySoft : colors.surface,
                         cursor: clickable ? 'pointer' : 'default',
-                        opacity: inMonth ? 1 : 0.45,
+                        // Days outside the month are marked by a tinted
+                        // cell, not by fading the text below AA contrast.
+                        bgcolor: inMonth
+                          ? today
+                            ? colors.primarySoft
+                            : colors.surface
+                          : colors.surface2,
                         ':hover': clickable
                           ? { bgcolor: colors.surface2 }
                           : undefined,
