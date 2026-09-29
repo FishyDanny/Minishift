@@ -1,7 +1,5 @@
 import * as hrRepo from '../data-access/hr.repository';
 import type {
-  Policy,
-  PolicyAcknowledgement,
   OnboardingTask,
   OffboardingTask,
   Screening,
@@ -21,33 +19,6 @@ import type {
  * same shape as the existing modules (TemplateService etc.). Tenancy is
  * enforced by passing company_id (from req.user) into every repo call.
  */
-export class PolicyService {
-  static createDraft(
-    companyId: string,
-    title: string,
-    body: string,
-  ): Promise<Policy> {
-    return hrRepo.createPolicyDraft(companyId, title, body);
-  }
-  static publish(policyId: string, companyId: string): Promise<Policy> {
-    return hrRepo.publishPolicyVersion(policyId, companyId);
-  }
-  static list(companyId: string): Promise<Policy[]> {
-    return hrRepo.listPolicies(companyId);
-  }
-  static pending(companyId: string, profileId: string): Promise<Policy[]> {
-    return hrRepo.pendingPolicyAcks(companyId, profileId);
-  }
-  static acknowledge(
-    policyId: string,
-    profileId: string,
-    companyId: string,
-    version: number,
-  ): Promise<PolicyAcknowledgement | null> {
-    return hrRepo.acknowledgePolicy(policyId, profileId, companyId, version);
-  }
-}
-
 export class OnboardingService {
   static generate(
     profileId: string,

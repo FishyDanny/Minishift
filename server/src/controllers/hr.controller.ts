@@ -2,7 +2,6 @@ import { Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { Role } from '../../../shared/types/user.types';
 import {
-  PolicyService,
   OnboardingService,
   OffboardingService,
   ScreeningService,
@@ -35,8 +34,6 @@ const assertCanAccessProfile = (
   return false;
 };
 
-const isAdmin = (req: AuthRequest): boolean => req.user?.role === Role.Admin;
-
 const ok = (res: Response, data: unknown, status = 200) =>
   res.status(status).json({ success: true, data });
 
@@ -46,80 +43,7 @@ const fail = (res: Response, error: unknown, status = 400) => {
   res.status(status).json({ success: false, error: message });
 };
 
-// --- Policies -------------------------------------------------------------
-
-export async function createPolicy(req: AuthRequest, res: Response) {
-  if (!isAdmin(req)) return res.status(403).json({ error: 'Forbidden' });
-  const { title, body } = req.body ?? {};
-  if (!title || !body)
-    return res.status(400).json({ error: 'title and body are required' });
-  try {
-    const policy = await PolicyService.createDraft(
-      req.user!.company_id,
-      title,
-      body,
-    );
-    ok(res, policy, 201);
-  } catch (e) {
-    fail(res, e);
-  }
-}
-
-export async function publishPolicy(req: AuthRequest, res: Response) {
-  if (!isAdmin(req)) return res.status(403).json({ error: 'Forbidden' });
-  const { id } = req.params;
-  try {
-    const policy = await PolicyService.publish(id, req.user!.company_id);
-    ok(res, policy);
-  } catch (e) {
-    fail(
-      res,
-      e,
-      e instanceof Error && e.message === 'Policy not found' ? 404 : 400,
-    );
-  }
-}
-
-export async function listPolicies(req: AuthRequest, res: Response) {
-  try {
-    const policies = await PolicyService.list(req.user!.company_id);
-    ok(res, policies);
-  } catch (e) {
-    fail(res, e);
-  }
-}
-
-export async function pendingPolicies(req: AuthRequest, res: Response) {
-  try {
-    const policies = await PolicyService.pending(
-      req.user!.company_id,
-      req.user!.id,
-    );
-    ok(res, policies);
-  } catch (e) {
-    fail(res, e);
-  }
-}
-
-export async function acknowledgePolicy(req: AuthRequest, res: Response) {
-  const { id } = req.params;
-  const { policy_version } = req.body ?? {};
-  if (typeof policy_version !== 'number') {
-    return res.status(400).json({ error: 'policy_version is required' });
-  }
-  try {
-    // Idempotent: an employee acknowledges a policy for themselves.
-    const ack = await PolicyService.acknowledge(
-      id,
-      req.user!.id,
-      req.user!.company_id,
-      policy_version,
-    );
-    ok(res, ack, ack ? 201 : 200);
-  } catch (e) {
-    fail(res, e);
-  }
-}
+// Policies live in policy.controller.ts (#112, #113, #115, #116).
 
 // --- Onboarding -----------------------------------------------------------
 
