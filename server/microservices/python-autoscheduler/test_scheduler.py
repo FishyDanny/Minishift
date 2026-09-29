@@ -1217,6 +1217,200 @@ class TestComplexScenarios(unittest.TestCase):
             )
 
 
+def two_shift_days(first_day, num_days, role_tag="employee"):
+    """
+    Two non-overlapping five-hour shifts a day (08:00-13:00 and 14:00-19:00
+    local) in November 2024, as UTC instants.
+    """
+    shifts = []
+    for day in range(first_day, first_day + num_days):
+        for label, hour in (("am", 8), ("pm", 14)):
+            shifts.append(
+                {
+                    "id": f"d{day}_{label}",
+                    "start": local(2024, 11, day, hour).isoformat(),
+                    "end": local(2024, 11, day, hour + 5).isoformat(),
+                    "role_tag": role_tag,
+                }
+            )
+    return shifts
+
+
+def all_month():
+    """One availability window covering all of November 2024 local time."""
+    return [(local(2024, 11, 1, 0), local(2024, 11, 30, 23, 59))]
+
+
+def shift_counts(result, employee_ids):
+    counts = {e: 0 for e in employee_ids}
+    for s in result["scheduled_shifts"]:
+        counts[s["employee_id"]] += 1
+    return counts
+
+
+class TestFairness(unittest.TestCase):
+    """Phase 2 spreads hours without filling fewer shifts"""
+
+    def test_hours_spread_across_available_staff(self):
+        """
+        Four staff available all week and 14 five-hour shifts. Before phase 2
+        one person could get all 14; now nobody gets more than 4.
+        """
+        staff = ["emp1", "emp2", "emp3", "emp4"]
+        scheduler = ShiftAutoScheduler(
+            company_id="c", month=11, year=2024, timezone_offset_hours=11
+        )
+        result = scheduler.generate_schedule(
+            shifts=two_shift_days(4, 7),
+            availabilities={e: all_month() for e in staff},
+            employee_roles={e: "employee" for e in staff},
+        )
+
+        self.assertEqual(result["statistics"]["total_shifts_scheduled"], 14)
+        counts = shift_counts(result, staff)
+        self.assertLessEqual(max(counts.values()), 4, counts)
+
+        minutes = result["statistics"]["worker_minutes"]
+        hours = [minutes.get(e, 0) / 60 for e in staff]
+        self.assertLessEqual(max(hours) - min(hours), 5, hours)
+
+    def test_existing_hours_count_towards_load(self):
+        """
+        emp_a already has 20 hours in the month, so the six new shifts go to
+        the other two.
+        """
+        existing = [
+            {
+                "id": f"existing{day}",
+                "employee_id": "emp_a",
+                "start": local(2024, 11, day, 8).isoformat(),
+                "end": local(2024, 11, day, 13).isoformat(),
+            }
+            for day in range(20, 24)
+        ]
+        staff = ["emp_a", "emp_b", "emp_c"]
+        scheduler = ShiftAutoScheduler(
+            company_id="c",
+            month=11,
+            year=2024,
+            existing_shifts=existing,
+            timezone_offset_hours=11,
+        )
+        result = scheduler.generate_schedule(
+            shifts=two_shift_days(4, 3),
+            availabilities={e: all_month() for e in staff},
+            employee_roles={e: "employee" for e in staff},
+        )
+
+        self.assertEqual(result["statistics"]["total_shifts_scheduled"], 6)
+        counts = shift_counts(result, staff)
+        self.assertLess(counts["emp_a"], counts["emp_b"], counts)
+        self.assertLess(counts["emp_a"], counts["emp_c"], counts)
+
+    def test_fairness_never_drops_a_fillable_shift(self):
+        """
+        Only tl1 can take the three team leader shifts. Balancing would
+        rather give tl1 nothing, but the filled count from phase 1 is held,
+        so all four shifts are filled and only the open shift goes to emp1.
+        """
+        shifts = [
+            {
+                "id": f"tl_day{day}",
+                "start": local(2024, 11, day, 8).isoformat(),
+                "end": local(2024, 11, day, 13).isoformat(),
+                "role_tag": "team_leader",
+            }
+            for day in (4, 5, 6)
+        ]
+        shifts.append(
+            {
+                "id": "open_day7",
+                "start": local(2024, 11, 7, 8).isoformat(),
+                "end": local(2024, 11, 7, 13).isoformat(),
+                "role_tag": "employee",
+            }
+        )
+        scheduler = ShiftAutoScheduler(
+            company_id="c", month=11, year=2024, timezone_offset_hours=11
+        )
+        result = scheduler.generate_schedule(
+            shifts=shifts,
+            availabilities={"tl1": all_month(), "emp1": all_month()},
+            employee_roles={"tl1": "team_leader", "emp1": "employee"},
+        )
+
+        self.assertEqual(result["statistics"]["total_shifts_scheduled"], 4)
+        by_id = {s["shift_id"]: s["employee_id"] for s in result["scheduled_shifts"]}
+        for day in (4, 5, 6):
+            self.assertEqual(by_id[f"tl_day{day}"], "tl1")
+        self.assertEqual(by_id["open_day7"], "emp1")
+
+    def test_existing_hours_over_the_cap_do_not_sink_the_solve(self):
+        """
+        emp1 already has a manual 13-hour shift, over the 12-hour daily cap.
+        That used to make the whole model infeasible (a 400 for everyone);
+        now emp1 just gets nothing new that day and the rest is rostered.
+        """
+        existing = [
+            {
+                "id": "long_manual",
+                "employee_id": "emp1",
+                "start": local(2024, 11, 5, 6).isoformat(),
+                "end": local(2024, 11, 5, 19).isoformat(),
+            }
+        ]
+        shifts = [
+            {
+                "id": "evening_5th",
+                "start": local(2024, 11, 5, 19).isoformat(),
+                "end": local(2024, 11, 5, 23).isoformat(),
+                "role_tag": "employee",
+            },
+            {
+                "id": "day_20th",
+                "start": local(2024, 11, 20, 9).isoformat(),
+                "end": local(2024, 11, 20, 17).isoformat(),
+                "role_tag": "employee",
+            },
+        ]
+        scheduler = ShiftAutoScheduler(
+            company_id="c",
+            month=11,
+            year=2024,
+            existing_shifts=existing,
+            timezone_offset_hours=11,
+        )
+        result = scheduler.generate_schedule(
+            shifts=shifts,
+            availabilities={"emp1": all_month()},
+            employee_roles={"emp1": "employee"},
+        )
+
+        self.assertNotEqual(result["status"], "infeasible")
+        self.assertEqual(
+            [s["shift_id"] for s in result["scheduled_shifts"]], ["day_20th"]
+        )
+        [unfilled] = result["unassigned_shifts"]
+        daily = unfilled["blockers"][0]["reasons"][0]
+        self.assertEqual(daily["code"], "daily")
+        self.assertEqual(daily["hours_already"], 13.0)
+        self.assertEqual(daily["source"], "existing")
+
+    def test_single_worker_still_gets_every_shift(self):
+        scheduler = ShiftAutoScheduler(
+            company_id="c", month=11, year=2024, timezone_offset_hours=11
+        )
+        result = scheduler.generate_schedule(
+            shifts=two_shift_days(4, 2),
+            availabilities={"emp1": all_month()},
+            employee_roles={"emp1": "employee"},
+        )
+        self.assertEqual(result["statistics"]["total_shifts_scheduled"], 4)
+        self.assertEqual(result["statistics"]["worker_minutes"], {"emp1": 1200})
+        self.assertEqual(result["statistics"]["worker_hours"], {"emp1": 20})
+        self.assertEqual(result["status"], "optimal")
+
+
 if __name__ == "__main__":
     # Run tests with verbose output
     unittest.main(verbosity=2)

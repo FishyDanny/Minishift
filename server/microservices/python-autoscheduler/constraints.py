@@ -27,6 +27,11 @@ ROLE_HIERARCHY = {
 }
 
 
+def to_quarter_hours(minutes: int) -> int:
+    """Round minutes to the nearest whole 15-minute unit."""
+    return (minutes + 7) // 15
+
+
 class SchedulingConstraints:
     """
     Creates all scheduling constraints for shift rostering.
@@ -138,8 +143,14 @@ class SchedulingConstraints:
                     if s["start"].date() == day
                 )
 
-                # Total daily hours = existing + new scheduled shifts
-                model.Add(daily_minutes + existing_daily_minutes <= self.max_daily_mins)
+                # Total daily hours = existing + new scheduled shifts. If the
+                # existing shifts alone already exceed the cap, clamp at zero so
+                # this worker simply gets nothing new that day rather than the
+                # whole model becoming infeasible.
+                model.Add(
+                    daily_minutes
+                    <= max(0, self.max_daily_mins - existing_daily_minutes)
+                )
 
     def add_monthly_hour_limits(
         self,
@@ -174,30 +185,13 @@ class SchedulingConstraints:
             employee_id = employee_ids[w]
 
             # Calculate hours from existing shifts for this employee
-            existing_monthly_minutes = 0
-            for existing_shift in existing_shifts:
-                if existing_shift.get("employee_id") == employee_id:
-                    existing_start = existing_shift["start"]
-                    existing_end = existing_shift["end"]
-
-                    if isinstance(existing_start, str):
-                        existing_start = datetime.fromisoformat(
-                            existing_start.replace("Z", "+00:00")
-                        )
-                    if isinstance(existing_end, str):
-                        existing_end = datetime.fromisoformat(
-                            existing_end.replace("Z", "+00:00")
-                        )
-
-                    existing_start = make_naive(apply_timezone_offset(existing_start))
-                    existing_end = make_naive(apply_timezone_offset(existing_end))
-
-                    # Only count if the existing shift is in the target month
-                    if is_in_month(existing_start):
-                        duration_mins = int(
-                            (existing_end - existing_start).total_seconds() / 60
-                        )
-                        existing_monthly_minutes += duration_mins
+            existing_monthly_minutes = self.existing_minutes_in_month(
+                employee_id,
+                existing_shifts,
+                apply_timezone_offset,
+                make_naive,
+                is_in_month,
+            )
 
             # Calculate hours from new shifts being scheduled
             monthly_minutes = sum(
@@ -205,10 +199,58 @@ class SchedulingConstraints:
                 for s_idx in range(num_shifts)
             )
 
-            # Total monthly hours = existing + new scheduled shifts
+            # Total monthly hours = existing + new scheduled shifts, clamped at
+            # zero for the same reason as the daily cap.
             model.Add(
-                monthly_minutes + existing_monthly_minutes <= self.max_monthly_mins
+                monthly_minutes
+                <= max(0, self.max_monthly_mins - existing_monthly_minutes)
             )
+
+    @staticmethod
+    def existing_minutes_in_month(
+        employee_id: str,
+        existing_shifts: List[Dict],
+        apply_timezone_offset: Callable,
+        make_naive: Callable,
+        is_in_month: Callable,
+    ) -> int:
+        """
+        Minutes an employee already works in the target month, from existing
+        (manually assigned) shifts whose local start falls in that month.
+
+        Args:
+            employee_id: Employee to total
+            existing_shifts: List of previously assigned shifts
+            apply_timezone_offset: Function to apply timezone offset
+            make_naive: Function to convert datetime to naive
+            is_in_month: Function to check if datetime is in target month
+
+        Returns:
+            Total minutes
+        """
+        total = 0
+        for existing_shift in existing_shifts:
+            if existing_shift.get("employee_id") != employee_id:
+                continue
+            existing_start = existing_shift["start"]
+            existing_end = existing_shift["end"]
+
+            if isinstance(existing_start, str):
+                existing_start = datetime.fromisoformat(
+                    existing_start.replace("Z", "+00:00")
+                )
+            if isinstance(existing_end, str):
+                existing_end = datetime.fromisoformat(
+                    existing_end.replace("Z", "+00:00")
+                )
+
+            existing_start = make_naive(apply_timezone_offset(existing_start))
+            existing_end = make_naive(apply_timezone_offset(existing_end))
+
+            # Only count if the existing shift is in the target month
+            if is_in_month(existing_start):
+                total += int((existing_end - existing_start).total_seconds() / 60)
+        return total
 
     def add_rest_period_between_shifts(
         self,
@@ -359,15 +401,23 @@ class SchedulingConstraints:
                         if rest_mins < self.min_rest_mins:
                             model.Add(assign[(w, s_idx)] == 0)
 
+    @staticmethod
+    def total_assigned(assign: Dict, num_workers: int, num_shifts: int):
+        """Linear expression counting filled shifts."""
+        return sum(
+            assign[(w, s)] for w in range(num_workers) for s in range(num_shifts)
+        )
+
     def set_objective_maximise_assignments(
         self, model: cp_model.CpModel, assign: Dict, num_workers: int, num_shifts: int
     ) -> None:
         """
-        Objective function: Maximise total number of assigned shifts.
+        Objective function (phase 1): Maximise total number of assigned shifts.
 
-        Note: This objective does not guarantee fairness in distribution.
-        To add fairness, you could modify this to minimise variance in
-        worker assignments or add additional constraints.
+        On its own this says nothing about who gets the work, so one person
+        can end up with every shift. The scheduler follows it with a second
+        solve (set_objective_balance_hours) that keeps this filled count fixed
+        and spreads the hours.
 
         Args:
             model: CP-SAT model
@@ -375,10 +425,67 @@ class SchedulingConstraints:
             num_workers: Number of workers
             num_shifts: Number of shifts
         """
-        total_assigned = sum(
-            assign[(w, s)] for w in range(num_workers) for s in range(num_shifts)
-        )
-        model.Maximize(total_assigned)
+        model.Maximize(self.total_assigned(assign, num_workers, num_shifts))
+
+    def set_objective_balance_hours(
+        self,
+        model: cp_model.CpModel,
+        assign: Dict,
+        num_workers: int,
+        num_shifts: int,
+        shifts: List[Dict],
+        worker_options: Dict[int, List[int]],
+        existing_minutes: Dict[int, int],
+        filled_count: int,
+    ) -> None:
+        """
+        Objective function (phase 2): Spread hours as evenly as possible
+        without filling fewer shifts than phase 1 did.
+
+        Pins the filled count to filled_count, then minimises the sum of
+        squared per-worker loads. Squaring makes an extra shift on an already
+        busy worker cost more than the same shift on a quiet one, so the
+        solver evens loads out. A worker's load includes the minutes they
+        already have in the month (existing shifts) as well as this solve's,
+        so someone with manual shifts gets fewer new ones.
+
+        Loads are measured in 15-minute units to keep the squares small.
+
+        Args:
+            model: CP-SAT model (the phase-1 model; its objective is replaced)
+            assign: Assignment variables dict
+            num_workers: Number of workers
+            num_shifts: Number of shifts
+            shifts: List of shift dictionaries with 'duration_mins'
+            worker_options: Worker index -> shift indices that worker could
+                take. Workers with no options get no load variable.
+            existing_minutes: Worker index -> existing in-month minutes
+            filled_count: Best filled count from phase 1
+        """
+        model.ClearObjective()
+        model.Add(self.total_assigned(assign, num_workers, num_shifts) == filled_count)
+
+        squares = []
+        for w, options in worker_options.items():
+            if not options:
+                continue
+            existing_units = to_quarter_hours(existing_minutes.get(w, 0))
+            shift_units = {
+                s: to_quarter_hours(shifts[s]["duration_mins"]) for s in options
+            }
+            upper = existing_units + sum(shift_units.values())
+
+            load = model.NewIntVar(0, upper, f"load_w{w}")
+            model.Add(
+                load
+                == existing_units
+                + sum(assign[(w, s)] * units for s, units in shift_units.items())
+            )
+            square = model.NewIntVar(0, upper * upper, f"load_sq_w{w}")
+            model.AddMultiplicationEquality(square, [load, load])
+            squares.append(square)
+
+        model.Minimize(sum(squares))
 
     def apply_all_constraints(
         self,
