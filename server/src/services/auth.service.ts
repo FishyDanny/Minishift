@@ -69,12 +69,23 @@ export class AuthService {
 
       // Create the profile (single identity table — supersedes the old
       // auth.users + handle_new_user() trigger flow).
+      // The person creating the venue is its owner, not a casual (#124).
+      // People joining by invite keep the column's default.
       const profile = await client.query(
         `INSERT INTO profiles
-           (email, password_hash, first_name, last_name, role, company_id)
-         VALUES ($1, $2, $3, $4, $5, $6)
+           (email, password_hash, first_name, last_name, role, company_id,
+            employment_type)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
          RETURNING id`,
-        [email, passwordHash, firstName, lastName, role, companyId],
+        [
+          email,
+          passwordHash,
+          firstName,
+          lastName,
+          role,
+          companyId,
+          companyName ? 'full-time' : 'casual',
+        ],
       );
       const userId = profile.rows[0].id;
 
