@@ -3,6 +3,7 @@ import { AuthRequest } from '../types/auth-request';
 import { RosterWeekService, parseRange } from '../services/roster-week.service';
 import { WhyUnfilledService } from '../services/why-unfilled.service';
 import { PublishReceiptService } from '../services/publish-receipt.service';
+import { RangeSolveService } from '../services/range-solve.service';
 import { parseLocalDate } from '../utils/venue-time';
 import { badRequest } from '../utils/errors';
 
@@ -59,4 +60,11 @@ export async function getPublishReceipt(req: AuthRequest, res: Response) {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) throw badRequest('Invalid receipt id');
   return ok(res, await PublishReceiptService.get(companyId, id));
+}
+
+/** Fill the open shifts in a range, usually a week, across months (#125). */
+export async function solveRange(req: AuthRequest, res: Response) {
+  const { companyId } = sessionOf(req);
+  const range = parseRange(req.body?.from, req.body?.days);
+  return ok(res, await RangeSolveService.solve(companyId, range));
 }
