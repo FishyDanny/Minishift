@@ -126,7 +126,7 @@ const current = (): EmailTransport => (transport ??= createTransport());
 
 export const EmailService = {
   /** Replace the transport (tests). Returns the one it replaced. */
-  useTransport(next: EmailTransport): EmailTransport | null {
+  setTransport(next: EmailTransport): EmailTransport | null {
     const previous = transport;
     transport = next;
     return previous;

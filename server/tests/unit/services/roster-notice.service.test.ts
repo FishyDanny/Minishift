@@ -139,12 +139,12 @@ describe('RosterNoticeService.notifyPublished', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     outbox = new MemoryTransport();
-    previous = EmailService.useTransport(outbox);
+    previous = EmailService.setTransport(outbox);
     mockGetNoticeRecipients.mockResolvedValue(recipients);
     mockGetVenueName.mockResolvedValue('Laneway Coffee');
   });
   afterEach(() => {
-    if (previous) EmailService.useTransport(previous);
+    if (previous) EmailService.setTransport(previous);
   });
 
   it('hands one notice per person to the transport and says email is off', async () => {

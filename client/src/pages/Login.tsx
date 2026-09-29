@@ -130,6 +130,12 @@ export default function Login() {
           >
             {loading ? 'Signing in…' : 'Sign in'}
           </Button>
+          <RouterLink
+            to="/forgot-password"
+            style={{ color: 'inherit', fontSize: 14, textAlign: 'center' }}
+          >
+            Forgot your password?
+          </RouterLink>
         </Stack>
       </form>
     </AuthLayout>

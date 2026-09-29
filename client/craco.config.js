@@ -33,4 +33,13 @@ module.exports = {
       return webpackConfig;
     },
   },
+  // Tests import runtime values (not only types) from ../shared, so Jest
+  // needs the same alias webpack has.
+  jest: {
+    configure: {
+      moduleNameMapper: {
+        '^@shared/(.*)$': '<rootDir>/../shared/$1',
+      },
+    },
+  },
 };
