@@ -72,15 +72,15 @@ d.text((M, 250), "— not your whole weekend.", font=bold_xl, fill=PRIMARY)
 
 d.text(
     (M, 356),
-    "Auto-generated rosters that respect Australian",
+    "Fills next week's shifts inside the hour and rest",
     font=regular,
     fill=SECONDARY,
 )
-d.text((M, 396), "labour limits. Shift trading, bidding and HR.", font=regular, fill=SECONDARY)
+d.text((M, 396), "limits you set, and says why any shift is still open.", font=regular, fill=SECONDARY)
 
 # Compliance figures: the concrete, checkable claim, which is the whole
 # positioning. Vague benefit copy on a share card reads like every other SaaS.
-chips = [("12h", "daily max"), ("152h", "monthly cap"), ("10h", "rest period")]
+chips = [("12h", "daily cap"), ("152h", "monthly cap"), ("10h", "rest gap")]
 x = M
 for value, label in chips:
     box_w = 210
