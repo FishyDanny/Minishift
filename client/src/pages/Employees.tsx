@@ -432,7 +432,7 @@ export default function Employees() {
           <Field
             label="Their email (optional)"
             htmlFor="invite-email"
-            hint="We make the code and send them a sign-up link with it filled in."
+            hint="We make the code and email them a sign-up link with it filled in. If email is not switched on yet, you get the code to pass on yourself."
           >
             <TextField
               id="invite-email"
