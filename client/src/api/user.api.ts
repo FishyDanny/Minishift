@@ -3,6 +3,7 @@ import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
 import { Role } from '@shared/types/user.types';
 import type { Employee } from '@shared/types/user.types';
+import type { InviteEmailResult } from '@shared/types/invite.types';
 
 const authHeaders = () => ({
   'x-employee-id': getUser()?.id,
@@ -70,6 +71,19 @@ export const generateInviteCode = async (role: Role): Promise<InviteCode> => {
   const { data } = await axios.post<InviteCode>(
     `${BACKEND_URL}/auth/generate-code`,
     { role },
+    { headers: authHeaders() },
+  );
+  return data;
+};
+
+/** Make an invite code and email it with a sign-up link (#73, admin only). */
+export const emailInvite = async (
+  email: string,
+  role: Role,
+): Promise<InviteEmailResult> => {
+  const { data } = await axios.post<InviteEmailResult>(
+    `${BACKEND_URL}/auth/invite-email`,
+    { email, role },
     { headers: authHeaders() },
   );
   return data;

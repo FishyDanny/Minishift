@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 
 import {
@@ -25,7 +25,11 @@ export default function Register() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [orgOption, setOrgOption] = useState('create');
+  // An emailed invite links here with ?code=, so start on Join with the
+  // code filled in (#73).
+  const [params] = useSearchParams();
+  const linkedCode = (params.get('code') ?? '').trim();
+  const [orgOption, setOrgOption] = useState(linkedCode ? 'join' : 'create');
 
   const [msg, setMsg] = useState<{
     type: 'success' | 'error';
@@ -37,7 +41,7 @@ export default function Register() {
     email: '',
     password: '',
     companyName: '',
-    inviteCode: '',
+    inviteCode: linkedCode,
   });
 
   useEffect(() => {

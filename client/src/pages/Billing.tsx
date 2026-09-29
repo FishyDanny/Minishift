@@ -22,6 +22,7 @@ import { getOnboardingStatus } from '../api/gettingStarted.api';
 import type { SubscriptionInfo } from '@shared/types/billing.types';
 import {
   EARLY_ACCESS_TIER,
+  workspaceTier,
   LIMITS_ENFORCED,
   PLANS,
   PLAN_ORDER,
@@ -129,10 +130,7 @@ export default function Billing() {
   };
 
   const billingOn = info?.billingEnabled === true;
-  const usageTier: PlanTier =
-    billingOn && (info?.plan === 'small' || info?.plan === 'pro')
-      ? info.plan
-      : EARLY_ACCESS_TIER;
+  const usageTier: PlanTier = workspaceTier(info?.plan, billingOn);
   const usage = staffCount === null ? null : staffUsage(staffCount, usageTier);
 
   return (
