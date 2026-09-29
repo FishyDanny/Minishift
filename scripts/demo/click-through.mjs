@@ -171,6 +171,70 @@ await m.getByText(/still open/).first().waitFor({ timeout: 60000 });
 await noSidewaysScroll(m, 'scheduler result 375');
 await shot(m, 'scheduler-why-unfilled-375', true);
 
+// The whole core job again on a phone, with a second fictional venue:
+// register, confirm limits, sample week, New shift, solve, why-unfilled,
+// publish and receipt. Dialogs are fixed-position and never widen the page,
+// so they are checked against the viewport separately.
+const dialogFits = async (pg, label) => {
+  const { right, width } = await pg.evaluate(() => {
+    const paper = document.querySelector('.MuiDialog-paper');
+    const r = paper ? paper.getBoundingClientRect() : { right: 0 };
+    return { right: r.right, width: window.innerWidth };
+  });
+  if (right > width + 1) problems.push(`[${label}] dialog overflows: right edge ${right}px in ${width}px`);
+};
+const phoneFlow = await browser.newContext({
+  viewport: { width: 375, height: 812 },
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true,
+  locale: 'en-AU',
+  timezoneId: 'Australia/Sydney',
+});
+const f = await phoneFlow.newPage();
+watch(f, 'phone-flow');
+await f.goto(`${base}/register`, { waitUntil: 'networkidle' });
+await f.getByLabel('First name').fill('Priya');
+await f.getByLabel('Last name').fill('Anand');
+await f.getByLabel('Email').fill(`priya.${stamp}@corner-bakery.test`);
+await f.getByLabel('Password').fill(`Corner-${stamp}-roster`);
+await f.getByLabel('Organisation Name').fill('Corner Bakery');
+await noSidewaysScroll(f, 'register 375');
+await shot(f, 'register-375');
+await f.getByRole('button', { name: 'Create account' }).click();
+await f.waitForURL('**/dashboard', { timeout: 15000 });
+await f.goto(`${base}/settings`, { waitUntil: 'networkidle' });
+await f.getByRole('button', { name: 'Confirm limits' }).click();
+await f.getByRole('button', { name: 'Save limits' }).waitFor();
+await f.goto(`${base}/dashboard`, { waitUntil: 'networkidle' });
+await f.getByRole('button', { name: 'Load a sample week' }).click();
+await f.getByText(/Loaded 6 sample staff/).waitFor({ timeout: 15000 });
+await f.goto(`${base}/roster?week=${week}`, { waitUntil: 'networkidle' });
+await f.getByRole('button', { name: /New shift/ }).first().click();
+await f.getByRole('dialog').waitFor();
+await dialogFits(f, 'add shift 375');
+await shot(f, 'add-shift-375');
+await f.getByRole('button', { name: /^Add shift/ }).click();
+await f.getByText('Shift added.').waitFor({ timeout: 10000 });
+await noSidewaysScroll(f, 'roster after add 375');
+await f.goto(`${base}/scheduler`, { waitUntil: 'networkidle' });
+await f.getByRole('button', { name: 'Fill open shifts' }).first().click();
+await f.getByText(/still open/).first().waitFor({ timeout: 60000 });
+await noSidewaysScroll(f, 'scheduler flow 375');
+await f.getByRole('button', { name: 'Open the roster →' }).click();
+await f.getByText(/still open/).first().waitFor({ timeout: 20000 });
+await noSidewaysScroll(f, 'roster filled 375');
+await shot(f, 'roster-filled-375', true);
+await f.getByRole('button', { name: /^Publish/ }).first().click();
+await f.getByRole('dialog').getByText(/shifts assigned|No shift breaks/).first().waitFor();
+await dialogFits(f, 'publish check 375');
+await shot(f, 'publish-check-375');
+await f.getByRole('dialog').getByRole('button', { name: /^Publish/ }).click();
+await f.getByRole('dialog').getByText('Checks against your limits').waitFor({ timeout: 15000 });
+await dialogFits(f, 'receipt 375');
+await shot(f, 'publish-receipt-375');
+await f.getByRole('button', { name: 'Done' }).click();
+
 const anon = await browser.newContext({
   viewport: { width: 375, height: 812 },
   deviceScaleFactor: 2,

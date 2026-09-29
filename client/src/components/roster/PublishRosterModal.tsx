@@ -162,9 +162,9 @@ export default function PublishRosterModal({
                 tone="warn"
                 title={`${preview.assignedShifts} of ${preview.totalShifts} shifts assigned.`}
               >
-                {preview.unassignedShifts} shift
-                {preview.unassignedShifts === 1 ? '' : 's'} still ha
-                {preview.unassignedShifts === 1 ? 's' : 've'} nobody on them.
+                {preview.unassignedShifts === 1
+                  ? '1 shift still has nobody on it.'
+                  : `${preview.unassignedShifts} shifts still have nobody on them.`}
               </Callout>
             )}
 
