@@ -15,7 +15,8 @@
 #
 # Each case names the inventory row it covers (R = rosters, S = shifts,
 # A = availability, T = templates, SC = scheduler, AU = auth, U = users,
-# B = bids, M = monitor). A new route that takes an id needs a case here.
+# B = bids, HR = HR, M = monitor). A new route that takes an id needs a case
+# here.
 #
 # It refuses any BASE that is not localhost: it registers an account and
 # writes fixtures, and must never be pointed at production. KEEP=1 leaves the
@@ -103,6 +104,11 @@ else
   A_TROSTER=$(sql "insert into template_roster (roster_name, shifts)
     values ('$TAG', '[$A_TSHIFT]') returning id")
 fi
+# The HR record most worth protecting: an upsert used to overwrite it by
+# profile id alone.
+sql "insert into profile_extensions (profile_id, company_id, emergency_contact)
+  values ('$A_STAFF', '$A', '{\"name\": \"$TAG\"}')"
+
 A_TEMPLATE=$(sql "insert into templates (company_id, template_name, template_status, rosters, created_by)
   values ('$A', '$TAG', 'Draft', '[$A_TROSTER]', '$A_OWNER') returning id")
 
@@ -117,6 +123,11 @@ snapshot() {
     union all select 'template ' || x::text from templates x where company_id = '$A'
     union all select 'troster '  || x::text from template_roster x where id = $A_TROSTER
     union all select 'tshift '   || x::text from template_shifts x where id = $A_TSHIFT
+    union all select 'ext '      || x::text from profile_extensions x where profile_id in ('$A_OWNER', '$A_STAFF')
+    union all select 'doc '      || x::text from employee_documents x where profile_id in ('$A_OWNER', '$A_STAFF')
+    union all select 'screen '   || x::text from screenings x where profile_id in ('$A_OWNER', '$A_STAFF')
+    union all select 'onboard '  || x::text from onboarding_tasks x where profile_id in ('$A_OWNER', '$A_STAFF')
+    union all select 'offboard ' || x::text from offboarding_tasks x where profile_id in ('$A_OWNER', '$A_STAFF')
   ) rows"
 }
 
@@ -190,6 +201,10 @@ probe deny AU1 POST "/auth/profile" "{\"userId\":\"$A_OWNER\"}"
 probe own  AU2 GET  "/auth/getAssignableUsers?companyId=$A&role=manager&startTime=2030-06-10T00:00:00Z&endTime=2030-06-11T00:00:00Z"
 probe own  U2  GET  "/user/get-employees?companyId=$A&userId=$B_USER"
 probe own  B   GET  "/bids/shift/$A_SHIFT/bidders"
+probe deny HR1 GET  "/hr/profiles/$A_STAFF"
+probe deny HR2 GET  "/hr/onboarding/$A_STAFF"
+probe deny HR3 GET  "/hr/screenings/$A_STAFF"
+probe own  HR4 GET  "/hr/violations?profile_id=$A_STAFF"
 
 probe deny R3  POST  "/rosters/my-roster" "{\"date\":\"2030-06-10\",\"rosterName\":\"x\",\"shifts\":[$A_SHIFT],\"companyId\":\"$A\",\"createdBy\":\"$A_OWNER\"}"
 probe deny R4  PATCH "/rosters/my-roster" "{\"shiftId\":$A_SHIFT,\"rosterId\":$A_ROSTER}"
@@ -211,6 +226,10 @@ probe deny T10 PATCH "/templates/publish-draft" "{\"id\":$A_TEMPLATE,\"role\":\"
 probe deny T11 PATCH "/templates/archive" "{\"id\":$A_TEMPLATE,\"role\":\"Archived\"}"
 probe own  SC1 POST  "/scheduler/generate-schedule" "{\"company_id\":\"$A\",\"month\":6,\"year\":2030}"
 probe deny U1  PATCH "/user/$A_STAFF/change-role" "{\"role\":\"manager\"}"
+probe deny HR5 PATCH "/hr/profiles/$A_STAFF/extension" "{\"emergency_contact\":{\"name\":\"probe\"}}"
+probe deny HR6 POST  "/hr/profiles/$A_STAFF/documents" "{\"type\":\"id\",\"storage_path\":\"probe\"}"
+probe deny HR7 POST  "/hr/offboarding/$A_STAFF"
+probe deny HR8 POST  "/hr/screenings" "{\"profile_id\":\"$A_STAFF\",\"kind\":\"background\"}"
 probe deny M1  POST  "/monitor/consent" "{\"profile_id\":\"$A_STAFF\",\"company_id\":\"$A\",\"policy_version\":1,\"agent_id\":\"$TAG\"}"
 
 probe deny T12 DELETE "/templates/delete-shifts?id=$A_TSHIFT&rosterId=$A_TROSTER"
