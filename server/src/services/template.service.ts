@@ -45,16 +45,17 @@ export class TemplateService {
     timeStart: string,
     timeEnd: string,
     role: string,
+    companyId: string,
   ) {
-    return await postShiftTemplate(
-      timeStart as string,
-      timeEnd as string,
-      role as string,
-    );
+    return await postShiftTemplate(timeStart, timeEnd, role, companyId);
   }
 
-  static async postRosterTemplate(name: string, shifts: number[]) {
-    return await postRosterTemplate(name as string, shifts as number[]);
+  static async postRosterTemplate(
+    name: string,
+    shifts: number[],
+    companyId: string,
+  ) {
+    return await postRosterTemplate(name, shifts, companyId);
   }
 
   static async postTemplate(
@@ -62,15 +63,9 @@ export class TemplateService {
     name: string,
     status: string,
     roster: number[],
-    created_by: string,
+    created_by: string | null,
   ) {
-    return await postTemplate(
-      company_id as string,
-      name as string,
-      status as string,
-      roster as number[],
-      created_by as string,
-    );
+    return await postTemplate(company_id, name, status, roster, created_by);
   }
 
   static async patchRoster(id: string, currentTemplateId: string) {

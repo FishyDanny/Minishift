@@ -11,6 +11,8 @@ export interface TemplateRoster {
   id: string;
   roster_name: string;
   shifts: string[];
+  /** Null only for a pre-010 row no template reached (see migration 010). */
+  company_id?: string | null;
 }
 
 export interface TemplateShift {
@@ -18,6 +20,8 @@ export interface TemplateShift {
   time_start: string;
   time_stop: string;
   role: string;
+  /** Null only for a pre-010 row no template reached (see migration 010). */
+  company_id?: string | null;
 }
 
 export const enumStatus = {

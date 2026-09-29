@@ -5,7 +5,7 @@ export const insertRoster = async (
   rosterName: string,
   shifts: number[],
   companyId: string,
-  createdBy: string,
+  createdBy: string | null,
   assigned?: number,
 ) => {
   const { rows } = await pool.query(
@@ -46,14 +46,50 @@ export const getRosterFromId = async (id: string) => {
 export const updateRoster = async (shiftId: number, rosterId: number) => {
   // Atomic JSONB array append (replaces the non-atomic read-modify-write).
   // shifts is a JSON array of ids; concatenate the single-element array.
+  // Idempotent: creating a shift now attaches it server-side, and the roster
+  // page still sends this append afterwards, so a second one is a no-op
+  // rather than a duplicate entry.
   const { rows } = await pool.query(
     `UPDATE rosters
-     SET shifts = shifts || $2::jsonb
+     SET shifts = CASE
+       WHEN COALESCE(shifts, '[]'::jsonb) @> $2::jsonb THEN shifts
+       ELSE COALESCE(shifts, '[]'::jsonb) || $2::jsonb
+     END
      WHERE id = $1
      RETURNING *`,
-    [rosterId, JSON.stringify([shiftId])],
+    [rosterId, JSON.stringify([Number(shiftId)])],
   );
   return rows[0];
+};
+
+/**
+ * The company's roster for a calendar date (YYYY-MM-DD, venue-local), created
+ * if the date has none yet. The roster page shows only shifts listed on a
+ * roster for the day, so a shift with no roster is invisible there. When a
+ * date has several rosters the earliest wins, matching the page's order.
+ */
+export const findOrCreateRosterForDate = async (
+  companyId: string,
+  date: string,
+  createdBy: string | null,
+): Promise<number> => {
+  const { rows } = await pool.query<{ id: number }>(
+    `SELECT id FROM rosters
+     WHERE company_id = $1 AND date = $2
+     ORDER BY created_at ASC
+     LIMIT 1`,
+    [companyId, date],
+  );
+  if (rows.length > 0) return rows[0].id;
+
+  const created = await insertRoster(
+    date,
+    `Roster ${date}`,
+    [],
+    companyId,
+    createdBy,
+  );
+  return created.id;
 };
 
 export const deleteRoster = async (id: string) => {
