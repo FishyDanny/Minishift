@@ -83,6 +83,7 @@ export default function RosterScheduler() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [why, setWhy] = useState<UnassignedShift[]>([]);
+  const [whyNames, setWhyNames] = useState<Record<string, string>>({});
   const [receipts, setReceipts] = useState<PublishReceiptSummary[]>([]);
   const [receiptId, setReceiptId] = useState<number | null>(null);
   const [whyError, setWhyError] = useState<string | null>(null);
@@ -155,6 +156,16 @@ export default function RosterScheduler() {
   }, [loadReceipts]);
   const latestReceipt = receipts[0] ?? null;
 
+  // An open shift someone could still take is fillable, not blocked: it is
+  // open because nobody has run the scheduler or assigned it yet. Only the
+  // blocked ones get the "why" panel.
+  const blocked = useMemo(
+    () => why.filter((s) => (s.unexplained ?? []).length === 0),
+    [why],
+  );
+  const fillableCount = why.length - blocked.length;
+  const solveLink = `/scheduler?month=${weekStart.getMonth() + 1}&year=${weekStart.getFullYear()}`;
+
   // Once the shifts are in, ask why any open ones are open. Separate from
   // `load` so a scheduler outage costs the explanation, not the roster.
   const openIds = useMemo(
@@ -177,6 +188,7 @@ export default function RosterScheduler() {
       .then((res) => {
         if (!live) return;
         setWhy(res.shifts);
+        setWhyNames(res.names ?? {});
         setWhyError(null);
       })
       .catch((err: unknown) => {
@@ -425,25 +437,43 @@ export default function RosterScheduler() {
           }
           sx={{ mb: 2 }}
         >
-          The reasons are below. Open a shift for bidding so staff can claim it,
-          or change someone’s availability and run the scheduler again.
+          {blocked.length > 0
+            ? 'Some cannot be filled without breaking a limit; the reasons are below. Open a shift for bidding so staff can claim it, or change someone’s availability and run the scheduler again.'
+            : 'Fill them with the Auto-Scheduler, assign them yourself, or open them for bidding so staff can claim them.'}
         </Callout>
       )}
 
-      {!error && why.length > 0 && (
+      {!error && canEdit && fillableCount > 0 && (
+        <Callout
+          tone="info"
+          title={`${fillableCount} open ${fillableCount === 1 ? 'shift has' : 'shifts have'} someone available who could take ${fillableCount === 1 ? 'it' : 'them'}.`}
+          action={
+            <Button href={solveLink} sx={subtleBtn}>
+              Fill with the Auto-Scheduler →
+            </Button>
+          }
+          sx={{ mb: 2 }}
+        >
+          Run the Auto-Scheduler to fill them inside your limits, or assign them
+          yourself.
+        </Callout>
+      )}
+
+      {!error && blocked.length > 0 && (
         <SectionCard
           title={
-            why.length === 1
+            blocked.length === 1
               ? 'Why this shift is still open'
-              : `Why these ${why.length} shifts are still open`
+              : `Why these ${blocked.length} shifts are still open`
           }
           sx={{ mb: 2 }}
         >
           <Box sx={{ display: 'grid', gap: 1 }}>
-            {why.map((shift, i) => (
+            {blocked.map((shift, i) => (
               <WhyUnfilled
                 key={shift.shift_id}
                 shift={shift}
+                nameOf={(id) => whyNames[id] ?? 'A staff member'}
                 defaultOpen={i === 0}
                 context="roster"
               />
@@ -719,7 +749,7 @@ function ShiftCard({
             textOverflow: 'ellipsis',
           }}
         >
-          {isUnassigned ? 'Open shift' : shortName(shift.assignedName)}
+          {isUnassigned ? 'Unassigned' : shortName(shift.assignedName)}
         </Box>
         <Box
           component="span"

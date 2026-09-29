@@ -133,7 +133,10 @@ export const REASON_LABEL: Record<BlockReasonCode, string> = {
  * The one-line answer to "why is this open?": the reasons that ruled people
  * out, most common first. "4 not available, 1 rest period".
  */
-export function summariseShift(shift: UnassignedShift): string {
+export function summariseShift(
+  shift: UnassignedShift,
+  context: 'solve' | 'roster' = 'solve',
+): string {
   const counts = new Map<BlockReasonCode, number>();
   for (const b of shift.blockers ?? []) {
     const seen = new Set<BlockReasonCode>();
@@ -143,8 +146,12 @@ export function summariseShift(shift: UnassignedShift): string {
       counts.set(r.code, (counts.get(r.code) ?? 0) + 1);
     }
   }
+  const free = (shift.unexplained ?? []).length;
+  if (free > 0 && context === 'roster') {
+    return `${free} ${free === 1 ? 'person' : 'people'} could take it`;
+  }
   if (counts.size === 0) {
-    return (shift.unexplained ?? []).length > 0
+    return free > 0
       ? 'Someone could take it; run the scheduler again.'
       : 'Nobody on staff to consider.';
   }

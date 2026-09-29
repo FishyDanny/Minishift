@@ -105,6 +105,8 @@ export interface UnassignedShift {
 export interface WhyUnfilledResult {
   timezone: string;
   shifts: UnassignedShift[];
+  /** Staff names by id, for people listed in `unexplained`. */
+  names: Record<string, string>;
 }
 
 /** A staff member's name, for labelling blockers on the client. */
