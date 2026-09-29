@@ -128,7 +128,14 @@ export const router = createBrowserRouter([
             ),
           },
           { path: '/onboarding', element: <OnboardingPortal /> },
-          { path: '/policies', element: <PolicyManager /> },
+          {
+            path: '/policies',
+            element: (
+              <RoleRoute allow={managerUp}>
+                <PolicyManager />
+              </RoleRoute>
+            ),
+          },
           { path: '/profile', element: <Profile /> },
 
           {

@@ -57,6 +57,9 @@ const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function RosterScheduler() {
   const user = getUser();
+  // Team leaders can read the roster; every roster write is manager-only on
+  // the server, so they are not shown buttons that would answer 403.
+  const canEdit = user?.role === 'manager' || user?.role === 'admin';
   const [params] = useSearchParams();
   // ?week=2026-10-05 opens that week, which is where the Auto-Scheduler and
   // the getting-started checklist send you.
@@ -357,21 +360,25 @@ export default function RosterScheduler() {
               ))}
             </Box>
 
-            <Button
-              onClick={() => setAddOpen(true)}
-              sx={primaryBtn}
-              startIcon={<Icon name="plus" size={16} />}
-            >
-              New shift <Kbd sx={{ ml: 0.5 }}>⌘N</Kbd>
-            </Button>
+            {canEdit && (
+              <Button
+                onClick={() => setAddOpen(true)}
+                sx={primaryBtn}
+                startIcon={<Icon name="plus" size={16} />}
+              >
+                New shift <Kbd sx={{ ml: 0.5 }}>⌘N</Kbd>
+              </Button>
+            )}
 
-            <Button
-              onClick={() => setPublishOpen(true)}
-              sx={ghostBtnStyle}
-              startIcon={<Icon name="upload" size={16} />}
-            >
-              Publish <Kbd sx={{ ml: 0.5 }}>⌘P</Kbd>
-            </Button>
+            {canEdit && (
+              <Button
+                onClick={() => setPublishOpen(true)}
+                sx={ghostBtnStyle}
+                startIcon={<Icon name="upload" size={16} />}
+              >
+                Publish <Kbd sx={{ ml: 0.5 }}>⌘P</Kbd>
+              </Button>
+            )}
           </Box>
         }
       />
@@ -616,13 +623,15 @@ export default function RosterScheduler() {
           title="No shifts in this week yet"
           body="Add the shifts you need covered, leave them unassigned, then run the auto-scheduler to fill them."
           action={
-            <Button
-              onClick={() => setAddOpen(true)}
-              sx={primaryBtn}
-              startIcon={<Icon name="plus" size={16} />}
-            >
-              New shift
-            </Button>
+            canEdit ? (
+              <Button
+                onClick={() => setAddOpen(true)}
+                sx={primaryBtn}
+                startIcon={<Icon name="plus" size={16} />}
+              >
+                New shift
+              </Button>
+            ) : undefined
           }
         />
       )}

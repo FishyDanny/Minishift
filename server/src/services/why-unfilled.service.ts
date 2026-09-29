@@ -9,6 +9,7 @@ import {
 import { getCompanySettings } from '../data-access/settings.repository';
 import { venueMonthBounds, venueMonthOf } from '../utils/venue-time';
 import { rangeInstants, type DateRange } from './roster-week.service';
+import { groupAvailability } from './solve-window.service';
 import type {
   StaffName,
   UnassignedShift,
@@ -120,13 +121,10 @@ export class WhyUnfilledService {
       getCompanyStaff(companyId),
     ]);
 
-    const availabilities: ExplainRequest['availabilities'] = {};
-    for (const a of availability) {
-      (availabilities[a.employee_id] ??= []).push({
-        start: new Date(a.start).toISOString(),
-        end: new Date(a.end).toISOString(),
-      });
-    }
+    const availabilities: ExplainRequest['availabilities'] = groupAvailability(
+      availability,
+      timezone,
+    );
 
     const body: ExplainRequest = {
       shifts: open.map((s) => ({
