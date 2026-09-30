@@ -19,14 +19,19 @@ export class UserService {
     }
   }
 
-  static async getEmployees(companyId: string, userId: string) {
+  /**
+   * Everyone in the company except `excludeId`. It is null for an API key,
+   * which has no profile of its own to leave out.
+   */
+  static async getEmployees(companyId: string, excludeId: string | null) {
     // Exclude password_hash — it lives on profiles now and must not be
     // returned to the client (this endpoint returns a raw array).
     const { rows } = await pool.query(
       `SELECT id, email, first_name, last_name, role, employment_type,
               company_id, created_at
-       FROM profiles WHERE company_id = $1 AND id <> $2`,
-      [companyId, userId],
+       FROM profiles
+       WHERE company_id = $1 AND ($2::uuid IS NULL OR id <> $2::uuid)`,
+      [companyId, excludeId],
     );
 
     return rows;

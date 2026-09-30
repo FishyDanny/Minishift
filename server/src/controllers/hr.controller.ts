@@ -15,21 +15,46 @@ import type {
   ScreeningKind,
   ScreeningStatus,
 } from '../../../shared/types/hr.types';
+import { inCompany } from '../data-access/tenancy.repository';
+import { respondNotFound } from '../utils/tenant';
 
-/** Managers + admins can act on anyone in their company; employees only on self. */
-const assertCanAccessProfile = (
+/**
+ * Managers + admins can act on anyone in their company; employees only on
+ * self. "In their company" is checked, not assumed: the writes below stamp the
+ * caller's company on whatever profile id they are given, and the extension
+ * upsert keys on profile_id alone, so a foreign id used to reach another
+ * company's staff record. A profile elsewhere is a 404, like a missing one.
+ */
+const canAccessProfile = async (
   req: AuthRequest,
   res: Response,
   profileId: string,
-): boolean => {
+): Promise<boolean> => {
   const user = req.user;
   if (!user) {
     res.status(401).json({ error: 'Unauthorized' });
     return false;
   }
   const isManager = user.role === Role.Manager || user.role === Role.Admin;
-  if (isManager || user.id === profileId) return true;
-  res.status(403).json({ error: 'Forbidden: can only access your own record' });
+  if (!isManager && user.id !== profileId) {
+    res
+      .status(403)
+      .json({ error: 'Forbidden: can only access your own record' });
+    return false;
+  }
+  return profileInCompany(req, res, profileId);
+};
+
+/** The profile id names someone in the caller's company; 404 otherwise. */
+const profileInCompany = async (
+  req: AuthRequest,
+  res: Response,
+  profileId: string | undefined,
+): Promise<boolean> => {
+  if (await inCompany('profiles', profileId, req.user!.company_id)) {
+    return true;
+  }
+  respondNotFound(res, 'Profile not found');
   return false;
 };
 
@@ -48,7 +73,7 @@ const fail = (res: Response, error: unknown, status = 400) => {
 
 export async function getOnboarding(req: AuthRequest, res: Response) {
   const { profileId } = req.params;
-  if (!assertCanAccessProfile(req, res, profileId)) return;
+  if (!(await canAccessProfile(req, res, profileId))) return;
   // Ensure a checklist exists (idempotent) so a fresh join has tasks.
   await OnboardingService.generate(profileId, req.user!.company_id).catch(
     () => undefined,
@@ -99,6 +124,7 @@ export async function createOffboarding(req: AuthRequest, res: Response) {
   if (req.user!.role !== Role.Manager && req.user!.role !== Role.Admin) {
     return res.status(403).json({ error: 'Forbidden' });
   }
+  if (!(await profileInCompany(req, res, profileId))) return;
   try {
     const tasks = await OffboardingService.generate(
       profileId,
@@ -145,6 +171,7 @@ export async function createScreening(req: AuthRequest, res: Response) {
   if (!profile_id || !kind) {
     return res.status(400).json({ error: 'profile_id and kind are required' });
   }
+  if (!(await profileInCompany(req, res, profile_id))) return;
   try {
     const screening = await ScreeningService.create(
       profile_id,
@@ -162,7 +189,7 @@ export async function createScreening(req: AuthRequest, res: Response) {
 
 export async function getScreenings(req: AuthRequest, res: Response) {
   const { profileId } = req.params;
-  if (!assertCanAccessProfile(req, res, profileId)) return;
+  if (!(await canAccessProfile(req, res, profileId))) return;
   try {
     const screenings = await ScreeningService.list(
       profileId,
@@ -178,7 +205,7 @@ export async function getScreenings(req: AuthRequest, res: Response) {
 
 export async function getProfile(req: AuthRequest, res: Response) {
   const { id } = req.params;
-  if (!assertCanAccessProfile(req, res, id)) return;
+  if (!(await canAccessProfile(req, res, id))) return;
   try {
     const profile = await ProfileService.get(id, req.user!.company_id);
     if (!profile) return res.status(404).json({ error: 'Profile not found' });
@@ -190,7 +217,7 @@ export async function getProfile(req: AuthRequest, res: Response) {
 
 export async function updateProfileExtension(req: AuthRequest, res: Response) {
   const { id } = req.params;
-  if (!assertCanAccessProfile(req, res, id)) return;
+  if (!(await canAccessProfile(req, res, id))) return;
   try {
     const ext = await ProfileService.updateExtension(
       id,

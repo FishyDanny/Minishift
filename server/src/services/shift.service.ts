@@ -1,5 +1,9 @@
 import { getCompanySettings } from '../data-access/settings.repository';
-import { crossesLocalMidnight } from '../utils/timezone';
+import { crossesLocalMidnight, localDateParts } from '../utils/timezone';
+import {
+  findOrCreateRosterForDate,
+  updateRoster,
+} from '../data-access/roster.repository';
 import {
   MyPostedShift,
   Shift,
@@ -47,6 +51,13 @@ import {
 import { ShiftAssignment } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
 
+/** YYYY-MM-DD of an instant on the venue's clock. */
+function localDateString(value: string | Date, timeZone: string): string {
+  const { year, month, day } = localDateParts(value, timeZone);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
 export class ShiftService {
   static async getShiftsByEmployee(employeeId: string): Promise<Shift[]> {
     const data = await getScheduledShiftsByEmployee(employeeId);
@@ -78,8 +89,8 @@ export class ShiftService {
     shiftStart: Date,
     shiftEnd: Date,
     role: Role,
-    roster: number,
-    userId: string,
+    roster: number | null,
+    userId: string | null,
     companyId: string,
   ) {
     // Whether a shift is overnight is a question about the venue's clock, not
@@ -88,22 +99,34 @@ export class ShiftService {
     const { timezone } = await getCompanySettings(companyId);
     const isOvernight = crossesLocalMidnight(shiftStart, shiftEnd, timezone);
 
-    return await createShift(
+    // A shift only appears on the roster page once a roster for its day lists
+    // it. Without a roster given, it goes on the one for its local start date.
+    const rosterId =
+      roster ??
+      (await findOrCreateRosterForDate(
+        companyId,
+        localDateString(shiftStart, timezone),
+        userId,
+      ));
+
+    const shift = await createShift(
       shiftStart as Date,
       shiftEnd as Date,
-      role as Role,
-      roster as number,
-      userId as string,
-      companyId as string,
-      isOvernight as boolean,
+      role,
+      rosterId,
+      userId,
+      companyId,
+      isOvernight,
     );
+    await updateRoster(Number(shift.id), rosterId);
+    return shift;
   }
 
   static async createShiftNoRoster(
     shiftStart: Date,
     shiftEnd: Date,
     role: Role,
-    userId: string,
+    userId: string | null,
     companyId: string,
   ) {
     const { timezone } = await getCompanySettings(companyId);
@@ -112,10 +135,10 @@ export class ShiftService {
     return await createShiftNoRoster(
       shiftStart as Date,
       shiftEnd as Date,
-      role as Role,
-      userId as string,
-      companyId as string,
-      isOvernight as boolean,
+      role,
+      userId,
+      companyId,
+      isOvernight,
     );
   }
 

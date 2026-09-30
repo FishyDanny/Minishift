@@ -1,10 +1,28 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import { AuthRequest } from '../types/auth-request';
 import { UserService } from '../services/user.service';
+import { Role } from '../../../shared/types/user.types';
+import { inCompany } from '../data-access/tenancy.repository';
+import { actorOf, requireCompany, respondNotFound } from '../utils/tenant';
 
-export async function changeUserRole(req: Request, res: Response) {
+const ROLES: ReadonlySet<string> = new Set(Object.values(Role));
+
+export async function changeUserRole(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const user_id = req.params.id;
     const { role } = req.body;
+
+    // The role is written straight to profiles.role, which every permission
+    // check reads, so it has to be one the app knows.
+    if (typeof role !== 'string' || !ROLES.has(role)) {
+      return res.status(400).json({ success: false, message: 'Invalid role' });
+    }
+    if (!(await inCompany('profiles', user_id, companyId))) {
+      return respondNotFound(res, 'User not found');
+    }
+
     const updated_user = await UserService.changeUserRole(user_id, role);
     return res.status(200).json({
       success: true,
@@ -23,19 +41,15 @@ export async function changeUserRole(req: Request, res: Response) {
   }
 }
 
-export async function getEmployees(req: Request, res: Response) {
+/**
+ * Everyone in the caller's company except the caller. A companyId or userId
+ * in the query is ignored.
+ */
+export async function getEmployees(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
-    const { companyId, userId } = req.query;
-    if (!companyId || !userId) {
-      return res.status(400).json({
-        success: false,
-        message: 'Missing companyId or userId',
-      });
-    }
-    const employees = await UserService.getEmployees(
-      companyId as string,
-      userId as string,
-    );
+    const employees = await UserService.getEmployees(companyId, actorOf(req));
 
     return res.status(200).json(employees);
   } catch (error: unknown) {

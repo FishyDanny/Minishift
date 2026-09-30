@@ -1,10 +1,26 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { ShiftService } from '../services/shift.service';
 import { ComplianceService } from '../services/compliance.service';
 import { getCompanySettings } from '../data-access/settings.repository';
 import { Shift } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
+import { allInCompany, inCompany } from '../data-access/tenancy.repository';
+import { actorOf, requireCompany, respondNotFound } from '../utils/tenant';
+
+// Handlers that take a shift, roster, employee or trade id check it against
+// the caller's company (from the session, never the request) and answer a
+// foreign id exactly as a missing one. See utils/tenant.ts.
+
+/**
+ * A roster id from the client, or null for "no roster". The roster page sends
+ * -1 for a shift not yet on a roster; stored as-is, that broke the rosters
+ * foreign key and failed every "New shift" with a 500.
+ */
+function rosterIdOrNull(value: unknown): number | null {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
 
 // Both arguments are absolute instants, so an end at or before the start is
 // simply invalid -- an overnight shift ends on the following date and is still
@@ -42,9 +58,14 @@ export async function getMyShifts(req: AuthRequest, res: Response) {
 }
 
 export async function getShiftsByEmployee(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   const employee_id = req.params.employee_id;
 
   try {
+    if (!(await inCompany('profiles', employee_id, companyId))) {
+      return respondNotFound(res, 'Employee not found');
+    }
     const shifts = await ShiftService.getShiftsByEmployee(employee_id);
 
     res.status(200).json({
@@ -57,10 +78,15 @@ export async function getShiftsByEmployee(req: AuthRequest, res: Response) {
   }
 }
 
-export async function getShiftById(req: Request, res: Response) {
+export async function getShiftById(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   const shift_id = Number(req.params.shift_id);
 
   try {
+    if (!(await inCompany('shifts', req.params.shift_id, companyId))) {
+      return respondNotFound(res, 'Shift not found');
+    }
     const shifts = await ShiftService.getShiftById(shift_id);
     res.status(200).json({ success: true, data: shifts });
   } catch (error) {
@@ -69,8 +95,10 @@ export async function getShiftById(req: Request, res: Response) {
 }
 
 export async function createShift(req: AuthRequest, res: Response) {
-  const { start_time, end_time, role, rosterId, creatorId, companyId } =
-    req.body;
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
+  const { start_time, end_time, role } = req.body;
+  const rosterId = rosterIdOrNull(req.body.rosterId);
 
   try {
     const start = new Date(start_time);
@@ -91,20 +119,27 @@ export async function createShift(req: AuthRequest, res: Response) {
     const diffMs = end.getTime() - start.getTime();
     const diffHours = diffMs / (1000 * 60 * 60);
 
-    const { maxDailyHours } = await getCompanySettings(companyId as string);
+    const { maxDailyHours } = await getCompanySettings(companyId);
     if (diffHours > maxDailyHours) {
       return res.status(400).json({
         error: `Shifts cannot exceed ${maxDailyHours} hours`,
       });
     }
 
+    if (
+      rosterId !== null &&
+      !(await inCompany('rosters', rosterId, companyId))
+    ) {
+      return respondNotFound(res, 'Roster not found');
+    }
+
     const shifts = await ShiftService.createShift(
       start_time as Date,
       end_time as Date,
       role as Role,
-      rosterId as number,
-      creatorId as string,
-      companyId as string,
+      rosterId,
+      actorOf(req),
+      companyId,
     );
     res.status(201).json({ success: true, data: shifts });
   } catch (error) {
@@ -112,8 +147,10 @@ export async function createShift(req: AuthRequest, res: Response) {
   }
 }
 
-export async function createShiftNoRoster(req: Request, res: Response) {
-  const { start_time, end_time, role, creatorId, companyId } = req.body;
+export async function createShiftNoRoster(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
+  const { start_time, end_time, role } = req.body;
 
   try {
     const start = new Date(start_time);
@@ -134,7 +171,7 @@ export async function createShiftNoRoster(req: Request, res: Response) {
     const diffMs = end.getTime() - start.getTime();
     const diffHours = diffMs / (1000 * 60 * 60);
 
-    const { maxDailyHours } = await getCompanySettings(companyId as string);
+    const { maxDailyHours } = await getCompanySettings(companyId);
     if (diffHours > maxDailyHours) {
       return res.status(400).json({
         error: `Shifts cannot exceed ${maxDailyHours} hours`,
@@ -145,8 +182,8 @@ export async function createShiftNoRoster(req: Request, res: Response) {
       start_time as Date,
       end_time as Date,
       role as Role,
-      creatorId as string,
-      companyId as string,
+      actorOf(req),
+      companyId,
     );
     res.status(200).json({ success: true, data: shifts });
   } catch (error) {
@@ -154,9 +191,17 @@ export async function createShiftNoRoster(req: Request, res: Response) {
   }
 }
 
-export async function patchRosterToShifts(req: Request, res: Response) {
+export async function patchRosterToShifts(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { shiftId, rosterId } = req.body;
+    const [shiftOk, rosterOk] = await Promise.all([
+      inCompany('shifts', shiftId, companyId),
+      inCompany('rosters', rosterId, companyId),
+    ]);
+    if (!shiftOk || !rosterOk) return respondNotFound(res);
+
     const shift = await ShiftService.patchRosterToShifts(
       shiftId as string,
       rosterId as string,
@@ -168,8 +213,16 @@ export async function patchRosterToShifts(req: Request, res: Response) {
 }
 
 export async function assignShift(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { shiftId, employeeId } = req.body;
+
+    const [shiftOk, employeeOk] = await Promise.all([
+      inCompany('shifts', shiftId, companyId),
+      inCompany('profiles', employeeId, companyId),
+    ]);
+    if (!shiftOk || !employeeOk) return respondNotFound(res);
 
     const newShift: Shift = await ShiftService.getShiftById(shiftId);
 
@@ -274,24 +327,19 @@ export async function getUnassignedShiftsForMonth(
   req: AuthRequest,
   res: Response,
 ) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
-    const employee_id = req.user?.id;
-    const { month, year, company_id } = req.query;
+    const { month, year } = req.query;
 
-    if (!employee_id) {
-      return res
-        .status(401)
-        .json({ error: 'Unauthorized: No employee ID found' });
-    }
-
-    if (!month || !year || !company_id) {
+    if (!month || !year) {
       return res.status(400).json({
-        error: 'Missing required parameters: month, year, company_id',
+        error: 'Missing required parameters: month, year',
       });
     }
 
     const shifts = await ShiftService.getUnassignedShiftsForMonth(
-      company_id as string,
+      companyId,
       parseInt(month as string),
       parseInt(year as string),
     );
@@ -311,14 +359,33 @@ export async function getUnassignedShiftsForMonth(
 }
 
 export async function bulkAssignShifts(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
-    const { assignments } = req.body;
+    const { assignments } = req.body as {
+      assignments?: { shift_id: number; employee_id: string }[];
+    };
 
     if (!assignments || !Array.isArray(assignments)) {
       return res.status(400).json({
         error: 'Invalid request: assignments array required',
       });
     }
+
+    // Both sides of every pair: the shift being filled and whoever fills it.
+    const [shiftsOk, employeesOk] = await Promise.all([
+      allInCompany(
+        'shifts',
+        assignments.map((a) => a.shift_id),
+        companyId,
+      ),
+      allInCompany(
+        'profiles',
+        assignments.map((a) => a.employee_id),
+        companyId,
+      ),
+    ]);
+    if (!shiftsOk || !employeesOk) return respondNotFound(res);
 
     await ShiftService.bulkAssignShifts(assignments);
 
@@ -336,15 +403,24 @@ export async function bulkAssignShifts(req: AuthRequest, res: Response) {
 }
 
 export async function postShift(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   const data = req.body;
 
   try {
     if (!data.shiftId) {
       return res.status(400).json({
         success: false,
-        error:
-          'Missing required fields: shiftId, userId, and companyId are required',
+        error: 'Missing required field: shiftId',
       });
+    }
+    // Posting a shift offers it up for trade, which only its holder may do.
+    if (!(await inCompany('shifts', data.shiftId, companyId))) {
+      return respondNotFound(res, 'Shift not found');
+    }
+    const shift: Shift = await ShiftService.getShiftById(Number(data.shiftId));
+    if (!shift || shift.employee_id !== actorOf(req)) {
+      return respondNotFound(res, 'Shift not found');
     }
     const result = await ShiftService.postShift(data.shiftId);
 
@@ -418,10 +494,18 @@ export async function getAvailableShifts(req: AuthRequest, res: Response) {
 }
 
 export async function createTradeOffer(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const { postedShiftId, offeredShiftId, notes } = req.body;
 
-    const postedShift: Shift = await ShiftService.getShiftById(postedShiftId);
+    const postedShift: Shift | null = (await inCompany(
+      'shifts',
+      postedShiftId,
+      companyId,
+    ))
+      ? await ShiftService.getShiftById(postedShiftId)
+      : null;
     if (!postedShift) {
       return res.status(404).json({
         success: false,
@@ -429,8 +513,15 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
       });
     }
 
-    const offeredShift: Shift = await ShiftService.getShiftById(offeredShiftId);
-    if (!offeredShift) {
+    // The shift offered in exchange has to be the caller's own to give.
+    const offeredShift: Shift | null = (await inCompany(
+      'shifts',
+      offeredShiftId,
+      companyId,
+    ))
+      ? await ShiftService.getShiftById(offeredShiftId)
+      : null;
+    if (!offeredShift || offeredShift.employee_id !== actorOf(req)) {
       return res.status(404).json({
         success: false,
         message: 'Offered shift not found.',
@@ -621,6 +712,8 @@ export async function ownerRespondToOffer(req: AuthRequest, res: Response) {
 }
 
 export async function managerRespondToTrade(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   const { tradeRequestId, action, reason } = req.body;
 
   try {
@@ -629,6 +722,10 @@ export async function managerRespondToTrade(req: AuthRequest, res: Response) {
         success: false,
         error: 'Missing required info',
       });
+    }
+
+    if (!(await inCompany('trades', tradeRequestId, companyId))) {
+      return respondNotFound(res, 'Trade request not found');
     }
 
     if (action !== 'approve' && action !== 'reject') {
@@ -734,6 +831,8 @@ export async function cancelTradeOffer(req: AuthRequest, res: Response) {
 }
 
 export async function updateShift(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     const {
       shiftId,
@@ -751,6 +850,13 @@ export async function updateShift(req: AuthRequest, res: Response) {
         error: 'Shift ID is required',
       });
     }
+
+    const [shiftOk, employeeOk] = await Promise.all([
+      inCompany('shifts', shiftId, companyId),
+      // Clearing the assignment (null or '') needs no check.
+      employee_id ? inCompany('profiles', employee_id, companyId) : true,
+    ]);
+    if (!shiftOk || !employeeOk) return respondNotFound(res);
 
     // Validate dates if provided
     if (time_start && time_end) {
@@ -814,9 +920,11 @@ export async function updateShift(req: AuthRequest, res: Response) {
  * Automatically handles: trade cancellation, roster cleanup, and deletion
  */
 export async function deleteShift(req: AuthRequest, res: Response) {
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
     // Support both query params (from assign shift page) and body (from calendar)
-    const shiftId = req.query.shiftId || req.body.shiftId;
+    const shiftId = req.query.shiftId || req.body?.shiftId;
     const rosterId = req.query.rosterId;
 
     if (!shiftId) {
@@ -825,6 +933,12 @@ export async function deleteShift(req: AuthRequest, res: Response) {
         error: 'Shift ID is required',
       });
     }
+
+    const [shiftOk, rosterOk] = await Promise.all([
+      inCompany('shifts', shiftId as string, companyId),
+      rosterId ? inCompany('rosters', rosterId as string, companyId) : true,
+    ]);
+    if (!shiftOk || !rosterOk) return respondNotFound(res);
 
     await ShiftService.deleteShift(
       shiftId as string,

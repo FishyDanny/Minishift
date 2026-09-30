@@ -61,20 +61,25 @@ export const postShiftTemplate = async (
   timeStart: string,
   timeEnd: string,
   role: string,
+  companyId: string,
 ) => {
   const { rows } = await pool.query(
-    `INSERT INTO template_shifts (role, time_start, time_stop)
-     VALUES ($1, $2, $3) RETURNING *`,
-    [role, timeStart, timeEnd],
+    `INSERT INTO template_shifts (role, time_start, time_stop, company_id)
+     VALUES ($1, $2, $3, $4) RETURNING *`,
+    [role, timeStart, timeEnd, companyId],
   );
   return rows;
 };
 
-export const postRosterTemplate = async (name: string, shifts: number[]) => {
+export const postRosterTemplate = async (
+  name: string,
+  shifts: number[],
+  companyId: string,
+) => {
   const { rows } = await pool.query(
-    `INSERT INTO template_roster (roster_name, shifts)
-     VALUES ($1, $2::jsonb) RETURNING *`,
-    [name, JSON.stringify(shifts)],
+    `INSERT INTO template_roster (roster_name, shifts, company_id)
+     VALUES ($1, $2::jsonb, $3) RETURNING *`,
+    [name, JSON.stringify(shifts), companyId],
   );
   return rows;
 };
@@ -84,7 +89,7 @@ export const postTemplate = async (
   name: string,
   status: string,
   roster: number[],
-  created_by: string,
+  created_by: string | null,
 ) => {
   const { rows } = await pool.query(
     `INSERT INTO templates
