@@ -2,27 +2,25 @@ import { Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { AvailabilityService } from '../services/availability.service';
 import { AvailabilityEntry, RepeatOptions } from '../../../shared/types';
+import { inCompany } from '../data-access/tenancy.repository';
+import { requireCompany, respondNotFound } from '../utils/tenant';
 
 export async function getAvailabilitiesForMonth(
   req: AuthRequest,
   res: Response,
 ) {
+  // The caller's own company; a company_id in the query is ignored.
+  const companyId = requireCompany(req, res);
+  if (!companyId) return;
   try {
-    const employee_id = req.user?.id;
-    const { month, year, company_id } = req.query;
+    const { month, year } = req.query;
 
-    if (!employee_id) {
-      return res
-        .status(401)
-        .json({ error: 'Unauthorized: No employee ID found' });
-    }
-
-    if (!month || !year || !company_id) {
+    if (!month || !year) {
       return res.status(400).json({ error: 'Missing required parameters' });
     }
 
     const availabilities = await AvailabilityService.getAvailabilitiesForMonth(
-      company_id as string,
+      companyId,
       parseInt(month as string),
       parseInt(year as string),
     );
@@ -196,6 +194,10 @@ export async function deleteAvailability(req: AuthRequest, res: Response) {
       return res.status(400).json({ error: 'Missing availability id' });
     }
 
+    if (!(await inCompany('availabilities', id, company_id))) {
+      return respondNotFound(res, 'Availability not found');
+    }
+
     const deletedAvailability = await AvailabilityService.deleteAvailability(
       id,
       deleteAll === 'true',
@@ -234,6 +236,17 @@ export async function updateAvailability(req: AuthRequest, res: Response) {
     if (!Object.values(RepeatOptions).includes(repeat)) {
       return res.status(400).json({ error: 'Invalid repeat option' });
     }
+
+    // The service loads and rebuilds the whole series by id, so both ids are
+    // checked, not just the row the final UPDATE filters by company.
+    const [itemOk, parentOk] = await Promise.all([
+      inCompany('availabilities', id, company_id),
+      parent_id ? inCompany('availabilities', parent_id, company_id) : true,
+    ]);
+    if (!itemOk || !parentOk) {
+      return respondNotFound(res, 'Availability not found');
+    }
+
     const availability: AvailabilityEntry = {
       id,
       employee_id,

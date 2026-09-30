@@ -12,16 +12,16 @@ export class RosterService {
     rosterName: string,
     shifts: number[],
     companyId: string,
-    createdBy: string,
+    createdBy: string | null,
     assigned?: number,
   ) {
     return await insertRoster(
-      date as string,
-      rosterName as string,
-      shifts as number[],
-      companyId as string,
-      createdBy as string,
-      assigned as number,
+      date,
+      rosterName,
+      shifts,
+      companyId,
+      createdBy,
+      assigned,
     );
   }
 

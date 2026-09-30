@@ -58,8 +58,8 @@ export const createShift = async (
   shiftStart: Date,
   shiftEnd: Date,
   role: Role,
-  roster: number,
-  userId: string,
+  roster: number | null,
+  userId: string | null,
   companyId: string,
   isOvernight: boolean,
 ) => {
@@ -77,7 +77,7 @@ export const createShiftNoRoster = async (
   shiftStart: Date,
   shiftEnd: Date,
   role: Role,
-  userId: string,
+  userId: string | null,
   companyId: string,
   isOvernight: boolean,
 ) => {

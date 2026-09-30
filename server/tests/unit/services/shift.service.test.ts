@@ -1,10 +1,12 @@
 import { ShiftService } from '../../../src/services/shift.service';
 import * as shiftRepository from '../../../src/data-access/shift.repository';
+import * as rosterRepository from '../../../src/data-access/roster.repository';
 import { Role } from '../../../../shared/types/user.types';
 import { Shift } from '../../../../shared/types/shift.types';
 
-// Mock the repository
+// Mock the repositories
 jest.mock('../../../src/data-access/shift.repository');
+jest.mock('../../../src/data-access/roster.repository');
 
 // createShift reads the venue timezone to decide whether a shift is overnight;
 // this suite has no database behind it.
@@ -103,6 +105,59 @@ describe('ShiftService', () => {
         companyId,
         true, // isOvernight
       );
+    });
+
+    it('puts a shift with no roster on the roster for its local day', async () => {
+      // 09:00 on Dec 1 in Sydney is still Nov 30 in UTC; the roster page asks
+      // for Dec 1, so that is the roster the shift has to be listed on.
+      const startDate = new Date('2023-11-30T22:00:00Z');
+      const endDate = new Date('2023-12-01T06:00:00Z');
+
+      (shiftRepository.createShift as jest.Mock).mockResolvedValue(mockShift);
+      (
+        rosterRepository.findOrCreateRosterForDate as jest.Mock
+      ).mockResolvedValue(42);
+
+      await ShiftService.createShift(
+        startDate,
+        endDate,
+        Role.Employee,
+        null,
+        'user123',
+        'company123',
+      );
+
+      expect(rosterRepository.findOrCreateRosterForDate).toHaveBeenCalledWith(
+        'company123',
+        '2023-12-01',
+        'user123',
+      );
+      expect(shiftRepository.createShift).toHaveBeenCalledWith(
+        startDate,
+        endDate,
+        Role.Employee,
+        42,
+        'user123',
+        'company123',
+        false,
+      );
+      expect(rosterRepository.updateRoster).toHaveBeenCalledWith(1, 42);
+    });
+
+    it('lists the shift on the roster it was given', async () => {
+      (shiftRepository.createShift as jest.Mock).mockResolvedValue(mockShift);
+
+      await ShiftService.createShift(
+        new Date('2023-11-30T22:00:00Z'),
+        new Date('2023-12-01T06:00:00Z'),
+        Role.Employee,
+        7,
+        'user123',
+        'company123',
+      );
+
+      expect(rosterRepository.findOrCreateRosterForDate).not.toHaveBeenCalled();
+      expect(rosterRepository.updateRoster).toHaveBeenCalledWith(1, 7);
     });
 
     it('should handle repository errors', async () => {

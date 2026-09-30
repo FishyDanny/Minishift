@@ -1,4 +1,6 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import { AuthRequest } from '../types/auth-request';
+import { requireCompany } from '../utils/tenant';
 import axios from 'axios';
 import { ShiftService } from '../services/shift.service';
 import { AvailabilityService } from '../services/availability.service';
@@ -12,13 +14,18 @@ import {
 
 const SCHEDULER_URL = process.env.SCHEDULER_URL || 'http://localhost:3081';
 
-export async function autogenerateSchedule(req: Request, res: Response) {
+export async function autogenerateSchedule(req: AuthRequest, res: Response) {
+  // The run reads the company's staff and availability and writes assignments
+  // back, so it is always the caller's own company. A company_id in the body
+  // is ignored.
+  const company_id = requireCompany(req, res);
+  if (!company_id) return;
   try {
-    const { company_id, month, year } = req.body;
+    const { month, year } = req.body;
 
-    if (!company_id || !month || !year) {
+    if (!month || !year) {
       return res.status(400).json({
-        error: 'Missing required fields: company_id, month, year',
+        error: 'Missing required fields: month, year',
       });
     }
 

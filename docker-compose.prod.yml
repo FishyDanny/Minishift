@@ -96,6 +96,9 @@ services:
       - AUTH_RATE_LIMIT_MAX=${AUTH_RATE_LIMIT_MAX:-10}
       - AUTH_RATE_LIMIT_WINDOW_MS=${AUTH_RATE_LIMIT_WINDOW_MS:-600000}
       - LOG_LEVEL=${LOG_LEVEL:-info}
+      # Monitor stays unmounted unless this is exactly `true`. It is blocked on
+      # legal sign-off; see the note in server/src/app.ts.
+      - MONITOR_ENABLED=${MONITOR_ENABLED:-false}
       # Billing is all-or-nothing. Leave every STRIPE_* var and APP_URL unset
       # to run with billing disabled, or set all of them. Anything in between
       # refuses to boot. See docs/DEPLOY.md §2.4.

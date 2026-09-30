@@ -296,6 +296,7 @@ export const upsertProfileExtension = async (
        start_date        = COALESCE($6, profile_extensions.start_date),
        end_date          = COALESCE($7, profile_extensions.end_date),
        updated_at        = now()
+     WHERE profile_extensions.company_id = EXCLUDED.company_id
      RETURNING *`,
     [
       profileId,
@@ -309,6 +310,9 @@ export const upsertProfileExtension = async (
       patch.end_date ?? null,
     ],
   );
+  // The conflict branch only updates a row of the same company. Another
+  // company's row makes it a no-op that returns nothing.
+  if (rows.length === 0) throw new Error('Profile not found');
   return rows[0] as ProfileExtension;
 };
 

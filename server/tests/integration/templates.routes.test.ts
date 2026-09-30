@@ -1,7 +1,7 @@
 import request from 'supertest';
 import express, { Request, Response, NextFunction } from 'express';
 import { authHeaders } from '../helpers/testUtils';
-import { resetMockData } from '../helpers/mockDatabase';
+import { mockData, resetMockData } from '../helpers/mockDatabase';
 import {
   createTestUser,
   createTemplatePublished,
@@ -11,6 +11,12 @@ import {
 } from '../helpers/factories';
 import { Role, Employee } from '../../../shared/types/user.types';
 import { enumStatus } from '../../../shared/types/template.types';
+
+// Ownership checks answer from the in-memory tables, like every other
+// repository here.
+jest.mock('../../src/data-access/tenancy.repository', () =>
+  jest.requireActual('../helpers/tenancyMock').tenancyMock(),
+);
 
 // Mock the middleware BEFORE importing routes
 jest.mock('../../src/middleware/auth.middleware', () => ({
@@ -368,8 +374,8 @@ describe('Template route integration test', () => {
         .get('/templates/get-shift')
         .query({ id: templateShift.id })
         .set(authHeaders(managerUser.id));
-      expect(getShift.status).toBe(200);
-      expect(getShift.body.data).toEqual([]);
+      // Gone now, and a missing id is a 404 like a foreign one.
+      expect(getShift.status).toBe(404);
 
       const getRosterInitial = await request(app)
         .get('/templates/get-roster')
@@ -387,8 +393,8 @@ describe('Template route integration test', () => {
         .get('/templates/get-roster')
         .query({ id })
         .set(authHeaders(managerUser.id));
-      expect(getRoster.status).toBe(200);
-      expect(getRoster.body.data).toEqual([]);
+      // Gone now, and a missing id is a 404 like a foreign one.
+      expect(getRoster.status).toBe(404);
 
       const deleteTemplate = await request(app)
         .delete('/templates/delete-template')
@@ -400,8 +406,50 @@ describe('Template route integration test', () => {
         .get('/templates/get-template')
         .query({ id: archivedTemplateOne.id })
         .set(authHeaders(managerUser.id));
-      expect(getTemplate.status).toBe(200);
-      expect(getTemplate.body.data).toEqual([]);
+      // Gone now, and a missing id is a 404 like a foreign one.
+      expect(getTemplate.status).toBe(404);
+    });
+  });
+
+  // The template tables had no company check at all; template_roster and
+  // template_shifts had no company column until migration 010.
+  describe('ids from another company', () => {
+    it('does not read or delete a template from another company', async () => {
+      const foreign = createTemplatePublished();
+      mockData.templates.set(String(foreign.id), {
+        ...foreign,
+        company_id: 'other-company-999',
+      });
+
+      const read = await request(app)
+        .get('/templates/get-template')
+        .query({ id: foreign.id })
+        .set(authHeaders(managerUser.id));
+      expect(read.status).toBe(404);
+
+      const remove = await request(app)
+        .delete('/templates/delete-template')
+        .query({ id: foreign.id })
+        .set(authHeaders(managerUser.id));
+      expect(remove.status).toBe(404);
+      expect(mockData.templates.has(String(foreign.id))).toBe(true);
+    });
+
+    it("does not attach a roster to another company's template", async () => {
+      const foreign = createTemplatePublished();
+      mockData.templates.set(String(foreign.id), {
+        ...foreign,
+        company_id: 'other-company-999',
+      });
+      const roster = createTemplateRoster();
+
+      const response = await request(app)
+        .patch('/templates/patch-roster')
+        .send({ id: roster.id, templateId: foreign.id })
+        .set(authHeaders(managerUser.id));
+
+      expect(response.status).toBe(404);
+      expect(mockData.templates.get(String(foreign.id))?.rosters).toEqual([]);
     });
   });
 });
