@@ -785,7 +785,9 @@ In priority order. Issue numbers are in FishyDanny/Minishift.
    open for that), the S3 adapter against a real bucket or MinIO, the
    nginx config itself, and the click-through and axe scripts against the
    live stack after #127. Recapture the landing screenshots and the demo
-   video, which still show the old indigo look.
+   video, which still show the old indigo look, and re-run Lighthouse: the
+   medians above are from 29 September, before a second web font family
+   was added and the font's inline onload became an async script.
 5. **Repeated availability write path**: stored repeats still drift an
    hour after a DST change (the scheduler and why-unfilled correct for it
    on read). The fix is in `availability.service.generateRepeats`, a
