@@ -212,8 +212,13 @@ export default function GettingStarted() {
                   padding: '10px 12px',
                   borderRadius: colors.radii.sm,
                   border: `1px solid ${isNext ? colors.primary : colors.border}`,
-                  backgroundColor: isNext ? colors.primarySoft : 'transparent',
-                  opacity: complete ? 0.6 : 1,
+                  // Done steps recede by colour, not opacity: opacity took
+                  // their text under 4.5:1 on the new warm surfaces.
+                  backgroundColor: isNext
+                    ? colors.primarySoft
+                    : complete
+                      ? colors.surface2
+                      : 'transparent',
                 }}
               >
                 <Box
@@ -227,7 +232,7 @@ export default function GettingStarted() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     backgroundColor: complete
-                      ? colors.success
+                      ? colors.successText
                       : colors.surface3,
                     color: colors.surface,
                   }}
@@ -240,7 +245,7 @@ export default function GettingStarted() {
                     sx={{
                       fontSize: 13.5,
                       fontWeight: 600,
-                      color: colors.heading,
+                      color: complete ? colors.secondary : colors.heading,
                       textDecoration: complete ? 'line-through' : 'none',
                     }}
                   >

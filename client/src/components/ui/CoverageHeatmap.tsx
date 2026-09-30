@@ -5,10 +5,10 @@ export type CoverageLevel = 0 | 1 | 2 | 3 | 4;
 
 const LEVEL_BG: Record<CoverageLevel, string> = {
   0: colors.surface3,
-  1: '#e0e7ff',
-  2: '#a5b4fc',
-  3: '#6366f1',
-  4: '#4338ca',
+  1: '#dcece9',
+  2: '#9cc9c1',
+  3: '#2f7f7f',
+  4: '#155e63',
 };
 
 export interface CoverageRow {

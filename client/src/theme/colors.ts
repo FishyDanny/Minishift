@@ -1,30 +1,38 @@
-// Minishift design tokens — ported from mockups/styles.css.
-// Warm-neutral base, zinc ink, single indigo accent, hairline borders,
-// mono for data. Flat structure (no light/dark split; app is light-only).
+// Minishift design tokens (#127).
+//
+// The look is a small Australian venue's back office, not a generic SaaS
+// dashboard: warm paper surfaces and stone ink, a deep eucalypt green-teal as
+// the one working colour (buttons, links, the week you are looking at), and a
+// burnt-clay accent used sparingly for the brand mark and the thing that needs
+// you now. Headings are set in Bricolage Grotesque, body text in Inter, data in
+// mono. Every text/background pair below was measured at WCAG AA or better.
+// Flat structure (no light/dark split; app is light-only).
 
 export const colors = {
   // Surfaces
-  bg: '#fafaf8',
+  bg: '#f7f5f0',
   surface: '#ffffff',
-  surface2: '#f4f4f1',
-  surface3: '#ecece8',
+  surface2: '#f1eee7',
+  surface3: '#e8e4da',
 
   // Ink
-  heading: '#18181b',
-  text: '#3f3f46',
-  // #71717a measured 4.38:1 on the warm surface2 (#f4f4f1), just under AA.
-  secondary: '#65656d',
-  // Was #a1a1aa, 2.56:1 on white and used for real text (sidebar section
-  // labels, hints). Now the same ink as secondary, 4.8:1, so it passes AA.
-  tertiary: '#65656d',
-  border: '#e4e4e7',
-  borderStrong: '#d4d4d8',
+  heading: '#1c1917',
+  text: '#3d3833',
+  // 6.0:1 on surface2 and 5.5:1 on surface3, so hints and labels pass AA on
+  // every surface they sit on.
+  secondary: '#5f5851',
+  tertiary: '#5f5851',
+  border: '#e5e0d6',
+  borderStrong: '#d6cfc2',
 
-  // Accent (single indigo, no violet)
-  primary: '#4f46e5',
-  primaryHover: '#4338ca',
-  primarySoft: '#eef0fb',
-  primarySoft2: '#dce0f5',
+  // Working colour: eucalypt. White text on it is 7.5:1.
+  primary: '#155e63',
+  primaryHover: '#0f4a4e',
+  primarySoft: '#e4f0ee',
+  primarySoft2: '#cbe3df',
+  // Burnt clay: the brand mark and "needs you now". White on it is 5.8:1.
+  accent: '#a8481f',
+  accentSoft: '#f7e7df',
 
   // Semantic (desaturated)
   success: '#16a34a',
@@ -42,7 +50,7 @@ export const colors = {
 
   // Shift states (meaningful, not decorative)
   unassigned: { bg: '#fef3c7', border: '#fcd34d', text: '#92400E' },
-  assigned: { bg: '#e0e7ff', border: '#a5b4fc', text: '#3730A3' },
+  assigned: { bg: '#dcece9', border: '#9cc9c1', text: '#134e4a' },
 
   // Radii — shape variance signals intent.
   //
@@ -76,11 +84,13 @@ export const colors = {
 
   // Elevation — hairlines first, shadows only for floating
   shadowPop:
-    '0 8px 24px -8px rgba(24,24,27,0.18), 0 2px 6px rgba(24,24,27,0.06)',
+    '0 8px 24px -8px rgba(28,25,23,0.18), 0 2px 6px rgba(28,25,23,0.06)',
   shadowModal:
-    '0 24px 60px -20px rgba(24,24,27,0.32), 0 8px 20px -10px rgba(24,24,27,0.12)',
+    '0 24px 60px -20px rgba(28,25,23,0.32), 0 8px 20px -10px rgba(28,25,23,0.12)',
 
   // Fonts
+  fontDisplay:
+    '"Bricolage Grotesque", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   fontMono:
     'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
 
@@ -89,18 +99,18 @@ export const colors = {
   // rather than a filled cell, so the grid stays quiet and shift chips carry
   // the colour.
   calendar: {
-    headerBg: '#f4f4f1',
-    headerText: '#65656d',
+    headerBg: '#f1eee7',
+    headerText: '#5f5851',
     todayBg: '#ffffff',
-    todayBorder: '#18181b',
-    todayText: '#18181b',
+    todayBorder: '#155e63',
+    todayText: '#155e63',
     cellBg: '#ffffff',
-    cellBorder: '#e4e4e7',
+    cellBorder: '#e5e0d6',
     otherMonthOpacity: 0.4,
-    shiftCardBg: '#f4f4f1',
-    shiftCardHover: '#ecece8',
-    pastShiftBg: '#f4f4f1',
-    futureShiftBg: '#eef0fb',
+    shiftCardBg: '#f1eee7',
+    shiftCardHover: '#e8e4da',
+    pastShiftBg: '#f1eee7',
+    futureShiftBg: '#e4f0ee',
   },
 } as const;
 

@@ -719,7 +719,7 @@ function ShiftCard({
             ? colors.surface3
             : isUnassigned
               ? '#fde68a'
-              : '#c7d2fe',
+              : colors.primarySoft2,
         },
       }}
     >

@@ -42,6 +42,7 @@ import { ViewMode, Shift, ShiftStatus } from '@shared/types/shift.types';
 import { isCurrentMonth, isToday, formatTime } from '../utils/dateUtils';
 import { offerTrade } from '../api/ShiftTrading.api';
 import { errorMessageFrom } from '../utils/errorMessage';
+import { colors } from '../theme/colors';
 
 const statusColors: Record<
   ShiftStatus,
@@ -288,11 +289,11 @@ export default function TradeShiftModal({
                   key={day}
                   align="center"
                   sx={{
-                    bgcolor: 'grey.800',
-                    color: '#959cf3ff',
+                    bgcolor: colors.calendar.headerBg,
+                    color: colors.calendar.headerText,
                     fontWeight: 'bold',
                     borderRight: '1px solid',
-                    borderColor: 'grey.700',
+                    borderColor: colors.calendar.cellBorder,
                     py: 1,
                   }}
                 >
@@ -313,9 +314,11 @@ export default function TradeShiftModal({
                     <TableCell
                       key={dayIdx}
                       sx={{
-                        bgcolor: today ? '#501f5aff' : 'grey.900',
+                        bgcolor: today
+                          ? colors.primarySoft
+                          : colors.calendar.cellBg,
                         borderRight: '1px solid',
-                        borderColor: 'grey.700',
+                        borderColor: colors.calendar.cellBorder,
                         verticalAlign: 'top',
                         p: 1,
                         minHeight: 100,
@@ -325,7 +328,7 @@ export default function TradeShiftModal({
                       <Typography
                         variant="body2"
                         fontWeight={today ? 'bold' : 'normal'}
-                        color={today ? '#e6dde7ff' : 'grey.400'}
+                        color={today ? colors.primary : colors.secondary}
                         sx={{ mb: 0.5 }}
                       >
                         {date.getDate()}
@@ -340,10 +343,10 @@ export default function TradeShiftModal({
                                 statusColors[shift.status] === 'primary'
                                   ? 'primary.main'
                                   : statusColors[shift.status] === 'success'
-                                    ? 'success.main'
+                                    ? colors.successText
                                     : statusColors[shift.status] === 'error'
                                       ? 'error.main'
-                                      : 'grey.600',
+                                      : colors.secondary,
                               color: 'white',
                               p: 0.5,
                               borderRadius: 0.5,
@@ -405,20 +408,22 @@ export default function TradeShiftModal({
                     key={idx}
                     align="center"
                     sx={{
-                      bgcolor: today ? '#501f5aff' : 'grey.900',
-                      color: today ? '#e6dde7ff' : 'grey.100',
+                      bgcolor: today
+                        ? colors.primarySoft
+                        : colors.calendar.cellBg,
+                      color: today ? colors.primary : colors.heading,
                       fontWeight: 'bold',
                       borderRight: '1px solid',
-                      borderColor: 'grey.700',
+                      borderColor: colors.calendar.cellBorder,
                       py: 1,
                       minWidth: viewMode === '1d' ? 'auto' : 150,
                     }}
                   >
                     <Typography variant="subtitle2" fontWeight="bold">
-                      {date.toLocaleDateString('en-US', { weekday: 'short' })}
+                      {date.toLocaleDateString('en-AU', { weekday: 'short' })}
                     </Typography>
                     <Typography variant="body2">
-                      {date.toLocaleDateString('en-US', {
+                      {date.toLocaleDateString('en-AU', {
                         month: 'short',
                         day: 'numeric',
                       })}
@@ -438,9 +443,11 @@ export default function TradeShiftModal({
                   <TableCell
                     key={idx}
                     sx={{
-                      bgcolor: today ? '#593061ff' : 'grey.900',
+                      bgcolor: today
+                        ? colors.primarySoft
+                        : colors.calendar.cellBg,
                       borderRight: '1px solid',
-                      borderColor: 'grey.700',
+                      borderColor: colors.calendar.cellBorder,
                       verticalAlign: 'top',
                       p: 1.5,
                     }}
@@ -448,7 +455,7 @@ export default function TradeShiftModal({
                     {dayShifts.length === 0 ? (
                       <Typography
                         variant="body2"
-                        color="grey.500"
+                        color={colors.secondary}
                         sx={{ py: 2, textAlign: 'center' }}
                       >
                         No posted shifts
@@ -460,11 +467,11 @@ export default function TradeShiftModal({
                             key={shift.id}
                             onClick={() => handleShiftClick(shift)}
                             sx={{
-                              bgcolor: 'grey.800',
+                              bgcolor: colors.surface2,
                               p: 1.5,
                               cursor: 'pointer',
                               '&:hover': {
-                                bgcolor: 'grey.700',
+                                bgcolor: colors.surface3,
                               },
                             }}
                           >
@@ -476,12 +483,12 @@ export default function TradeShiftModal({
                               >
                                 <AccessTime
                                   fontSize="small"
-                                  sx={{ color: 'grey.400' }}
+                                  sx={{ color: colors.secondary }}
                                 />
                                 <Typography
                                   variant="body2"
                                   fontWeight="medium"
-                                  color="grey.100"
+                                  color={colors.heading}
                                 >
                                   {formatTime(shift.time_start)} -{' '}
                                   {formatTime(shift.time_end)}
@@ -495,9 +502,9 @@ export default function TradeShiftModal({
                               >
                                 <LocationOn
                                   fontSize="small"
-                                  sx={{ color: 'grey.400' }}
+                                  sx={{ color: colors.secondary }}
                                 />
-                                <Typography variant="body2" color="grey.300">
+                                <Typography variant="body2" color={colors.text}>
                                   {shift.location}
                                 </Typography>
                               </Stack>
@@ -509,9 +516,9 @@ export default function TradeShiftModal({
                               >
                                 <Work
                                   fontSize="small"
-                                  sx={{ color: 'grey.400' }}
+                                  sx={{ color: colors.secondary }}
                                 />
-                                <Typography variant="body2" color="grey.300">
+                                <Typography variant="body2" color={colors.text}>
                                   {shift.role_tag}
                                 </Typography>
                               </Stack>
@@ -524,9 +531,12 @@ export default function TradeShiftModal({
                                 >
                                   <Person
                                     fontSize="small"
-                                    sx={{ color: 'grey.400' }}
+                                    sx={{ color: colors.secondary }}
                                   />
-                                  <Typography variant="body2" color="grey.300">
+                                  <Typography
+                                    variant="body2"
+                                    color={colors.text}
+                                  >
                                     {shift.employee.first_name}{' '}
                                     {shift.employee.last_name}
                                   </Typography>
@@ -593,7 +603,7 @@ export default function TradeShiftModal({
               on{' '}
               <strong>
                 {new Date(originalShift.time_start).toLocaleDateString(
-                  'en-US',
+                  'en-AU',
                   {
                     weekday: 'long',
                     month: 'long',
@@ -683,7 +693,7 @@ export default function TradeShiftModal({
               position: 'absolute',
               top: 8,
               right: 8,
-              color: 'grey.500',
+              color: colors.secondary,
             }}
           >
             <Close />
@@ -729,7 +739,7 @@ export default function TradeShiftModal({
                       <Typography variant="body2" color="text.secondary">
                         {new Date(
                           selectedPostedShift.time_start,
-                        ).toLocaleDateString('en-US', {
+                        ).toLocaleDateString('en-AU', {
                           weekday: 'long',
                           month: 'long',
                           day: 'numeric',
@@ -865,7 +875,7 @@ export default function TradeShiftModal({
             You are requesting to trade your shift:
           </Typography>
 
-          <Box sx={{ bgcolor: 'grey.100', p: 2, borderRadius: 1, mb: 2 }}>
+          <Box sx={{ bgcolor: colors.surface2, p: 2, borderRadius: 1, mb: 2 }}>
             <Typography variant="body2" fontWeight="bold">
               Your Shift:
             </Typography>
@@ -877,7 +887,7 @@ export default function TradeShiftModal({
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {originalShift &&
-                new Date(originalShift.time_start).toLocaleDateString('en-US', {
+                new Date(originalShift.time_start).toLocaleDateString('en-AU', {
                   weekday: 'long',
                   month: 'long',
                   day: 'numeric',
@@ -887,7 +897,7 @@ export default function TradeShiftModal({
 
           <Typography sx={{ mb: 2 }}>For:</Typography>
 
-          <Box sx={{ bgcolor: 'grey.100', p: 2, borderRadius: 1, mb: 2 }}>
+          <Box sx={{ bgcolor: colors.surface2, p: 2, borderRadius: 1, mb: 2 }}>
             <Typography variant="body2" fontWeight="bold">
               Posted Shift:
             </Typography>
@@ -900,7 +910,7 @@ export default function TradeShiftModal({
             <Typography variant="body2" color="text.secondary">
               {selectedPostedShift &&
                 new Date(selectedPostedShift.time_start).toLocaleDateString(
-                  'en-US',
+                  'en-AU',
                   {
                     weekday: 'long',
                     month: 'long',

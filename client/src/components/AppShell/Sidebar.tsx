@@ -10,8 +10,8 @@ import { NAV_GROUPS, type NavItem, type NavTag } from './navConfig';
 import LegalLinks from '../LegalLinks';
 
 const TAG_STYLE: Record<NavTag, { bg: string; color: string }> = {
-  pro: { bg: '#f3f0ff', color: '#6d28d9' },
-  premium: { bg: '#f3f0ff', color: '#6d28d9' },
+  pro: { bg: colors.accentSoft, color: colors.accent },
+  premium: { bg: colors.accentSoft, color: colors.accent },
 };
 
 function itemAllowed(item: NavItem, role: Role): boolean {
@@ -66,7 +66,7 @@ export default function Sidebar({
             width: 26,
             height: 26,
             borderRadius: '7px',
-            backgroundColor: colors.heading,
+            backgroundColor: colors.accent,
             display: 'grid',
             placeItems: 'center',
             color: '#fff',
@@ -76,18 +76,18 @@ export default function Sidebar({
           <Icon name="brand" size={16} />
         </Box>
         <Box sx={{ minWidth: 0 }}>
+          {/* No trademark symbol: the name is not registered. */}
           <Typography
             sx={{
-              fontWeight: 600,
+              fontFamily: colors.fontDisplay,
+              fontWeight: 700,
               color: colors.heading,
-              fontSize: 14,
+              fontSize: 16,
               letterSpacing: '-0.01em',
+              lineHeight: 1.2,
             }}
           >
             Minishift
-            <sup style={{ fontSize: 9, color: colors.tertiary, marginLeft: 1 }}>
-              ®
-            </sup>
           </Typography>
           <Typography
             sx={{
@@ -155,20 +155,25 @@ export default function Sidebar({
                         gap: '9px',
                         padding: '7px 10px',
                         borderRadius: colors.radii.sm,
-                        color: active ? colors.heading : colors.text,
+                        color: active ? colors.primary : colors.text,
                         fontSize: 13,
                         fontWeight: active ? 600 : 500,
                         cursor: 'pointer',
                         backgroundColor: active
-                          ? colors.surface2
+                          ? colors.primarySoft
                           : 'transparent',
+                        // A clay tab marks where you are, as a colour-free
+                        // cue besides the weight change.
+                        boxShadow: active
+                          ? `inset 3px 0 0 ${colors.accent}`
+                          : 'none',
                         transition: `background ${colors.motion}, color ${colors.motion}`,
                         '&:hover': {
                           backgroundColor: colors.surface2,
                           color: colors.heading,
                         },
                         '&:focus-visible': {
-                          outline: `2px solid ${colors.heading}`,
+                          outline: `2px solid ${colors.primary}`,
                           outlineOffset: 1,
                         },
                       }}
