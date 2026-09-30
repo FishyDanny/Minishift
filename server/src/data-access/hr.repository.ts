@@ -13,7 +13,6 @@ import type {
   OnboardingProgress,
   Violation,
   ViolationFilter,
-  DocumentType,
   HrTaskStatus,
   OnboardingTaskKind,
   OffboardingTaskKind,

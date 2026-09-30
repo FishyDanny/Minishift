@@ -259,7 +259,8 @@ Later quality-pass work should stay out of those files until that branch lands.
       6379, 3080, 3081 and 3000. It collides with other stacks: `minishift-*`
       and `msverify-*` containers were already running on this machine.
     - No `.gitattributes`, so Windows checkouts fail `check-format`.
-    - `jest.config.ts` at the root is stale (documented).
+    - `jest.config.ts` at the root is stale (documented). Removed in
+      `02a96c5` (#126), along with the compose collisions and line endings.
     - README still says HR and Monitor are "planned". ROADMAP and FEATURES say
       built.
 
@@ -270,7 +271,7 @@ Later quality-pass work should stay out of those files until that branch lands.
     covers API responses only).
 
 18. **Minor: the owner defaults to "casual".** The owner's `employment_type` is
-    `casual` on signup.
+    `casual` on signup. Fixed in `c600cd0` (#124).
 
 ## UX weak spots
 
@@ -607,6 +608,42 @@ commits on this branch.
 - `4c48cfd` Policies is manager-only in nav and router (Minor 13); team
   leaders no longer see roster write buttons (Minor 14).
 
+### Stories pass (GitHub issues, 30 September to 1 October 2026)
+
+Filed as stories under epic #128 and resolved on this branch, with tests.
+Closing comments on each issue say how it was verified and what could not
+be.
+
+- Email, without a provider: `cdd6480` log-only `EmailService` with typed
+  templates (#73, left open and `blocked`: needs a provider and sending
+  domain; signup confirmation needs the tenant branch's auth files).
+  `e6d789b` staff are sent their shifts when a week is published (#122).
+  `837b57b`, `b2bbabf` invite by email with a pre-filled sign-up link.
+- `8d7505e` Password reset (#74): hashed single-use tokens in Redis,
+  every existing session ended on reset, same answer for any address.
+- `359d85c` The publish week is the venue's calendar week, so the week
+  daylight saving starts no longer takes in the next Monday (#129).
+- `9ef46bc` Draft Privacy Policy and Terms, marked for legal review (#75).
+- `837b57b` Server-side staff limit behind `LIMITS_ENFORCED` (#123).
+- `5eddba4` Superseded policy versions are no longer asked for (#114).
+- `dd1caf2`, `628c1e8`, `b166124` Policies: lineages and renaming without
+  forking (#115), a library everyone can read (#112), version history and
+  compare (#113), acknowledgement tracking with CSV export (#116), and
+  safe Markdown bodies (#110).
+- `c600cd0` Owners are full-time, not casual (#124).
+- `41e707c` Fill a week in one run, even across two months (#125).
+- `1538423` CI fails on high or critical production advisories; client
+  build-tooling exception recorded in HARDENING.md (#91).
+- `eef1350` Resettable demo venue with a deliberate near-breach (#87, left
+  open until the seed has been run against a database).
+- `02a96c5` Line endings, compose ports, HTML security headers, sitemap
+  (#126).
+- `10f1b0d`, `f9ce505` Storage layer (local and S3) and real document
+  uploads (#86).
+- `62f57f0` Visual identity: eucalypt and clay on warm paper, Bricolage
+  Grotesque headings, no "®" (#127).
+- #84 (guided activation) was closed against work already on the branch.
+
 ## Merge notes
 
 For whoever merges `fix/tenant-scoping` and `quality-pass`:
@@ -636,6 +673,38 @@ For whoever merges `fix/tenant-scoping` and `quality-pass`:
   read-side correction can then go.
 - After the tenant branch lands, re-run the six probes in Broken 1, plus
   `getProfile`, `changeUserRole` and `getAssignableUsers`.
+- Stories pass (30 September to 1 October 2026), touching files near the
+  tenant branch:
+  - `services/auth.service.ts` (`c600cd0`, #124): one extra column in the
+    registration INSERT, `employment_type` = `full-time` when a company
+    name is given. Not in the tenant branch's list above, but it sits next
+    to `auth.controller.ts`.
+  - `routes/auth.routes.ts` (`8d7505e`, `837b57b`): new routes
+    `/forgot-password`, `/reset-password`, `/invite-email`, and the
+    `requireStaffCapacity` middleware in front of `/register` and
+    `/generate-code`. `auth.controller.ts` is untouched; the new handlers
+    live in `password-reset.controller.ts` and `invite-email.controller.ts`.
+    `invite-email` calls `AuthService.generateInviteCode`, so if the tenant
+    branch changes that signature, update the call.
+  - `routes/hr.routes.ts`, `controllers/hr.controller.ts`,
+    `services/hr.service.ts`, `data-access/hr.repository.ts`: policies moved
+    to `policy.controller.ts`, `services/policy.service.ts`,
+    `data-access/policy.repository.ts`; documents to
+    `document.controller.ts` and `services/document.service.ts`. The old
+    title-keyed policy functions and the path-only document upload were
+    removed. None of these are tenant-branch files.
+  - `utils/auth.ts`: `destroyUserSessions` added (SCAN over session keys).
+- Migrations added: `012_policy_lineage.sql`, `013_owner_employment_type.sql`,
+  `014_document_files.sql`. None depends on 010; the runner applies by file
+  name, so 010 from the tenant branch slots in before them. 012 was
+  dry-run against the local database; 013 was dry-run and applied; 014 was
+  not run against Postgres (the Docker engine was down).
+- New modules, all taking the company from the session:
+  `services/email.service.ts`, `email-templates.ts`,
+  `roster-notice.service.ts`, `password-reset.service.ts`,
+  `range-solve.service.ts`, `policy.service.ts`, `storage.service.ts`,
+  `document.service.ts`, `middleware/staff-limit.middleware.ts`, and their
+  repositories and controllers.
 
 ## Verification
 
@@ -687,33 +756,47 @@ Local stack note: building the client from Git Bash needs
 `MSYS_NO_PATHCONV=1 REACT_APP_BACKEND_URL=/api npm run build`, otherwise
 Git Bash rewrites `/api` into a Windows path and every API call fails.
 
+### Re-run after the stories pass (1 October 2026)
+
+| Check           | Result                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Server tests    | 61 suites, 550 tests, all passed                                                                                                                                   |
+| Client tests    | 10 suites, 57 tests, all passed                                                                                                                                    |
+| Scheduler tests | 73 tests OK, in a Python 3.13 venv with the pinned requirements (the scheduler container was unavailable)                                                          |
+| Type check      | clean in `server` and `client`                                                                                                                                     |
+| Lint            | 0 errors, 41 warnings (unchanged; all pre-existing)                                                                                                                |
+| Audit           | `npm audit --omit=dev --audit-level=high` clean for server, root and shared; client exception recorded (#91)                                                       |
+| Browser         | Most stories were checked on the local stack before the Docker engine went down; #126 and #127 were checked on the production build with fixtures (see the issues) |
+
 ## What's left
 
-In priority order:
+In priority order. Issue numbers are in FishyDanny/Minishift.
 
-1. **Tenant isolation** (Broken 1): on `fix/tenant-scoping`, not here.
-   Blocks charging anyone.
-2. **Deploy this branch** so the live site matches the fixes and the demo
-   video (owner only, see Blocked).
-3. **Email**: no outbound provider, so no password reset and no roster
-   notifications. Needs a provider and a sending domain. Not built here,
-   not even behind a disabled transport.
-4. **Server-side plan limit** if payments go on: flip `LIMITS_ENFORCED`
-   and check the limit in the invite-code route.
-5. **Repeated availability write path** (Merge notes): stored rows still
-   drift an hour after a DST change, so the Availability page shows 07:00
-   for a 06:00 window; the scheduler and why-unfilled correct for it.
-6. The Auto-Scheduler solves one calendar month, so a week that straddles
-   two months needs two runs.
-7. Owner's `employment_type` defaults to casual on signup (Minor 18, in
-   `auth.service`, a tenant-branch file).
-8. Operational (Minor 16, 17): compose file container names and ports,
-   `.gitattributes`, stale root `jest.config.ts`, security headers on the
-   HTML, `/sitemap.xml`. `docs/DEPLOY.md` §7 test count is stale.
-9. Design identity is still the generic indigo system inside the app; the
-   landing page now uses real screenshots but has no distinct look.
-10. Backups with a tested restore, terms of service and a privacy policy
-    before charging (Monetisation gates).
+1. **Tenant isolation** (Broken 1): on `fix/tenant-scoping`, not here
+   (#89 for RLS as a second layer). Blocks charging anyone.
+2. **Deploy this branch** so the live site matches the fixes (owner only).
+3. **Email delivery** (#73, `blocked`): the transport, templates, roster
+   notices, reset links and invite emails exist but only log. A provider,
+   a sending domain (SPF, DKIM) and a transport class are needed; signup
+   confirmation waits for the tenant branch's auth files.
+4. **Re-run with the stack up.** The local Docker engine went down part
+   way through the stories pass, so these were checked by unit and route
+   tests only: migration 014, the demo seed against Postgres (#87 stays
+   open for that), the S3 adapter against a real bucket or MinIO, the
+   nginx config itself, and the click-through and axe scripts against the
+   live stack after #127. Recapture the landing screenshots and the demo
+   video, which still show the old indigo look.
+5. **Repeated availability write path**: stored repeats still drift an
+   hour after a DST change (the scheduler and why-unfilled correct for it
+   on read). The fix is in `availability.service.generateRepeats`, a
+   tenant-branch file, so it was not filed as a story here.
+6. Plan limits become real when payments go live: flip `LIMITS_ENFORCED`;
+   the server check (#123) then applies with billing on.
+7. Client build tooling: 14 high advisories inside `react-scripts` 5,
+   recorded as a CI exception (#91). Moving the client to Vite removes them.
+8. Backups with a tested restore (#81, `blocked`), legal review of the
+   draft Privacy Policy and Terms, and an ABN and Stripe live mode before
+   charging (Monetisation gates).
 
 ## Blocked (owner only)
 
@@ -723,3 +806,9 @@ In priority order:
   enforced.
 - Confirming Pi backups and restore.
 - Merging `fix/tenant-scoping` with this branch.
+- Legal review of the draft Privacy Policy and Terms (#75), and the
+  "to be confirmed" facts in them (entity and ABN, hosting location,
+  retention, governing state).
+- Whether to create a demo login on the live site (#87).
+- Choosing a document store for production (#86): a persistent volume
+  for the local driver, or an S3-compatible bucket in an AU region.
