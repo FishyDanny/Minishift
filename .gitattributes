@@ -1,0 +1,20 @@
+# Store and check out text files with LF line endings on every platform, so
+# Prettier's "endOfLine": "lf" passes on Windows checkouts too (#126).
+# Existing Windows working copies keep their CRLF files until those files are
+# checked out again (for example `git checkout -- .` on a clean tree); the
+# committed contents are already LF, so nothing needs renormalising.
+* text=auto eol=lf
+
+# Binary assets: never touch their bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.mp4 binary
+*.webm binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

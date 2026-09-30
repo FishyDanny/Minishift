@@ -1,0 +1,9 @@
+# The signed-in app is behind a login; only the public pages are worth indexing.
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /roster
+Disallow: /scheduler
+Disallow: /reset-password
+
+Sitemap: https://minishift.campsitestudios.net/sitemap.xml

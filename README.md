@@ -101,7 +101,7 @@ Stripe + `APP_URL` vars are optional in dev (when `STRIPE_SECRET_KEY` is unset t
 | **Click-through**    | `node scripts/demo/click-through.mjs <url> <outDir>` (Playwright)                                                | Register to publish at 1440 and 375, fails on console errors or sideways scroll          |
 | **e2e (Cypress)**    | `npm run cypress:run`                                                                                            | Browser flows (requires Postgres + Redis running via `docker compose`)                   |
 
-> Do **not** run the root `jest.config.ts` — it is stale and points at a nonexistent root `tests/` dir. Use `npm --prefix server test`.
+> Tests run per package: `npm --prefix server test` and the client command above. (The stale root `jest.config.ts` that pointed at a nonexistent `tests/` folder has been removed.)
 
 Test catalog and coverage detail: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §10.
 

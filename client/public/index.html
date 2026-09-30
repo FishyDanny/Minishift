@@ -69,9 +69,12 @@
     <link
       rel="preload"
       as="style"
+      data-swap-style
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <!-- Swaps the preload above into a stylesheet. A file, not an inline
+         onload, so the Content-Security-Policy can forbid inline script. -->
+    <script async src="%PUBLIC_URL%/swap-styles.js"></script>
     <noscript>
       <link
         rel="stylesheet"
