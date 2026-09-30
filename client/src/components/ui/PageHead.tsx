@@ -29,7 +29,7 @@ export default function PageHead({
             {crumb}
           </Typography>
         )}
-        <Typography variant="h1" sx={{ fontSize: 22, lineHeight: 1.2 }}>
+        <Typography variant="h1" sx={{ fontSize: 24, lineHeight: 1.15 }}>
           {title}
         </Typography>
         {subtitle && (

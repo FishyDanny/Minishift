@@ -364,7 +364,14 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
     }
 
     return (
-      <TableContainer component={Paper} sx={{ bgcolor: colors.surface }}>
+      <TableContainer
+        component={Paper}
+        // Scrolls sideways on a phone, so it must be reachable by keyboard.
+        tabIndex={0}
+        role="region"
+        aria-label="Shift calendar"
+        sx={{ bgcolor: colors.surface }}
+      >
         <Table>
           <TableHead>
             <TableRow>
@@ -494,7 +501,14 @@ export default function ShiftCalendar({ onNotification }: ShiftCalendarProps) {
 
   const renderDayViews = () => {
     return (
-      <TableContainer component={Paper} sx={{ bgcolor: colors.surface }}>
+      <TableContainer
+        component={Paper}
+        // Scrolls sideways on a phone, so it must be reachable by keyboard.
+        tabIndex={0}
+        role="region"
+        aria-label="Shift calendar"
+        sx={{ bgcolor: colors.surface }}
+      >
         <Table>
           <TableHead>
             <TableRow>

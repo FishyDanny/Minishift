@@ -44,6 +44,7 @@ export const theme = createTheme({
     fontSize: 13.5,
     htmlFontSize: 16,
     h1: {
+      fontFamily: colors.fontDisplay,
       color: colors.heading,
       fontWeight: 700,
       fontSize: '26px',
@@ -51,8 +52,9 @@ export const theme = createTheme({
       lineHeight: 1.2,
     },
     h2: {
+      fontFamily: colors.fontDisplay,
       color: colors.heading,
-      fontWeight: 600,
+      fontWeight: 650,
       fontSize: '19px',
       lineHeight: 1.2,
     },
@@ -81,6 +83,21 @@ export const theme = createTheme({
   // colors.radii carries units for verbatim use; this is the unitless base.
   shape: { borderRadius: 8 },
   components: {
+    // MUI's default toggle ink is 54% black, which falls just under 4.5:1 on
+    // the warm page background. Use the secondary ink instead.
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          color: colors.secondary,
+          borderColor: colors.border,
+          '&.Mui-selected': {
+            color: colors.primary,
+            backgroundColor: colors.primarySoft,
+            '&:hover': { backgroundColor: colors.primarySoft2 },
+          },
+        },
+      },
+    },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
@@ -98,7 +115,7 @@ export const theme = createTheme({
           backgroundColor: colors.heading,
           color: '#fff',
           border: `1px solid ${colors.heading}`,
-          '&:hover': { backgroundColor: '#27272a', borderColor: '#27272a' },
+          '&:hover': { backgroundColor: '#292524', borderColor: '#292524' },
         },
         containedPrimary: {
           backgroundColor: colors.primary,

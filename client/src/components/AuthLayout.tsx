@@ -44,7 +44,7 @@ export default function AuthLayout({
               width: 28,
               height: 28,
               borderRadius: colors.radii.r,
-              backgroundColor: colors.heading,
+              backgroundColor: colors.accent,
               color: colors.surface,
               display: 'flex',
               alignItems: 'center',
@@ -54,7 +54,12 @@ export default function AuthLayout({
             <Icon name="brand" size={16} />
           </Box>
           <Typography
-            sx={{ fontSize: 16, fontWeight: 700, color: colors.heading }}
+            sx={{
+              fontFamily: colors.fontDisplay,
+              fontSize: 18,
+              fontWeight: 700,
+              color: colors.heading,
+            }}
           >
             Minishift
           </Typography>
@@ -71,8 +76,9 @@ export default function AuthLayout({
         >
           <Typography
             sx={{
-              fontSize: 18,
-              fontWeight: 650,
+              fontFamily: colors.fontDisplay,
+              fontSize: 20,
+              fontWeight: 700,
               color: colors.heading,
               letterSpacing: '-0.01em',
             }}
