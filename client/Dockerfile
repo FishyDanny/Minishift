@@ -46,6 +46,7 @@ FROM nginx:1.31-alpine AS production
 
 # Replace default site config with SPA-aware config
 COPY client/nginx.conf /etc/nginx/conf.d/default.conf
+COPY client/nginx-security-headers.conf /etc/nginx/snippets/security-headers.conf
 
 # Built static assets
 COPY --from=builder /app/client/build /usr/share/nginx/html

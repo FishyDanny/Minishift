@@ -318,8 +318,8 @@ REDIS_URL=redis://user:pass@host:6379
 - [ ] `STRIPE_SECRET_KEY` is a live key (not test mode)
 - [ ] `JWT_SECRET` is a strong random string (not the dev default)
 - [ ] `CORS_ORIGIN` set to the production domain
-- [ ] Database migrations run (`db/migrations/002–005`)
-- [ ] `npm --prefix server test` green (392 tests)
+- [ ] Database migrations applied (the backend applies `db/init.sql` and `db/migrations/*.sql` on boot, 002 to 013 at the time of writing)
+- [ ] `npm --prefix server test` green (58 suites, 532 tests on 1 October 2026), client tests green, both type checks clean
 - [ ] Landing site builds and renders correctly
 - [ ] Trial signup flow works end-to-end
 - [ ] Stripe checkout → webhook → subscription active flow works
