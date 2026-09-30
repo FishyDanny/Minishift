@@ -320,7 +320,7 @@ REDIS_URL=redis://user:pass@host:6379
 - [ ] `CORS_ORIGIN` set to the production domain
 - [ ] Document storage decided (#86): `STORAGE_DRIVER=local` with a persistent volume at `STORAGE_DIR`, or `STORAGE_DRIVER=s3` with a bucket (AU region) and credentials. Without either, uploaded HR documents are lost when the container is replaced.
 - [ ] Database migrations applied (the backend applies `db/init.sql` and `db/migrations/*.sql` on boot, 002 to 013 at the time of writing)
-- [ ] `npm --prefix server test` green (58 suites, 532 tests on 1 October 2026), client tests green, both type checks clean
+- [ ] `npm --prefix server test` green (61 suites, 550 tests on 1 October 2026), client tests green, both type checks clean
 - [ ] Landing site builds and renders correctly
 - [ ] Trial signup flow works end-to-end
 - [ ] Stripe checkout → webhook → subscription active flow works

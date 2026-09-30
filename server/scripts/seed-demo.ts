@@ -223,8 +223,9 @@ async function seed(): Promise<void> {
     await client.query('BEGIN');
 
     // --- Reset ------------------------------------------------------------
-    // profiles.company_id is ON DELETE SET NULL, so the people go first;
-    // deleting the company then cascades to shifts, rosters and the rest.
+    // profiles.company_id is ON DELETE SET NULL, so the demo venue's people
+    // go first; deleting the company then cascades to its shifts, rosters
+    // and the rest. Nothing outside the demo venue is deleted.
     const old = await client.query<{ company_id: string | null }>(
       'SELECT company_id FROM profiles WHERE email = $1',
       [DEMO_OWNER_EMAIL],
@@ -236,10 +237,20 @@ async function seed(): Promise<void> {
       ]);
       await client.query('DELETE FROM companies WHERE id = $1', [oldCompany]);
     }
-    await client.query(
-      `DELETE FROM profiles WHERE email = $1 OR email LIKE '%@laneway.test'`,
-      [DEMO_OWNER_EMAIL],
+    // Only the demo venue is ever deleted. If one of its staff addresses is
+    // held by someone in another workspace (say a hand-made local venue),
+    // stop and say so rather than touching that workspace.
+    const taken = await client.query<{ email: string }>(
+      'SELECT email FROM profiles WHERE email = ANY($1::text[])',
+      [[DEMO_OWNER_EMAIL, ...DEMO_STAFF.map(emailOf)]],
     );
+    if (taken.rows.length > 0) {
+      throw new Error(
+        `These demo addresses belong to another workspace, so nothing was changed: ${taken.rows
+          .map((r) => r.email)
+          .join(', ')}. Remove them there first.`,
+      );
+    }
 
     // --- Venue and owner --------------------------------------------------
     const company = await client.query<{ id: string }>(
