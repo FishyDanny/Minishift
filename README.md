@@ -105,6 +105,12 @@ Stripe + `APP_URL` vars are optional in dev (when `STRIPE_SECRET_KEY` is unset t
 
 Test catalog and coverage detail: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) §10.
 
+### Demo venue for sales calls
+
+`DEMO_PASSWORD='<a password>' npm --prefix server run seed:demo` builds "Laneway Coffee": an owner (`owner@laneway.test`), twelve fictional staff and two weeks of open shifts starting next Monday on the venue's clock. Running it again deletes the demo venue and rebuilds it, so each call starts from the same place. Every login uses `DEMO_PASSWORD`, which is never printed. It refuses to run with `NODE_ENV=production` unless `DEMO_SEED_ALLOW_PRODUCTION=yes` is set.
+
+One shift per weekend is deliberately unfillable: only Jordan can work the Saturday close and the Sunday open, and doing both leaves 9 hours of rest against the venue's 10. Run the Auto-Scheduler for a week and it fills 20 of 21 shifts and says why the last one stays open.
+
 ---
 
 ## 🔧 DevOps
