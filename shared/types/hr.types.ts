@@ -177,15 +177,36 @@ export interface ProfileExtension {
   updated_at: string;
 }
 
-/** An employee document reference (storage layer TBD — path only). */
+/**
+ * An uploaded employee document (#86). `storage_path` is a key the server
+ * made; clients download through GET /hr/documents/:id, never by path.
+ */
 export interface EmployeeDocument {
   id: string;
   profile_id: string;
   company_id: string;
   type: DocumentType;
   storage_path: string | null;
+  file_name: string | null;
+  content_type: string | null;
+  size_bytes: number | null;
+  uploaded_by: string | null;
   uploaded_at: string;
 }
+
+/** File types an employee document may be (checked by the server). */
+export const DOCUMENT_CONTENT_TYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+] as const;
+
+export type DocumentContentType = (typeof DOCUMENT_CONTENT_TYPES)[number];
+
+/** Largest document accepted, in bytes (10 MB). */
+export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 
 /** An onboarding pipeline task. */
 export interface OnboardingTask {
@@ -267,10 +288,13 @@ export interface CreateScreeningRequest {
   status?: ScreeningStatus;
 }
 
-/** Body for POST /hr/profiles/:id/documents. */
-export interface UploadDocumentRequest {
+/**
+ * POST /hr/profiles/:id/documents takes the file itself as the request body
+ * (Content-Type set to the file's type), with ?type= and ?name= in the query.
+ */
+export interface UploadDocumentQuery {
   type: DocumentType;
-  storage_path: string;
+  name: string;
 }
 
 /** Body for PATCH /hr/onboarding/:taskId and /hr/offboarding/:taskId. */

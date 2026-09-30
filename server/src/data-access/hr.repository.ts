@@ -313,21 +313,6 @@ export const upsertProfileExtension = async (
   return rows[0] as ProfileExtension;
 };
 
-export const uploadDocument = async (
-  profileId: string,
-  companyId: string,
-  type: DocumentType,
-  storagePath: string,
-): Promise<EmployeeDocument> => {
-  const { rows } = await pool.query(
-    `INSERT INTO employee_documents (profile_id, company_id, type, storage_path)
-     VALUES ($1::uuid, $2, $3, $4)
-     RETURNING *`,
-    [profileId, companyId, type, storagePath],
-  );
-  return rows[0] as EmployeeDocument;
-};
-
 export const getDocuments = async (
   profileId: string,
   companyId: string,

@@ -7,7 +7,6 @@ import type {
   OnboardingProgress,
   Violation,
   ViolationFilter,
-  DocumentType,
   HrTaskStatus,
   ScreeningKind,
   ScreeningStatus,
@@ -108,14 +107,6 @@ export class ProfileService {
     >,
   ): Promise<ProfileExtension> {
     return hrRepo.upsertProfileExtension(profileId, companyId, patch);
-  }
-  static uploadDocument(
-    profileId: string,
-    companyId: string,
-    type: DocumentType,
-    storagePath: string,
-  ) {
-    return hrRepo.uploadDocument(profileId, companyId, type, storagePath);
   }
 }
 

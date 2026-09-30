@@ -109,6 +109,18 @@ export function loadRequiredEnv(
     );
   }
 
+  // File storage (#86): a typo here would otherwise surface as the first
+  // document upload failing.
+  const storageDriver = (env.STORAGE_DRIVER ?? '').trim().toLowerCase();
+  if (!['', 'local', 's3'].includes(storageDriver)) {
+    throw new Error(
+      `STORAGE_DRIVER=${storageDriver} is not supported. Use "local" or "s3".`,
+    );
+  }
+  if (storageDriver === 's3' && !env.STORAGE_S3_BUCKET) {
+    throw new Error('STORAGE_DRIVER=s3 needs STORAGE_S3_BUCKET.');
+  }
+
   return {
     DATABASE_URL: env.DATABASE_URL as string,
     REDIS_URL: env.REDIS_URL as string,

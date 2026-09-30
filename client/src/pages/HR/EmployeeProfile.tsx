@@ -9,11 +9,11 @@ import {
   Card,
   CardContent,
   Button,
-  Divider,
   LinearProgress,
 } from '@mui/material';
 import { getUser } from '../../utils/sessionUtils';
 import EmployeePolicyAcks from '../../components/policies/EmployeePolicyAcks';
+import DocumentPanel from '../../components/documents/DocumentPanel';
 import { Role } from '@shared/types/user.types';
 import {
   getProfile,
@@ -302,35 +302,14 @@ export default function EmployeeProfile({ profileId }: { profileId: string }) {
 
       <EmployeePolicyAcks profileId={profileId} />
 
-      {/* Documents */}
+      {/* Documents (#86) */}
       <Card variant="outlined">
         <CardContent>
-          <Typography variant="subtitle2" sx={{ mb: 1 }}>
-            Documents
-          </Typography>
-          {profile.documents.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">
-              No documents uploaded. (Storage layer TBD — record a path to test
-              the flow.)
-            </Typography>
-          ) : (
-            <Stack divider={<Divider />}>
-              {profile.documents.map((d) => (
-                <Stack
-                  key={d.id}
-                  direction="row"
-                  spacing={1}
-                  alignItems="center"
-                  sx={{ py: 0.5 }}
-                >
-                  <Chip size="small" label={d.type} />
-                  <Typography variant="body2" color="text.secondary">
-                    {d.storage_path ?? '—'}
-                  </Typography>
-                </Stack>
-              ))}
-            </Stack>
-          )}
+          <DocumentPanel
+            profileId={profileId}
+            documents={profile.documents}
+            onChanged={() => void load()}
+          />
         </CardContent>
       </Card>
     </Box>
