@@ -64,6 +64,12 @@ COPY --from=builder /app/server/dist ./dist
 # managed-database deploy has no separate migration step.
 COPY db ./db
 
+# Uploaded HR documents with the default local storage driver (#86). Owned by
+# the node user so it can write; mount a volume here to keep the files when
+# the container is replaced, or use STORAGE_DRIVER=s3.
+ENV STORAGE_DIR=/app/storage
+RUN mkdir -p /app/storage && chown node:node /app/storage
+
 # Run as the non-root node user (provided by node:alpine)
 USER node
 
