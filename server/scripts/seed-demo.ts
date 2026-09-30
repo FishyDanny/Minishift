@@ -20,7 +20,7 @@
  */
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
-import { pool } from '../src/utils/database';
+import { pool, redis } from '../src/utils/database';
 import {
   addLocalDays,
   formatLocalDate,
@@ -357,6 +357,11 @@ async function seed(): Promise<void> {
 }
 
 if (require.main === module) {
+  // The seed only writes to Postgres. The shared database module opens a Redis
+  // client on import, so close it straight away rather than print connection
+  // errors when Redis isn't running.
+  redis.on('error', () => undefined);
+  redis.disconnect();
   seed()
     .then(() => pool.end())
     .then(() => process.exit(0))
