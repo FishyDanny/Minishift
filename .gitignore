@@ -68,3 +68,4 @@ media/
 # Playwright run artefacts (marketing-site smoke tests)
 test-results/
 playwright-report/
+server/storage/

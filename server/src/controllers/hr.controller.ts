@@ -11,7 +11,6 @@ import {
 import type {
   ViolationSource,
   ViolationSeverity,
-  DocumentType,
   HrTaskStatus,
   ScreeningKind,
   ScreeningStatus,
@@ -204,27 +203,7 @@ export async function updateProfileExtension(req: AuthRequest, res: Response) {
   }
 }
 
-export async function uploadDocument(req: AuthRequest, res: Response) {
-  const { id } = req.params;
-  if (!assertCanAccessProfile(req, res, id)) return;
-  const { type, storage_path } = req.body ?? {};
-  if (!type || !storage_path) {
-    return res
-      .status(400)
-      .json({ error: 'type and storage_path are required' });
-  }
-  try {
-    const doc = await ProfileService.uploadDocument(
-      id,
-      req.user!.company_id,
-      type as DocumentType,
-      storage_path,
-    );
-    ok(res, doc, 201);
-  } catch (e) {
-    fail(res, e);
-  }
-}
+// Document upload and download live in document.controller.ts (#86).
 
 // --- Violations ------------------------------------------------------------
 

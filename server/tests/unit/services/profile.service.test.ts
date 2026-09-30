@@ -2,13 +2,11 @@ import { ProfileService } from '../../../src/services/hr.service';
 
 const mockGetEnrichedProfile = jest.fn();
 const mockUpsertProfileExtension = jest.fn();
-const mockUploadDocument = jest.fn();
 
 jest.mock('../../../src/data-access/hr.repository', () => ({
   getEnrichedProfile: (...args: unknown[]) => mockGetEnrichedProfile(...args),
   upsertProfileExtension: (...args: unknown[]) =>
     mockUpsertProfileExtension(...args),
-  uploadDocument: (...args: unknown[]) => mockUploadDocument(...args),
 }));
 
 describe('ProfileService', () => {
@@ -80,35 +78,6 @@ describe('ProfileService', () => {
         profileId,
         companyId,
         { emergency_contact: { name: 'John Doe', phone: '0400 000 000' } },
-      );
-    });
-  });
-
-  describe('uploadDocument', () => {
-    it('uploads a document for a profile', async () => {
-      const doc = {
-        id: 'doc-1',
-        profile_id: profileId,
-        company_id: companyId,
-        type: 'certification',
-        storage_path: '/docs/cert.pdf',
-        uploaded_at: new Date().toISOString(),
-      };
-      mockUploadDocument.mockResolvedValue(doc);
-
-      const result = await ProfileService.uploadDocument(
-        profileId,
-        companyId,
-        'cert',
-        '/docs/cert.pdf',
-      );
-
-      expect(result).toEqual(doc);
-      expect(mockUploadDocument).toHaveBeenCalledWith(
-        profileId,
-        companyId,
-        'cert',
-        '/docs/cert.pdf',
       );
     });
   });

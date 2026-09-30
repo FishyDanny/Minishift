@@ -16,7 +16,7 @@ import type {
   Violation,
   CreatePolicyRequest,
   CreateScreeningRequest,
-  UploadDocumentRequest,
+  EmployeeDocument,
   HrTaskStatus,
   DocumentType,
   ProfileExtension,
@@ -202,17 +202,30 @@ export const updateProfileExtension = (
     }),
   );
 
+/** Upload a document file for a person (#86). The body is the file itself. */
 export const uploadDocument = (
   profileId: string,
   type: DocumentType,
-  storagePath: string,
-): Promise<unknown> => {
-  const body: UploadDocumentRequest = { type, storage_path: storagePath };
-  return unwrap(
-    axios.post(`${base}/profiles/${profileId}/documents`, body, {
-      headers: authHeaders(),
+  file: File,
+): Promise<EmployeeDocument> =>
+  unwrap(
+    axios.post(`${base}/profiles/${profileId}/documents`, file, {
+      params: { type, name: file.name },
+      headers: {
+        ...authHeaders(),
+        'Content-Type': file.type || 'application/octet-stream',
+      },
     }),
   );
+
+/** A plain link: the browser downloads it with the session cookie. */
+export const documentDownloadUrl = (documentId: string): string =>
+  `${base}/documents/${documentId}`;
+
+export const deleteDocument = async (documentId: string): Promise<void> => {
+  await axios.delete(`${base}/documents/${documentId}`, {
+    headers: authHeaders(),
+  });
 };
 
 // --- Violations ------------------------------------------------------------

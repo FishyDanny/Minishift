@@ -25,15 +25,18 @@ import {
   completeOnboardingTask,
   pendingPolicies,
   acknowledgePolicy,
+  getProfile,
 } from '../../api/hr.api';
 import { selfId } from '../../api/hr.api';
 import type {
   OnboardingProgress,
   Policy,
   HrTaskStatus,
+  EmployeeDocument,
 } from '@shared/types/hr.types';
 import { Link as RouterLink } from 'react-router-dom';
 import MarkdownView from '../../components/MarkdownView';
+import DocumentPanel from '../../components/documents/DocumentPanel';
 
 /**
  * onboarding_tasks.kind is a database enum. It was rendered straight into a
@@ -51,6 +54,7 @@ export default function OnboardingPortal() {
   const me = selfId();
   const [progress, setProgress] = useState<OnboardingProgress | null>(null);
   const [pending, setPending] = useState<Policy[]>([]);
+  const [documents, setDocuments] = useState<EmployeeDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,12 +64,14 @@ export default function OnboardingPortal() {
     setLoading(true);
     setError(null);
     try {
-      const [p, pol] = await Promise.all([
+      const [p, pol, profile] = await Promise.all([
         getOnboarding(me),
         pendingPolicies(),
+        getProfile(me),
       ]);
       setProgress(p);
       setPending(pol);
+      setDocuments(profile.documents);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load onboarding');
     } finally {
@@ -281,6 +287,20 @@ export default function OnboardingPortal() {
           )}
         </CardContent>
       </Card>
+
+      {/* ID, right-to-work and other documents (#86) */}
+      {me && (
+        <Card variant="outlined" sx={{ mt: 3 }}>
+          <CardContent>
+            <DocumentPanel
+              profileId={me}
+              documents={documents}
+              onChanged={() => void load()}
+              title="Your documents"
+            />
+          </CardContent>
+        </Card>
+      )}
     </Container>
   );
 }

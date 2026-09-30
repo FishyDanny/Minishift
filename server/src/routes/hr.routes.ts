@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { requireApiAuth } from '../middleware/unified-auth.middleware';
 import { requireRole } from '../middleware/rbac.middleware';
 import { requireActiveSubscription } from '../middleware/subscription.middleware';
@@ -24,6 +24,12 @@ import {
   withdrawPolicy,
 } from '../controllers/policy.controller';
 import {
+  deleteDocument,
+  downloadDocument,
+  uploadDocument,
+} from '../controllers/document.controller';
+import { DOCUMENT_MAX_BYTES } from '../../../shared/types/hr.types';
+import {
   getOnboarding,
   completeOnboardingTask,
   createOffboarding,
@@ -32,7 +38,6 @@ import {
   getScreenings,
   getProfile,
   updateProfileExtension,
-  uploadDocument,
   listViolations,
 } from '../controllers/hr.controller';
 
@@ -104,7 +109,16 @@ router.get('/screenings/:profileId', ...hrGate, getScreenings);
 // Enriched profiles + documents (self or manager/admin)
 router.get('/profiles/:id', ...hrGate, getProfile);
 router.patch('/profiles/:id/extension', ...hrGate, updateProfileExtension);
-router.post('/profiles/:id/documents', ...hrGate, uploadDocument);
+// Documents (#86): the request body is the file. Self or manager/admin;
+// the company always comes from the session.
+router.post(
+  '/profiles/:id/documents',
+  ...hrGate,
+  express.raw({ type: () => true, limit: DOCUMENT_MAX_BYTES + 1024 }),
+  h(uploadDocument),
+);
+router.get('/documents/:documentId', ...hrGate, h(downloadDocument));
+router.delete('/documents/:documentId', ...hrGate, h(deleteDocument));
 
 // Violations (manager/admin)
 router.get(
