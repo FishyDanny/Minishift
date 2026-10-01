@@ -6,105 +6,300 @@ jest.mock('../../../src/utils/database', () => ({
   redis: { ping: jest.fn() },
 }));
 
-import { handleStripeEvent } from '../../../src/services/stripe.service';
+// The handler re-reads each subscription from Stripe, so Stripe is mocked too.
+const mockStripe = {
+  subscriptions: { retrieve: jest.fn() },
+};
+jest.mock('stripe', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockStripe),
+}));
+
+import {
+  handleStripeEvent,
+  resetBillingCaches,
+} from '../../../src/services/stripe.service';
 import { pool } from '../../../src/utils/database';
 
 const mockedQuery = pool.query as jest.Mock;
 
-/** Build a minimal Stripe.Event-shaped object for a given type + metadata. */
-function fakeEvent(
-  type: string,
-  id: string,
-  metadata: { companyId?: string; tier?: string },
-  extra: Record<string, unknown> = {},
-): Stripe.Event {
-  return {
-    id,
-    type,
-    data: { object: { metadata, ...extra } },
-  } as unknown as Stripe.Event;
+const SMALL = 'price_small_test';
+const PRO = 'price_pro_test';
+
+interface CompanyRow {
+  id: string;
+  stripe_subscription_id: string | null;
+  stripe_customer_id: string | null;
 }
 
+interface FakeSubscription {
+  id: string;
+  status: Stripe.Subscription.Status;
+  priceId?: string;
+  companyId?: string;
+  customer?: string;
+  cancelAtPeriodEnd?: boolean;
+  cancelAt?: number | null;
+  currentPeriodEnd?: number;
+  endedAt?: number | null;
+}
+
+function subscription(s: FakeSubscription): Stripe.Subscription {
+  return {
+    id: s.id,
+    object: 'subscription',
+    status: s.status,
+    customer: s.customer ?? 'cus_1',
+    metadata: s.companyId ? { companyId: s.companyId } : {},
+    items: { data: [{ price: { id: s.priceId ?? PRO } }] },
+    cancel_at_period_end: s.cancelAtPeriodEnd ?? false,
+    cancel_at: s.cancelAt ?? null,
+    current_period_end: s.currentPeriodEnd ?? 1_800_000_000,
+    ended_at: s.endedAt ?? null,
+  } as unknown as Stripe.Subscription;
+}
+
+function event(
+  type: string,
+  id: string,
+  object: Record<string, unknown>,
+): Stripe.Event {
+  return { id, type, data: { object } } as unknown as Stripe.Event;
+}
+
+/** Route pool.query by SQL, against one fake companies table. */
+function useCompanies(rows: CompanyRow[]): void {
+  mockedQuery.mockImplementation((sql: string, params: unknown[] = []) => {
+    if (sql.includes('FROM companies WHERE id')) {
+      return Promise.resolve({
+        rows: rows.filter((r) => r.id === params[0]),
+        rowCount: 1,
+      });
+    }
+    if (sql.includes('FROM companies WHERE stripe_customer_id')) {
+      return Promise.resolve({
+        rows: rows.filter((r) => r.stripe_customer_id === params[0]),
+        rowCount: 1,
+      });
+    }
+    return Promise.resolve({ rows: [], rowCount: 1 });
+  });
+}
+
+const updates = (): unknown[][] =>
+  mockedQuery.mock.calls.filter((c) =>
+    String(c[0]).includes('UPDATE companies'),
+  );
+
 describe('handleStripeEvent (M1 webhook handler)', () => {
+  const saved = { ...process.env };
+
   beforeEach(() => {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_unit';
+    process.env.STRIPE_SMALL_PRICE_ID = SMALL;
+    process.env.STRIPE_PRO_PRICE_ID = PRO;
+    resetBillingCaches();
     mockedQuery.mockReset();
-    // All queries succeed by default (UPDATEs, the idempotency INSERT).
-    mockedQuery.mockResolvedValue({ rowCount: 1, rows: [] });
+    mockStripe.subscriptions.retrieve.mockReset();
+    useCompanies([
+      {
+        id: 'comp-1',
+        stripe_subscription_id: null,
+        stripe_customer_id: 'cus_1',
+      },
+    ]);
   });
 
-  it('activates the plan on checkout.session.completed', async () => {
-    const event = fakeEvent('checkout.session.completed', 'evt_1', {
-      companyId: 'comp-1',
-      tier: 'small',
-    });
+  afterAll(() => {
+    process.env = saved;
+  });
 
-    await handleStripeEvent(event);
+  it('activates the plan Stripe reports on checkout.session.completed', async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({ id: 'sub_1', status: 'active', companyId: 'comp-1' }),
+    );
 
-    // First call is the UPDATE companies ... plan = 'small'.
-    const updateCall = mockedQuery.mock.calls[0];
-    expect(updateCall[0]).toMatch(/UPDATE companies/);
-    expect(updateCall[1]).toEqual(['small', 'comp-1']);
-    // A recordEvent INSERT was made.
-    const insertCall = mockedQuery.mock.calls.find((c) =>
+    await handleStripeEvent(
+      event('checkout.session.completed', 'evt_1', {
+        mode: 'subscription',
+        subscription: 'sub_1',
+        metadata: { companyId: 'comp-1', tier: 'pro' },
+      }),
+    );
+
+    expect(mockStripe.subscriptions.retrieve).toHaveBeenCalledWith('sub_1');
+    const [sql, params] = updates()[0];
+    expect(sql).toMatch(/SET plan = \$1, subscription_status = \$2/);
+    expect(params).toEqual([
+      'pro',
+      'active',
+      'sub_1',
+      new Date(1_800_000_000 * 1000),
+      false,
+      'comp-1',
+    ]);
+    const insert = mockedQuery.mock.calls.find((c) =>
       String(c[0]).includes('subscription_events'),
     );
-    expect(insertCall).toBeDefined();
-    expect(insertCall[1]).toContain('evt_1');
+    expect(insert?.[1]).toEqual(
+      expect.arrayContaining(['evt_1', 'comp-1', 'checkout.session.completed']),
+    );
+  });
+
+  it('applies the subscription as it is now, not the out-of-order event payload', async () => {
+    // The `created` event (status incomplete) lands after the subscription
+    // went active. Writing the payload would lock a paying company out.
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({ id: 'sub_1', status: 'active', companyId: 'comp-1' }),
+    );
+
+    await handleStripeEvent(
+      event('customer.subscription.created', 'evt_late', {
+        id: 'sub_1',
+        status: 'incomplete',
+        metadata: { companyId: 'comp-1' },
+      }),
+    );
+
+    expect(updates()[0][1]).toEqual(
+      expect.arrayContaining(['pro', 'active', 'sub_1']),
+    );
   });
 
   it('is safe to replay the same event (idempotent UPDATEs)', async () => {
-    const event = fakeEvent('checkout.session.completed', 'evt_replay', {
-      companyId: 'comp-2',
-      tier: 'pro',
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({ id: 'sub_1', status: 'active', priceId: SMALL }),
+    );
+    const replayed = event('customer.subscription.updated', 'evt_replay', {
+      id: 'sub_1',
     });
 
-    await handleStripeEvent(event);
-    await handleStripeEvent(event);
+    await handleStripeEvent(replayed);
+    await handleStripeEvent(replayed);
 
-    // The UPDATE must be applied identically on both deliveries; the
-    // idempotency INSERT collides on the second (rowCount 0) but the state
-    // UPDATE is itself idempotent, so replay never corrupts plan.
-    const updates = mockedQuery.mock.calls.filter((c) =>
-      String(c[0]).includes('UPDATE companies'),
+    expect(updates()).toHaveLength(2);
+    expect(updates()[0][1]).toEqual(updates()[1][1]);
+    expect(updates()[0][1]).toEqual(expect.arrayContaining(['small']));
+  });
+
+  it('finds the company by Stripe customer when the subscription has no metadata', async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({ id: 'sub_1', status: 'active', customer: 'cus_1' }),
     );
-    expect(updates.length).toBe(2);
-    expect(updates[0][1]).toEqual(['pro', 'comp-2']);
-    expect(updates[1][1]).toEqual(['pro', 'comp-2']);
+
+    await handleStripeEvent(
+      event('customer.subscription.updated', 'evt_cus', { id: 'sub_1' }),
+    );
+
+    expect(updates()[0][1]).toEqual(expect.arrayContaining(['comp-1']));
+  });
+
+  it('records a cancellation at period end and keeps the plan until then', async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({
+        id: 'sub_1',
+        status: 'active',
+        companyId: 'comp-1',
+        cancelAtPeriodEnd: true,
+        currentPeriodEnd: 1_900_000_000,
+      }),
+    );
+
+    await handleStripeEvent(
+      event('customer.subscription.updated', 'evt_cancel', { id: 'sub_1' }),
+    );
+
+    expect(updates()[0][1]).toEqual([
+      'pro',
+      'active',
+      'sub_1',
+      new Date(1_900_000_000 * 1000),
+      true,
+      'comp-1',
+    ]);
+  });
+
+  it('mirrors past_due when a renewal payment fails', async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({ id: 'sub_1', status: 'past_due', companyId: 'comp-1' }),
+    );
+
+    await handleStripeEvent(
+      event('customer.subscription.updated', 'evt_pd', { id: 'sub_1' }),
+    );
+
+    expect(updates()[0][1]).toEqual(
+      expect.arrayContaining(['pro', 'past_due']),
+    );
   });
 
   it('marks the plan canceled on customer.subscription.deleted', async () => {
-    const event = fakeEvent(
-      'customer.subscription.deleted',
-      'evt_3',
-      { companyId: 'comp-3' },
-      { status: 'canceled', items: { data: [{ price: { id: 'price_x' } }] } },
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({
+        id: 'sub_1',
+        status: 'canceled',
+        companyId: 'comp-1',
+        endedAt: 1_850_000_000,
+      }),
     );
 
-    await handleStripeEvent(event);
-
-    const updateCall = mockedQuery.mock.calls.find((c) =>
-      String(c[0]).includes("'canceled'"),
+    await handleStripeEvent(
+      event('customer.subscription.deleted', 'evt_3', { id: 'sub_1' }),
     );
-    expect(updateCall).toBeDefined();
-    expect(updateCall[1]).toEqual(['comp-3']);
+
+    const [sql, params] = updates()[0];
+    expect(sql).toMatch(/plan = 'canceled', subscription_status = 'canceled'/);
+    expect(params).toEqual(['sub_1', new Date(1_850_000_000 * 1000), 'comp-1']);
+  });
+
+  it('ignores a late event about an ended subscription the company has replaced', async () => {
+    useCompanies([
+      {
+        id: 'comp-1',
+        stripe_subscription_id: 'sub_new',
+        stripe_customer_id: 'cus_1',
+      },
+    ]);
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({ id: 'sub_old', status: 'canceled', companyId: 'comp-1' }),
+    );
+
+    await handleStripeEvent(
+      event('customer.subscription.deleted', 'evt_old', { id: 'sub_old' }),
+    );
+
+    expect(updates()).toHaveLength(0);
+  });
+
+  it('keeps the plan but mirrors status for a price outside the catalogue', async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({
+        id: 'sub_1',
+        status: 'active',
+        companyId: 'comp-1',
+        priceId: 'price_unknown',
+      }),
+    );
+
+    await handleStripeEvent(
+      event('customer.subscription.updated', 'evt_unknown', { id: 'sub_1' }),
+    );
+
+    const [sql] = updates()[0];
+    expect(sql).not.toMatch(/plan = /);
+    expect(sql).toMatch(/subscription_status = \$1/);
   });
 
   it('records unhandled event types without changing plan', async () => {
-    const event = fakeEvent('invoice.paid', 'evt_4', {
-      companyId: 'comp-4',
-    });
-
-    await handleStripeEvent(event);
-
-    // No UPDATE companies call for an unhandled event type...
-    const updates = mockedQuery.mock.calls.filter((c) =>
-      String(c[0]).includes('UPDATE companies'),
+    await handleStripeEvent(
+      event('invoice.paid', 'evt_4', { metadata: { companyId: 'comp-1' } }),
     );
-    expect(updates.length).toBe(0);
-    // ...but the event is still recorded for the audit log.
-    const insertCall = mockedQuery.mock.calls.find((c) =>
+
+    expect(updates()).toHaveLength(0);
+    expect(mockStripe.subscriptions.retrieve).not.toHaveBeenCalled();
+    const insert = mockedQuery.mock.calls.find((c) =>
       String(c[0]).includes('subscription_events'),
     );
-    expect(insertCall).toBeDefined();
+    expect(insert).toBeDefined();
   });
 });

@@ -17,6 +17,7 @@ export type SubscriptionStatus =
   | 'unpaid'
   | 'canceled'
   | 'incomplete'
+  | 'paused'
   | null;
 
 /** Request body for POST /billing/checkout. */
@@ -53,6 +54,16 @@ export interface SubscriptionInfo {
    * happens when a trial "ends" on a server that cannot charge.
    */
   billingEnabled: boolean;
+  /**
+   * ISO timestamp the paid period ends (or ended), mirrored from Stripe.
+   * Null on a trial or before any subscription.
+   */
+  currentPeriodEnd: string | null;
+  /**
+   * True once the owner has cancelled in the billing portal: the plan stays
+   * until currentPeriodEnd, then ends without another charge.
+   */
+  cancelAtPeriodEnd: boolean;
 }
 
 /** A Stripe webhook event as stored in subscription_events (payload subset). */

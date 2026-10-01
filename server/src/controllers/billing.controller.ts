@@ -1,7 +1,9 @@
 import { Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { WebhookRequest } from '../types/webhook-request';
+import { isEarlyAccess } from '../utils/early-access';
 import {
+  BillingConflictError,
   isBillingEnabled,
   getStripe,
   createCheckoutSession,
@@ -28,6 +30,12 @@ export async function createCheckout(req: AuthRequest, res: Response) {
         .status(503)
         .json({ error: 'Billing is not configured on this server.' });
     }
+    // Free early access charges nobody, even on a server that has Stripe keys.
+    if (isEarlyAccess()) {
+      return res.status(409).json({
+        error: 'Minishift is in free early access, so there is nothing to pay.',
+      });
+    }
     const tier = req.body?.tier;
     if (!isPayableTier(tier)) {
       return res
@@ -38,6 +46,9 @@ export async function createCheckout(req: AuthRequest, res: Response) {
     const url = await createCheckoutSession(companyId, tier, req.user?.email);
     return res.json({ url });
   } catch (error: unknown) {
+    if (error instanceof BillingConflictError) {
+      return res.status(409).json({ error: error.message });
+    }
     const message = error instanceof Error ? error.message : 'Unexpected error';
     console.error('Billing checkout error:', message);
     return res.status(400).json({ error: message });
@@ -56,6 +67,9 @@ export async function createPortal(req: AuthRequest, res: Response) {
     const url = await createPortalSession(companyId);
     return res.json({ url });
   } catch (error: unknown) {
+    if (error instanceof BillingConflictError) {
+      return res.status(409).json({ error: error.message });
+    }
     const message = error instanceof Error ? error.message : 'Unexpected error';
     console.error('Billing portal error:', message);
     return res.status(400).json({ error: message });
