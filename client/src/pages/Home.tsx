@@ -727,9 +727,13 @@ export default function Home() {
             <Box
               sx={{
                 p: { xs: 3, md: 4 },
-                borderTop: { xs: '1px solid', md: 'none' },
-                borderLeft: { xs: 'none', md: '1px solid' },
+                // Widths only: a responsive border shorthand would reset the
+                // colour to the text colour inside its media query.
+                borderStyle: 'solid',
                 borderColor: 'divider',
+                borderWidth: 0,
+                borderTopWidth: { xs: '1px', md: 0 },
+                borderLeftWidth: { xs: 0, md: '1px' },
                 bgcolor: 'background.default',
               }}
             >
