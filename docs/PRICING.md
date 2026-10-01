@@ -1,5 +1,14 @@
 # Minishift — Pricing & Billing
 
+> **Note, 1 October 2026: free early access.** Billing is not set up, so
+> Minishift is offered as a free early access build: nothing to pay, no card
+> to enter, every feature included. No prices, tiers or trial appear in the
+> product or on the marketing site. `EARLY_ACCESS` in
+> [`shared/types/plans.ts`](../shared/types/plans.ts) lifts every
+> payment-only limit; the tiers below and the Stripe wiring are kept, unused,
+> as the plan for if and when payments are switched on. The rest of this
+> document is that earlier plan and has not been rewritten.
+
 > How Minishift is priced, how Stripe is wired, how trials and the paywall work, and how we learn whether the price is right.
 > Audience: engineering (M1 billing build), product (pricing decisions), and finance (GST/tax).
 > Source of truth for tier definitions; the build contract lives in [`ARCHITECTURE.md`](./ARCHITECTURE.md) §6 and [`USER_FLOWS.md`](./USER_FLOWS.md) §2.9–2.10.

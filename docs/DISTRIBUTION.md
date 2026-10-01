@@ -47,8 +47,8 @@ compliant rosters in seconds (10-hour rest, 12-hour daily cap, 152-hour monthly
 limit — all enforced automatically). It replaces the spreadsheet + group-chat
 stack most cafés/restaurants use.
 
-There's a 14-day free trial (no card) at [landing URL]. Takes 2 minutes to
-start — you'll have a compliant roster before your next coffee.
+It's a free early access build at [landing URL]: there's no billing set up, so
+there's nothing to pay and no card to enter. Takes 2 minutes to start.
 
 Happy to jump on a 10-minute call if you want to see it live.
 
@@ -80,7 +80,7 @@ Track in a spreadsheet or a lightweight CRM (HubSpot free tier, Notion DB, or Go
 
 - **Claim/create** the Minishift GBP in the "Software company" category.
 - **NAP:** Name = "Minishift", Address = (use a virtual office or home address hidden from display — service-area business), Phone = (business number or skip), Website = landing URL.
-- **Description (750 chars):** "Minishift is the compliance-enforcing auto-scheduler for Australian small businesses. Build award-compliant rosters in seconds, let your team trade shifts in-app, and manage HR — all from $29/mo. Free 14-day trial, no card required."
+- **Description (750 chars):** "Minishift is the compliance-enforcing auto-scheduler for Australian small businesses. Build award-compliant rosters in seconds, let your team trade shifts in-app, and manage HR. A free early access build: nothing to pay, no card to enter."
 - **Photos:** Upload the Minishift logo + 2–3 product screenshots (dashboard, roster view, shift-trading).
 - **Posts (weekly):** Share a rostering tip, a compliance fact, or a product update. GBP posts expire after 7 days — keep them fresh.
 - **Reviews:** Ask early trial customers for a Google review. Even 3–5 reviews put you ahead of 80% of GBP listings.
@@ -88,7 +88,7 @@ Track in a spreadsheet or a lightweight CRM (HubSpot free tier, Notion DB, or Go
 ### Local SEO
 
 - **Page title:** "Minishift — Rostering Software for Australian Small Business"
-- **Meta description:** "Auto-scheduler with built-in award compliance for AU cafés, retail, and clinics. Free 14-day trial, no card. From $29/mo."
+- **Meta description:** "Auto-scheduler with built-in award compliance for AU cafés, retail, and clinics. Free early access, no card to enter."
 - **H1:** "Rostering Software for Australian Small Business"
 - **Content pages to add (post-launch):**
   - "Rostering Software for [Industry]" (cafés, restaurants, retail, clinics) — 4 pages

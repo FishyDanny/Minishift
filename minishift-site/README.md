@@ -1,15 +1,18 @@
 # Minishift marketing site
 
-The public marketing and pricing site for Minishift, an auto-rostering product for Australian small businesses with shift workers. It explains the solver's documented 12-hour daily cap, 152-hour monthly cap and 10-hour rest requirement, then links visitors to the existing Minishift registration screen.
+The public marketing site for Minishift, an auto-rostering product for Australian small businesses with shift workers. It explains the solver's documented 12-hour daily cap, 152-hour monthly cap and 10-hour rest requirement, then links visitors to the existing Minishift registration screen.
 
 Live site: <https://s72-minishift-site.pages.dev>
 
-![Minishift marketing site showing the compliance-led hero and verified pricing](docs/screenshot.png)
+![Minishift marketing site showing the compliance-led hero](docs/screenshot.png)
 
 ## Routes
 
-- `/` — compliance-led overview, product flow, pricing and FAQ
-- `/pricing/` — verified Trial, Small and Pro offer with unique metadata
+- `/` — compliance-led overview, product flow, free early access and FAQ
+- `/pricing/` — the free early access page (the path is kept so existing links work), with unique metadata
+
+Minishift is a free early access build: no billing is set up, so the site shows no prices, plan tiers or trial (changed 1 October 2026).
+
 - `/privacy/` — plain-language marketing-site data handling and product boundary
 - unknown paths — custom 404 with a route back to the overview
 
@@ -35,7 +38,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-`VITE_APP_URL` is optional. When empty, trial buttons use the verified public Minishift app URL.
+`VITE_APP_URL` is optional. When empty, sign-up buttons use the verified public Minishift app URL.
 
 ## Checks
 
@@ -47,7 +50,7 @@ npm run build
 npm run check:generic
 ```
 
-The smoke test is run against the deployed URL and follows the primary trial link to the existing registration screen.
+The smoke test is run against the deployed URL and follows the primary sign-up link to the existing registration screen.
 
 ## Deployment follow-up
 

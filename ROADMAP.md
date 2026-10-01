@@ -91,6 +91,8 @@ Before accepting real customer data, work through the items in [`docs/HARDENING.
 
 ## Pricing model
 
+> **1 October 2026:** Minishift is offered as a free early access build with no billing set up. The table below is the earlier plan, kept for reference; see [`docs/PRICING.md`](docs/PRICING.md).
+
 | Tier  | Price (AUD/mo)         | Includes                                     |
 | ----- | ---------------------- | -------------------------------------------- |
 | Trial | Free, 14 days, no card | Full Small feature set                       |
