@@ -50,8 +50,27 @@ export function formatBillingDate(iso: string | null): string | null {
  */
 export function subscriptionNotice(
   info: SubscriptionInfo | null,
+  canManage: boolean = true,
 ): BillingNotice | null {
   if (!info?.billingEnabled) return null;
+  const notice = ownerNotice(info);
+  // Staff see the same news, with who can act on it in place of how.
+  if (notice && !canManage && notice.tone !== 'info') {
+    return {
+      ...notice,
+      body: 'Only the workspace owner can sort this out. Let them know.',
+    };
+  }
+  if (notice && !canManage) {
+    return {
+      ...notice,
+      body: 'Only the workspace owner can change the plan.',
+    };
+  }
+  return notice;
+}
+
+function ownerNotice(info: SubscriptionInfo): BillingNotice | null {
   const planName = info.plan ? PLAN_NAMES[info.plan] : undefined;
 
   if (info.plan === 'trial' && !info.active) {

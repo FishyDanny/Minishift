@@ -174,15 +174,12 @@ export const router = createBrowserRouter([
 
           {
             path: '/billing',
-            // Early access is for everyone in the workspace to read; the
-            // plans page (changing what the venue pays for) is owner-only.
-            element: EARLY_ACCESS ? (
-              <EarlyAccess />
-            ) : (
-              <RoleRoute allow={[Role.Admin]}>
-                <Billing />
-              </RoleRoute>
-            ),
+            // Open to everyone in the workspace. A 402 from any API sends
+            // the browser here (config.ts), so staff of a workspace whose
+            // plan has ended must be able to land on it: bouncing them to
+            // the dashboard would 402 straight back, in a reload loop. Only
+            // the owner gets the buttons that change the plan (Billing.tsx).
+            element: EARLY_ACCESS ? <EarlyAccess /> : <Billing />,
           },
           { path: '/settings', element: <Settings /> },
         ],

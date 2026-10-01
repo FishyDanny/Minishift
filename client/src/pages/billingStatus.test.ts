@@ -66,6 +66,15 @@ describe('subscriptionNotice', () => {
   });
 });
 
+describe('subscriptionNotice for staff', () => {
+  it('keeps the news but says only the owner can act on it', () => {
+    const failed = subscriptionNotice(sub({ status: 'unpaid' }), false);
+    expect(failed?.title).toBe('Payments have failed');
+    expect(failed?.body).toMatch(/Only the workspace owner/);
+    expect(failed?.body).not.toMatch(/Manage subscription/);
+  });
+});
+
 describe('formatBillingDate', () => {
   it('writes the date out in full, or nothing for a missing date', () => {
     expect(formatBillingDate('2026-11-01T00:00:00.000Z')).toBe(
