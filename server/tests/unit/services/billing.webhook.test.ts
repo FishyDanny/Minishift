@@ -28,6 +28,7 @@ const PRO = 'price_pro_test';
 
 interface CompanyRow {
   id: string;
+  plan: string | null;
   stripe_subscription_id: string | null;
   stripe_customer_id: string | null;
 }
@@ -104,6 +105,7 @@ describe('handleStripeEvent (M1 webhook handler)', () => {
     useCompanies([
       {
         id: 'comp-1',
+        plan: 'trial',
         stripe_subscription_id: null,
         stripe_customer_id: 'cus_1',
       },
@@ -234,6 +236,14 @@ describe('handleStripeEvent (M1 webhook handler)', () => {
   });
 
   it('marks the plan canceled on customer.subscription.deleted', async () => {
+    useCompanies([
+      {
+        id: 'comp-1',
+        plan: 'pro',
+        stripe_subscription_id: 'sub_1',
+        stripe_customer_id: 'cus_1',
+      },
+    ]);
     mockStripe.subscriptions.retrieve.mockResolvedValue(
       subscription({
         id: 'sub_1',
@@ -256,6 +266,7 @@ describe('handleStripeEvent (M1 webhook handler)', () => {
     useCompanies([
       {
         id: 'comp-1',
+        plan: 'pro',
         stripe_subscription_id: 'sub_new',
         stripe_customer_id: 'cus_1',
       },
@@ -269,6 +280,54 @@ describe('handleStripeEvent (M1 webhook handler)', () => {
     );
 
     expect(updates()).toHaveLength(0);
+  });
+
+  it('leaves a trial alone when a declined card leaves the new subscription incomplete', async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({ id: 'sub_1', status: 'incomplete', companyId: 'comp-1' }),
+    );
+
+    await handleStripeEvent(
+      event('customer.subscription.created', 'evt_declined', { id: 'sub_1' }),
+    );
+
+    expect(updates()).toHaveLength(0);
+  });
+
+  it('leaves a trial alone when that abandoned subscription expires', async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({
+        id: 'sub_1',
+        status: 'incomplete_expired',
+        companyId: 'comp-1',
+      }),
+    );
+
+    await handleStripeEvent(
+      event('customer.subscription.updated', 'evt_expired', { id: 'sub_1' }),
+    );
+
+    expect(updates()).toHaveLength(0);
+  });
+
+  it('cancels a paid plan recorded before subscription ids were kept', async () => {
+    useCompanies([
+      {
+        id: 'comp-1',
+        plan: 'small',
+        stripe_subscription_id: null,
+        stripe_customer_id: 'cus_1',
+      },
+    ]);
+    mockStripe.subscriptions.retrieve.mockResolvedValue(
+      subscription({ id: 'sub_1', status: 'canceled', companyId: 'comp-1' }),
+    );
+
+    await handleStripeEvent(
+      event('customer.subscription.deleted', 'evt_legacy', { id: 'sub_1' }),
+    );
+
+    expect(updates()[0][0]).toMatch(/plan = 'canceled'/);
   });
 
   it('keeps the plan but mirrors status for a price outside the catalogue', async () => {
