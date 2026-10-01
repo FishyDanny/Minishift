@@ -38,6 +38,10 @@ COPY client ./
 
 ARG REACT_APP_BACKEND_URL=http://localhost:3080
 ENV REACT_APP_BACKEND_URL=$REACT_APP_BACKEND_URL
+# Free early access unless the build passes REACT_APP_EARLY_ACCESS=false (see
+# src/earlyAccess.ts). Baked in here: changing it means rebuilding the image.
+ARG REACT_APP_EARLY_ACCESS=
+ENV REACT_APP_EARLY_ACCESS=$REACT_APP_EARLY_ACCESS
 
 RUN npm run build
 

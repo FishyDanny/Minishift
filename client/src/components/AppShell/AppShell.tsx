@@ -11,7 +11,7 @@ import LoadingState from '../ui/LoadingState';
 import { getSubscription } from '../../api/billing.api';
 import { getUser } from '../../utils/sessionUtils';
 import type { SubscriptionInfo } from '@shared/types/billing.types';
-import { EARLY_ACCESS } from '@shared/types/plans';
+import { EARLY_ACCESS } from '../../earlyAccess';
 
 // App shell: persistent sidebar + topbar + scrollable content. Owns the
 // command palette, global keyboard shortcuts and the best-effort trial

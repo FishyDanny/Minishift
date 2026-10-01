@@ -36,8 +36,9 @@ import { Role } from '@shared/types/user.types';
 import type { Employee } from '@shared/types/user.types';
 import { errorMessageFrom } from '../utils/errorMessage';
 import { getSubscription } from '../api/billing.api';
+import { EARLY_ACCESS } from '../earlyAccess';
 import {
-  EARLY_ACCESS,
+  LIMITS_ENFORCED,
   planLimitNotice,
   workspaceTier,
   type PlanTier,
@@ -115,7 +116,13 @@ export default function Employees() {
   const tier: PlanTier = workspaceTier(sub?.plan, billingOn);
   const limitNotice = EARLY_ACCESS
     ? null
-    : planLimitNotice(employees.length, tier, billingOn);
+    : planLimitNotice(
+        employees.length,
+        tier,
+        billingOn,
+        LIMITS_ENFORCED,
+        EARLY_ACCESS,
+      );
 
   const load = useCallback(async () => {
     setLoading(true);

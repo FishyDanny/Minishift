@@ -10,9 +10,8 @@ jest.mock('../../../src/services/stripe.service', () => ({
 
 // These tests cover the gate as it will run once plans are sold, so free early
 // access is switched off here. early-access.gates.test.ts covers it switched on.
-jest.mock('../../../../shared/types/plans', () => ({
-  ...jest.requireActual('../../../../shared/types/plans'),
-  EARLY_ACCESS: false,
+jest.mock('../../../src/utils/early-access', () => ({
+  isEarlyAccess: jest.fn(() => false),
 }));
 
 import { requirePlan } from '../../../src/middleware/plan.middleware';

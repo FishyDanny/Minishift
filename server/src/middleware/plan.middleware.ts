@@ -1,7 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { Plan } from '../../../shared/types/billing.types';
-import { EARLY_ACCESS } from '../../../shared/types/plans';
+import { isEarlyAccess } from '../utils/early-access';
 import {
   isBillingEnabled,
   getCompanySubscription,
@@ -27,7 +27,7 @@ export function requirePlan(...allowed: Plan[]) {
     if (!isBillingEnabled()) {
       return next();
     }
-    if (EARLY_ACCESS && allowed.includes('pro')) {
+    if (isEarlyAccess() && allowed.includes('pro')) {
       return next();
     }
     try {

@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import EarlyAccess from './EarlyAccess';
 import Home from './Home';
-import { EARLY_ACCESS } from '@shared/types/plans';
+import { EARLY_ACCESS } from '../earlyAccess';
 import { COMMANDS, NAV_GROUPS } from '../components/AppShell/navConfig';
 import { TERMS_OF_SERVICE, PRIVACY_POLICY } from '../content/legal';
 
@@ -15,7 +15,8 @@ const renderIn = (ui: ReactElement) =>
   render(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe('free early access (EARLY_ACCESS)', () => {
-  it('is switched on', () => {
+  it('is on when the build does not set REACT_APP_EARLY_ACCESS', () => {
+    expect(process.env.REACT_APP_EARLY_ACCESS).toBeUndefined();
     expect(EARLY_ACCESS).toBe(true);
   });
 

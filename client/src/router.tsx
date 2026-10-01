@@ -5,7 +5,7 @@ import PublicLayout from './layouts/PublicLayout';
 import AnonOnlyRoute from './routing/AnonOnlyRoute';
 import RoleRoute from './routing/RoleRoute';
 import { Role } from '@shared/types/user.types';
-import { EARLY_ACCESS } from '@shared/types/plans';
+import { EARLY_ACCESS } from './earlyAccess';
 
 // The landing and login pages are loaded up front. Everything else is its
 // own chunk, so a first visit does not download the whole signed-in app (it

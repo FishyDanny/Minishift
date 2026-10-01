@@ -2,7 +2,6 @@ import {
   PLANS,
   PLAN_ORDER,
   LIMITS_ENFORCED,
-  EARLY_ACCESS,
   EARLY_ACCESS_TIER,
   TRIAL_DAYS,
   formatPlanPrice,
@@ -11,6 +10,7 @@ import {
   planLimitNotice,
   workspaceTier,
   paymentLimitsActive,
+  parseEarlyAccess,
 } from '../../../shared/types/plans';
 
 describe('planned pricing constants', () => {
@@ -30,7 +30,6 @@ describe('planned pricing constants', () => {
   });
 
   it('are kept for later but lifted: free early access, everyone on Pro', () => {
-    expect(EARLY_ACCESS).toBe(true);
     expect(LIMITS_ENFORCED).toBe(false);
     expect(EARLY_ACCESS_TIER).toBe('pro');
   });
@@ -89,11 +88,32 @@ describe('smallestTierFor', () => {
   });
 });
 
+describe('parseEarlyAccess', () => {
+  it('is on when the setting is unset or blank', () => {
+    expect(parseEarlyAccess(undefined)).toBe(true);
+    expect(parseEarlyAccess(null)).toBe(true);
+    expect(parseEarlyAccess('')).toBe(true);
+    expect(parseEarlyAccess('   ')).toBe(true);
+  });
+
+  it('is turned off only by an explicit off value', () => {
+    for (const off of ['false', 'FALSE', ' False ', '0', 'off', 'no']) {
+      expect(parseEarlyAccess(off)).toBe(false);
+    }
+  });
+
+  it('stays on for "true" and for anything it does not recognise', () => {
+    for (const on of ['true', '1', 'yes', 'flase', 'disabled']) {
+      expect(parseEarlyAccess(on)).toBe(true);
+    }
+  });
+});
+
 describe('paymentLimitsActive', () => {
   it('is off during early access, whatever else is switched on', () => {
     expect(paymentLimitsActive(true, true, true)).toBe(false);
-    expect(paymentLimitsActive(true)).toBe(false);
-    expect(paymentLimitsActive(false)).toBe(false);
+    expect(paymentLimitsActive(true, LIMITS_ENFORCED, true)).toBe(false);
+    expect(paymentLimitsActive(false, true, true)).toBe(false);
   });
 
   it('needs early access over, limits enforced and payments on', () => {
@@ -105,7 +125,7 @@ describe('paymentLimitsActive', () => {
 
 describe('planLimitNotice', () => {
   it('shows usage and says nothing is enforced while payments are off', () => {
-    const n = planLimitNotice(7, 'pro', false);
+    const n = planLimitNotice(7, 'pro', false, LIMITS_ENFORCED, true);
     expect(n.tone).toBe('info');
     expect(n.title).toBe('7 of 100 staff');
     expect(n.body).toMatch(/no limit is enforced/);
@@ -113,7 +133,7 @@ describe('planLimitNotice', () => {
   });
 
   it('prompts an upgrade at the limit but still lets you invite while billing is off', () => {
-    const n = planLimitNotice(25, 'small', false);
+    const n = planLimitNotice(25, 'small', false, LIMITS_ENFORCED, true);
     expect(n.tone).toBe('warn');
     expect(n.title).toBe(
       'You have reached the planned Small limit of 25 staff',
@@ -137,7 +157,9 @@ describe('planLimitNotice', () => {
   });
 
   it('never blocks an invite during early access', () => {
-    expect(planLimitNotice(25, 'small', true, true).blocksInvite).toBe(false);
+    expect(planLimitNotice(25, 'small', true, true, true).blocksInvite).toBe(
+      false,
+    );
     expect(planLimitNotice(500, 'pro', true, true, true).blocksInvite).toBe(
       false,
     );

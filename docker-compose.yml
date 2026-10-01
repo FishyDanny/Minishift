@@ -65,6 +65,9 @@ services:
       - DATABASE_URL=postgresql://minishift:minishift@postgres:5432/minishift
       - REDIS_URL=redis://redis:6379
       - JWT_SECRET=${JWT_SECRET:-dev-jwt-secret-change-me}
+      # Free early access unless this is `false` (with the frontend's
+      # REACT_APP_EARLY_ACCESS to match).
+      - EARLY_ACCESS=${EARLY_ACCESS:-true}
       - CORS_ORIGIN=http://localhost:${MINISHIFT_FRONTEND_PORT:-3000}
       - SCHEDULER_URL=http://scheduler:3081
       # Security + observability (#78, #80). The backend is reached directly
@@ -143,8 +146,10 @@ services:
       target: development
       args:
         - REACT_APP_BACKEND_URL=http://localhost:${MINISHIFT_BACKEND_PORT:-3080}
+        - REACT_APP_EARLY_ACCESS=${EARLY_ACCESS:-true}
     environment:
       - REACT_APP_BACKEND_URL=http://localhost:${MINISHIFT_BACKEND_PORT:-3080}
+      - REACT_APP_EARLY_ACCESS=${EARLY_ACCESS:-true}
       # Bind CRA dev server to all interfaces so :3000 is reachable from the host
       - HOST=0.0.0.0
       - DANGEROUSLY_DISABLE_HOST_CHECK=true

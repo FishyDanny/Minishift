@@ -1,24 +1,35 @@
 /**
  * Planned plans and plan limits, in one place.
  *
- * Minishift is a free early access build: there is no billing set up, so
- * nothing is charged and every feature is included. `EARLY_ACCESS` is the one
- * switch for that. While it is true, every limit that exists only because of a
- * paid plan is lifted (the staff limit, the HR plan gate, the subscription
- * gate) and no screen shows a price, a tier or an upgrade prompt.
+ * Minishift is a free early access build until the owner switches payments
+ * on. Early access is a deploy-time setting with one rule, parseEarlyAccess
+ * below: the server reads `EARLY_ACCESS` on each check
+ * (server/src/utils/early-access.ts) and the browser bundle reads
+ * `REACT_APP_EARLY_ACCESS` at build time (client/src/earlyAccess.ts). Both
+ * are on unless set to "false". While early access is on, every limit that
+ * exists only because of a paid plan is lifted (the staff limit, the HR plan
+ * gate, the subscription gate), checkout is refused, and no screen shows a
+ * price, a tier or an upgrade prompt.
  *
- * The tiers and limits below are kept so they can come back later: turn
- * `EARLY_ACCESS` off, switch payments on, and set `LIMITS_ENFORCED`. Safety
+ * The tiers and limits below are what is sold once early access is off and
+ * the Stripe keys are set; `LIMITS_ENFORCED` additionally caps staff. Safety
  * limits that protect the service (rate limits, upload size caps) live with
  * the code they protect and are not affected by any of this.
  * See docs/AUDIT.md "Free early access".
  */
 
+/** Values that switch early access off. Anything else, unset included, leaves it on. */
+const EARLY_ACCESS_OFF_VALUES: readonly string[] = ['false', '0', 'off', 'no'];
+
 /**
- * True while Minishift is offered as a free early access build. Lifts every
- * payment-only limit on the server and hides plan and price copy in the app.
+ * Parse an early access setting. Unset, blank or unrecognised means on, so a
+ * missing or mistyped value keeps the build free rather than starting to
+ * charge. Only an explicit "false" (or "0", "off", "no") turns it off.
  */
-export const EARLY_ACCESS: boolean = true;
+export function parseEarlyAccess(raw: string | null | undefined): boolean {
+  if (typeof raw !== 'string') return true;
+  return !EARLY_ACCESS_OFF_VALUES.includes(raw.trim().toLowerCase());
+}
 
 /** The two tiers that will be sold. Premium (Monitor) is not offered. */
 export type PlanTier = 'small' | 'pro';
@@ -42,7 +53,7 @@ export const TRIAL_DAYS = 14;
  * False while billing is off. Flip this when payments go live: the invite
  * dialog and the server's check (middleware/staff-limit.middleware.ts, #123)
  * both read it, and the server check also needs billing to be on and
- * `EARLY_ACCESS` to be off.
+ * early access to be off.
  */
 export const LIMITS_ENFORCED: boolean = false;
 
@@ -89,8 +100,8 @@ export const PLAN_ORDER: readonly PlanTier[] = ['small', 'pro'];
  */
 export function paymentLimitsActive(
   billingOn: boolean,
-  enforced: boolean = LIMITS_ENFORCED,
-  earlyAccess: boolean = EARLY_ACCESS,
+  enforced: boolean,
+  earlyAccess: boolean,
 ): boolean {
   return !earlyAccess && enforced && billingOn;
 }
@@ -156,8 +167,8 @@ export function planLimitNotice(
   used: number,
   tier: PlanTier,
   billingOn: boolean,
-  enforced: boolean = LIMITS_ENFORCED,
-  earlyAccess: boolean = EARLY_ACCESS,
+  enforced: boolean,
+  earlyAccess: boolean,
 ): PlanLimitNotice {
   const usage = staffUsage(used, tier);
   const plan = PLANS[tier];
