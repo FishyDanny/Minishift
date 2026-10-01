@@ -593,6 +593,26 @@ commits on this branch.
   `planLimitNotice` only blocks an invite when limits are enforced and
   billing is on; the server does not check the limit yet.
 
+### Free early access (1 October 2026)
+
+Note added 1 October 2026; the "Plan limits" section above is left as it was.
+Billing is not set up, so Minishift is now offered as a free early access
+build rather than with planned pricing.
+
+- `EARLY_ACCESS = true` in `shared/types/plans.ts`, with
+  `paymentLimitsActive()`. While it is true the server's staff-limit check
+  (#123), the subscription gate and the Pro plan gate on HR all pass. The
+  Premium-only Monitor gate stays (legal sign-off, not payment). Safety
+  limits (rate limits, upload caps) are untouched.
+- `/billing` shows `pages/EarlyAccess.tsx` to everyone in the workspace; the
+  nav and command palette call it "Early access". `Billing.tsx` and the
+  Stripe code are kept and never loaded. The trial banner and countdown, the
+  sidebar "Upgrade", the HR and Policies Pro badges and the invite dialog's
+  staff-limit notice are gone.
+- The landing page, the privacy and terms drafts and the separate
+  `minishift-site` (copy, meta, JSON-LD) no longer show prices, tiers or a
+  trial.
+
 ### Mobile, keyboard, contrast (UX 1, 2, 4 to 7)
 
 - `c8c8509` Top bar collapses at 375 (search becomes an icon, user chip is a

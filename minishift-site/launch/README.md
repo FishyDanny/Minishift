@@ -9,7 +9,7 @@ Do not publish these drafts until all of the following are true:
 - the product backend is reachable from the public registration flow;
 - a new company can complete registration and create its first roster;
 - the production data region and support contact are published;
-- the pricing page still matches the active Stripe prices;
+- the early access page still matches the product: a free early access build with no billing set up;
 - the owner has reviewed every legal and award-compliance statement.
 
 ## Order
@@ -25,5 +25,5 @@ Product Hunt and general startup launch sites are intentionally excluded. The pr
 
 - Never say Minishift interprets every modern award. It enforces three documented solver limits.
 - Never publish a customer quote, result, logo or adoption number without the customer's approval and source evidence.
-- Keep AUD pricing and the `GST not applicable` wording aligned with the current pricing document.
+- Minishift is a free early access build. Do not quote prices, plan tiers or a trial, and do not promise anything about future pricing.
 - Until the backend release gate passes, describe the site as a preview and offer a screen-share walkthrough rather than an account.

@@ -15,7 +15,7 @@ Publish useful material first; make the product action secondary. Re-check the l
 - Search intent: a café owner looking for a roster template or simpler scheduling process.
 - Title: `Moving a café roster out of a spreadsheet: a practical checklist`
 - Sections: roles and coverage, availability, consecutive-day rest, shift swaps, manager approval, export and rollback.
-- Action: compare the checklist with Minishift's trial feature set.
+- Action: compare the checklist with what Minishift's free early access build does today.
 
 ## Page 3: Roster software for a 5–25 person Sydney team
 

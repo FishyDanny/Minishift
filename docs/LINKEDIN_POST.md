@@ -74,8 +74,8 @@ in a comment later, if at all, and only once the domain exists.
 
 ## Post B — hold until live
 
-Use only once **all** of these are true: the backend is reachable, a real domain
-is in place, and Stripe can take a payment.
+Use only once **all** of these are true: the backend is reachable and a real
+domain is in place.
 
 > Minishift is live.
 >
@@ -84,7 +84,8 @@ is in place, and Stripe can take a payment.
 > between shifts, 152-hour months. Staff trade and bid on open shifts; managers
 > approve with a compliance check run before it goes through.
 >
-> $29/mo for a single venue up to 25 staff. 14-day trial, no card.
+> It's a free early access build: there's no billing set up, so there's nothing
+> to pay and no card to enter.
 >
 > Built it because the alternative for most small venues is a spreadsheet and a
 > group chat, and that combination is how people end up rostered onto a
