@@ -196,7 +196,9 @@ export function planLimitNotice(
     title: `You have reached the${planned} ${plan.name} limit of ${plan.staffLimit} staff`,
     body: active
       ? `${move} Upgrade to invite more people.`
-      : `${move} While payments are off this is not enforced, so you can still invite.`,
+      : billingOn
+        ? `${move} The limit is not enforced yet, so you can still invite.`
+        : `${move} While payments are off this is not enforced, so you can still invite.`,
     blocksInvite: active,
     upgradeTo: usage.upgradeTo,
   };

@@ -165,6 +165,16 @@ describe('planLimitNotice', () => {
     );
   });
 
+  it('does not claim payments are off once they are on but the limit is not enforced', () => {
+    const n = planLimitNotice(25, 'small', true, false, false);
+    expect(n.title).toBe('You have reached the Small limit of 25 staff');
+    expect(n.body).toMatch(
+      /The limit is not enforced yet, so you can still invite/,
+    );
+    expect(n.body).not.toMatch(/payments are off/i);
+    expect(n.blocksInvite).toBe(false);
+  });
+
   it('has no tier to offer past Pro', () => {
     const n = planLimitNotice(100, 'pro', true, true, false);
     expect(n.upgradeTo).toBeNull();
