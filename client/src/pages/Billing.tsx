@@ -180,7 +180,7 @@ export default function Billing() {
 
   const billingOn = info?.billingEnabled === true;
   const subscribed = isSubscribed(info);
-  const notice = subscriptionNotice(info);
+  const notice = subscriptionNotice(info, isAdmin);
   // Only a plan in good standing "renews"; a failed or cancelled one has its
   // own notice above.
   const renewsOn =
@@ -343,7 +343,7 @@ export default function Billing() {
                 </Stack>
               </SectionCard>
 
-              {billingOn && !isAdmin && (
+              {billingOn && !isAdmin && !notice && (
                 <Callout tone="info">
                   Only the workspace owner can change the plan.
                 </Callout>

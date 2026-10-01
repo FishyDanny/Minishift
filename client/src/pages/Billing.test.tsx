@@ -13,8 +13,9 @@ jest.mock('../api/billing.api', () => ({
 jest.mock('../api/gettingStarted.api', () => ({
   getOnboardingStatus: jest.fn(),
 }));
+let mockRole = 'admin';
 jest.mock('../utils/sessionUtils', () => ({
-  getUser: () => ({ id: 'u1', role: 'admin' }),
+  getUser: () => ({ id: 'u1', role: mockRole }),
 }));
 
 const mockedGetSubscription = getSubscription as jest.Mock;
@@ -48,6 +49,7 @@ async function renderBilling(info: SubscriptionInfo, url = '/billing') {
 describe('Billing page with payments on', () => {
   // CRA resets mock implementations before every test.
   beforeEach(() => {
+    mockRole = 'admin';
     mockedOnboarding.mockResolvedValue({ staffCount: 4 });
   });
 
@@ -157,5 +159,21 @@ describe('Billing page with payments on', () => {
 
     expect(screen.getByText('Subscription active')).toBeInTheDocument();
     expect(screen.getByText(/Your Pro plan is active/)).toBeInTheDocument();
+  });
+
+  it('tells staff of an ended plan who can fix it, with no plan buttons', async () => {
+    mockRole = 'employee';
+    await renderBilling(
+      sub({ plan: 'canceled', status: 'canceled', active: false }),
+    );
+
+    expect(screen.getByText('Your plan has ended')).toBeInTheDocument();
+    expect(
+      screen.getByText('Only the workspace owner can change the plan.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Choose/ })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Manage subscription' }),
+    ).toBeNull();
   });
 });
