@@ -38,6 +38,11 @@ import SectionCard from '../components/ui/SectionCard';
 import { colors } from '../theme/colors';
 import { errorMessageFrom } from '../utils/errorMessage';
 import LegalLinks from '../components/LegalLinks';
+import {
+  formatBillingDate,
+  isSubscribed,
+  subscriptionNotice,
+} from './billingStatus';
 
 const CONTACT_EMAIL = 'hello.campsitestudio@gmail.com';
 
@@ -50,7 +55,16 @@ const CONTACT_EMAIL = 'hello.campsitestudio@gmail.com';
  * While the server has no Stripe keys (billingEnabled false) this page shows
  * planned pricing only: no checkout buttons, no countdown and no "cancel
  * anytime", because none of those would do anything.
+ *
+ * Once billing is on, a workspace without a live subscription chooses a plan
+ * through Stripe Checkout; one that already pays changes plan, card or
+ * cancels in the Stripe billing portal (Manage subscription), never a second
+ * Checkout.
  */
+
+/** How often, and how many times, to re-read the plan after Checkout returns. */
+const CONFIRM_POLL_MS = 2000;
+const CONFIRM_POLL_TRIES = 10;
 
 function planLabel(plan: SubscriptionInfo['plan']): string {
   switch (plan) {
@@ -79,6 +93,41 @@ export default function Billing() {
   const [error, setError] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
   const flash = searchParams.get('status');
+
+  // Checkout sends the owner back before Stripe's webhook may have reached the
+  // server, so the plan is re-read for a short while until it shows up.
+  const [confirming, setConfirming] = useState(false);
+  const needsConfirming =
+    flash === 'success' && info !== null && !isSubscribed(info);
+  useEffect(() => {
+    if (!needsConfirming) {
+      setConfirming(false);
+      return undefined;
+    }
+    let tries = 0;
+    let stopped = false;
+    setConfirming(true);
+    const timer = window.setInterval(() => {
+      tries += 1;
+      const done = () => {
+        window.clearInterval(timer);
+        setConfirming(false);
+      };
+      getSubscription()
+        .then((data) => {
+          if (stopped) return;
+          if (isSubscribed(data) || tries >= CONFIRM_POLL_TRIES) done();
+          setInfo(data);
+        })
+        .catch(() => {
+          if (!stopped && tries >= CONFIRM_POLL_TRIES) done();
+        });
+    }, CONFIRM_POLL_MS);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+  }, [needsConfirming]);
 
   useEffect(() => {
     let active = true;
@@ -130,6 +179,13 @@ export default function Billing() {
   };
 
   const billingOn = info?.billingEnabled === true;
+  const subscribed = isSubscribed(info);
+  const notice = subscriptionNotice(info);
+  const renewsOn =
+    subscribed && !info?.cancelAtPeriodEnd
+      ? formatBillingDate(info?.currentPeriodEnd ?? null)
+      : null;
+  const onTrial = billingOn && info?.plan === 'trial' && info.active;
   const usageTier: PlanTier = workspaceTier(info?.plan, billingOn);
   const usage = staffCount === null ? null : staffUsage(staffCount, usageTier);
 
@@ -144,11 +200,19 @@ export default function Billing() {
         }
       />
       <Stack spacing={2} sx={{ maxWidth: 880 }}>
-        {flash === 'success' && (
-          <Callout tone="success" title="Subscription active">
-            Thanks. Your plan is active.
-          </Callout>
-        )}
+        {flash === 'success' &&
+          info &&
+          (subscribed ? (
+            <Callout tone="success" title="Subscription active">
+              Thanks. Your {planLabel(info.plan)} plan is active.
+            </Callout>
+          ) : (
+            <Callout tone="info" title="Payment received">
+              {confirming
+                ? 'Confirming your plan with Stripe. This takes a few seconds.'
+                : 'Your plan will show here once Stripe confirms it. Refresh the page in a minute.'}
+            </Callout>
+          ))}
         {flash === 'cancelled' && (
           <Callout tone="info" title="Checkout cancelled">
             No charge was made.
@@ -157,6 +221,11 @@ export default function Billing() {
         {error && (
           <Callout tone="err" title="Something went wrong">
             {error}
+          </Callout>
+        )}
+        {notice && (
+          <Callout tone={notice.tone} title={notice.title}>
+            {notice.body}
           </Callout>
         )}
 
@@ -217,13 +286,21 @@ export default function Billing() {
                           />
                         )}
                     </Typography>
-                    {billingOn && info.trialEndsAt && (
+                    {billingOn && info.plan === 'trial' && info.trialEndsAt && (
                       <Typography
                         variant="body2"
                         sx={{ color: colors.secondary }}
                       >
-                        Trial ends{' '}
-                        {new Date(info.trialEndsAt).toLocaleDateString('en-AU')}
+                        {info.active ? 'Trial ends' : 'Trial ended'}{' '}
+                        {formatBillingDate(info.trialEndsAt)}
+                      </Typography>
+                    )}
+                    {renewsOn && (
+                      <Typography
+                        variant="body2"
+                        sx={{ color: colors.secondary }}
+                      >
+                        Renews on {renewsOn}
                       </Typography>
                     )}
                     {usage && (
@@ -245,23 +322,19 @@ export default function Billing() {
                       </Box>
                     )}
                   </Box>
-                  {billingOn &&
-                    isAdmin &&
-                    info.plan !== 'trial' &&
-                    info.plan !== null &&
-                    info.plan !== 'canceled' && (
-                      <Button
-                        variant="outlined"
-                        onClick={handlePortal}
-                        disabled={busy !== null}
-                      >
-                        {busy === 'portal' ? (
-                          <CircularProgress size={20} aria-label="Opening" />
-                        ) : (
-                          'Manage subscription'
-                        )}
-                      </Button>
-                    )}
+                  {isAdmin && subscribed && (
+                    <Button
+                      variant="outlined"
+                      onClick={handlePortal}
+                      disabled={busy !== null}
+                    >
+                      {busy === 'portal' ? (
+                        <CircularProgress size={20} aria-label="Opening" />
+                      ) : (
+                        'Manage subscription'
+                      )}
+                    </Button>
+                  )}
                 </Stack>
               </SectionCard>
 
@@ -292,7 +365,7 @@ export default function Billing() {
               >
                 {PLAN_ORDER.map((tier) => {
                   const plan = PLANS[tier];
-                  const isCurrent = billingOn && info.plan === tier;
+                  const isCurrent = subscribed && info.plan === tier;
                   return (
                     <Card
                       key={tier}
@@ -362,6 +435,15 @@ export default function Billing() {
                             <Button disabled fullWidth variant="contained">
                               Current plan
                             </Button>
+                          ) : isAdmin && subscribed ? (
+                            <Button
+                              fullWidth
+                              variant="outlined"
+                              onClick={handlePortal}
+                              disabled={busy !== null}
+                            >
+                              Switch to {plan.name} in Manage subscription
+                            </Button>
                           ) : isAdmin ? (
                             <Button
                               fullWidth
@@ -386,11 +468,18 @@ export default function Billing() {
                 })}
               </Box>
 
+              {onTrial && isAdmin && (
+                <Typography variant="body2" sx={{ color: colors.text }}>
+                  Choosing a plan now starts billing today and ends the free
+                  trial.
+                </Typography>
+              )}
               <Typography variant="body2" sx={{ color: colors.secondary }}>
-                Prices in AUD per venue per month, GST-free until the business
-                registers for GST. {TRIAL_DAYS}-day trial first, with no card.
+                Prices are in Australian dollars, per venue per month. No GST is
+                charged: the business is not registered for GST. {TRIAL_DAYS}
+                -day free trial first, with no card.
                 {billingOn
-                  ? ' You can change or cancel your plan from the billing portal.'
+                  ? ' Change plan, update your card or cancel in Manage subscription. A cancelled plan runs to the end of the month you paid for.'
                   : ''}
               </Typography>
             </>
