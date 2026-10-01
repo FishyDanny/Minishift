@@ -8,6 +8,7 @@ import { formatShortcut } from '../../utils/platform';
 import Icon from '../ui/Icon';
 import { NAV_GROUPS, type NavItem, type NavTag } from './navConfig';
 import LegalLinks from '../LegalLinks';
+import { EARLY_ACCESS } from '@shared/types/plans';
 
 const TAG_STYLE: Record<NavTag, { bg: string; color: string }> = {
   pro: { bg: colors.accentSoft, color: colors.accent },
@@ -221,7 +222,7 @@ export default function Sidebar({
         })}
       </Box>
 
-      {/* Trial foot */}
+      {/* Trial foot: during early access, a link to the early access page */}
       <Box
         sx={{
           padding: '10px 12px',
@@ -238,7 +239,7 @@ export default function Sidebar({
             width: 6,
             height: 6,
             borderRadius: '50%',
-            backgroundColor: colors.warning,
+            backgroundColor: EARLY_ACCESS ? colors.primary : colors.warning,
             flex: 'none',
           }}
         />
@@ -259,7 +260,7 @@ export default function Sidebar({
           </Box>
         ) : (
           <Box sx={{ cursor: 'pointer' }} onClick={() => navigate('/billing')}>
-            Plan and pricing
+            {EARLY_ACCESS ? 'Free early access' : 'Plan and pricing'}
           </Box>
         )}
       </Box>
