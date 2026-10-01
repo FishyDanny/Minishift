@@ -13,7 +13,7 @@ import {
   requireStaffCapacity,
   type StaffLimitOptions,
 } from '../../../src/middleware/staff-limit.middleware';
-import { LIMITS_ENFORCED } from '../../../../shared/types/plans';
+import { EARLY_ACCESS, LIMITS_ENFORCED } from '../../../../shared/types/plans';
 
 interface FakeRes {
   statusCode: number;
@@ -38,7 +38,12 @@ const fakeRes = (): FakeRes => {
   return res;
 };
 
-const ON: StaffLimitOptions = { enforced: () => true, billingOn: () => true };
+// Plans being sold: early access over, limits enforced, payments on.
+const ON: StaffLimitOptions = {
+  enforced: () => true,
+  billingOn: () => true,
+  earlyAccess: () => false,
+};
 
 const run = async (
   source: 'session' | 'invite-code',
@@ -61,7 +66,8 @@ describe('requireStaffCapacity (#123)', () => {
     mockGetCompanyPlan.mockResolvedValue('small');
   });
 
-  it('is off today: limits are not enforced while payments are off', async () => {
+  it('is off today: free early access, limits not enforced, payments off', async () => {
+    expect(EARLY_ACCESS).toBe(true);
     expect(LIMITS_ENFORCED).toBe(false);
     mockCountStaff.mockResolvedValue(500);
     const { next, res } = await run(
@@ -79,9 +85,28 @@ describe('requireStaffCapacity (#123)', () => {
     const { next } = await run(
       'session',
       { user: { company_id: 'co-1' } },
-      { enforced: () => true, billingOn: () => false },
+      {
+        enforced: () => true,
+        billingOn: () => false,
+        earlyAccess: () => false,
+      },
     );
     expect(next).toHaveBeenCalledWith();
+  });
+
+  it('early access lifts the staff limit even with enforcement and payments on', async () => {
+    mockCountStaff.mockResolvedValue(500);
+    for (const source of ['session', 'invite-code'] as const) {
+      const { next, res } = await run(
+        source,
+        { user: { company_id: 'co-1' }, body: { inviteCode: 'AB12CD34' } },
+        { enforced: () => true, billingOn: () => true },
+      );
+      expect(next).toHaveBeenCalledWith();
+      expect(res.statusCode).toBe(200);
+    }
+    expect(mockCountStaff).not.toHaveBeenCalled();
+    expect(mockCompanyForInviteCode).not.toHaveBeenCalled();
   });
 
   it('allows an invite below the Small limit of 25', async () => {

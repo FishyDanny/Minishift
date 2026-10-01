@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { Plan } from '../../../shared/types/billing.types';
+import { EARLY_ACCESS } from '../../../shared/types/plans';
 import {
   isBillingEnabled,
   getCompanySubscription,
@@ -16,10 +17,17 @@ import {
  * A grandfathered company (plan NULL) is treated as NOT having the feature:
  * HR/Monitor are paid Pro/Premium capabilities, so a pre-billing company
  * must choose a qualifying plan to unlock them.
+ *
+ * During free early access every feature is included, so a gate Pro would
+ * clear lets everyone through. Premium-only gates (Monitor) stay: that module
+ * is held back for legal sign-off, not for payment.
  */
 export function requirePlan(...allowed: Plan[]) {
   return async (req: AuthRequest, res: Response, next: NextFunction) => {
     if (!isBillingEnabled()) {
+      return next();
+    }
+    if (EARLY_ACCESS && allowed.includes('pro')) {
       return next();
     }
     try {
