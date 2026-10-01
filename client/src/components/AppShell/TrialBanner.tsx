@@ -24,7 +24,8 @@ export default function TrialBanner({ daysLeft, onUpgrade }: TrialBannerProps) {
         padding: '8px 12px',
         fontSize: 12.5,
         color: colors.warningText,
-        marginBottom: 12,
+        // A string: a bare number in sx is theme spacing (12 x 8px).
+        marginBottom: '12px',
         flexWrap: 'wrap',
       }}
     >

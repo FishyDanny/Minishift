@@ -94,6 +94,7 @@ describe('Billing page with payments on', () => {
       screen.getByRole('button', { name: 'Manage subscription' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Renews on 1 November 2026/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/free trial first/);
   });
 
   it('says when a cancelled plan ends', async () => {
@@ -115,12 +116,18 @@ describe('Billing page with payments on', () => {
 
   it('flags a failed renewal and keeps the portal one click away', async () => {
     await renderBilling(
-      sub({ plan: 'pro', status: 'past_due', trialEndsAt: null }),
+      sub({
+        plan: 'pro',
+        status: 'past_due',
+        trialEndsAt: null,
+        currentPeriodEnd: '2026-11-01T00:00:00.000Z',
+      }),
     );
 
     expect(
       screen.getByText('Your last payment did not go through'),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/Renews on/)).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Manage subscription' }),
     ).toBeInTheDocument();

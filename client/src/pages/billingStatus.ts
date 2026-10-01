@@ -79,7 +79,7 @@ export function subscriptionNotice(
     return {
       tone: 'warn',
       title: 'Your last payment did not go through',
-      body: 'Stripe will try the card again over the next few days, and everything keeps working meanwhile. Update the card in Manage subscription to sort it out now.',
+      body: 'Stripe will try the card again automatically, and everything keeps working meanwhile. Update the card in Manage subscription to sort it out now.',
     };
   }
   if (info.status === 'incomplete') {
