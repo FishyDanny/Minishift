@@ -1,5 +1,5 @@
 import { Role } from '@shared/types/user.types';
-import { EARLY_ACCESS } from '@shared/types/plans';
+import { EARLY_ACCESS } from '../../earlyAccess';
 import type { IconName } from '../ui/icons';
 
 export type NavTag = 'pro' | 'premium';

@@ -13,7 +13,8 @@ import {
   requireStaffCapacity,
   type StaffLimitOptions,
 } from '../../../src/middleware/staff-limit.middleware';
-import { EARLY_ACCESS, LIMITS_ENFORCED } from '../../../../shared/types/plans';
+import { LIMITS_ENFORCED } from '../../../../shared/types/plans';
+import { isEarlyAccess } from '../../../src/utils/early-access';
 
 interface FakeRes {
   statusCode: number;
@@ -67,7 +68,7 @@ describe('requireStaffCapacity (#123)', () => {
   });
 
   it('is off today: free early access, limits not enforced, payments off', async () => {
-    expect(EARLY_ACCESS).toBe(true);
+    expect(isEarlyAccess({})).toBe(true);
     expect(LIMITS_ENFORCED).toBe(false);
     mockCountStaff.mockResolvedValue(500);
     const { next, res } = await run(

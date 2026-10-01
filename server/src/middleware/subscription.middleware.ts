@@ -4,7 +4,7 @@ import {
   isBillingEnabled,
   getCompanySubscription,
 } from '../services/stripe.service';
-import { EARLY_ACCESS } from '../../../shared/types/plans';
+import { isEarlyAccess } from '../utils/early-access';
 
 /**
  * M1 subscription gate. Returns 402 Payment Required when the company's plan
@@ -25,7 +25,7 @@ export async function requireActiveSubscription(
   next: NextFunction,
 ) {
   // Dev/test bypass: no Stripe configured → no gate, no DB hit.
-  if (!isBillingEnabled() || EARLY_ACCESS) {
+  if (!isBillingEnabled() || isEarlyAccess()) {
     return next();
   }
 

@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { AuthRequest } from '../types/auth-request';
 import {
-  EARLY_ACCESS,
   LIMITS_ENFORCED,
   PLANS,
   paymentLimitsActive,
@@ -10,6 +9,7 @@ import {
   workspaceTier,
 } from '../../../shared/types/plans';
 import { isBillingEnabled } from '../services/stripe.service';
+import { isEarlyAccess } from '../utils/early-access';
 import {
   companyForInviteCode,
   countStaff,
@@ -46,7 +46,7 @@ export function requireStaffCapacity(
 ) {
   const enforced = options.enforced ?? (() => LIMITS_ENFORCED);
   const billingOn = options.billingOn ?? isBillingEnabled;
-  const earlyAccess = options.earlyAccess ?? (() => EARLY_ACCESS);
+  const earlyAccess = options.earlyAccess ?? (() => isEarlyAccess());
 
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!paymentLimitsActive(billingOn(), enforced(), earlyAccess())) {

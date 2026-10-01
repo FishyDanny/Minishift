@@ -8,7 +8,7 @@ import { formatShortcut } from '../../utils/platform';
 import Icon from '../ui/Icon';
 import { NAV_GROUPS, type NavItem, type NavTag } from './navConfig';
 import LegalLinks from '../LegalLinks';
-import { EARLY_ACCESS } from '@shared/types/plans';
+import { EARLY_ACCESS } from '../../earlyAccess';
 
 const TAG_STYLE: Record<NavTag, { bg: string; color: string }> = {
   pro: { bg: colors.accentSoft, color: colors.accent },

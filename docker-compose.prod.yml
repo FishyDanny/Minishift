@@ -99,6 +99,10 @@ services:
       # Monitor stays unmounted unless this is exactly `true`. It is blocked on
       # legal sign-off; see the note in server/src/app.ts.
       - MONITOR_ENABLED=${MONITOR_ENABLED:-false}
+      # Free early access unless this is exactly `false`: checkout is refused
+      # and every payment-only gate is open even with Stripe keys set. Flip it
+      # together with the client build arg REACT_APP_EARLY_ACCESS=false.
+      - EARLY_ACCESS=${EARLY_ACCESS:-true}
       # Billing is all-or-nothing. Leave every STRIPE_* var and APP_URL unset
       # to run with billing disabled, or set all of them. Anything in between
       # refuses to boot. See docs/DEPLOY.md §2.4.

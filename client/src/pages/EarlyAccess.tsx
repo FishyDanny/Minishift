@@ -9,10 +9,11 @@ export const EARLY_ACCESS_CONTACT_EMAIL = 'hello.campsitestudio@gmail.com';
 
 /*
  * What /billing shows while Minishift is a free early access build
- * (EARLY_ACCESS in shared/types/plans.ts). There is no billing set up, so this
- * page has no prices, no plans and nothing to click that looks like it would
- * charge. Billing.tsx, with the plans and the Stripe checkout, is kept for
- * when payments are switched on and is not loaded until then.
+ * (EARLY_ACCESS in src/earlyAccess.ts, on unless the build sets
+ * REACT_APP_EARLY_ACCESS=false). Nothing is charged, so this page has no
+ * prices, no plans and nothing to click that looks like it would charge.
+ * Billing.tsx, with the plans and the Stripe checkout, is shown instead once a
+ * build turns early access off.
  *
  * It says nothing about future pricing on purpose: no dates, no notice
  * periods, no discounts and no "free forever".
