@@ -4,16 +4,9 @@ export interface ComplianceLimit {
   detail: string;
 }
 
-export interface PricingTier {
-  name: 'Trial' | 'Small' | 'Pro';
-  monthlyPrice: number | null;
-  priceLabel: string;
-  period: string;
-  staffCap: number | null;
-  description: string;
-  features: readonly string[];
-  callToAction: string;
-  recommended?: boolean;
+export interface EarlyAccessPoint {
+  title: string;
+  detail: string;
 }
 
 export interface ProductFeature {
@@ -45,53 +38,37 @@ export const COMPLIANCE_LIMITS: readonly ComplianceLimit[] = [
   },
 ];
 
-export const PRICING_TIERS: readonly PricingTier[] = [
+/** Where early access feedback goes. The product app uses the same address. */
+export const FEEDBACK_EMAIL = 'hello.campsitestudio@gmail.com';
+
+/**
+ * Minishift is a free early access build: no billing is set up, so there are
+ * no prices, tiers or plan names on this site. Nothing here promises anything
+ * about future pricing.
+ */
+export const EARLY_ACCESS_POINTS: readonly EarlyAccessPoint[] = [
   {
-    name: 'Trial',
-    monthlyPrice: null,
-    priceLabel: 'Free',
-    period: 'for 14 days',
-    staffCap: null,
-    description: 'Try the complete rostering feature set without a card.',
-    features: [
-      'Auto-scheduler and compliance limits',
-      'Availability, shift swaps and bidding',
-      'Roster templates and invite-code onboarding',
-      'Complete Small feature set during the trial',
-    ],
-    callToAction: 'Start the 14-day trial',
+    title: 'Nothing to pay',
+    detail:
+      "There's no billing set up, so there's nothing to pay and no card to enter.",
   },
   {
-    name: 'Small',
-    monthlyPrice: 29,
-    priceLabel: 'A$29',
-    period: 'per company / month',
-    staffCap: 25,
-    description: 'For cafés, clinics and boutiques with up to 25 staff.',
-    features: [
-      'Complete rostering feature set',
-      'Compliance limits in the solver',
-      '1, 3, 7 and 30-day calendar views',
-      'Self-serve billing portal',
-    ],
-    callToAction: 'Try Small free',
-    recommended: true,
+    title: 'Every feature included',
+    detail:
+      'Rostering, availability, swaps, bidding and the HR tools are all included while Minishift is in early access.',
   },
   {
-    name: 'Pro',
-    monthlyPrice: 69,
-    priceLabel: 'A$69',
-    period: 'per company / month',
-    staffCap: 100,
-    description: 'For larger shift teams that also need HR and reporting.',
-    features: [
-      'Everything in Small',
-      'Policies and acknowledgements',
-      'Onboarding and offboarding workflows',
-      'Employee profiles, screenings and reporting',
-    ],
-    callToAction: 'Try Pro free',
+    title: 'Still being worked on',
+    detail:
+      'Things may change as the product is built out. Feedback is welcome by email.',
   },
+];
+
+export const EARLY_ACCESS_INCLUDES: readonly string[] = [
+  'Auto-scheduler and compliance limits',
+  'Availability, shift swaps and bidding',
+  'Roster templates and invite-code onboarding',
+  'Policies, acknowledgements and onboarding checklists',
 ];
 
 export const FEATURES: readonly ProductFeature[] = [
@@ -121,17 +98,17 @@ export const FEATURES: readonly ProductFeature[] = [
   },
   {
     number: '05',
-    title: 'Pro keeps the people paperwork beside the roster',
+    title: 'The people paperwork sits beside the roster',
     description:
-      'Policies, acknowledgements, onboarding, offboarding, employee profiles and reporting are included in the verified Pro offer.',
+      'Policies, acknowledgements, onboarding, offboarding and employee profiles are included during early access.',
   },
 ];
 
 export const FAQS: readonly FaqItem[] = [
   {
-    question: 'What happens after the 14-day trial?',
+    question: 'What does Minishift cost?',
     answer:
-      'The trial does not ask for a card. When it ends, rostering actions pause and the company admin can sign in to choose Small or Pro through the billing screen.',
+      "Nothing. Minishift is a free early access build. There's no billing set up, so there's nothing to pay and no card to enter, and every feature is included while it's in early access.",
   },
   {
     question: 'Does Minishift interpret every modern award?',
@@ -139,9 +116,8 @@ export const FAQS: readonly FaqItem[] = [
       'No. Minishift enforces the documented 12-hour daily cap, 152-hour monthly cap and 10-hour rest requirement in its solver. It does not replace award interpretation, payroll advice or legal advice; confirm the conditions that apply to your workplace.',
   },
   {
-    question: 'Can I change plan later?',
-    answer:
-      'Yes, both ways, and without emailing anyone. Small to Pro and Pro back to Small are self-serve through the Stripe billing portal, and your rosters and staff records are preserved across the change.',
+    question: 'Will Minishift change?',
+    answer: `Yes. It's still being worked on, so features may change. Feedback is welcome at ${FEEDBACK_EMAIL}.`,
   },
   {
     question: 'Does Minishift do payroll, time clocks or award interpretation?',
@@ -154,9 +130,9 @@ export const FAQS: readonly FaqItem[] = [
       'Staff can offer shifts for trade and bid on open shifts in the app. Managers keep approval control before the roster changes.',
   },
   {
-    question: 'What if I have more than 25 staff?',
+    question: 'How big a team is it for?',
     answer:
-      'Small supports up to 25 active staff. Pro supports up to 100 and adds HR workflows and reporting. Minishift is not presented as an enterprise product for teams above that cap.',
+      'Minishift is built for teams of roughly 5 to 100 shift staff. It is not presented as an enterprise product for larger teams.',
   },
   {
     question: 'Is product data hosted in Australia?',

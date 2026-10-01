@@ -5,9 +5,10 @@ import SiteHeader from './components/SiteHeader';
 import { primaryAction } from './config';
 import FAQ from './sections/FAQ';
 import Footer from './sections/Footer';
-import Pricing from './sections/Pricing';
+import EarlyAccess from './sections/EarlyAccess';
 
-export default function PricingPage() {
+// Served at /pricing/, which stays as the path so existing links keep working.
+export default function EarlyAccessPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-paper text-ink">
       <SiteHeader />
@@ -15,23 +16,23 @@ export default function PricingPage() {
         <section className="border-b border-ink/20 py-16 sm:py-20">
           <Container>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-signal">
-              Minishift pricing
+              Minishift early access
             </p>
             <div className="mt-5 grid gap-8 lg:grid-cols-[1fr_0.7fr] lg:items-end">
               <h1 className="max-w-4xl font-display text-5xl leading-[0.95] tracking-tight sm:text-7xl">
-                Start with the roster. Add HR when the team needs it.
+                Free early access, with every feature included.
               </h1>
               <div>
                 <p className="text-lg leading-8 text-ink-soft">
-                  Trial is free for 14 days without a card. Small is A$29 and
-                  Pro is A$69 per company each month.
+                  Minishift is still being worked on, so things may change.
+                  While it&rsquo;s in early access there&rsquo;s nothing to pay.
                 </p>
                 <Button
                   href={primaryAction().href}
                   className="mt-6"
                   label={primaryAction().ariaLabel}
                 >
-                  Start the 14-day trial
+                  {primaryAction().label}
                 </Button>
                 <p className="mt-3 text-sm leading-6 text-ink-soft">
                   The registration screen is public; hosted backend access is
@@ -41,7 +42,7 @@ export default function PricingPage() {
             </div>
           </Container>
         </section>
-        <Pricing />
+        <EarlyAccess />
         <FAQ />
       </main>
       <Footer />

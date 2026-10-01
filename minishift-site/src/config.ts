@@ -42,7 +42,7 @@ export function contactUrl(
 /**
  * The primary call to action for the current deployment state.
  *
- * Order of preference: a working trial when the backend is live, a walkthrough
+ * Order of preference: a working sign-up when the backend is live, a walkthrough
  * conversation when it is not but a contact route exists, and finally a plain
  * look at the product with no promise attached.
  */
@@ -57,9 +57,9 @@ export function primaryAction(): PrimaryAction {
   if (isBackendLive()) {
     return {
       href: registrationUrl(),
-      label: 'Start the 14-day trial',
+      label: 'Get free early access',
       ariaLabel: 'Open Minishift registration',
-      note: 'No card required. Cancel any time from the billing screen.',
+      note: "Minishift is a free early access build. There's nothing to pay and no card to enter.",
     };
   }
 

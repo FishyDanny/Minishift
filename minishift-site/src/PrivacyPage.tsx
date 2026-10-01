@@ -19,7 +19,7 @@ const privacySections = [
   {
     number: '03',
     title: 'The Minishift product is separate',
-    body: 'Trial links open the separate Minishift product interface. Its hosted backend is still being prepared, and its production data location will be published before self-serve hosted accounts open.',
+    body: 'Sign-up links open the separate Minishift product interface. Its hosted backend is still being prepared, and its production data location will be published before self-serve hosted accounts open.',
   },
   {
     number: '04',

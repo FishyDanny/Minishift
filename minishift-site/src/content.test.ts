@@ -1,30 +1,35 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { COMPLIANCE_LIMITS, PRICING_TIERS } from './content.ts';
+import {
+  COMPLIANCE_LIMITS,
+  EARLY_ACCESS_INCLUDES,
+  EARLY_ACCESS_POINTS,
+  FAQS,
+  FEATURES,
+} from './content.ts';
 import { registrationUrl } from './config.ts';
 import { pageKindForPath } from './routes.ts';
 
-describe('verified commercial content', () => {
-  it('offers only the documented tiers and monthly prices', () => {
-    assert.deepEqual(
-      PRICING_TIERS.map(({ name, monthlyPrice }) => [name, monthlyPrice]),
-      [
-        ['Trial', null],
-        ['Small', 29],
-        ['Pro', 69],
-      ],
-    );
+// Words that would make a free early access build read like something to buy.
+const SALES_WORDING =
+  /A\$|\$\d|\bupgrade\b|checkout|billing portal|planned pricing|\btrial\b|\bPro\b|\bSmall\b|per month|\/month/i;
+
+describe('free early access content', () => {
+  it('says Minishift is free, with nothing to pay and every feature included', () => {
+    const copy = JSON.stringify(EARLY_ACCESS_POINTS);
+    assert.match(copy, /nothing to pay and no card to enter/);
+    assert.match(copy, /Every feature included/);
+    assert.match(copy, /may change/);
   });
 
-  it('presents the documented staff caps', () => {
-    assert.deepEqual(
-      PRICING_TIERS.map(({ name, staffCap }) => [name, staffCap]),
-      [
-        ['Trial', null],
-        ['Small', 25],
-        ['Pro', 100],
-      ],
-    );
+  it('carries no price, tier, trial or upgrade wording anywhere', () => {
+    const all = JSON.stringify([
+      EARLY_ACCESS_POINTS,
+      EARLY_ACCESS_INCLUDES,
+      FEATURES,
+      FAQS,
+    ]);
+    assert.doesNotMatch(all, SALES_WORDING);
   });
 
   it('contains the three documented solver limits', () => {

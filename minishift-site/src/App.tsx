@@ -1,7 +1,7 @@
 import Hero from './sections/Hero';
 import Problem from './sections/Problem';
 import Features from './sections/Features';
-import Pricing from './sections/Pricing';
+import EarlyAccess from './sections/EarlyAccess';
 import FAQ from './sections/FAQ';
 import Footer from './sections/Footer';
 import MobileTrialAction from './components/MobileTrialAction';
@@ -13,7 +13,7 @@ export default function App() {
       <main>
         <Problem />
         <Features />
-        <Pricing />
+        <EarlyAccess />
         <FAQ />
       </main>
       <Footer />

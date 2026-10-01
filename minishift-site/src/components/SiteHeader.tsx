@@ -31,7 +31,7 @@ export default function SiteHeader() {
               className="hidden text-paper/80 hover:text-paper sm:inline"
               href="/pricing/"
             >
-              Pricing
+              Early access
             </a>
             <a
               className="hidden text-paper/80 hover:text-paper md:inline"

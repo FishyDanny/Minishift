@@ -16,8 +16,8 @@ export default function Features() {
           </div>
           <p className="max-w-xl text-lg leading-8 text-ink-soft md:justify-self-end">
             Start with staff, roles and availability. Minishift proposes the
-            roster, keeps shift changes in one place and adds people operations
-            on Pro.
+            roster, keeps shift changes in one place and keeps the people
+            paperwork beside it.
           </p>
         </div>
         <div>
