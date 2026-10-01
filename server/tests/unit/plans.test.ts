@@ -2,6 +2,7 @@ import {
   PLANS,
   PLAN_ORDER,
   LIMITS_ENFORCED,
+  EARLY_ACCESS,
   EARLY_ACCESS_TIER,
   TRIAL_DAYS,
   formatPlanPrice,
@@ -9,6 +10,7 @@ import {
   smallestTierFor,
   planLimitNotice,
   workspaceTier,
+  paymentLimitsActive,
 } from '../../../shared/types/plans';
 
 describe('planned pricing constants', () => {
@@ -27,7 +29,8 @@ describe('planned pricing constants', () => {
     expect(PLAN_ORDER).toEqual(['small', 'pro']);
   });
 
-  it('are display-only while payments are off, with everyone on Pro', () => {
+  it('are kept for later but lifted: free early access, everyone on Pro', () => {
+    expect(EARLY_ACCESS).toBe(true);
     expect(LIMITS_ENFORCED).toBe(false);
     expect(EARLY_ACCESS_TIER).toBe('pro');
   });
@@ -86,6 +89,20 @@ describe('smallestTierFor', () => {
   });
 });
 
+describe('paymentLimitsActive', () => {
+  it('is off during early access, whatever else is switched on', () => {
+    expect(paymentLimitsActive(true, true, true)).toBe(false);
+    expect(paymentLimitsActive(true)).toBe(false);
+    expect(paymentLimitsActive(false)).toBe(false);
+  });
+
+  it('needs early access over, limits enforced and payments on', () => {
+    expect(paymentLimitsActive(true, true, false)).toBe(true);
+    expect(paymentLimitsActive(false, true, false)).toBe(false);
+    expect(paymentLimitsActive(true, false, false)).toBe(false);
+  });
+});
+
 describe('planLimitNotice', () => {
   it('shows usage and says nothing is enforced while payments are off', () => {
     const n = planLimitNotice(7, 'pro', false);
@@ -107,14 +124,27 @@ describe('planLimitNotice', () => {
     expect(n.upgradeTo).toBe('pro');
   });
 
-  it('blocks an invite past the limit only when enforced and billing is on', () => {
-    expect(planLimitNotice(25, 'small', true, true).blocksInvite).toBe(true);
-    expect(planLimitNotice(25, 'small', true, false).blocksInvite).toBe(false);
-    expect(planLimitNotice(24, 'small', true, true).blocksInvite).toBe(false);
+  it('blocks an invite past the limit only when enforced, billing on and early access over', () => {
+    expect(planLimitNotice(25, 'small', true, true, false).blocksInvite).toBe(
+      true,
+    );
+    expect(planLimitNotice(25, 'small', true, false, false).blocksInvite).toBe(
+      false,
+    );
+    expect(planLimitNotice(24, 'small', true, true, false).blocksInvite).toBe(
+      false,
+    );
+  });
+
+  it('never blocks an invite during early access', () => {
+    expect(planLimitNotice(25, 'small', true, true).blocksInvite).toBe(false);
+    expect(planLimitNotice(500, 'pro', true, true, true).blocksInvite).toBe(
+      false,
+    );
   });
 
   it('has no tier to offer past Pro', () => {
-    const n = planLimitNotice(100, 'pro', true, true);
+    const n = planLimitNotice(100, 'pro', true, true, false);
     expect(n.upgradeTo).toBeNull();
     expect(n.body).toMatch(/get in touch/);
   });

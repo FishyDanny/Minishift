@@ -1,8 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { AuthRequest } from '../types/auth-request';
 import {
+  EARLY_ACCESS,
   LIMITS_ENFORCED,
   PLANS,
+  paymentLimitsActive,
   planLimitNotice,
   staffUsage,
   workspaceTier,
@@ -25,13 +27,14 @@ import {
  *   - registering with a code (a code made under the limit, redeemed after
  *     the workspace filled up).
  *
- * While limits are not enforced, or payments are off, it lets everything
- * through: nobody is paying, so nobody is capped. Both switches are
- * injectable so tests can turn enforcement on.
+ * During free early access, while limits are not enforced, or while payments
+ * are off, it lets everything through: nobody is paying, so nobody is
+ * capped. All three switches are injectable so tests can turn enforcement on.
  */
 export interface StaffLimitOptions {
   enforced?: () => boolean;
   billingOn?: () => boolean;
+  earlyAccess?: () => boolean;
 }
 
 /** Where the company comes from: the session, or the invite code in the body. */
@@ -43,9 +46,12 @@ export function requireStaffCapacity(
 ) {
   const enforced = options.enforced ?? (() => LIMITS_ENFORCED);
   const billingOn = options.billingOn ?? isBillingEnabled;
+  const earlyAccess = options.earlyAccess ?? (() => EARLY_ACCESS);
 
   return async (req: Request, res: Response, next: NextFunction) => {
-    if (!enforced() || !billingOn()) return next();
+    if (!paymentLimitsActive(billingOn(), enforced(), earlyAccess())) {
+      return next();
+    }
     try {
       let companyId: string | null = null;
       if (source === 'session') {
@@ -68,7 +74,7 @@ export function requireStaffCapacity(
       const usage = staffUsage(used, tier);
       if (!usage.atLimit) return next();
 
-      const notice = planLimitNotice(used, tier, true, true);
+      const notice = planLimitNotice(used, tier, true, true, false);
       return res.status(402).json({
         success: false,
         error:

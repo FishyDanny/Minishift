@@ -1,17 +1,24 @@
 /**
- * Planned pricing and plan limits, in one place.
+ * Planned plans and plan limits, in one place.
  *
- * Every screen that mentions a price or a staff limit reads it from here: the
- * landing page, the Billing page and the invite prompt on Employees. Keeping
- * them together means a price change is one edit, and the copy on each screen
- * cannot drift apart.
+ * Minishift is a free early access build: there is no billing set up, so
+ * nothing is charged and every feature is included. `EARLY_ACCESS` is the one
+ * switch for that. While it is true, every limit that exists only because of a
+ * paid plan is lifted (the staff limit, the HR plan gate, the subscription
+ * gate) and no screen shows a price, a tier or an upgrade prompt.
  *
- * Payments are not switched on (no Stripe keys in production), so these are
- * *planned* prices. While that is true the limits are displayed but not
- * enforced, and every workspace gets the Pro feature set. `LIMITS_ENFORCED`
- * records that decision so the UI can say it plainly rather than implying a
- * cap that nothing applies. See docs/AUDIT.md "Plan limits".
+ * The tiers and limits below are kept so they can come back later: turn
+ * `EARLY_ACCESS` off, switch payments on, and set `LIMITS_ENFORCED`. Safety
+ * limits that protect the service (rate limits, upload size caps) live with
+ * the code they protect and are not affected by any of this.
+ * See docs/AUDIT.md "Free early access".
  */
+
+/**
+ * True while Minishift is offered as a free early access build. Lifts every
+ * payment-only limit on the server and hides plan and price copy in the app.
+ */
+export const EARLY_ACCESS: boolean = true;
 
 /** The two tiers that will be sold. Premium (Monitor) is not offered. */
 export type PlanTier = 'small' | 'pro';
@@ -32,14 +39,14 @@ export interface PlanDefinition {
 export const TRIAL_DAYS = 14;
 
 /**
- * False while billing is off. Limits are then shown for planned pricing only
- * and nothing is blocked. Flip this when payments go live: the invite dialog
- * and the server's check (middleware/staff-limit.middleware.ts, #123) both
- * read it, and the server check also needs billing to be on.
+ * False while billing is off. Flip this when payments go live: the invite
+ * dialog and the server's check (middleware/staff-limit.middleware.ts, #123)
+ * both read it, and the server check also needs billing to be on and
+ * `EARLY_ACCESS` to be off.
  */
-export const LIMITS_ENFORCED = false;
+export const LIMITS_ENFORCED: boolean = false;
 
-/** The tier every workspace effectively has while payments are off. */
+/** The tier every workspace effectively has during early access. */
 export const EARLY_ACCESS_TIER: PlanTier = 'pro';
 
 export const PLANS: Record<PlanTier, PlanDefinition> = {
@@ -74,6 +81,19 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
 };
 
 export const PLAN_ORDER: readonly PlanTier[] = ['small', 'pro'];
+
+/**
+ * Whether limits that exist only because of a paid plan apply right now:
+ * only once early access is over, limits are enforced and payments are on.
+ * The one rule behind the invite dialog and the server's staff-limit check.
+ */
+export function paymentLimitsActive(
+  billingOn: boolean,
+  enforced: boolean = LIMITS_ENFORCED,
+  earlyAccess: boolean = EARLY_ACCESS,
+): boolean {
+  return !earlyAccess && enforced && billingOn;
+}
 
 /** "A$29/month", the one way a price is written anywhere in the product. */
 export function formatPlanPrice(plan: PlanDefinition): string {
@@ -128,21 +148,22 @@ export interface PlanLimitNotice {
 }
 
 /**
- * What the invite dialog says about the staff limit. `billingOn` is whether
- * the server can take payments; while it cannot, the limits are shown for the
- * planned pricing and never block an invite.
+ * What the invite dialog would say about the staff limit once plans are
+ * sold. `billingOn` is whether the server can take payments. During early
+ * access the dialog does not show this at all, and it never blocks an invite.
  */
 export function planLimitNotice(
   used: number,
   tier: PlanTier,
   billingOn: boolean,
   enforced: boolean = LIMITS_ENFORCED,
+  earlyAccess: boolean = EARLY_ACCESS,
 ): PlanLimitNotice {
   const usage = staffUsage(used, tier);
   const plan = PLANS[tier];
   const planned = billingOn ? '' : ' planned';
   const next = usage.upgradeTo ? PLANS[usage.upgradeTo] : null;
-  const active = enforced && billingOn;
+  const active = paymentLimitsActive(billingOn, enforced, earlyAccess);
 
   if (!usage.atLimit) {
     return {
@@ -172,8 +193,7 @@ export function planLimitNotice(
 
 /**
  * The tier whose limits apply to a workspace: its own plan once payments are
- * on and it has chosen Small or Pro, otherwise the early-access tier (a trial
- * is sold as a Pro trial). One rule for the invite dialog, Billing and the
+ * on and it has chosen Small or Pro, otherwise the early access tier. One rule for the invite dialog, Billing and the
  * server's staff-limit check (#123).
  */
 export function workspaceTier(

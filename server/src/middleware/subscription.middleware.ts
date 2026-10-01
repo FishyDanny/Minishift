@@ -4,6 +4,7 @@ import {
   isBillingEnabled,
   getCompanySubscription,
 } from '../services/stripe.service';
+import { EARLY_ACCESS } from '../../../shared/types/plans';
 
 /**
  * M1 subscription gate. Returns 402 Payment Required when the company's plan
@@ -14,6 +15,9 @@ import {
  * Short-circuits with NO database query when billing is disabled, so local
  * dev and the test suite (which mocks the data layer, not pool.query) are
  * unaffected by the gate. Mount AFTER requireAuth so req.user is populated.
+ *
+ * Also passes everyone during free early access: there is nothing to pay, so
+ * there is no subscription to require.
  */
 export async function requireActiveSubscription(
   req: AuthRequest,
@@ -21,7 +25,7 @@ export async function requireActiveSubscription(
   next: NextFunction,
 ) {
   // Dev/test bypass: no Stripe configured → no gate, no DB hit.
-  if (!isBillingEnabled()) {
+  if (!isBillingEnabled() || EARLY_ACCESS) {
     return next();
   }
 
