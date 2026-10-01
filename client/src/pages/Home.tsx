@@ -21,12 +21,6 @@ import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 
 import { getUser } from '../utils/sessionUtils';
 import Reveal from '../components/Reveal';
-import {
-  PLANS,
-  PLAN_ORDER,
-  TRIAL_DAYS,
-  formatPlanPrice,
-} from '@shared/types/plans';
 import LegalLinks from '../components/LegalLinks';
 
 const CONTACT_EMAIL = 'hello.campsitestudio@gmail.com';
@@ -71,7 +65,6 @@ const FEATURES = [
   {
     icon: <GroupsOutlinedIcon />,
     title: 'HR & onboarding',
-    badge: 'Pro',
     body: 'Invite staff with a code, walk them through an onboarding checklist, collect policy acknowledgements and track screenings, all on their roster profile.',
   },
   // Monitor is deliberately not advertised here. See Billing.tsx and
@@ -120,10 +113,19 @@ const STEPS = [
   },
 ];
 
+// What the early access section lists. Monitor is left out, as everywhere.
+const EARLY_ACCESS_INCLUDES: readonly string[] = [
+  'Auto-scheduler that keeps to your hour and rest limits',
+  'A reason for every shift it could not fill',
+  'Roster publishing with a saved receipt',
+  'Availability, shift trading and open-shift bidding',
+  'Policies, onboarding checklists and screenings',
+];
+
 const FAQS = [
   {
     q: 'What does it cost?',
-    a: `Planned pricing is ${formatPlanPrice(PLANS.small)} for up to ${PLANS.small.staffLimit} staff, or ${formatPlanPrice(PLANS.pro)} for up to ${PLANS.pro.staffLimit} staff with HR, after a ${TRIAL_DAYS}-day trial. Payments are not switched on yet, so there is nothing to pay and no card to enter. Every workspace gets the Pro features for now.`,
+    a: "Nothing. Minishift is a free early access build. There's no billing set up, so there's nothing to pay and no card to enter, and every feature is included while it's in early access.",
   },
   {
     q: 'Can staff swap shifts without me?',
@@ -272,7 +274,7 @@ export default function Home() {
             Log in
           </Button>
           <Button component={RouterLink} to="/register" variant="contained">
-            Start free trial
+            Get early access
           </Button>
         </Box>
       </Box>
@@ -350,11 +352,11 @@ export default function Home() {
               spacing={1.5}
               sx={{ mt: 3, color: 'text.secondary', fontSize: 13.5 }}
             >
-              <span>No card</span>
+              <span>Free early access</span>
               <Box component="span" sx={{ opacity: 0.4 }}>
                 ·
               </Box>
-              <span>Payments not switched on yet</span>
+              <span>No card to enter</span>
             </Stack>
           </Reveal>
         </Box>
@@ -584,21 +586,6 @@ export default function Home() {
                     >
                       {f.title}
                     </Typography>
-                    {f.badge && (
-                      <Box
-                        sx={{
-                          fontSize: 11,
-                          fontWeight: 600,
-                          px: 1,
-                          py: 0.25,
-                          borderRadius: 1,
-                          bgcolor: 'divider',
-                          color: 'text.secondary',
-                        }}
-                      >
-                        {f.badge}
-                      </Box>
-                    )}
                   </Stack>
                   <Typography
                     variant="body2"
@@ -690,110 +677,74 @@ export default function Home() {
         </Box>
       </Section>
 
-      {/* Pricing — no "most popular" ribbon, honest about planned add-ons */}
+      {/* Early access. The section keeps its #pricing anchor so old links
+          still land here, but there are no prices, tiers or plan names: no
+          billing is set up. It promises nothing about future pricing. */}
       <Section
         id="pricing"
         heading={
           <SectionHeading
-            title="Planned pricing."
-            subtitle={`A flat price per venue, not per person, after a ${TRIAL_DAYS}-day trial. Payments are not switched on yet, so every workspace gets the Pro features for now.`}
+            title="Free early access."
+            subtitle="Minishift is a free early access build. There’s no billing set up, so there’s nothing to pay and no card to enter."
           />
         }
       >
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-            gap: 3,
-            maxWidth: 760,
-            mx: 'auto',
-          }}
-        >
-          {PLAN_ORDER.map((tier, i) => {
-            const p = PLANS[tier];
-            const recommended = tier === 'pro';
-            return (
-              <Reveal key={p.tier} delay={i * 90}>
-                <Box
-                  sx={{
-                    p: 4,
-                    height: '100%',
-                    border: '1px solid',
-                    borderColor: recommended ? 'primary.main' : 'divider',
-                    borderRadius: 2,
-                    bgcolor: 'background.paper',
-                  }}
-                >
-                  <Typography
-                    sx={{ fontWeight: 600, color: 'text.secondary', mb: 1 }}
-                  >
-                    {p.name}{' '}
-                    <Box
-                      component="span"
-                      sx={{ fontSize: 12, fontWeight: 500, ml: 0.5 }}
-                    >
-                      planned
-                    </Box>
-                  </Typography>
-                  <Typography sx={{ mb: 1.5 }}>
-                    <Box
-                      component="span"
-                      sx={{ fontWeight: 700, fontSize: 32 }}
-                    >
-                      A${p.priceAudMonthly}
-                    </Box>
-                    <Box
-                      component="span"
-                      sx={{ color: 'text.secondary', fontSize: 14, ml: 0.5 }}
-                    >
-                      /month · up to {p.staffLimit} staff
-                    </Box>
-                  </Typography>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ mb: 3 }}
-                  >
-                    {p.summary}
-                  </Typography>
-                  <Stack component="ul" spacing={1.5} sx={{ mb: 1, p: 0 }}>
-                    {p.features.map((feat) => (
-                      <Stack
-                        component="li"
-                        key={feat}
-                        direction="row"
-                        spacing={1.5}
-                        alignItems="flex-start"
-                        sx={{ listStyle: 'none' }}
-                      >
-                        <CheckIcon
-                          aria-hidden
-                          sx={{
-                            fontSize: 18,
-                            color: 'success.main',
-                            mt: '2px',
-                          }}
-                        />
-                        <Typography variant="body2">{feat}</Typography>
-                      </Stack>
-                    ))}
-                  </Stack>
-                </Box>
-              </Reveal>
-            );
-          })}
-        </Box>
-        <Reveal delay={200}>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mt: 3, textAlign: 'center', fontSize: 13.5 }}
+        <Reveal>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: '1.1fr 0.9fr' },
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: 2,
+              bgcolor: 'background.paper',
+              overflow: 'hidden',
+            }}
           >
-            Payments aren’t switched on yet. Prices are in AUD and GST-free
-            until the business registers for GST. Questions or want to be told
-            when billing starts?{' '}
-            <Link href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</Link>
-          </Typography>
+            <Box sx={{ p: { xs: 3, md: 4 } }}>
+              <Typography sx={{ fontWeight: 600, mb: 2 }}>
+                Every feature is included while Minishift is in early access.
+              </Typography>
+              <Stack component="ul" spacing={1.5} sx={{ m: 0, p: 0 }}>
+                {EARLY_ACCESS_INCLUDES.map((item) => (
+                  <Stack
+                    component="li"
+                    key={item}
+                    direction="row"
+                    spacing={1.5}
+                    alignItems="flex-start"
+                    sx={{ listStyle: 'none' }}
+                  >
+                    <CheckIcon
+                      aria-hidden
+                      sx={{ fontSize: 18, color: 'success.main', mt: '2px' }}
+                    />
+                    <Typography variant="body2">{item}</Typography>
+                  </Stack>
+                ))}
+              </Stack>
+            </Box>
+            <Box
+              sx={{
+                p: { xs: 3, md: 4 },
+                borderTop: { xs: '1px solid', md: 'none' },
+                borderLeft: { xs: 'none', md: '1px solid' },
+                borderColor: 'divider',
+                bgcolor: 'background.default',
+              }}
+            >
+              <Typography sx={{ fontWeight: 600, mb: 1 }}>
+                Still being worked on
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Things may change as Minishift is built out. Feedback is
+                welcome, especially about a roster the scheduler got wrong.
+              </Typography>
+              <Typography variant="body2">
+                <Link href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</Link>
+              </Typography>
+            </Box>
+          </Box>
         </Reveal>
       </Section>
 
@@ -850,7 +801,7 @@ export default function Home() {
               Stop spending your Sunday on next week’s roster.
             </Typography>
             <Typography sx={{ color: 'rgba(255,255,255,0.85)', mb: 3 }}>
-              Free while payments are off. No card.
+              Free early access. No card to enter.
             </Typography>
             <Button
               variant="contained"
@@ -865,7 +816,7 @@ export default function Home() {
                 '&:hover': { bgcolor: '#f1f5f9' },
               }}
             >
-              Start free trial
+              Create a free account
             </Button>
           </Box>
         </Reveal>
@@ -894,7 +845,7 @@ export default function Home() {
                 Features
               </Link>
               <Link href="#pricing" underline="none" color="text.secondary">
-                Pricing
+                Early access
               </Link>
               <Link
                 component="button"
@@ -910,7 +861,7 @@ export default function Home() {
                 underline="none"
                 color="text.secondary"
               >
-                Start trial
+                Get early access
               </Link>
             </Stack>
             <Stack

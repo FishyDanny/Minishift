@@ -38,7 +38,7 @@ export const PRIVACY_POLICY: LegalDocument = {
   title: 'Privacy Policy',
   summary:
     'What Minishift collects about venues and their staff, why, who can see it, and how to get it corrected or deleted.',
-  drafted: '30 September 2026',
+  drafted: '1 October 2026',
   sections: [
     {
       heading: 'Who we are',
@@ -58,7 +58,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       ],
       paragraphs: [
         'Most information about staff is entered by the venue or by the staff member themselves. We do not buy personal information from anyone.',
-        'We do not currently hold card or bank details. If paid plans are switched on, card payments will be handled by Stripe, and card numbers will go to Stripe rather than to us.',
+        'We do not hold card or bank details. Minishift is a free early access build with no billing set up, so there is nothing to pay and no payment details are asked for.',
       ],
     },
     {
@@ -76,7 +76,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       heading: 'Who can see it',
       items: [
         'People in the same venue, according to their role. For example, managers see their staff and the roster; employees see their own shifts, availability and the policies they need to read.',
-        'Service providers we use to run Minishift, only as needed for that job: hosting and database (provider to be confirmed), email delivery once switched on (provider to be confirmed), and Stripe if payments are switched on.',
+        'Service providers we use to run Minishift, only as needed for that job: hosting and database (provider to be confirmed) and email delivery once switched on (provider to be confirmed).',
         'Anyone the law requires us to disclose it to.',
       ],
     },
@@ -123,8 +123,8 @@ export const TERMS_OF_SERVICE: LegalDocument = {
   slug: 'terms',
   title: 'Terms of Service',
   summary:
-    'The agreement between Campsite Studios and a venue that uses Minishift: the trial, planned pricing, your responsibilities and ours.',
-  drafted: '30 September 2026',
+    'The agreement between Campsite Studios and a venue that uses Minishift: free early access, your responsibilities and ours.',
+  drafted: '1 October 2026',
   sections: [
     {
       heading: 'The agreement',
@@ -140,10 +140,10 @@ export const TERMS_OF_SERVICE: LegalDocument = {
       ],
     },
     {
-      heading: 'Trial and pricing',
+      heading: 'Free early access',
       paragraphs: [
-        'A new workspace starts with a 14-day trial. No card is needed.',
-        'Paid plans are planned but not switched on yet, so no charges are made. Before any charge is introduced, we will publish the price, how billing and cancellation work and the refund position, and a venue will need to choose a plan and enter payment details itself. Nothing is charged automatically at the end of a trial.',
+        'Minishift is a free early access build. There is no billing set up, so nothing is charged and no card is needed. Every feature is included while it is in early access.',
+        `Minishift is still being worked on, so features may change. Feedback is welcome at ${LEGAL_CONTACT_EMAIL}.`,
       ],
     },
     {
@@ -178,7 +178,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     {
       heading: 'Liability',
       paragraphs: [
-        'Nothing in these terms excludes rights a venue has under the Australian Consumer Law that cannot be excluded. To the extent the law allows, our liability for anything else arising from Minishift is limited to resupplying the service or, once paid plans exist, the fees paid in the three months before the claim (to be confirmed on legal review).',
+        'Nothing in these terms excludes rights a venue has under the Australian Consumer Law that cannot be excluded. To the extent the law allows, our liability for anything else arising from Minishift is limited to resupplying the service (to be confirmed on legal review).',
         'We are not responsible for rostering or pay decisions a venue makes using Minishift, including decisions about limits the venue set.',
       ],
     },
