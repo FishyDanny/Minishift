@@ -471,23 +471,42 @@ function timestamp(seconds: number | null | undefined): Date | null {
 }
 
 /**
+ * Whether an ended subscription is the one the company's plan comes from.
+ * Rows from before stripe_subscription_id was recorded follow whichever
+ * subscription they pay for, so a paid plan with no id counts as following.
+ */
+function followsSubscription(
+  row: { plan: Plan; stripe_subscription_id: string | null },
+  subscriptionId: string,
+): boolean {
+  const following = row.stripe_subscription_id ?? null;
+  if (following) return following === subscriptionId;
+  return row.plan === 'small' || row.plan === 'pro' || row.plan === 'premium';
+}
+
+/**
  * Apply a subscription's current state onto the companies row.
  *
- * A subscription that has ended is ignored when the company already follows
- * a different one: that is a late or retried event about a plan the company
- * has since replaced, and applying it would cancel the plan they pay for now.
+ * Two kinds of subscription leave the company as it is:
+ *  - one still `incomplete`: Checkout creates the subscription before the
+ *    first payment goes through, so a declined card would otherwise end a
+ *    company's free trial and lock it out. It is applied once it is paid.
+ *  - one that has ended but is not the company's plan: a late or retried
+ *    event about a plan since replaced, or a Checkout abandoned after a
+ *    decline (incomplete_expired). Applying it would cancel the plan the
+ *    company has now.
  */
 async function mirrorSubscription(
   companyDbId: string,
   sub: Stripe.Subscription,
 ): Promise<void> {
+  if (sub.status === 'incomplete') return;
   const { rows } = await pool.query(
-    `SELECT stripe_subscription_id FROM companies WHERE id = $1`,
+    `SELECT plan, stripe_subscription_id FROM companies WHERE id = $1`,
     [companyDbId],
   );
   if (rows.length === 0) return;
-  const following: string | null = rows[0].stripe_subscription_id ?? null;
-  if (hasEnded(sub.status) && following && following !== sub.id) return;
+  if (hasEnded(sub.status) && !followsSubscription(rows[0], sub.id)) return;
 
   if (hasEnded(sub.status)) {
     await pool.query(
