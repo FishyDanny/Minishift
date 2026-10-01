@@ -39,9 +39,10 @@ demo.say('Sunday night at Laneway Coffee, a small cafe. Next week is empty.');
 await demo.pause(3200);
 
 demo.say('Create an account. There is no card to enter.');
-await demo.click(page.getByRole('link', { name: 'Start free trial' }).first(), {
-  pauseAfter: 900,
-});
+await demo.click(
+  page.getByRole('link', { name: /^(Get early access|Start free trial)$/ }).first(),
+  { pauseAfter: 900 },
+);
 await demo.type(page.getByLabel('First name'), 'Dana', { delay: 35 });
 await demo.type(page.getByLabel('Last name'), 'Reyes', { delay: 35 });
 await demo.type(page.getByLabel('Email'), `dana.${stamp}@laneway.test`, {
@@ -134,9 +135,12 @@ await page
 await demo.pause(3600);
 await demo.click(page.getByRole('button', { name: 'Done' }), { pauseAfter: 500 });
 
-demo.say('Minishift. Planned pricing from A$29 a month per venue. Payments are not switched on yet.');
+demo.say('Minishift is a free early access build. There is nothing to pay and no card to enter.');
 await page.goto(`${base}/billing`, { waitUntil: 'networkidle' });
-await page.getByText('Planned pricing').first().waitFor();
+await page
+  .getByText(/free early access build|Planned pricing/)
+  .first()
+  .waitFor();
 await demo.pause(4200);
 
 const { rawPath, cuesPath } = await demo.finish('minishift-raw');

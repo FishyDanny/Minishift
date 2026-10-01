@@ -73,8 +73,12 @@ await shot(page, 'landing-1440');
 await shot(page, 'landing-1440-full', true);
 await noSidewaysScroll(page, 'landing 1440');
 
-// Register, which now signs straight in
-await page.getByRole('link', { name: 'Start free trial' }).first().click();
+// Register, which now signs straight in. The older label is kept in the
+// match so the script still runs against a build from before early access.
+await page
+  .getByRole('link', { name: /^(Get early access|Start free trial)$/ })
+  .first()
+  .click();
 await page.getByLabel('First name').fill(owner.first);
 await page.getByLabel('Last name').fill(owner.last);
 await page.getByLabel('Email').fill(owner.email);
@@ -128,9 +132,12 @@ await page.getByRole('dialog').getByText('Checks against your limits').waitFor({
 await shot(page, 'publish-receipt-1440');
 await page.getByRole('button', { name: 'Done' }).click();
 
-// Planned pricing
+// Free early access (the /billing page)
 await page.goto(`${base}/billing`, { waitUntil: 'networkidle' });
-await page.getByText('Planned pricing').first().waitFor();
+await page
+  .getByText(/free early access build|Planned pricing/)
+  .first()
+  .waitFor();
 await shot(page, 'pricing-1440');
 
 // Keyboard: the skip link is the first tab stop on an app page
