@@ -264,26 +264,52 @@ PORT=3081
 
 ---
 
-## 5. Stripe Webhook
+## 5. Stripe billing
 
-### Setup
+Minishift is a free early access build until the owner turns it off. Early
+access wins over Stripe: while it is on, checkout is refused (409) and every
+payment gate is open even with all the Stripe variables set.
 
-1. In Stripe Dashboard → Developers → Webhooks → Add endpoint.
-2. **URL:** `https://minishift.app/api/billing/webhook`
-3. **Events to listen for:**
-   - `checkout.session.completed`
-   - `customer.subscription.created`
-   - `customer.subscription.updated`
-   - `customer.subscription.deleted`
-4. **Version:** Latest API version.
+### Going live
 
-### Local testing
+1. Create the two prices in Stripe **live** mode (Small A$29/month, Pro
+   A$69/month, AUD, monthly). Test-mode `price_...` ids do not exist in live
+   mode.
+2. Add a live webhook endpoint (Dashboard, Developers, Webhooks):
+   - **URL:** `https://minishift.campsitestudios.net/api/billing/webhook`
+   - **Events:** `checkout.session.completed`,
+     `customer.subscription.created`, `customer.subscription.updated`,
+     `customer.subscription.deleted`. The handler re-reads the subscription
+     from Stripe for each, so payment failures arrive as
+     `customer.subscription.updated` (status `past_due`, then `unpaid` or
+     `canceled` once Stripe's retries run out).
+3. Backend environment (`.env.prod`), all at once:
+   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (the endpoint's signing
+   secret), `STRIPE_SMALL_PRICE_ID`, `STRIPE_PRO_PRICE_ID`,
+   `APP_URL=https://minishift.campsitestudios.net`, `EARLY_ACCESS=false`.
+   The compose file must pass each one through to the backend container.
+4. Rebuild the frontend with the build arg `REACT_APP_EARLY_ACCESS=false`.
+   It is baked in at build time; an existing image keeps showing early
+   access. The client needs no Stripe ids: it sends `small` or `pro` and the
+   server maps that to a price.
+5. Flip 3 and 4 together. Server off with the client still on sends a
+   company whose trial has ended to the Early access page with no way to pay.
+
+The billing portal (Manage subscription) needs no Dashboard set-up: on first
+use the server creates its own portal configuration in that mode (card
+update, invoices, Small/Pro switch, cancel at the end of the paid month) and
+reuses it after that.
+
+### Local testing (test mode)
 
 ```bash
-stripe listen --forward-to localhost:3080/api/billing/webhook
+stripe listen --forward-to localhost:3080/api/billing/webhook   --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted
 ```
 
-This prints a `whsec_...` key — use it as `STRIPE_WEBHOOK_SECRET` in local `.env`.
+`stripe listen --print-secret` gives the `whsec_...` value for
+`STRIPE_WEBHOOK_SECRET`; use a test-mode `sk_test_...` key and set
+`EARLY_ACCESS=false` on the server and `REACT_APP_EARLY_ACCESS=false` for the
+client. Screenshots of a full test-mode run are in `docs/screenshots/billing/`.
 
 ---
 
