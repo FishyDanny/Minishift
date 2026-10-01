@@ -181,10 +181,15 @@ export default function Billing() {
   const billingOn = info?.billingEnabled === true;
   const subscribed = isSubscribed(info);
   const notice = subscriptionNotice(info);
+  // Only a plan in good standing "renews"; a failed or cancelled one has its
+  // own notice above.
   const renewsOn =
-    subscribed && !info?.cancelAtPeriodEnd
+    subscribed &&
+    !info?.cancelAtPeriodEnd &&
+    (info?.status === 'active' || info?.status === 'trialing')
       ? formatBillingDate(info?.currentPeriodEnd ?? null)
       : null;
+  const trialStillAhead = !billingOn || info?.plan === 'trial' || !info?.plan;
   const onTrial = billingOn && info?.plan === 'trial' && info.active;
   const usageTier: PlanTier = workspaceTier(info?.plan, billingOn);
   const usage = staffCount === null ? null : staffUsage(staffCount, usageTier);
@@ -476,8 +481,10 @@ export default function Billing() {
               )}
               <Typography variant="body2" sx={{ color: colors.secondary }}>
                 Prices are in Australian dollars, per venue per month. No GST is
-                charged: the business is not registered for GST. {TRIAL_DAYS}
-                -day free trial first, with no card.
+                charged: the business is not registered for GST.
+                {trialStillAhead
+                  ? ` ${TRIAL_DAYS}-day free trial first, with no card.`
+                  : ''}
                 {billingOn
                   ? ' Change plan, update your card or cancel in Manage subscription. A cancelled plan runs to the end of the month you paid for.'
                   : ''}
