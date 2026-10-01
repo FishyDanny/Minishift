@@ -37,6 +37,7 @@ import type { Employee } from '@shared/types/user.types';
 import { errorMessageFrom } from '../utils/errorMessage';
 import { getSubscription } from '../api/billing.api';
 import {
+  EARLY_ACCESS,
   planLimitNotice,
   workspaceTier,
   type PlanTier,
@@ -99,6 +100,7 @@ export default function Employees() {
   const [sub, setSub] = useState<SubscriptionInfo | null>(null);
 
   useEffect(() => {
+    if (EARLY_ACCESS) return;
     getSubscription()
       .then(setSub)
       .catch(() => {
@@ -106,11 +108,14 @@ export default function Employees() {
       });
   }, []);
 
-  // Staff limits live in shared/types/plans.ts. While payments are off they
-  // are shown for the planned pricing and never block an invite.
+  // Staff limits live in shared/types/plans.ts. During free early access
+  // there is no staff limit, so the invite dialog shows none and never
+  // blocks; the notice only appears once plans are sold.
   const billingOn = sub?.billingEnabled === true;
   const tier: PlanTier = workspaceTier(sub?.plan, billingOn);
-  const limitNotice = planLimitNotice(employees.length, tier, billingOn);
+  const limitNotice = EARLY_ACCESS
+    ? null
+    : planLimitNotice(employees.length, tier, billingOn);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -381,7 +386,7 @@ export default function Employees() {
             <Button
               variant="contained"
               onClick={handleGenerateInvite}
-              disabled={inviteBusy || limitNotice.blocksInvite}
+              disabled={inviteBusy || limitNotice?.blocksInvite === true}
             >
               {inviteEmail.trim()
                 ? 'Send invite'
@@ -393,19 +398,21 @@ export default function Employees() {
         }
       >
         <Stack spacing={2}>
-          <Callout
-            tone={limitNotice.tone}
-            title={limitNotice.title}
-            action={
-              limitNotice.upgradeTo ? (
-                <Button href="/billing" size="small">
-                  {billingOn ? 'Upgrade' : 'See planned pricing'}
-                </Button>
-              ) : undefined
-            }
-          >
-            {limitNotice.body}
-          </Callout>
+          {limitNotice && (
+            <Callout
+              tone={limitNotice.tone}
+              title={limitNotice.title}
+              action={
+                limitNotice.upgradeTo ? (
+                  <Button href="/billing" size="small">
+                    {billingOn ? 'Upgrade' : 'See planned pricing'}
+                  </Button>
+                ) : undefined
+              }
+            >
+              {limitNotice.body}
+            </Callout>
+          )}
           <Field
             label="Role they will join as"
             htmlFor="invite-role"

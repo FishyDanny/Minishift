@@ -97,7 +97,7 @@ export default function HRDashboard() {
     return (
       <Container sx={{ mt: 4 }}>
         <Alert severity="info">
-          HR management is available to managers and admins on the Pro plan.
+          HR management is available to managers and admins.
         </Alert>
       </Container>
     );

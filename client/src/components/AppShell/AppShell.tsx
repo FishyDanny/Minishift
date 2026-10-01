@@ -11,6 +11,7 @@ import LoadingState from '../ui/LoadingState';
 import { getSubscription } from '../../api/billing.api';
 import { getUser } from '../../utils/sessionUtils';
 import type { SubscriptionInfo } from '@shared/types/billing.types';
+import { EARLY_ACCESS } from '@shared/types/plans';
 
 // App shell: persistent sidebar + topbar + scrollable content. Owns the
 // command palette, global keyboard shortcuts and the best-effort trial
@@ -23,8 +24,10 @@ export default function AppShell() {
   const [sub, setSub] = useState<SubscriptionInfo | null>(null);
 
   // Best-effort: a missing/failed subscription fetch just leaves the trial
-  // banner hidden rather than blocking the whole shell.
+  // banner hidden rather than blocking the whole shell. During free early
+  // access there is no trial and no plan to show, so it is not fetched.
   useEffect(() => {
+    if (EARLY_ACCESS) return undefined;
     let mounted = true;
     getSubscription()
       .then((info) => {
@@ -42,7 +45,7 @@ export default function AppShell() {
   // a server that cannot charge, so counting down to it would be a false
   // deadline.
   const trialDaysRemaining =
-    sub && sub.billingEnabled && sub.status === 'trialing'
+    !EARLY_ACCESS && sub && sub.billingEnabled && sub.status === 'trialing'
       ? sub.trialDaysRemaining
       : null;
 

@@ -1,7 +1,16 @@
 import { Role } from '@shared/types/user.types';
+import { EARLY_ACCESS } from '@shared/types/plans';
 import type { IconName } from '../ui/icons';
 
 export type NavTag = 'pro' | 'premium';
+
+// During free early access every feature is included, so nothing carries a
+// plan badge and /billing is the early access page, which anyone can read.
+const PRO_TAG: NavTag | undefined = EARLY_ACCESS ? undefined : 'pro';
+const BILLING_LABEL = EARLY_ACCESS ? 'Early access' : 'Billing';
+const BILLING_ROLES: Role[] | undefined = EARLY_ACCESS
+  ? undefined
+  : [Role.Admin];
 
 export interface NavItem {
   label: string;
@@ -66,7 +75,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'HR Center',
         icon: 'briefcase',
         path: '/hr',
-        tag: 'pro',
+        tag: PRO_TAG,
         roles: [Role.Manager, Role.Admin],
       },
       { label: 'Onboarding Portal', icon: 'grad', path: '/onboarding' },
@@ -76,7 +85,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Policies',
         icon: 'doc',
         path: '/policies',
-        tag: 'pro',
+        tag: PRO_TAG,
       },
       { label: 'My Profile', icon: 'id', path: '/profile' },
     ],
@@ -89,7 +98,12 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Account',
     items: [
-      { label: 'Billing', icon: 'card', path: '/billing', roles: [Role.Admin] },
+      {
+        label: BILLING_LABEL,
+        icon: 'card',
+        path: '/billing',
+        roles: BILLING_ROLES,
+      },
       { label: 'Settings', icon: 'gear', path: '/settings' },
     ],
   },
@@ -135,6 +149,13 @@ export interface CommandEntry {
   group: 'Navigate' | 'Actions';
 }
 
+const PLAN_COMMAND: CommandEntry = {
+  group: 'Actions',
+  label: 'Plan and pricing',
+  icon: 'card',
+  path: '/billing',
+};
+
 // Command palette entries. Navigate mirrors the sidebar; Actions are the
 // quick verbs from mockups/app.html command palette.
 export const COMMANDS: CommandEntry[] = [
@@ -175,10 +196,10 @@ export const COMMANDS: CommandEntry[] = [
     group: 'Navigate',
     label: 'HR Center',
     icon: 'briefcase',
-    hint: 'Pro',
+    hint: PRO_TAG ? 'Pro' : undefined,
     path: '/hr',
   },
-  { group: 'Navigate', label: 'Billing', icon: 'card', path: '/billing' },
+  { group: 'Navigate', label: BILLING_LABEL, icon: 'card', path: '/billing' },
   { group: 'Navigate', label: 'Settings', icon: 'gear', path: '/settings' },
 
   {
@@ -201,10 +222,6 @@ export const COMMANDS: CommandEntry[] = [
     icon: 'doc',
     path: '/policies',
   },
-  {
-    group: 'Actions',
-    label: 'Plan and pricing',
-    icon: 'card',
-    path: '/billing',
-  },
+  // Nothing to choose during early access; Navigate already has the page.
+  ...(EARLY_ACCESS ? [] : [PLAN_COMMAND]),
 ];

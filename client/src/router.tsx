@@ -5,6 +5,7 @@ import PublicLayout from './layouts/PublicLayout';
 import AnonOnlyRoute from './routing/AnonOnlyRoute';
 import RoleRoute from './routing/RoleRoute';
 import { Role } from '@shared/types/user.types';
+import { EARLY_ACCESS } from '@shared/types/plans';
 
 // The landing and login pages are loaded up front. Everything else is its
 // own chunk, so a first visit does not download the whole signed-in app (it
@@ -42,8 +43,10 @@ const EmployeeMonitorView = lazy(
 );
 const BlocklistManager = lazy(() => import('./pages/Monitor/BlocklistManager'));
 
-// Account
+// Account. During free early access /billing shows the early access page and
+// the plans-and-checkout page is never loaded.
 const Billing = lazy(() => import('./pages/Billing'));
+const EarlyAccess = lazy(() => import('./pages/EarlyAccess'));
 const Settings = lazy(() => import('./pages/Settings'));
 
 const managerUp = [Role.Manager, Role.Admin];
@@ -171,7 +174,11 @@ export const router = createBrowserRouter([
 
           {
             path: '/billing',
-            element: (
+            // Early access is for everyone in the workspace to read; the
+            // plans page (changing what the venue pays for) is owner-only.
+            element: EARLY_ACCESS ? (
+              <EarlyAccess />
+            ) : (
               <RoleRoute allow={[Role.Admin]}>
                 <Billing />
               </RoleRoute>
