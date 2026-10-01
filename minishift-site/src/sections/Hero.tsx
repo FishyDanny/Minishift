@@ -27,7 +27,7 @@ export default function Hero() {
               Product
             </a>
             <a className="text-paper/80 hover:text-paper" href="/pricing/">
-              Pricing
+              Early access
             </a>
             <a className="text-paper/80 hover:text-paper" href="#faq">
               Questions

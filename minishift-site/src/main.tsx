@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import PricingPage from './PricingPage';
+import EarlyAccessPage from './EarlyAccessPage';
 import PrivacyPage from './PrivacyPage';
 import { pageKindForPath } from './routes';
 import './index.css';
@@ -9,7 +9,7 @@ import './index.css';
 function CurrentPage() {
   switch (pageKindForPath(window.location.pathname)) {
     case 'pricing':
-      return <PricingPage />;
+      return <EarlyAccessPage />;
     case 'privacy':
       return <PrivacyPage />;
     default:

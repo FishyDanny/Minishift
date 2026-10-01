@@ -19,7 +19,7 @@ const siteUrl = (process.env.VITE_SITE_URL ?? 'https://minishift.app').replace(
   '',
 );
 
-test('visitor sees the verified offer and a call to action that works', async ({
+test('visitor sees the free early access offer and a call to action that works', async ({
   page,
   request,
 }) => {
@@ -45,14 +45,15 @@ test('visitor sees the verified offer and a call to action that works', async ({
     page.getByText('Minishift builds the week and refuses proposals'),
   ).toBeVisible();
 
-  const pricing = page.locator('#pricing');
-  for (const tier of ['Trial', 'Small', 'Pro']) {
-    await expect(
-      pricing.getByRole('heading', { name: tier, exact: true }),
-    ).toBeVisible();
-  }
-  await expect(pricing.getByText('A$29', { exact: true })).toHaveCount(1);
-  await expect(pricing.getByText('A$69', { exact: true })).toHaveCount(1);
+  const earlyAccess = page.locator('#pricing');
+  await expect(
+    earlyAccess.getByRole('heading', {
+      name: 'Minishift is a free early access build.',
+    }),
+  ).toBeVisible();
+  await expect(
+    earlyAccess.getByText(/nothing to pay and no card to enter/).first(),
+  ).toBeVisible();
 
   await expect(
     page.getByRole('heading', {
@@ -89,16 +90,18 @@ test('visitor sees the verified offer and a call to action that works', async ({
     expect(await notFoundPage.text()).toContain('This page is off the roster.');
   }
 
-  const pricingResponse = await page.goto('/pricing/');
+  // The early access page keeps the /pricing/ path so old links still work.
+  const earlyAccessResponse = await page.goto('/pricing/');
   expect(
-    pricingResponse?.ok(),
-    'The pricing route should return a successful response',
+    earlyAccessResponse?.ok(),
+    'The early access route should return a successful response',
   ).toBe(true);
   await expect(page).toHaveTitle(
-    'Pricing | Minishift rostering for Australian shift teams',
+    'Early access | Minishift rostering for Australian shift teams',
   );
-  await expect(page.getByText('A$29', { exact: true })).toHaveCount(1);
-  await expect(page.getByText('A$69', { exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Free early access',
+  );
 
   const privacyResponse = await page.goto('/privacy/');
   expect(
@@ -127,7 +130,7 @@ test('visitor sees the verified offer and a call to action that works', async ({
 
 test('no page reasserts a claim the strategy docs forbid', async ({ page }) => {
   // Checked on every public route, not just the home page. The dedicated
-  // pricing route renders its own prose around the shared PRICING_TIERS data,
+  // early access route renders its own prose around the shared content,
   // so copy added there would be invisible to a home-page-only assertion.
   for (const route of ['/', '/pricing/', '/privacy/']) {
     await page.goto(route);
@@ -139,6 +142,14 @@ test('no page reasserts a claim the strategy docs forbid', async ({ page }) => {
       page.getByText(/Premium|Monitor/i),
       `A Premium or Monitor reference reappeared on ${route}`,
     ).toHaveCount(0);
+
+    // Minishift is a free early access build with no billing set up, so no
+    // page may show a price, a plan tier, a trial or an upgrade prompt.
+    await expect(
+      page.getByText(/A\$|\btrial\b|\bupgrade\b|planned pricing/i),
+      `Price, trial or upgrade wording reappeared on ${route}`,
+    ).toHaveCount(0);
+    expect(await page.content()).not.toMatch(/A\$\d|"price": "(?!0")/);
 
     // GTM.md keeps Minishift out of the award-interpretation fight, so no page
     // may claim it enforces or interprets an award.
@@ -163,10 +174,10 @@ test('the primary call to action matches the deployment state', async ({
     );
 
   if (backendLive) {
-    // The trial is only offered once a registration can actually complete.
+    // Sign-up is only offered once a registration can actually complete.
     expect(
       allHrefs.filter((value) => value.endsWith('/register')).length,
-      'The trial should be offered once the backend is live',
+      'Sign-up should be offered once the backend is live',
     ).toBeGreaterThan(0);
     return;
   }

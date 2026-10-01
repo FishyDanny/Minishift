@@ -59,7 +59,7 @@ export default function Footer() {
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <a className="underline hover:text-white" href="/pricing/">
-              Pricing
+              Early access
             </a>
             <a className="underline hover:text-white" href="/privacy/">
               Privacy
