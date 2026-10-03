@@ -12,10 +12,7 @@ export type HrTaskStatus = 'pending' | 'in_progress' | 'done' | 'skipped';
 
 /** Onboarding task kind. */
 export type OnboardingTaskKind =
-  | 'policy_ack'
-  | 'doc_upload'
-  | 'profile_complete'
-  | 'task';
+  'policy_ack' | 'doc_upload' | 'profile_complete' | 'task';
 
 /** Offboarding task kind. */
 export type OffboardingTaskKind =

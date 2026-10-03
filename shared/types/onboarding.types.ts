@@ -7,12 +7,7 @@
  * event, in the order they have to happen.
  */
 export type OnboardingStepId =
-  | 'venue'
-  | 'staff'
-  | 'availability'
-  | 'shifts'
-  | 'schedule'
-  | 'publish';
+  'venue' | 'staff' | 'availability' | 'shifts' | 'schedule' | 'publish';
 
 /**
  * Progress is derived from the data itself on every read rather than stored

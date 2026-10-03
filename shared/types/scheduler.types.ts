@@ -5,10 +5,7 @@
 
 /** Solver outcome. `no_shifts` means there was nothing to assign. */
 export type SchedulerStatus =
-  | 'optimal'
-  | 'feasible'
-  | 'infeasible'
-  | 'no_shifts';
+  'optimal' | 'feasible' | 'infeasible' | 'no_shifts';
 
 export interface ScheduledShift {
   shift_id: number;

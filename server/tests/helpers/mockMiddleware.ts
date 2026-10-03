@@ -46,8 +46,7 @@ export const mockRequireActiveSubscription = (
   next: NextFunction,
 ) => {
   const user = (req as unknown as Record<string, unknown>).user as
-    | Employee
-    | undefined;
+    Employee | undefined;
   const companyId = user?.company_id;
 
   if (!companyId) {
