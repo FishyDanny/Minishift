@@ -9,8 +9,9 @@
  * renders as plain text.
  *
  * Written here rather than pulled in as a dependency: the popular renderers
- * are ESM-only, which Create React App's Jest cannot load without ejecting,
- * and the subset is small enough to own and test.
+ * are ESM-only, which Create React App's Jest could not load (the client has
+ * since moved to Vite and Vitest), and the subset is small enough to own and
+ * test.
  */
 
 export type MdInline =

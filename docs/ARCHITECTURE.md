@@ -8,7 +8,7 @@ Minishift is a B2B SaaS for AU small businesses with shift workers. It starts as
 ```mermaid
 graph TB
     subgraph Browser
-        C[Client SPA<br/>React 19 + MUI v7 + CRA/craco]
+        C[Client SPA<br/>React 19 + MUI v7 + Vite]
     end
     subgraph Containers[Docker / GHCR — host to be confirmed]
         L[minishift-site<br/>Vite marketing site]
@@ -47,7 +47,7 @@ graph TB
 
 - **Responsibility:** Employee/manager/admin UI for shifts, rosters, availability, trades, bids, templates, calendar, billing, HR (M3), monitor dashboards (M4).
 - **Key paths:** `client/src/App.tsx` (root: `ThemeProvider` → `AuthProvider` → `Header` → `Outlet`), `client/src/router.tsx`, `client/src/context/AuthContext.tsx`, `client/src/pages/*` (Login, Register, Dashboard, Bids, ShiftTrading/, Sidebar/AssignShift, ShiftTemplate, Staff, UserManagement, planned Billing/HR/Monitor), `client/src/api/*.api.ts` (axios wrappers, e.g. `ShiftAssign.api.ts`), `client/src/theme/theme.ts`, `client/src/utils/sessionUtils.tsx`.
-- **Tech:** React 19.2, TypeScript 4.9, MUI v7 (`@mui/material` 7.3.4 + `@mui/icons-material`), `@emotion/react`, React Router 6.30, Axios 1.12, `date-fns` 4.1, CRA + `@craco/craco` 7.1 (scripts: `craco start`/`craco build`/`craco test`), `@minishift/shared` (file dep on `../shared`).
+- **Tech:** React 19.3, TypeScript 5.9, MUI v7 (`@mui/material` 7.3.4 + `@mui/icons-material`), `@emotion/react`, React Router 6.30, Axios 1.20, `date-fns` 4, Vite 8 with `@vitejs/plugin-react` (scripts: `vite` / `npm run build` = typecheck then `vite build` into `client/build/` / `vitest run`), `@minishift/shared` (file dep on `../shared`, reached through the `@shared` alias in `client/vite.config.ts`). Build-time variables keep their Create React App names: `envPrefix` accepts `REACT_APP_`, and source reads `import.meta.env.REACT_APP_*`.
 - **Auth on the client:** session token persisted by `AuthContext` and sent via axios headers; backend also accepts the `sb-access-token` HttpOnly cookie. `402` is intercepted to redirect to `/billing` (M1, built).
 - **Status:** Rostering built. Billing page + trial banner + 402 interceptor (M1, built), HR pages (M3), Monitor pages (M4) pending.
 
@@ -502,7 +502,7 @@ sequenceDiagram
 8. `/auth/login` and `/auth/register` carry `authRateLimiter` (`express-rate-limit`, defaults 10 per 10 min per address, skipped when `NODE_ENV=test`).
 9. Route mounts (each router applies its own `requireAuth` / `requireRole` / `requireActiveSubscription` per-route):
    - `/auth`, `/shifts`, `/rosters`, `/user`, `/scheduler`, `/availabilities`, `/templates`, `/bids`, `/billing`
-10. **Dual mount:** every router above is also mounted under `/api/*` (`/api/auth`, `/api/shifts`, …). This lets the same Express app serve the CRA dev client and the containerised backend behind the same paths.
+10. **Dual mount:** every router above is also mounted under `/api/*` (`/api/auth`, `/api/shifts`, …). This lets the same Express app serve the Vite dev client and the containerised backend behind the same paths.
 11. `if (!process.env.VERCEL) app.listen(port)` — binds a port when not on Vercel. `port` defaults to `3080`. (The Vercel guard is legacy; the real path is containers.)
 12. `notFoundHandler` then `errorHandler` — terminal, mounted after every route including the `/api/*` duplicates. Nothing may be mounted after them (#80).
 13. `export default app`.
@@ -732,7 +732,7 @@ flowchart TB
 ### Testing
 
 - **Server unit + integration:** Jest. Run `cd server && npm test`. Existing suites: `tests/unit/services/shift.service.test.ts`, `bid.service.test.ts`, `trades.service.test.ts`, `tests/unit/services/availability/*`, `tests/unit/utils/compliance.utils.test.ts`; integration `tests/integration/shift.routes.test.ts`, `bids.routes.test.ts`, `trades.routes.test.ts`, `availability.routes.test.ts`.
-- **Client:** CRA test runner (`craco test`, Testing Library + Jest).
+- **Client:** Vitest in jsdom (`npm --prefix client test`), Testing Library and jest-dom matchers; mocks reset before each test, as under CRA.
 - **Python scheduler:** `python3 test_scheduler.py` — covers timezone offset, availability constraints, hour limits, rest periods, role hierarchy, overlapping shifts, month boundaries, complex scenarios.
 - **e2e:** Cypress (`npm run test:e2e`). Planned: onboarding + policy ack flow (M3), consent → capture → dashboard flow with agent mocked (M4).
 - **Billing tests:** `server/tests/unit/middleware/subscription.middleware.test.ts` and `server/tests/unit/services/billing.webhook.test.ts` cover the gate and webhook handler. Existing Jest/Cypress suites hit resource routes with an admin profile; the gate short-circuits to active when `STRIPE_SECRET_KEY` is unset, so dev/test pass without seeding a plan.
@@ -752,7 +752,7 @@ flowchart TB
 
 ## 11. Decisions & trade-offs
 
-- **CRA vs Vite for the product SPA.** CRA is deprecated/dated but already wired with `craco`, MUI v7, React 19, and the full test setup — migrating to Vite is churn with no near-term revenue impact. Decision: keep CRA for the product; use Vite for the new marketing site (`minishift-site`) where there's no migration cost. Revisit a Vite migration post-M2.
+- **CRA vs Vite for the product SPA.** First decided as "keep CRA, revisit post-M2". Revisited in October 2026 (MS-7): `react-scripts` 5 carried 64 high advisories in its build tooling and pinned TypeScript 4, so the client moved to Vite and Vitest. The `REACT_APP_` variable names, the `client/build/` output and port 3000 were kept so no deploy config had to change.
 - **App-enforced tenancy vs per-user RLS.** The backend scopes every query by `company_id` from `req.user` (no Supabase, no service-role key, no RLS). Trade-off: simpler backend (no per-user JWT forwarding to Postgres, no policy authorship overhead) vs weaker defence-in-depth (a missing `company_id` filter leaks cross-tenant data). Mitigation: enforce scoping in the data-access layer + cross-tenant integration tests. Future: per-user RLS as defence-in-depth.
 - **Per-route vs global subscription gate.** `requireActiveSubscription` is applied per-resource-route, not globally, so `/auth` and `/billing` stay reachable when a subscription lapses — expired users can still log in and pay. It short-circuits to active when `STRIPE_SECRET_KEY` is unset so dev/test pass. Trade-off: must remember to add the gate to every new resource router.
 - **Tauri vs Electron for `minishift-agent`.** Tauri chosen (planned): smaller binary, Rust core, lower memory/CPU overhead on employee laptops, smaller attack surface. Trade-off: smaller ecosystem than Electron; native OS integrations require Rust/TypeScript bridge work.

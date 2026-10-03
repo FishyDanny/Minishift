@@ -4,8 +4,8 @@ import axios from 'axios';
 import ResetPassword from './ResetPassword';
 import ForgotPassword from './ForgotPassword';
 
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
+vi.mock('axios');
+const mockedAxios = vi.mocked(axios, true);
 
 const renderAt = (path: string) =>
   render(
@@ -21,7 +21,7 @@ const type = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 describe('ResetPassword', () => {
-  beforeEach(() => jest.resetAllMocks());
+  beforeEach(() => vi.resetAllMocks());
 
   it('explains a link with no token instead of showing the form', () => {
     renderAt('/reset-password');
@@ -66,7 +66,7 @@ describe('ResetPassword', () => {
 });
 
 describe('ForgotPassword', () => {
-  beforeEach(() => jest.resetAllMocks());
+  beforeEach(() => vi.resetAllMocks());
 
   it('shows the server message, which is the same for any address', async () => {
     mockedAxios.post.mockResolvedValue({

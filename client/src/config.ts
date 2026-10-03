@@ -3,7 +3,7 @@ import axios from 'axios';
 import { setUser } from './utils/sessionUtils';
 
 export const BACKEND_URL =
-  process.env.REACT_APP_BACKEND_URL || 'http://localhost:3080';
+  import.meta.env.REACT_APP_BACKEND_URL || 'http://localhost:3080';
 
 // Ensure cookies are sent with cross-origin requests to the API
 axios.defaults.withCredentials = true;

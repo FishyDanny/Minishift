@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import type { Mock } from 'vitest';
 import Reveal from './Reveal';
 
 /**
@@ -9,8 +10,8 @@ import Reveal from './Reveal';
 
 interface ObserverInstance {
   callback: IntersectionObserverCallback;
-  observe: jest.Mock;
-  disconnect: jest.Mock;
+  observe: Mock;
+  disconnect: Mock;
 }
 
 const ORIGINAL_IO = (
@@ -49,8 +50,8 @@ describe('Reveal', () => {
           constructor(cb: IntersectionObserverCallback) {
             instances.push({
               callback: cb,
-              observe: jest.fn(),
-              disconnect: jest.fn(),
+              observe: vi.fn(),
+              disconnect: vi.fn(),
             });
           }
           observe() {}

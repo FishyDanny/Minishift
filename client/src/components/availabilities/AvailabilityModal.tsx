@@ -39,19 +39,19 @@ import {
   getDate,
   combineDateAndTime,
   shiftDateForRepeat,
-} from 'src/utils/dateUtils';
+} from '../../utils/dateUtils';
 import { getUser } from '../../utils/sessionUtils';
 
 import {
   createAvailability,
   NewAvailability,
   updateAvailability,
-} from 'src/api/availability.api';
+} from '../../api/availability.api';
 import {
   getInitialAvailabilityState,
   handleFullDayToggle,
   handleMultiDayToggle,
-} from 'src/utils/availabilityUtils';
+} from '../../utils/availabilityUtils';
 import DeleteAvailabilityButton from './DeleteAvailabilityButton';
 
 interface AvailabilityModalProps {
