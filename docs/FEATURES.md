@@ -11,6 +11,7 @@
 | ✅ M3  | HR module — built                                                                   |
 | ✅ M4  | Monitor module — built (backend + UI; consent-first, shift-bounded)                 |
 | 🚫 M4  | Monitor desktop agent / live capture — legally-blocked, out-of-scope for this build |
+| 📋     | Planned — not built yet                                                             |
 
 Personas used below: **Owner/Admin**, **Manager**, **Team Leader**, **Employee (on-site)**, **Remote Employee**, **Prospect/Visitor**, **Billing Admin**.
 
@@ -33,7 +34,7 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 | Roster templates          | Save reusable roster skeletons, apply later    | Manager, Admin       | ✅     | —       |
 | Compliance engine         | Enforces 12h daily / 152h monthly / 10h rest   | Manager, Admin       | ✅     | —       |
 | RBAC                      | Admin/manager/team_leader/employee role gates  | Admin                | ✅     | —       |
-| Notifications             | Shift/trade/bid/compliance state change alerts | All                  | ✅     | —       |
+| Notifications             | Shift/trade/bid/compliance state change alerts | All                  | 📋     | —       |
 
 ### Roster management — ✅
 
@@ -116,13 +117,13 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 - **Key interactions:** `AuthService.generateInviteCode(userId, role)` (admin-only); `requireRole` on routes; role drives what shifts/calls each persona can see.
 - **Gating:** Admin role to generate invite codes; route-level role checks everywhere.
 
-### Notifications — ✅ _(cross-module)_
+### Notifications — 📋 _(cross-module, not built yet)_
 
-- **What it does:** In-app alerts on shift assignment, trade state changes, bid outcomes, and compliance warnings. Stateless surface that any module can push to.
+- **What it does (planned):** In-app alerts on shift assignment, trade state changes, bid outcomes, and compliance warnings, plus email for the ones that matter. Stateless surface that any module can push to.
 - **Who it's for:** All personas.
 - **Value / why:** Staff don't have to refresh a calendar to find out something changed.
-- **Status:** ✅ Built · shared across all modules.
-- **Key interactions:** Notification center in app shell; emitted by roster/trade/bid/compliance services; will be extended by HR (policy-ack prompts) and Monitor (consent/retention) in later milestones.
+- **Status:** 📋 Not built. `server/src/services/notification.service.ts` is empty and the top bar deliberately has no bell (`client/src/components/AppShell/Topbar.tsx`). The only notice sent today is the roster-published email (#122), and email itself is log-only until #73. Scope and ranking: [`BETTER-ROSTER-DIFF.md`](./BETTER-ROSTER-DIFF.md) §3.
+- **Key interactions (planned):** Notification centre in the app shell; emitted by roster/trade/bid/compliance services; extended later by HR (policy-ack prompts) and Monitor.
 - **Gating:** Any authenticated user.
 
 ---
