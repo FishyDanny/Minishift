@@ -1,18 +1,19 @@
 # Minishift — Pre-GA Hardening & Recommendations
 
 > Concrete recommendations to close before/around general availability, plus
-> M3/M4 sequencing notes. M1 (billing) is built; M2 is distribution;
-> M3 (HR) and M4 (Monitor) are planned. See [`ROADMAP.md`](../ROADMAP.md) for
+> M3/M4 sequencing notes. M1 (billing) is built and switched off by free
+> early access; M2 is distribution; M3 (HR) is built; M4 (Monitor) is built
+> on the server side, with the desktop agent legally blocked. See [`ROADMAP.md`](../ROADMAP.md) for
 > milestone context and [`ARCHITECTURE.md`](./ARCHITECTURE.md) §9 for the
 > security section this extends.
 
 ## 1. Security hardening (do before accepting real customer data)
 
-- **Security headers — add `helmet`.** No security-headers middleware exists today. Add `helmet()` near the top of `server/src/app.ts` (after `cors`). Low effort, high value.
-- **Centralized error handler.** `server/src/middleware/error.middleware.ts` is a stub. Add a real handler that normalizes the `{ success, error, details }` envelope, logs with a request id, and strips internals in production. Add a tiny `asyncHandler` wrapper so controller `throw`s reach it instead of Express's default 500.
-- **Structured logger.** `server/src/utils/logger.ts` is a stub. Add `pino` (low overhead, JSON) with a request-id middleware. Replace ad-hoc `console.error` in controllers with the logger.
-- **Rate limiting on auth.** No rate limit on `/auth/login` or `/auth/register` today — brute-force and signup-abuse exposure. Add `express-rate-limit` on those two routes (e.g. 10 login attempts / 10 min / IP).
-- **CSRF.** Auth is via HttpOnly cookie (`sb-access-token`, `sameSite=lax`). `sameSite=lax` mitigates most CSRF, but state-changing endpoints should also reject non-`Content-Type: application/json`/same-origin requests, or add a double-submit CSRF token. Decide and document.
+- **Security headers (done, #78).** `helmet()` runs first in the pipeline (`server/src/middleware/security.middleware.ts`, mounted in `server/src/app.ts`). Details in [`ARCHITECTURE.md`](./ARCHITECTURE.md) §9.
+- **Centralised error handler (done, #80).** `server/src/middleware/error.middleware.ts` has `asyncHandler`, a JSON `notFoundHandler` and an `errorHandler` that returns the `{ success, error, requestId }` envelope and hides internals in production.
+- **Structured logger (done, #80).** `server/src/utils/logger.ts` is `pino` with redaction, and `pino-http` in `server/src/middleware/logging.middleware.ts` assigns a request id. Still to do: about 29 ad-hoc `console.error` calls remain in `server/src/controllers/`; move them to the logger.
+- **Rate limiting on auth (done, #78).** `express-rate-limit` on `/auth/login` and `/auth/register` (`authRateLimiter`, default 10 attempts per 10 minutes per address). `TRUST_PROXY` must match the real hop count in production, or the limit keys on the proxy's address.
+- **CSRF (decided, #78).** Same-origin enforcement, no token: `enforceSameOrigin` refuses a state-changing request carrying a foreign `Origin`, on top of the `SameSite=Lax` HttpOnly cookie. The reasoning is in [`ARCHITECTURE.md`](./ARCHITECTURE.md) §9.
 - **Per-user RLS as defence-in-depth.** Today tenancy is enforced in app SQL (no RLS). This is correct but a missing `company_id` filter leaks cross-tenant data. Mitigations in place (scoping in the data-access layer + cross-tenant integration tests). Recommendation: before GA, add Postgres RLS policies keyed to a session role that carries `company_id`, as defence-in-depth on top of app scoping — not a replacement for it. Track as a hardening issue.
 - **Dependency audit (done, #91).** `npm audit fix` (no `--force`) was run in `server/`, the root and `client/` on 30 September 2026; only lockfiles changed. CI's `audit` job now fails on a high or critical advisory in the production dependencies of `server/`, the root and `shared/`, which all report none.
   - **Recorded exception, client:** the 14 remaining highs in `client/` all sit inside `react-scripts` 5 (svgo, nth-check, css-select, postcss 7, workbox, rollup-plugin-terser, serialize-javascript, and underscore via bfj/jsonpath). They are build tooling: none of it ships in the JavaScript browsers download. The only fix npm offers is a breaking change of `react-scripts`. The client step therefore fails on critical only (there are none today). Lift it to `high` when the client moves off Create React App (for example to Vite).

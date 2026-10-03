@@ -128,7 +128,7 @@ Product Hunt is the wrong audience for SMB operators. Instead, launch in AU smal
 
 ### Launch checklist
 
-- [ ] Landing site live on Vercel (#7, #8)
+- [x] Landing site live (#7, #8): on Cloudflare Pages at `s72-minishift-site.pages.dev`, not Vercel
 - [ ] Google Business Profile claimed + populated
 - [ ] 3 value posts drafted for Facebook Groups
 - [ ] LinkedIn profile updated with Minishift link

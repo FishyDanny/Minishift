@@ -2,6 +2,8 @@
 
 > How Minishift is deployed: Docker images to GHCR, the product app, the marketing site, the Python scheduler, and Stripe webhooks.
 > Audience: engineering. This is the deploy runbook for M1 → production.
+>
+> **Live deployment (checked 4 October 2026).** Production is not the Vercel + Railway layout in §2–§4. It is the owner's Raspberry Pi: a checkout of this repo at `~/minishift`, run as compose project `minishift` from `docker-compose.prod.yml` plus an overlay, `~/minishift-deploy/docker-compose.pi.yml`, that is **not in this repo**. The overlay builds the backend, client and scheduler images on the Pi (`:pi` tags), adds the nginx client container and a `cloudflared` tunnel, and keeps HR documents in a `documents` volume. The site is https://minishift.campsitestudios.net. The marketing site is on Cloudflare Pages (`s72-minishift-site.pages.dev`), not Vercel. The Vercel sections are kept as the earlier plan and as a fallback.
 
 ---
 
@@ -338,31 +340,31 @@ REDIS_URL=redis://user:pass@host:6379
 
 ## 7. Pre-deploy Checklist
 
-- [ ] All env vars set in Vercel (app + site) and Railway
-- [ ] Stripe webhook endpoint configured + tested
-- [ ] Stripe products/prices created in live mode (#1)
-- [ ] `STRIPE_SECRET_KEY` is a live key (not test mode)
+- [ ] All env vars set where the stack runs: `.env.prod` on the Pi (backend, scheduler, `EARLY_ACCESS`), the client build args in the Pi overlay (`REACT_APP_BACKEND_URL`, `REACT_APP_EARLY_ACCESS`), and the marketing site's Cloudflare Pages build variables
+- [ ] Only when free early access is switched off (§5): Stripe webhook endpoint configured + tested
+- [ ] Only when free early access is switched off (§5): Stripe products/prices created in live mode (#1)
+- [ ] Only when free early access is switched off (§5): `STRIPE_SECRET_KEY` is a live key (not test mode)
 - [ ] `JWT_SECRET` is a strong random string (not the dev default)
 - [ ] `CORS_ORIGIN` set to the production domain
 - [ ] Document storage decided (#86): `STORAGE_DRIVER=local` with a persistent volume at `STORAGE_DIR`, or `STORAGE_DRIVER=s3` with a bucket (AU region) and credentials. Without either, uploaded HR documents are lost when the container is replaced.
-- [ ] Database migrations applied (the backend applies `db/init.sql` and `db/migrations/*.sql` on boot, 002 to 013 at the time of writing)
-- [ ] `npm --prefix server test` green (61 suites, 550 tests on 1 October 2026), client tests green, both type checks clean
+- [ ] Database migrations applied (the backend applies `db/init.sql` and `db/migrations/*.sql` on boot, 002 to 015 at the time of writing)
+- [ ] `npm --prefix server test` green (66 suites, 608 tests on 4 October 2026), client tests green, both type checks clean
 - [ ] Landing site builds and renders correctly
-- [ ] Trial signup flow works end-to-end
-- [ ] Stripe checkout → webhook → subscription active flow works
+- [ ] Signup flow works end-to-end (under free early access there is no trial or card step)
+- [ ] Only when free early access is switched off (§5): Stripe checkout → webhook → subscription active flow works
 - [ ] DNS configured (if using custom domain)
 
 ---
 
 ## 8. Post-deploy Verification
 
-1. Visit the landing site → CTA links to app signup.
-2. Sign up → trial banner shows "14 days remaining."
+1. Visit the landing site → the main button does what the site's build intends (signup, or register interest while accounts are not open).
+2. Sign up → under free early access there is no trial banner; with early access off, the trial banner shows "14 days remaining."
 3. Create a roster → publish → no errors.
-4. Go to `/billing` → shows trial status.
-5. Trigger a Stripe checkout (test mode first, then live) → subscription activates.
+4. Go to `/billing` → the free early access page; with early access off, the trial status.
+5. Only with early access off: trigger a Stripe checkout (test mode first, then live) → subscription activates.
 6. `GET /api/monitor/health` → 404 while `MONITOR_ENABLED` is unset (the default), 200 once it is `true`.
-7. Check Vercel/Railway logs for errors.
+7. Check the logs for errors: `docker logs --since 10m minishift-backend` on the Pi.
 
 ---
 

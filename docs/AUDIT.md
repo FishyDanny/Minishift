@@ -792,9 +792,12 @@ Git Bash rewrites `/api` into a Windows path and every API call fails.
 
 In priority order. Issue numbers are in FishyDanny/Minishift.
 
-1. **Tenant isolation** (Broken 1): on `fix/tenant-scoping`, not here
-   (#89 for RLS as a second layer). Blocks charging anyone.
-2. **Deploy this branch** so the live site matches the fixes (owner only).
+1. **Tenant isolation** (Broken 1): done. `fix/tenant-scoping` was merged
+   into this branch (`65859d5`) and is live. #89 (RLS as a second layer)
+   is still open, and the six Broken 1 probes should be re-run against
+   production (`scripts/probe-tenancy.sh`).
+2. **Deploy this branch** so the live site matches the fixes: done. The Pi
+   was rebuilt from `main` at `5b73cbf` on 1 October 2026.
 3. **Email delivery** (#73, `blocked`): the transport, templates, roster
    notices, reset links and invite emails exist but only log. A provider,
    a sending domain (SPF, DKIM) and a transport class are needed; signup
@@ -822,12 +825,10 @@ In priority order. Issue numbers are in FishyDanny/Minishift.
 
 ## Blocked (owner only)
 
-- Deploying `quality-pass` to the Pi so the live site matches the video.
 - Choosing and configuring an email provider and sending domain.
 - Stripe live mode and ABN steps (#76), and deciding when limits become
   enforced.
 - Confirming Pi backups and restore.
-- Merging `fix/tenant-scoping` with this branch.
 - Legal review of the draft Privacy Policy and Terms (#75), and the
   "to be confirmed" facts in them (entity and ABN, hosting location,
   retention, governing state).

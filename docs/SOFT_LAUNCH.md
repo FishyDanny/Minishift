@@ -12,25 +12,34 @@
 
 ## The constraint that shapes the ask
 
-**The backend has no production host.** `vercel.json` still rewrites `/api/*`
-to `backend.invalid`, so the site at `minishift-zeta.vercel.app` loads, routes
-correctly, and 502s on every API call. The product runs — the demo video was
-recorded against a working stack — but it runs on a laptop.
+**Update, 4 October 2026:** the product now has a production host. It runs
+on the owner's self-hosted server at https://minishift.campsitestudios.net
+(domain bought, backend reachable), as a **free early access build**: no
+billing, nothing to pay, no card. What is still missing is email (#73), so
+invites and password resets do not arrive by email, and the live marketing
+site still asks visitors to register interest rather than sign up. The
+section below was written when the backend had no host; the reasoning for a
+conversation-first ask still holds, but a venue that says yes can now be given
+a real login once you have set it up with them.
 
-That does not block posting. It blocks exactly one thing: **you cannot say
-"I'll get you set up" and mean a login they use on their own.** Until a
-backend is reachable, a venue that says yes gets a **screen-share walkthrough
-of their real roster**, not an account.
+_As first written:_ the backend had no production host. `vercel.json`
+rewrote `/api/*` to `backend.invalid`, so the old Vercel site loaded and
+502'd on every API call, and the product ran on a laptop. That blocked exactly
+one thing: **you could not say "I'll get you set up" and mean a login they use
+on their own**, so a venue that said yes got a **screen-share walkthrough of
+their real roster**, not an account.
 
 So the ask in the post is a **conversation**, not a signup. That is the right
 ask at this stage anyway — five operators telling you what is wrong is worth
 more than fifty signups you cannot service — but it should be a decision, not
-an accident. Post B in `LINKEDIN_POST.md` stays on hold until the backend is
-up, a domain exists, and Stripe can take a payment.
+an accident. Post B in `LINKEDIN_POST.md` was on hold until the backend was
+up and a domain existed; both are now true. Stripe is no longer a condition,
+because the product is free early access.
 
-**Order of operations if you want the stronger ask:** pick a host → replace
-`backend.invalid` → buy the domain → then the post can offer real accounts.
-That is roughly a day of work and it changes "come and look at this" into
+**Order of operations for the stronger ask:** pick a host, replace
+`backend.invalid` and buy the domain are done. What is left is pointing the
+live marketing site's main button at a working signup, and email delivery
+(#73) so invites and resets arrive. That changes "come and look at this" into
 "come and use this."
 
 ---
@@ -262,9 +271,9 @@ conversation.
 
 **"What does it cost?"**
 
-> $29/mo for a single venue up to 25 staff, $69 if you want the HR side too.
-> Nothing during this — I'm after feedback, not revenue, until it's had real
-> use.
+> Nothing right now. It's a free early access build: there's no billing set
+> up, so there's nothing to pay and no card to enter. I'm after feedback, not
+> revenue, until it's had real use.
 
 **"Is it live? Can I sign up?"**
 Be straight about this one. It is the question the current state makes
@@ -303,7 +312,8 @@ stop. No automation — these are read by people who can tell.
 > builds a compliant week in seconds, and it won't publish one that breaches a
 > 12-hour day or a 10-hour rest gap.
 >
-> Free, no catch — I want the feedback more than the $29. Worth 20 minutes?
+> Free, no catch — it's in free early access and I want the feedback. Worth
+> 20 minutes?
 
 **Message 2 — value-add (4–5 days later, only if no reply)**
 
@@ -344,7 +354,8 @@ product).
 
 ## 5. When someone says yes
 
-Until the backend is hosted, the flow is:
+This was written for the walkthrough-only stage. With the backend hosted, the
+same call can end with a real login for their venue. The flow is:
 
 1. **20-minute call, screen-shared.** You drive; they watch their own venue's
    shape go in.

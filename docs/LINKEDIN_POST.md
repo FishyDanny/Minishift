@@ -1,30 +1,39 @@
 # LinkedIn launch copy
 
 > Two posts. **Post A is the one to use now.** Post B is for when someone can go
-> from post to paying customer without you in the loop — you only get one launch
-> post, so do not spend it while the backend is unreachable and Stripe is off.
+> from post to a working account without you in the loop — you only get one
+> launch post, so do not spend it while the signup path is broken.
+>
+> **Update, 4 October 2026:** the backend is now hosted at
+> https://minishift.campsitestudios.net and the product is a free early access
+> build, so Stripe is no longer a condition for either post. What still stands
+> between Post B and a stranger signing up alone: the live marketing site asks
+> visitors to register interest instead of linking to signup, and there is no
+> email delivery yet (#73).
 >
 > **The operational half — the demo video, reply templates, the DM sequence and
 > what to do when someone says yes — is in [`SOFT_LAUNCH.md`](./SOFT_LAUNCH.md).**
-> It also revises Post A's closing line: with no hosted backend you cannot
-> promise to "get them set up", so the ask there is a walkthrough instead.
+> It also revises Post A's closing line to a walkthrough, written when there was
+> no hosted backend.
 
 ---
 
 ## Why Post A and not a launch post
 
-Right now the CTA on the site leads to a register form that cannot reach the
-backend, and there is no Stripe account, so nobody could pay even if they wanted
-to. A launch post at reach would send strangers to a broken signup — the worst
-possible first impression on the exact audience you most want.
+When this was written, the CTA on the site led to a register form that could
+not reach the backend. The backend is hosted now, but the live marketing site
+still asks visitors to register interest, and without email (#73) nobody can
+reset a password or receive an invite. A launch post at reach would still send
+strangers to a half-finished path — the worst possible first impression on the
+exact audience you most want.
 
 Post A converts through **conversation**, so the broken signup never gets hit.
 It is also just a better ask at this stage: five venues telling you what is
 wrong is worth more than fifty signups you cannot service.
 
 **Do not put a link in the post body.** LinkedIn suppresses reach on posts with
-outbound links, and in this case the destination is half-working anyway. Put it
-in a comment later, if at all, and only once the domain exists.
+outbound links. The domain exists now (https://minishift.campsitestudios.net);
+put the link in a comment later, if at all.
 
 ---
 
@@ -75,7 +84,8 @@ in a comment later, if at all, and only once the domain exists.
 ## Post B — hold until live
 
 Use only once **all** of these are true: the backend is reachable and a real
-domain is in place.
+domain is in place (both true since 1 October 2026), and the live marketing
+site's main button goes to a working signup rather than "register interest".
 
 > Minishift is live.
 >
@@ -101,7 +111,7 @@ domain is in place.
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Timing     | Tue–Thu morning, AEST. Avoid Friday afternoon and weekends.                                                                      |
 | Hashtags   | Three at most, at the end: `#hospitality` `#smallbusiness` `#rostering`. More than three reads as spam.                          |
-| Link       | Not in the body. First comment at the earliest, and only once the domain is live.                                                |
+| Link       | Not in the body. First comment at the earliest. The domain is live: https://minishift.campsitestudios.net                        |
 | First hour | Reply to every comment quickly — early engagement drives distribution. "Comment roster" exists to manufacture exactly that.      |
 | Image      | The post is fine without one. If you add one, use a real screenshot of the roster screen, not a stock photo and not the OG card. |
 | Follow-up  | Anyone who comments, DM them the same day. The comment is interest; the DM is the conversation that gets you the venue.          |
@@ -109,8 +119,10 @@ domain is in place.
 ## Before Post B goes out
 
 - Domain purchased and live, and `og:url` / `og:image` in `client/public/index.html`
-  updated to it — they currently hardcode the Vercel host.
+  point at it: done (`https://minishift.campsitestudios.net/`).
 - Re-scrape via [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/).
   LinkedIn caches share cards hard; without a re-scrape the old one persists for
   days, and if you posted while the URL was wrong it will keep showing wrong.
-- Stripe live and a test payment actually taken end-to-end.
+- A signup from the live marketing site completes end to end on
+  https://minishift.campsitestudios.net. (Stripe live is not needed while the
+  product is free early access.)
