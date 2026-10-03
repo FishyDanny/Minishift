@@ -125,8 +125,9 @@ CI lives in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) and runs on
 - **server tests** — `npm --prefix server test` (Jest)
 - **python scheduler** — black, isort, flake8, and `python -m unittest test_scheduler.py -v`
 - **docker build** — all three images build (no push) to catch Dockerfile regressions
+- **dependency audit** — `npm audit --omit=dev` fails the build on a high or critical advisory in what ships (see `docs/HARDENING.md`)
 
-Non-blocking: [`codeql.yml`](./.github/workflows/codeql.yml) (weekly + PR security scan) and [`e2e.yml`](./.github/workflows/e2e.yml) (manual Cypress).
+[`codeql.yml`](./.github/workflows/codeql.yml) runs the CodeQL security queries on every PR, every push to `main` and weekly. Code scanning is not enabled on this private repo, so the results are not uploaded to the Security tab: the SARIF is kept as a build artifact and the job fails on any finding that is neither fixed nor listed, with its reason, in [`.github/codeql/accepted-findings.json`](./.github/codeql/accepted-findings.json). [`e2e.yml`](./.github/workflows/e2e.yml) (Cypress) is manual-only. Dependency updates are planned in [`docs/DEPENDENCY-PLAN.md`](./docs/DEPENDENCY-PLAN.md).
 
 ### Image registry
 
