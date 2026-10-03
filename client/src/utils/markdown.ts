@@ -185,13 +185,7 @@ export function parseMarkdown(source: string): MdBlock[] {
 
 /** Toolbar edits for the editor: wrap the selection or prefix its lines. */
 export type MarkdownAction =
-  | 'h2'
-  | 'h3'
-  | 'bold'
-  | 'italic'
-  | 'ul'
-  | 'ol'
-  | 'link';
+  'h2' | 'h3' | 'bold' | 'italic' | 'ul' | 'ol' | 'link';
 
 export interface TextEdit {
   text: string;

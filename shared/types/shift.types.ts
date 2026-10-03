@@ -6,12 +6,7 @@ import { Role } from './user.types';
 export type ShiftStatus = 'scheduled' | 'active' | 'completed' | 'cancelled';
 
 export type ManagerReviewStatus =
-  | 'pending'
-  | 'approved'
-  | 'rejected'
-  | 'cancelled'
-  | 'withdrawn'
-  | null;
+  'pending' | 'approved' | 'rejected' | 'cancelled' | 'withdrawn' | null;
 
 export type OwnerReviewStatus = 'pending' | 'accepted' | 'rejected';
 
