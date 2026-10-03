@@ -1,5 +1,3 @@
-import { addDays, addWeeks, addMonths } from 'date-fns';
-
 import {
   getEmployeesByCompany,
   getAvailabilitiesByEmployeesAndDateRange,
@@ -10,10 +8,20 @@ import {
   getAvailabilitiesByEmployee,
   getAvailabilitySeries,
 } from '../data-access/availability.repository';
+import { getCompanySettings } from '../data-access/settings.repository';
 import {
   AvailabilityEntry,
   RepeatOptions,
 } from '../../../shared/types/availability.types';
+import { DEFAULT_TIMEZONE } from '../../../shared/types/settings.types';
+import {
+  addWallDays,
+  addWallMonths,
+  fromVenueWallClock,
+  isWallWeekend,
+  realignToParent,
+  toVenueWallClock,
+} from '../utils/repeat-wallclock';
 
 /**
  * Validation helper for creating availabilities.
@@ -52,83 +60,138 @@ function validateAvailability(
   return null;
 }
 
+/** One generated occurrence, with times in the database's text form. */
+export interface RepeatOccurrence {
+  start: string;
+  end: string;
+  parent_id: string;
+}
+
+const formatForDB = (date: Date): string =>
+  date.toISOString().replace('T', ' ').replace('.000Z', '+00');
+
 /**
- * Generates repeating availability occurrences.
- * @param parentId - string
- * @param start - ISO string
- * @param end - ISO string
+ * The next day a repeat lands on after `wall`, on the venue's calendar, or
+ * null for a repeat option that does not step.
+ */
+function nextRepeatDay(wall: Date, repeat: RepeatOptions): Date | null {
+  switch (repeat) {
+    case RepeatOptions.Daily:
+      return addWallDays(wall, 1);
+    case RepeatOptions.Weekly:
+      return addWallDays(wall, 7);
+    case RepeatOptions.Fortnightly:
+      return addWallDays(wall, 14);
+    case RepeatOptions.Monthly:
+      return addWallMonths(wall, 1);
+    case RepeatOptions.Weekday: {
+      let next = addWallDays(wall, 1);
+      while (isWallWeekend(next)) next = addWallDays(next, 1);
+      return next;
+    }
+    case RepeatOptions.Weekend: {
+      let next = addWallDays(wall, 1);
+      while (!isWallWeekend(next)) next = addWallDays(next, 1);
+      return next;
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * The venue's timezone for a company, for stepping repeats on its calendar.
+ * Falls back to the default zone only when there is no company to ask.
+ */
+async function venueTimeZone(companyId: string | undefined): Promise<string> {
+  if (!companyId) return DEFAULT_TIMEZONE;
+  const { timezone } = await getCompanySettings(companyId);
+  return timezone || DEFAULT_TIMEZONE;
+}
+
+/**
+ * Generates the repeats of an availability window (not the window itself).
+ *
+ * Steps in days, weeks or months on the venue's calendar, so every
+ * occurrence keeps the parent's wall-clock start and end across a
+ * daylight-saving change, and Weekday/Weekend read the venue's day of the
+ * week rather than UTC's (06:00 on a Sydney Monday is Sunday in UTC).
+ *
+ * @param parentId - id written into each occurrence's parent_id
+ * @param start - ISO string, the parent's start
+ * @param end - ISO string, the parent's end
  * @param repeat - RepeatOptions
- * @param repeatEnd - ISO string or undefined
+ * @param repeatEnd - ISO string; no occurrence starts after it. Without it
+ *   nothing is generated.
+ * @param timeZone - the venue's IANA timezone
  * @returns Array of occurrences with start, end, parent_id
  */
-function generateRepeats(
+export function generateRepeats(
   parentId: string,
   start: string,
   end: string,
   repeat: RepeatOptions,
-  repeatEnd?: string,
-): { start: string; end: string; parent_id: string }[] {
-  const occurrences: { start: string; end: string; parent_id: string }[] = [];
+  repeatEnd: string | undefined,
+  timeZone: string,
+): RepeatOccurrence[] {
+  const occurrences: RepeatOccurrence[] = [];
+  if (!repeat || repeat === RepeatOptions.None || !repeatEnd) {
+    return occurrences;
+  }
 
-  let currentStart = new Date(start);
-  let currentEnd = new Date(end);
-  const repeatEndDate = repeatEnd ? new Date(repeatEnd) : null;
+  const repeatEndDate = new Date(repeatEnd);
+  const startWall = toVenueWallClock(new Date(start), timeZone);
+  const spanMs =
+    toVenueWallClock(new Date(end), timeZone).getTime() - startWall.getTime();
 
-  const formatForDB = (date: Date) =>
-    date.toISOString().replace('T', ' ').replace('.000Z', '+00');
-
-  do {
-    if (currentStart.toISOString() !== new Date(start).toISOString()) {
-      occurrences.push({
-        start: formatForDB(currentStart),
-        end: formatForDB(currentEnd),
-        parent_id: parentId,
-      });
-    }
-
-    if (!repeat || repeat === RepeatOptions.None) break;
-
-    switch (repeat) {
-      case RepeatOptions.Daily:
-        currentStart = addDays(currentStart, 1);
-        currentEnd = addDays(currentEnd, 1);
-        break;
-      case RepeatOptions.Weekly:
-        currentStart = addWeeks(currentStart, 1);
-        currentEnd = addWeeks(currentEnd, 1);
-        break;
-      case RepeatOptions.Fortnightly:
-        currentStart = addWeeks(currentStart, 2);
-        currentEnd = addWeeks(currentEnd, 2);
-        break;
-      case RepeatOptions.Monthly:
-        currentStart = addMonths(currentStart, 1);
-        currentEnd = addMonths(currentEnd, 1);
-        break;
-      case RepeatOptions.Weekday:
-        currentStart = addDays(currentStart, 1);
-        currentEnd = addDays(currentEnd, 1);
-        while (
-          currentStart.getUTCDay() === 0 ||
-          currentStart.getUTCDay() === 6
-        ) {
-          currentStart = addDays(currentStart, 1);
-          currentEnd = addDays(currentEnd, 1);
-        }
-        break;
-
-      case RepeatOptions.Weekend:
-        currentStart = addDays(currentStart, 1);
-        currentEnd = addDays(currentEnd, 1);
-        while (currentStart.getUTCDay() >= 1 && currentStart.getUTCDay() <= 5) {
-          currentStart = addDays(currentStart, 1);
-          currentEnd = addDays(currentEnd, 1);
-        }
-        break;
-    }
-  } while (repeatEndDate && currentStart <= repeatEndDate);
+  let wall: Date | null = nextRepeatDay(startWall, repeat);
+  while (wall) {
+    const occurrenceStart = fromVenueWallClock(wall, timeZone);
+    if (occurrenceStart > repeatEndDate) break;
+    const occurrenceEnd = fromVenueWallClock(
+      new Date(wall.getTime() + spanMs),
+      timeZone,
+    );
+    occurrences.push({
+      start: formatForDB(occurrenceStart),
+      end: formatForDB(occurrenceEnd),
+      parent_id: parentId,
+    });
+    wall = nextRepeatDay(wall, repeat);
+  }
 
   return occurrences;
+}
+
+/**
+ * Where a Weekday or Weekend series starts: the window itself if it already
+ * falls on such a day on the venue's clock, otherwise the next day that does,
+ * at the same wall-clock times. Other repeat options start where they are.
+ */
+function firstRepeatDay(
+  start: string,
+  end: string,
+  repeat: RepeatOptions,
+  timeZone: string,
+): { start: Date; end: Date } {
+  const unchanged = { start: new Date(start), end: new Date(end) };
+  if (repeat !== RepeatOptions.Weekday && repeat !== RepeatOptions.Weekend) {
+    return unchanged;
+  }
+  const wantsWeekday = repeat === RepeatOptions.Weekday;
+
+  const startWall = toVenueWallClock(new Date(start), timeZone);
+  const spanMs =
+    toVenueWallClock(new Date(end), timeZone).getTime() - startWall.getTime();
+
+  let wall = startWall;
+  while (isWallWeekend(wall) === wantsWeekday) wall = addWallDays(wall, 1);
+  if (wall.getTime() === startWall.getTime()) return unchanged;
+
+  return {
+    start: fromVenueWallClock(wall, timeZone),
+    end: fromVenueWallClock(new Date(wall.getTime() + spanMs), timeZone),
+  };
 }
 
 /**
@@ -353,6 +416,8 @@ export class AvailabilityService {
       throw new Error('You already have availability during this time.');
     }
 
+    const timeZone = await venueTimeZone(availability.company_id);
+
     // Generate repeating occurrences and check for overlaps with existing availabilities
     const occurrences = availability.repeat
       ? generateRepeats(
@@ -361,6 +426,7 @@ export class AvailabilityService {
           availability.end,
           availability.repeat,
           availability.repeat_end,
+          timeZone,
         )
       : [];
 
@@ -373,25 +439,14 @@ export class AvailabilityService {
       }
     }
 
-    let adjustedStart = new Date(availability.start);
-    let adjustedEnd = new Date(availability.end);
-
-    if (availability.repeat === RepeatOptions.Weekday) {
-      while (
-        adjustedStart.getUTCDay() === 0 ||
-        adjustedStart.getUTCDay() === 6
-      ) {
-        adjustedStart = addDays(adjustedStart, 1);
-        adjustedEnd = addDays(adjustedEnd, 1);
-      }
-    }
-
-    if (availability.repeat === RepeatOptions.Weekend) {
-      while (adjustedStart.getUTCDay() >= 1 && adjustedStart.getUTCDay() <= 5) {
-        adjustedStart = addDays(adjustedStart, 1);
-        adjustedEnd = addDays(adjustedEnd, 1);
-      }
-    }
+    // A Weekday or Weekend series starts on the first such day on the
+    // venue's clock, not UTC's.
+    const { start: adjustedStart, end: adjustedEnd } = firstRepeatDay(
+      availability.start,
+      availability.end,
+      availability.repeat,
+      timeZone,
+    );
 
     const parentPayload = {
       employee_id: availability.employee_id,
@@ -415,6 +470,7 @@ export class AvailabilityService {
         adjustedEnd.toISOString(),
         availability.repeat,
         availability.repeat_end,
+        timeZone,
       );
 
       for (const occ of occurrences) {
@@ -550,6 +606,10 @@ export class AvailabilityService {
       throw new Error('You already have availability during this time.');
     }
 
+    const timeZone = await venueTimeZone(
+      availability.company_id ?? parent.company_id,
+    );
+
     const occurrences = availability.repeat
       ? generateRepeats(
           availability.employee_id,
@@ -557,6 +617,7 @@ export class AvailabilityService {
           availability.end,
           availability.repeat,
           availability.repeat_end,
+          timeZone,
         )
       : [];
 
@@ -581,6 +642,7 @@ export class AvailabilityService {
         parent,
         availability,
         series,
+        timeZone,
       );
 
       const updatedSeries = await this.updateRepeatsPreservingOffsets(
@@ -593,7 +655,7 @@ export class AvailabilityService {
 
     // the repeat option changed: delete existing and rebuild all repeats
     if (repeatChanged) {
-      return await this.rebuildRepeats(parent, availability, series);
+      return await this.rebuildRepeats(parent, availability, series, timeZone);
     }
 
     if (timesChanged) {
@@ -602,7 +664,7 @@ export class AvailabilityService {
 
     // only repeat end changed: add or delete availabilities
     if (repeatEndChanged) {
-      return await this.adjustRepeatEnd(parent, availability, series);
+      return await this.adjustRepeatEnd(parent, availability, series, timeZone);
     }
     return series;
   }
@@ -651,12 +713,14 @@ export class AvailabilityService {
    * @param parent - AvailabilityEntry
    * @param newData - AvailabilityEntry
    * @param series - AvailabilityEntry[]
+   * @param timeZone - the venue's IANA timezone
    * @returns Array<AvailabilityEntry>
    */
   private static async rebuildRepeats(
     parent: AvailabilityEntry,
     newData: AvailabilityEntry,
     series: AvailabilityEntry[],
+    timeZone: string,
   ) {
     const parent_id = parent.id;
     const now = new Date();
@@ -680,6 +744,7 @@ export class AvailabilityService {
       updatedParent.end,
       updatedParent.repeat,
       updatedParent.repeat_end,
+      timeZone,
     );
 
     const newChildren = await Promise.all(
@@ -711,12 +776,14 @@ export class AvailabilityService {
    * @param parent - AvailabilityEntry
    * @param newData - AvailabilityEntry
    * @param series - AvailabilityEntry[]
+   * @param timeZone - the venue's IANA timezone
    * @returns Array<AvailabilityEntry>
    */
   private static async adjustRepeatEnd(
     parent: AvailabilityEntry,
     newData: AvailabilityEntry,
     series: AvailabilityEntry[],
+    timeZone: string,
   ) {
     const oldEnd = parent.repeat_end ? new Date(parent.repeat_end) : null;
     const newEnd = newData.repeat_end ? new Date(newData.repeat_end) : null;
@@ -735,10 +802,21 @@ export class AvailabilityService {
         updatedParent.end,
         updatedParent.repeat,
         updatedParent.repeat_end,
+        timeZone,
       );
 
+      // Compare on the parent's wall clock: a child stored before repeats
+      // were stepped in local days sits an hour off after a daylight-saving
+      // change, and must still count as the occurrence it stands for.
+      const parentStart = new Date(parent.start);
       const existingStarts = new Set(
-        series.map((s) => new Date(s.start).toISOString()),
+        series.map((s) =>
+          realignToParent(
+            { start: new Date(s.start), end: new Date(s.end) },
+            s.id === parent.id ? null : parentStart,
+            timeZone,
+          ).start.toISOString(),
+        ),
       );
       const newOccurrences = occurrences.filter(
         (o) => !existingStarts.has(new Date(o.start).toISOString()),

@@ -13,6 +13,17 @@ import {
 
 //mock the repositories
 jest.mock('../../../../src/data-access/availability.repository');
+// Repeats are stepped on the venue's clock, read from company settings.
+jest.mock('../../../../src/data-access/settings.repository', () => {
+  const { testCompanySettings } = jest.requireActual(
+    '../../../helpers/mockSettings',
+  );
+  return {
+    getCompanySettings: jest.fn(async (companyId: string) =>
+      testCompanySettings(companyId),
+    ),
+  };
+});
 
 describe('createAvailability', () => {
   let employee: Employee;
