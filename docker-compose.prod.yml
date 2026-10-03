@@ -101,6 +101,8 @@ services:
       - TRUST_PROXY=${TRUST_PROXY:?set TRUST_PROXY to the measured hop count}
       - AUTH_RATE_LIMIT_MAX=${AUTH_RATE_LIMIT_MAX:-10}
       - AUTH_RATE_LIMIT_WINDOW_MS=${AUTH_RATE_LIMIT_WINDOW_MS:-600000}
+      - API_RATE_LIMIT_MAX=${API_RATE_LIMIT_MAX:-600}
+      - API_RATE_LIMIT_WINDOW_MS=${API_RATE_LIMIT_WINDOW_MS:-60000}
       - LOG_LEVEL=${LOG_LEVEL:-info}
       # Monitor stays unmounted unless this is exactly `true`. It is blocked on
       # legal sign-off; see the note in server/src/app.ts.

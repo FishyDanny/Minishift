@@ -69,6 +69,32 @@ export const authRateLimiter = rateLimit({
   },
 });
 
+const API_WINDOW_MS = positiveIntFromEnv('API_RATE_LIMIT_WINDOW_MS', 60_000);
+const API_MAX_REQUESTS = positiveIntFromEnv('API_RATE_LIMIT_MAX', 600);
+
+/**
+ * General request budget per client address, mounted in front of every route
+ * except the liveness check. CodeQL (js/missing-rate-limiting) found every
+ * authenticated route open to unlimited requests: a stolen session, or a
+ * script stuck in a loop, could hammer the solver and the database freely.
+ *
+ * The default, 600 a minute, is far above what the app itself sends (a page
+ * makes a handful of calls) and still holds when a venue's staff share one
+ * address on the shop Wi-Fi. API_RATE_LIMIT_MAX and API_RATE_LIMIT_WINDOW_MS
+ * override it. Like the auth limiter it keys on req.ip, so it relies on
+ * TRUST_PROXY being right, and it is skipped under NODE_ENV=test.
+ */
+export const apiRateLimiter = rateLimit({
+  windowMs: API_WINDOW_MS,
+  limit: API_MAX_REQUESTS,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: {
+    error: 'Too many requests. Please wait a minute and try again.',
+  },
+});
+
 /**
  * How many reverse-proxy hops sit in front of the app, read from TRUST_PROXY.
  *

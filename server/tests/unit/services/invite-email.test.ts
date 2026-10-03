@@ -101,6 +101,28 @@ describe('POST /auth/invite-email (#73)', () => {
     ).rejects.toThrow(/Choose a role/);
     expect(mockGenerateInviteCode).not.toHaveBeenCalled();
   });
+
+  it('checks the address shape without backtracking on runs of dots', async () => {
+    for (const email of [
+      'sam@laneway',
+      'sam@laneway.',
+      'sam@.test',
+      'sam@laneway..test',
+      `sam@${'.'.repeat(200)}!`,
+      `${'a'.repeat(250)}@laneway.test`,
+    ]) {
+      await expect(call({ email, role: 'employee' })).rejects.toThrow(
+        /valid email/,
+      );
+    }
+    expect(mockGenerateInviteCode).not.toHaveBeenCalled();
+
+    const res = await call({
+      email: 'sam.lee+roster@mail.laneway.test',
+      role: 'employee',
+    });
+    expect(res.statusCode).toBe(201);
+  });
 });
 
 describe('countStaff (#123)', () => {

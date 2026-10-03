@@ -4,8 +4,9 @@ name: CodeQL
 # to the Security tab is refused (HTTP 403) and the job used to fail on every
 # run without ever reporting a finding. The analysis still runs: the results
 # are kept as a build artifact and the gate step below lists every finding in
-# the log and fails the job when there is one. If code scanning is enabled
-# later, set `upload` back to `always` and the gate can stay as it is.
+# the log and fails the job on any that is not in
+# .github/codeql/accepted-findings.json. If code scanning is enabled later, set
+# `upload` back to `always` and the gate can stay as it is.
 
 on:
   push:
@@ -56,25 +57,8 @@ jobs:
           path: sarif-results
           if-no-files-found: warn
 
-      # Every query in the default suite is a security query, so any result is
-      # a finding to fix or to dismiss in code with a written reason.
+      # Every query in the default suite is a security query, so a finding is
+      # either fixed or listed, with its reason, in
+      # .github/codeql/accepted-findings.json.
       - name: Fail on findings
-        run: |
-          shopt -s nullglob
-          files=(sarif-results/*.sarif)
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "::error::CodeQL wrote no SARIF file"
-            exit 1
-          fi
-          total=0
-          for f in "${files[@]}"; do
-            count=$(jq '[.runs[].results[]?] | length' "$f")
-            total=$((total + count))
-            jq -r '.runs[].results[]? |
-              "\(.ruleId) [\(.level // "warning")] \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine) \(.message.text | split("\n")[0])"' "$f"
-          done
-          echo "CodeQL findings: $total"
-          if [ "$total" -gt 0 ]; then
-            echo "::error::CodeQL reported $total finding(s); see the list above and the codeql-sarif artifact"
-            exit 1
-          fi
+        run: node .github/codeql/gate.mjs sarif-results

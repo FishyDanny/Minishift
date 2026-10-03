@@ -129,13 +129,18 @@ export class DocumentService {
     if (!DOCUMENT_CONTENT_TYPES.includes(contentType)) {
       throw badRequest('Upload a PDF or a photo (JPEG, PNG, WebP or HEIC).');
     }
-    if (!Buffer.isBuffer(input.body) || input.body.length === 0) {
+    // The body comes straight from the request, so pin it to a Buffer once
+    // and size it in bytes from here on. A query-string or JSON value could
+    // be an array or a string, whose .length is not a byte count (CodeQL
+    // js/type-confusion-through-parameter-tampering).
+    const body: Buffer | null = Buffer.isBuffer(input.body) ? input.body : null;
+    if (!body || body.byteLength === 0) {
       throw badRequest('The file was empty.');
     }
-    if (input.body.length > DOCUMENT_MAX_BYTES) {
+    if (body.byteLength > DOCUMENT_MAX_BYTES) {
       throw badRequest('That file is over 10 MB.');
     }
-    if (!looksLike(contentType, input.body)) {
+    if (!looksLike(contentType, body)) {
       throw badRequest('That file is not the type it says it is.');
     }
 
@@ -146,7 +151,7 @@ export class DocumentService {
       `document.${EXTENSION[contentType]}`,
     );
 
-    await Storage.get().putObject(key, input.body, contentType);
+    await Storage.get().putObject(key, body, contentType);
     try {
       const { rows } = await pool.query<EmployeeDocument>(
         `INSERT INTO employee_documents
@@ -162,7 +167,7 @@ export class DocumentService {
           key,
           fileName,
           contentType,
-          input.body.length,
+          body.byteLength,
           actor.id,
         ],
       );

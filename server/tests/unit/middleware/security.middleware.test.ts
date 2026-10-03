@@ -1,4 +1,6 @@
-import type { Request, Response, NextFunction } from 'express';
+import express from 'express';
+import type { Request, Response, NextFunction, RequestHandler } from 'express';
+import request from 'supertest';
 import {
   enforceSameOrigin,
   trustProxyHops,
@@ -113,5 +115,53 @@ describe('trustProxyHops', () => {
     expect(trustProxyHops()).toBe(0);
     process.env.TRUST_PROXY = '-1';
     expect(trustProxyHops()).toBe(0);
+  });
+});
+
+describe('apiRateLimiter', () => {
+  const saved = {
+    max: process.env.API_RATE_LIMIT_MAX,
+    nodeEnv: process.env.NODE_ENV,
+  };
+
+  afterEach(() => {
+    if (saved.max === undefined) delete process.env.API_RATE_LIMIT_MAX;
+    else process.env.API_RATE_LIMIT_MAX = saved.max;
+    process.env.NODE_ENV = saved.nodeEnv;
+  });
+
+  // The budget is read when the module loads, so each case loads a fresh copy
+  // with API_RATE_LIMIT_MAX set the way a deploy would set it.
+  async function appWithBudget(max: string): Promise<express.Express> {
+    process.env.API_RATE_LIMIT_MAX = max;
+    let limiter: RequestHandler | undefined;
+    await jest.isolateModulesAsync(async () => {
+      ({ apiRateLimiter: limiter } =
+        await import('../../../src/middleware/security.middleware'));
+    });
+    if (!limiter) throw new Error('apiRateLimiter did not load');
+    const app = express();
+    app.use(limiter);
+    app.get('/ping', (_req, res) => {
+      res.json({ ok: true });
+    });
+    return app;
+  }
+
+  it('answers 429 once an address has spent its budget', async () => {
+    const app = await appWithBudget('2');
+    process.env.NODE_ENV = 'development';
+    await request(app).get('/ping').expect(200);
+    await request(app).get('/ping').expect(200);
+    const refused = await request(app).get('/ping').expect(429);
+    expect(refused.body.error).toMatch(/Too many requests/);
+  });
+
+  it('is skipped under NODE_ENV=test, like the auth limiter', async () => {
+    const app = await appWithBudget('1');
+    process.env.NODE_ENV = 'test';
+    for (let i = 0; i < 3; i += 1) {
+      await request(app).get('/ping').expect(200);
+    }
   });
 });
