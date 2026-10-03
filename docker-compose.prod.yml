@@ -14,6 +14,12 @@
 # with the given message when a variable is unset, which is the intended
 # behaviour -- a default password on an internet-reachable host is worse than a
 # stack that refuses to start.
+#
+# The project name is pinned so the volumes stay `minishift_postgres_data` and
+# `minishift_redis_data` whatever the checkout folder is called. The Pi's
+# checkout is already `~/minishift`, so this matches the name it runs under now.
+
+name: minishift
 
 services:
   postgres:
