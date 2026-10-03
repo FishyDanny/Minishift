@@ -11,17 +11,21 @@ const projectRoot = fileURLToPath(new URL('.', import.meta.url));
  *
  * It has to be a build-time value because canonical tags, Open Graph URLs and
  * the sitemap are absolute by specification — a static page cannot work its own
- * origin out at runtime. The default is the domain `docs/DEPLOY.md` names for
- * the marketing site; set VITE_SITE_URL to override it per deployment.
+ * origin out at runtime. The default is where the site is actually served,
+ * the Cloudflare Pages project, which is also the origin the old standalone
+ * minishift-site repo's static robots.txt and sitemap.xml used. Set
+ * VITE_SITE_URL to override it, for example once a custom domain is attached.
+ * (`minishift.app`, the earlier default from `docs/DEPLOY.md`, does not
+ * resolve, so canonical tags pointing at it would have sent search engines
+ * nowhere.)
  *
  * Getting this wrong is not cosmetic. A canonical tag pointing at another host
  * asks search engines to index that host instead of this one, and Open Graph
  * URLs decide which image a LinkedIn share card pulls.
  */
-const siteUrl = (process.env.VITE_SITE_URL ?? 'https://minishift.app').replace(
-  /\/$/,
-  '',
-);
+const siteUrl = (
+  process.env.VITE_SITE_URL ?? 'https://s72-minishift-site.pages.dev'
+).replace(/\/$/, '');
 
 const ROUTES = [
   { path: '/', changefreq: 'monthly', priority: '1.0' },

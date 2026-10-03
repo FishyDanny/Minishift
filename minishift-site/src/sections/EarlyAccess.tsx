@@ -1,6 +1,6 @@
 import Container from '../components/Container';
 import Button from '../components/Button';
-import { primaryAction } from '../config';
+import { availabilityNote, primaryAction } from '../config';
 import {
   EARLY_ACCESS_INCLUDES,
   EARLY_ACCESS_POINTS,
@@ -88,9 +88,7 @@ export default function EarlyAccess() {
           </div>
         </div>
         <p className="mt-10 text-sm leading-6 text-paper/60">
-          The public registration screen is available now. The hosted product
-          backend is still being prepared, so self-serve accounts are not yet
-          production-ready.
+          {availabilityNote()}
         </p>
       </Container>
     </section>

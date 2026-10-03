@@ -1,6 +1,18 @@
-const DEFAULT_PRODUCT_APP_URL = 'https://minishift-zeta.vercel.app';
+import { FEEDBACK_EMAIL } from './content.ts';
+
+// The live product app, on the owner's self-hosted server. The old Vercel
+// deployment (minishift-zeta.vercel.app) is being taken down, so it is no
+// longer the fallback. Set VITE_APP_URL to point sign-up links elsewhere.
+const DEFAULT_PRODUCT_APP_URL = 'https://minishift.campsitestudios.net';
 
 const configuredProductAppUrl = import.meta.env?.VITE_APP_URL;
+
+/**
+ * Registering interest by email: the call to action while hosted sign-up is
+ * not offered and no walkthrough contact is configured, so every button still
+ * does something real instead of leading to a sign-up that cannot complete.
+ */
+export const INTEREST_URL = `mailto:${FEEDBACK_EMAIL}?subject=Minishift%20early%20access`;
 
 export function registrationUrl(
   baseUrl = configuredProductAppUrl || DEFAULT_PRODUCT_APP_URL,
@@ -9,15 +21,14 @@ export function registrationUrl(
 }
 
 /**
- * Whether a reachable production backend is wired up behind the product app.
+ * Whether this deployment of the site should send visitors to sign up.
  *
- * While this is false the registration form still renders but every API call
- * returns 502, because `vercel.json` rewrites `/api/*` to the placeholder host
- * `backend.invalid`. Sending visitors to a form that cannot submit is worse
- * than not offering the form, so the site asks for a walkthrough instead.
- *
- * Set `VITE_BACKEND_LIVE=true` in the site's build environment once the
- * rewrite points at a real host and a signup completes end to end.
+ * The product app has been live at minishift.campsitestudios.net since
+ * 1 October 2026, but this stays a deliberate deploy-time switch: set
+ * `VITE_BACKEND_LIVE=true` in the site's build environment once a sign-up
+ * has been seen to complete end to end there. Until then the site offers a
+ * walkthrough or registering interest instead, because sending visitors to a
+ * form that cannot complete is worse than not offering the form.
  */
 export function isBackendLive(
   flag = import.meta.env?.VITE_BACKEND_LIVE,
@@ -43,8 +54,9 @@ export function contactUrl(
  * The primary call to action for the current deployment state.
  *
  * Order of preference: a working sign-up when the backend is live, a walkthrough
- * conversation when it is not but a contact route exists, and finally a plain
- * look at the product with no promise attached.
+ * conversation when it is not but a contact route exists, and finally
+ * registering interest by email. Both inputs default to the build's settings;
+ * passing them is for tests.
  */
 export interface PrimaryAction {
   href: string;
@@ -53,8 +65,11 @@ export interface PrimaryAction {
   note: string;
 }
 
-export function primaryAction(): PrimaryAction {
-  if (isBackendLive()) {
+export function primaryAction(
+  live: boolean = isBackendLive(),
+  contact: string | null = contactUrl(),
+): PrimaryAction {
+  if (live) {
     return {
       href: registrationUrl(),
       label: 'Get free early access',
@@ -63,20 +78,31 @@ export function primaryAction(): PrimaryAction {
     };
   }
 
-  const contact = contactUrl();
   if (contact) {
     return {
       href: contact,
       label: 'Book a 20-minute walkthrough',
       ariaLabel: 'Contact Minishift to arrange a walkthrough',
-      note: 'Hosted accounts are not open yet. Right now a walkthrough is a screen share on your own roster, run by the founder.',
+      note: 'Hosted accounts are not open to sign-ups from this site yet. Right now a walkthrough is a screen share on your own roster, run by the founder.',
     };
   }
 
   return {
-    href: '#product',
-    label: 'See what is checked',
-    ariaLabel: 'Jump to the product section',
-    note: 'Hosted accounts are not open yet. The solver limits below are what the product enforces today.',
+    href: INTEREST_URL,
+    label: 'Register interest',
+    ariaLabel: 'Register interest in Minishift',
+    note: 'Hosted accounts are not open to sign-ups from this site yet. Register interest and you will get one email when they are.',
   };
+}
+
+/**
+ * A sentence on where sign-up stands, for the pages that describe it. It
+ * follows the same deployment state as primaryAction, so the site never says
+ * accounts are closed after they open, or open before they do.
+ */
+export function availabilityNote(live: boolean = isBackendLive()): string {
+  if (live) {
+    return "Accounts are open: Minishift runs as a free early access build, so there's nothing to pay and no card to enter.";
+  }
+  return 'Hosted accounts are not open to sign-ups from this site yet. Register interest and you will get one email when they are.';
 }

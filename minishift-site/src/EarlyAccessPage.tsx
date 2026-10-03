@@ -2,7 +2,7 @@ import Button from './components/Button';
 import Container from './components/Container';
 import MobileTrialAction from './components/MobileTrialAction';
 import SiteHeader from './components/SiteHeader';
-import { primaryAction } from './config';
+import { availabilityNote, primaryAction } from './config';
 import FAQ from './sections/FAQ';
 import Footer from './sections/Footer';
 import EarlyAccess from './sections/EarlyAccess';
@@ -35,8 +35,7 @@ export default function EarlyAccessPage() {
                   {primaryAction().label}
                 </Button>
                 <p className="mt-3 text-sm leading-6 text-ink-soft">
-                  The registration screen is public; hosted backend access is
-                  still being prepared.
+                  {availabilityNote()}
                 </p>
               </div>
             </div>

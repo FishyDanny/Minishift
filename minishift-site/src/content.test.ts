@@ -7,7 +7,12 @@ import {
   FAQS,
   FEATURES,
 } from './content.ts';
-import { registrationUrl } from './config.ts';
+import {
+  INTEREST_URL,
+  availabilityNote,
+  primaryAction,
+  registrationUrl,
+} from './config.ts';
 import { pageKindForPath } from './routes.ts';
 
 // Words that would make a free early access build read like something to buy.
@@ -48,6 +53,35 @@ describe('free early access content', () => {
       registrationUrl('https://example.test'),
       'https://example.test/register',
     );
+  });
+
+  it('defaults sign-up links to the live product app, not the old Vercel host', () => {
+    const live = primaryAction(true, null);
+    assert.equal(live.href, 'https://minishift.campsitestudios.net/register');
+    assert.doesNotMatch(live.href, /vercel\.app/);
+  });
+
+  it('offers a walkthrough when sign-up is off and a contact route is set', () => {
+    const action = primaryAction(false, 'mailto:someone@example.test');
+    assert.equal(action.href, 'mailto:someone@example.test');
+    assert.match(action.label, /walkthrough/i);
+  });
+
+  it('registers interest by email when neither sign-up nor a contact route is set', () => {
+    const action = primaryAction(false, null);
+    assert.equal(action.href, INTEREST_URL);
+    assert.match(
+      INTEREST_URL,
+      /^mailto:hello\.campsitestudio@gmail\.com\?subject=/,
+    );
+    assert.equal(action.label, 'Register interest');
+    assert.doesNotMatch(JSON.stringify(action), /\/register/);
+  });
+
+  it('describes sign-up the same way the call to action does', () => {
+    assert.match(availabilityNote(true), /Accounts are open/);
+    assert.match(availabilityNote(false), /Register interest/);
+    assert.doesNotMatch(availabilityNote(false), /still being prepared/);
   });
 
   it('selects the required marketing page for each public route', () => {

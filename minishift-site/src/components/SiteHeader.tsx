@@ -1,6 +1,6 @@
 import Button from './Button';
 import Container from './Container';
-import { isBackendLive, primaryAction } from '../config';
+import { contactUrl, isBackendLive, primaryAction } from '../config';
 
 export default function SiteHeader() {
   return (
@@ -44,7 +44,11 @@ export default function SiteHeader() {
               className="min-h-10 px-4 py-2"
               label={primaryAction().ariaLabel}
             >
-              {isBackendLive() ? 'Start free' : 'Get in touch'}
+              {isBackendLive()
+                ? 'Start free'
+                : contactUrl()
+                  ? 'Get in touch'
+                  : 'Register interest'}
             </Button>
           </div>
         </nav>
