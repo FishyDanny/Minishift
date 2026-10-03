@@ -313,7 +313,7 @@ All market figures in the PDF are its own claims and were not verified.
 - **Notifications.** It cites missing in-app messaging as a competitor complaint (PDF p.1). This supports rank 2.
 - **Channels.** Cold outreach, Australian-keyword SEO, free tools (a labour-cost calculator or roster template), industry associations, small-business communities and accountant partners (PDF p.2, p.4). These are already in `docs/GTM.md` section 4.
 - **Benchmarks.** Opt-in trial conversion of 15-25% and SMB monthly churn of 3-7%. The levers it names are annual discounts and value inside the first session (PDF p.3). Minishift's planning assumes at least 10% conversion (`ROADMAP.md:39`), which is conservative by comparison.
-- **Hosting and focus.** Host in Australia for buyer trust, and focus on one industry first, hospitality (PDF p.4). Minishift production runs on the owner's own Raspberry Pi on their home network in Australia, behind a Cloudflare tunnel (`docs/DEPLOY.md`, live deployment note), so the data is held in Australia. Cloudflare's edge only carries the traffic.
+- **Hosting and focus.** Host in Australia for buyer trust, and focus on one industry first, hospitality (PDF p.4). Minishift production runs on the owner's own Raspberry Pi on their home network (a LAN address, and the workstation beside it is set to Sydney time), behind a Cloudflare tunnel (`docs/DEPLOY.md`, live deployment note). That suggests the database is in Australia, but it is an inference, not a published fact: the hosting location is still one of the "to be confirmed" items in the app's draft Privacy Policy, and Cloudflare terminates TLS at its edge, so traffic passes through Cloudflare's network.
 - **Not applicable.** The PDF's infrastructure advice (Supabase, Vercel) does not apply. Minishift stays on Postgres.
 
 ## Owner decisions
@@ -333,4 +333,4 @@ All market figures in the PDF are its own claims and were not verified.
 7. **Bidding role rule.** Keep exact-match, or allow equal-or-higher roles to match the solver?
 8. **Archiving.** OK to archive the RMS clone, the capstone zip, `client-old-backup/`, `roster-studio-main.zip`, `client-new-backup/` and the OR-Tools prototype? Should `USER_STORIES.md`, `ROADMAP.md` and the PDF be kept somewhere tracked?
 9. **Better-Roster repo.** Confirm it is frozen, with the MongoDB rewrite abandoned and not ported.
-10. **Hosting region.** Answered: production is the owner's Pi on their home network in Australia, so data stays in Australia. Revisit only if it moves to a cloud host (pick a Sydney region then).
+10. **Hosting region.** Confirm and publish it. Evidence so far: production is the owner's Pi on a home network, which suggests Australia, behind a Cloudflare tunnel that terminates TLS at Cloudflare's edge. The app's draft Privacy Policy still lists the hosting location as to be confirmed (legal review, #75). If production ever moves to a cloud host, pick a Sydney region.
