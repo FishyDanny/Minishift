@@ -13,8 +13,16 @@
 #   MINISHIFT_POSTGRES_PORT (5432)  MINISHIFT_REDIS_PORT (6379)
 #   MINISHIFT_BACKEND_PORT (3080)   MINISHIFT_SCHEDULER_PORT (3081)
 #   MINISHIFT_FRONTEND_PORT (3000)
-# There are no fixed container names: Compose names them after the project
-# (the folder, or `docker compose -p <name>`), so two checkouts do not clash.
+# There are no fixed container names: Compose names them after the project.
+#
+# The project name is pinned to `minishift` below rather than taken from the
+# folder name, so the named volumes stay `minishift_postgres_data` and
+# `minishift_redis_data` if the checkout folder is renamed or moved. Without
+# it, a renamed folder would start against new, empty volumes. To run a second
+# checkout beside this one, give it its own name with
+# `docker compose -p <name>` or COMPOSE_PROJECT_NAME (both override `name:`).
+
+name: minishift
 
 services:
   postgres:
