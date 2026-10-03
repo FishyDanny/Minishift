@@ -49,7 +49,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1143.0",
     "@date-fns/tz": "github:date-fns/tz",
     "@types/cookie-parser": "^1.4.10",
-    "axios": "^1.12.2",
+    "axios": "^1.20.0",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
