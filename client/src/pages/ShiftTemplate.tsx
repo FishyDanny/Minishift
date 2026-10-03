@@ -42,7 +42,7 @@ import {
 
 import React, { useEffect, useState } from 'react';
 import { colors } from '../theme/colors';
-import { getUser } from 'src/utils/sessionUtils';
+import { getUser } from '../utils/sessionUtils';
 import {
   DraftTemplate,
   enumStatus,

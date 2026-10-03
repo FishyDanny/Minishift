@@ -1,8 +1,8 @@
-# Vercel builds the CRA client only. The backend runs elsewhere (see
+# Vercel builds the Vite client only. The backend runs elsewhere (see
 # docs/DEPLOY.md) because it needs persistent Postgres, Redis and the Python
 # scheduler, none of which fit a serverless function.
 #
-# client/ and shared/ must NOT be listed here -- the craco alias resolves
+# client/ and shared/ must NOT be listed here -- the Vite alias resolves
 # @shared to ../shared, so the build breaks without it.
 
 server/

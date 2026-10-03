@@ -3,8 +3,8 @@ import axios from 'axios';
 import DocumentPanel from './DocumentPanel';
 import type { EmployeeDocument } from '@shared/types/hr.types';
 
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
+vi.mock('axios');
+const mockedAxios = vi.mocked(axios, true);
 
 const doc = (over: Partial<EmployeeDocument> = {}): EmployeeDocument => ({
   id: 'd1',
@@ -21,7 +21,7 @@ const doc = (over: Partial<EmployeeDocument> = {}): EmployeeDocument => ({
 });
 
 describe('DocumentPanel (#86)', () => {
-  beforeEach(() => jest.resetAllMocks());
+  beforeEach(() => vi.resetAllMocks());
 
   it('links each stored file for download and flags old path-only rows', () => {
     render(
@@ -36,7 +36,7 @@ describe('DocumentPanel (#86)', () => {
             size_bytes: null,
           }),
         ]}
-        onChanged={jest.fn()}
+        onChanged={vi.fn()}
       />,
     );
     expect(screen.getByRole('link', { name: 'passport.pdf' })).toHaveAttribute(
@@ -51,7 +51,7 @@ describe('DocumentPanel (#86)', () => {
     mockedAxios.post.mockResolvedValue({
       data: { success: true, data: doc() },
     });
-    const onChanged = jest.fn();
+    const onChanged = vi.fn();
     render(
       <DocumentPanel profileId="p1" documents={[]} onChanged={onChanged} />,
     );
@@ -72,9 +72,7 @@ describe('DocumentPanel (#86)', () => {
   });
 
   it('refuses a file over 10 MB before uploading', async () => {
-    render(
-      <DocumentPanel profileId="p1" documents={[]} onChanged={jest.fn()} />,
-    );
+    render(<DocumentPanel profileId="p1" documents={[]} onChanged={vi.fn()} />);
     const big = new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'big.pdf', {
       type: 'application/pdf',
     });

@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
-# Minishift frontend — Node 20 build, nginx serve.
+# Minishift frontend — Vite build on Node 20, nginx serve.
 # Build from repo root: docker build -f ./client/Dockerfile -t minishift-client .
 
-# ---- Development stage (CRA hot reload) ----
+# ---- Development stage (Vite dev server with hot reload) ----
 FROM node:20-alpine AS development
 
 WORKDIR /app
@@ -17,13 +17,14 @@ COPY client ./
 
 ARG REACT_APP_BACKEND_URL=http://localhost:3080
 ENV REACT_APP_BACKEND_URL=$REACT_APP_BACKEND_URL
+# Bind mounts from Windows and macOS hosts deliver no file events, so the dev
+# server polls (read in vite.config.ts).
 ENV CHOKIDAR_USEPOLLING=true
-ENV WATCHPACK_POLLING=true
 
 EXPOSE 3000
 CMD ["npm", "start"]
 
-# ---- Builder stage (compile React app) ----
+# ---- Builder stage (typecheck, then vite build into client/build) ----
 FROM node:20-alpine AS builder
 
 WORKDIR /app
@@ -36,6 +37,8 @@ RUN npm ci
 
 COPY client ./
 
+# REACT_APP_* names kept from Create React App: vite.config.ts accepts the
+# prefix, so existing build args work unchanged. Vite inlines them at build.
 ARG REACT_APP_BACKEND_URL=http://localhost:3080
 ENV REACT_APP_BACKEND_URL=$REACT_APP_BACKEND_URL
 # Free early access unless the build passes REACT_APP_EARLY_ACCESS=false (see

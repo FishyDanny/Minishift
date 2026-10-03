@@ -16,7 +16,7 @@ const renderIn = (ui: ReactElement) =>
 
 describe('free early access (EARLY_ACCESS)', () => {
   it('is on when the build does not set REACT_APP_EARLY_ACCESS', () => {
-    expect(process.env.REACT_APP_EARLY_ACCESS).toBeUndefined();
+    expect(import.meta.env.REACT_APP_EARLY_ACCESS).toBeUndefined();
     expect(EARLY_ACCESS).toBe(true);
   });
 

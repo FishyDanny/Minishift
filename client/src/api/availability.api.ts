@@ -2,7 +2,7 @@ import axios from 'axios';
 import { AvailabilityEntry } from '@shared/types';
 import { BACKEND_URL } from '../config';
 import { getUser } from '../utils/sessionUtils';
-import { validateAvailabilityDates } from 'src/utils/availabilityUtils';
+import { validateAvailabilityDates } from '../utils/availabilityUtils';
 import { errorMessageFrom } from '../utils/errorMessage';
 
 export type NewAvailability = Omit<

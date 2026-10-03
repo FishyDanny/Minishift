@@ -334,7 +334,7 @@ The operating assumption: distribution (M2) is the bottleneck, not pricing. Re-a
 
 ### Quick orientation (for new engineers)
 
-- **Stack:** client React 19 + CRA/craco + MUI v7 + react-router; server Express 4.21.2 + Postgres (`pg.Pool`) + Redis (`ioredis`); shared TS types; python-autoscheduler (OR-Tools CP-SAT); `db/init.sql` + `db/migrations/*.sql`.
+- **Stack:** client React 19 + Vite + MUI v7 + react-router; server Express 4.21.2 + Postgres (`pg.Pool`) + Redis (`ioredis`); shared TS types; python-autoscheduler (OR-Tools CP-SAT); `db/init.sql` + `db/migrations/*.sql`.
 - **Auth:** self-hosted (bcryptjs + self-signed JWT via `jsonwebtoken` + Redis sessions); HttpOnly cookie `sb-access-token`. No Supabase.
 - **Multi-tenancy:** `companies` table; `profiles` (single identity table; role: `employee`/`team_leader`/`manager`/`admin`; `employment_type`; `company_id`); `codes` = invite codes; every resource `company_id`-scoped (app-enforced, no RLS).
 - **Deploy:** Docker containers published to GHCR (host **to be confirmed**); Python scheduler as its own container (`SCHEDULER_URL`); Postgres + Redis self-hosted or managed.

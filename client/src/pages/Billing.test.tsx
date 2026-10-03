@@ -1,25 +1,26 @@
 import { render, screen } from '@testing-library/react';
+import type { Mock } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import type { SubscriptionInfo } from '@shared/types/billing.types';
 import Billing from './Billing';
 import { getSubscription } from '../api/billing.api';
 import { getOnboardingStatus } from '../api/gettingStarted.api';
 
-jest.mock('../api/billing.api', () => ({
-  getSubscription: jest.fn(),
-  createCheckout: jest.fn(),
-  createPortal: jest.fn(),
+vi.mock('../api/billing.api', () => ({
+  getSubscription: vi.fn(),
+  createCheckout: vi.fn(),
+  createPortal: vi.fn(),
 }));
-jest.mock('../api/gettingStarted.api', () => ({
-  getOnboardingStatus: jest.fn(),
+vi.mock('../api/gettingStarted.api', () => ({
+  getOnboardingStatus: vi.fn(),
 }));
 let mockRole = 'admin';
-jest.mock('../utils/sessionUtils', () => ({
+vi.mock('../utils/sessionUtils', () => ({
   getUser: () => ({ id: 'u1', role: mockRole }),
 }));
 
-const mockedGetSubscription = getSubscription as jest.Mock;
-const mockedOnboarding = getOnboardingStatus as jest.Mock;
+const mockedGetSubscription = getSubscription as Mock;
+const mockedOnboarding = getOnboardingStatus as Mock;
 
 function sub(overrides: Partial<SubscriptionInfo>): SubscriptionInfo {
   return {
@@ -47,7 +48,7 @@ async function renderBilling(info: SubscriptionInfo, url = '/billing') {
 }
 
 describe('Billing page with payments on', () => {
-  // CRA resets mock implementations before every test.
+  // Mocks are reset before every test (mockReset in vite.config.ts).
   beforeEach(() => {
     mockRole = 'admin';
     mockedOnboarding.mockResolvedValue({ staffCount: 4 });
