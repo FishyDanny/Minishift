@@ -188,13 +188,13 @@ The revenue gate. Paid subscriptions ship before building HR or Monitor.
 - **Key interactions:** Banner reads trial-end from profile/company; CTA → `/billing`; 402 interceptor wires the same flow on API rejections.
 - **Gating:** Visible only during trial / expired-trial states.
 
-### Marketing landing + pricing — 🚧 M1 (#7)
+### Marketing landing — ✅ M1 (#7)
 
-- **What it does:** A separate Vite app at the marketing root with a hero, feature tour, and a pricing table (**Small vs Pro only** — no Premium, no Monitor, per #90). Drives signups directly into the trial flow. Distinct from the in-app Vite client.
+- **What it does:** A separate Vite + React + Tailwind site in [`minishift-site/`](../minishift-site) with a compliance-led hero, the product flow, a free early access section, an FAQ, a privacy page and a custom 404. Since 1 October 2026 it offers **free early access** instead of a pricing table: no prices, plan tiers or trial are shown, and `/pricing/` is kept as the early access page so existing links work. Distinct from the in-app client.
 - **Who it's for:** Prospect/Visitor (primary).
 - **Value / why:** A real public surface to point cold-outreach and SEO traffic at — the M2 distribution work needs somewhere to land.
-- **Status:** 🚧 M1 · #7 (separate Vite marketing + pricing site); PRICING.md content in #10.
-- **Key interactions:** Public landing `/`; pricing table; "Start free trial" → app signup with `companyName` branch.
+- **Status:** ✅ M1 · #7 · deploys to Cloudflare Pages (`s72-minishift-site.pages.dev`). On 4 October 2026 that project still served the build from the old separate `minishift-site` repo, which asks visitors to register interest; this folder's early access version replaces it on the next site deploy. Plan tiers come back here only if early access is switched off (see [`PRICING.md`](./PRICING.md)).
+- **Key interactions:** Public landing `/`; early access page `/pricing/`; the main button is "Get free early access" → app signup when `VITE_BACKEND_LIVE=true`, otherwise a walkthrough request or a jump to the product section (`minishift-site/src/config.ts`).
 - **Gating:** Public, no auth.
 
 ### Invite-code join — ✅ (built, reused cross-module)

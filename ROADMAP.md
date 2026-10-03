@@ -15,10 +15,10 @@ Minishift starts as a **paid roster/shift-management SaaS** for AU small busines
 
 Billing, trial, paywall, marketing site, deploy. The revenue gate — start selling before building modules.
 
-- Stripe subscriptions per company ($29 Small / $69 Pro, 14-day trial, no card)
+- Stripe subscriptions per company ($29 Small / $69 Pro, 14-day trial, no card). Built and run end to end in test mode; switched off in production by free early access (`EARLY_ACCESS`, since 1 October 2026), so no prices are shown
 - `requireActiveSubscription` gate on resource routes
-- Separate Vite marketing + pricing site
-- Deploy: containerized (Docker; images published to GHCR) · Postgres + Redis self-hosted (Docker) or managed · Python scheduler as its own service via `SCHEDULER_URL` · production host (Render/Railway/Fly) to be confirmed
+- Separate Vite marketing site (`minishift-site/`), offering free early access rather than a pricing table since 1 October 2026
+- Deploy: containerized (Docker; images published to GHCR) · Postgres + Redis self-hosted (Docker) · Python scheduler as its own service via `SCHEDULER_URL` · production host: the owner's self-hosted server (a Raspberry Pi), serving https://minishift.campsitestudios.net through a Cloudflare tunnel
 - Tests updated so the new gate doesn't break existing Jest/Cypress suites
 
 ### M2 — Distribution & Launch

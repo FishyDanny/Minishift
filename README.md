@@ -2,9 +2,9 @@
 
 > A B2B SaaS for Australian small businesses with shift workers. Starts as roster/shift management and grows into a full workforce platform — onboarding/offboarding + policy management (HR) and consent-based activity monitoring for remote staff (Monitor).
 
-**Status (29 Sep 2026):** Deployed at https://minishift.campsitestudios.net on the owner's self-hosted server, with **billing switched off** (no Stripe keys). Minishift is offered as a **free early access build**: nothing to pay, no card to enter, every feature included. The deployed build is `main`; the `quality-pass` branch (fixes in [`docs/AUDIT.md`](./docs/AUDIT.md)) is not deployed yet. Not ready to charge: tenant isolation is being fixed on a separate branch, and there is no email (no password reset, no roster notifications). Revenue target: AU$500/mo (side-business).
+**Status (4 Oct 2026):** Deployed at https://minishift.campsitestudios.net on the owner's self-hosted server, running `main` as rebuilt on 1 October 2026 (`5b73cbf`). Minishift is offered as a **free early access build**: nothing to pay, no card to enter, every feature included. The audit fixes (`quality-pass`, see [`docs/AUDIT.md`](./docs/AUDIT.md)) and the tenant-isolation fix are merged into `main` and live. Not ready to charge: there is no email delivery yet (#73: invites, password reset and roster notices only log), and the Monetisation gates in [`docs/AUDIT.md`](./docs/AUDIT.md) (ABN, Stripe live mode, legal review, tested backups) are open. Revenue target: AU$500/mo (side-business).
 
-**Free early access (from 1 October 2026):** no billing is set up, so no prices or plans are shown anywhere in the product. `EARLY_ACCESS` in [`shared/types/plans.ts`](./shared/types/plans.ts) lifts every payment-only limit (the staff limit, the HR plan gate, the subscription gate); the tiers and the Stripe code are kept so they can come back later. The earlier pricing plan is in [`docs/PRICING.md`](./docs/PRICING.md).
+**Free early access (from 1 October 2026):** no prices or plans are shown anywhere in the product. The server reads `EARLY_ACCESS` and the client build reads `REACT_APP_EARLY_ACCESS` (parsed in [`shared/types/plans.ts`](./shared/types/plans.ts)); both default to on, which lifts every payment-only limit (the staff limit, the HR plan gate, the subscription gate) and refuses checkout. Stripe billing itself is built and was run end to end in test mode; turning early access off is in [`docs/DEPLOY.md`](./docs/DEPLOY.md) §5. The earlier pricing plan is in [`docs/PRICING.md`](./docs/PRICING.md).
 
 Demo: a 74-second walkthrough of the core job (fictional venue and staff) is recorded by [`scripts/demo/record-demo.mjs`](./scripts/demo/record-demo.mjs).
 
@@ -47,9 +47,9 @@ These are the owner's limits, not award interpretation or legal advice. See [`do
 | **Auto-scheduler**             | Python 3.11, FastAPI, Google OR-Tools CP-SAT, Pydantic — separate microservice, proxied via `SCHEDULER_URL`                                                  |
 | **Database / Auth / Sessions** | Self-hosted Postgres (`pg.Pool`) + Redis (`ioredis`); auth via bcryptjs + self-signed JWT + Redis sessions (HttpOnly `sb-access-token` cookie). No Supabase. |
 | **Billing (M1, built)**        | Stripe (Checkout + Billing Portal + webhooks)                                                                                                                |
-| **Storage (M3/M4)**            | TBD (planned) — candidate: local FS / S3 / a hosted object store (HR docs, monitor screenshots)                                                              |
+| **Storage (M3/M4)**            | Built (#86): HR documents go to local disk or an S3-compatible bucket, chosen by `STORAGE_DRIVER` (`server/src/services/storage.service.ts`)                 |
 | **Desktop agent (M4)**         | Tauri (planned) — `minishift-agent`, separate repo                                                                                                           |
-| **Marketing site (M1)**        | Vite + React + Tailwind — `minishift-site`, separate repo (planned)                                                                                          |
+| **Marketing site (M1)**        | Vite + React + Tailwind — in this repo at [`minishift-site/`](./minishift-site), deploys to Cloudflare Pages (`s72-minishift-site.pages.dev`)                |
 
 Architecture, data model, auth flows, deploy topology, and security: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 
@@ -65,10 +65,11 @@ Architecture, data model, auth flows, deploy topology, and security: [`docs/ARCH
 ### Run it
 
 ```bash
-cp .env.example .env        # fill in JWT_SECRET + Stripe keys (optional in dev)
-docker compose up -d        # local Postgres + Redis (db/init.sql auto-loads)
-make dev                    # backend + client + scheduler in dev mode
+cp .env.example .env        # fill in JWT_SECRET; Stripe keys are optional in dev
+make dev                    # = docker compose up: Postgres, Redis, backend, client, scheduler
 ```
+
+`make dev` is the whole stack in one command (db/init.sql and the migrations load on first boot). Use `docker compose up -d` instead to run it in the background; don't run both.
 
 - **Client:** http://localhost:3000
 - **Server API:** http://localhost:3080
@@ -155,7 +156,7 @@ Minishift/
 │   ├── src/{controllers,services,data-access,routes,middleware,utils,types,constants}
 │   └── microservices/python-autoscheduler/   # OR-Tools CP-SAT
 ├── shared/                 # TypeScript type contracts (client + server)
-├── db/                     # DB schema (init.sql core + migrations/ 002-011, applied on server boot)
+├── db/                     # DB schema (init.sql core + migrations/ 002-015, applied on server boot)
 ├── cypress/                # e2e tests
 ├── docs/                   # product, architecture, features, flows, GTM, pricing, module specs
 ├── mockups/                # design mockups
