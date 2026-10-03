@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Minishift social kit frames</title>
+<!--
+  Every social graphic in the kit lives in this one file. Each frame is a
+  <section> with an id; render.sh opens kit.html#<id> at the frame's exact
+  pixel size and screenshots it. Edit the words here, then re-run render.sh.
+
+  Colours and fonts mirror client/src/theme/colors.ts on main (#127): warm
+  paper, stone ink, eucalypt as the working colour, burnt clay used sparingly.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=block" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface2: #f1eee7;
+    --ink: #1c1917;
+    --text: #3d3833;
+    --muted: #5f5851;
+    --border: #e5e0d6;
+    --border-strong: #d6cfc2;
+    --primary: #155e63;
+    --primary-deep: #0f4a4e;
+    --primary-soft: #e4f0ee;
+    --primary-soft2: #cbe3df;
+    --accent: #a8481f;
+    --accent-soft: #f7e7df;
+    --open-bg: #fef3c7;
+    --open-border: #fcd34d;
+    --open-text: #92400e;
+    --set-bg: #dcece9;
+    --set-border: #9cc9c1;
+    --set-text: #134e4a;
+    --display: "Bricolage Grotesque", "Inter", sans-serif;
+    --body: "Inter", "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body { font-family: var(--body); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+  /* Only the frame named in the URL hash is shown. */
+  section { display: none; }
+  section:target { display: flex; }
+
+  .frame {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    padding: 92px 88px 84px;
+    flex-direction: column;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  /* Never let flex squash a block; overflow should be visible, not silent. */
+  .frame > * { flex-shrink: 0; }
+  .frame.story { height: 1920px; padding: 260px 88px 360px; }
+  .frame.dark { background: var(--primary); color: #fff; }
+
+  /* Top bar: wordmark left, counter right */
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 16px; font: 700 36px/1 var(--display); color: var(--ink); letter-spacing: -0.01em; }
+  .brand .mark { width: 34px; height: 34px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; }
+  .brand .mark::after { content: ""; width: 14px; height: 4px; border-radius: 2px; background: #fff; box-shadow: 0 -8px 0 #fff, 0 8px 0 #fff; }
+  .dark .brand { color: #fff; }
+  .count { font: 600 26px/1 var(--mono); color: var(--muted); letter-spacing: 0.04em; }
+  .dark .count { color: var(--primary-soft2); }
+
+  .eyebrow { font: 600 26px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); }
+  .dark .eyebrow { color: var(--primary-soft2); }
+
+  h1, h2 { font-family: var(--display); color: var(--ink); margin: 0; letter-spacing: -0.025em; font-weight: 700; }
+  .dark h1, .dark h2 { color: #fff; }
+  h1 { font-size: 108px; line-height: 0.98; }
+  h2 { font-size: 84px; line-height: 1.02; }
+  em { font-style: italic; }
+  .accent { color: var(--accent); }
+  .eucalypt { color: var(--primary); }
+  .soft { color: var(--accent-soft); }
+
+  .lede { font: 400 42px/1.38 var(--body); color: var(--text); margin: 0; }
+  .dark .lede { color: #e9f3f1; }
+  .fine { font: 400 30px/1.42 var(--body); color: var(--muted); margin: 0; }
+  .dark .fine { color: var(--primary-soft2); }
+
+  .grow { flex: 1; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; font: 600 28px/1.35 var(--mono); color: var(--muted); }
+  .dark .foot { color: var(--primary-soft2); }
+  .swipe { color: var(--primary); }
+  .dark .swipe { color: #fff; }
+
+  /* Illustrative week grid (a drawing, not a screenshot) */
+  .week { display: grid; grid-template-columns: 92px repeat(7, 1fr); gap: 12px; }
+  .week .d { font: 600 24px/1 var(--mono); text-align: center; padding-bottom: 6px; color: var(--muted); }
+  .week .r { font: 600 22px/1 var(--mono); color: var(--muted); align-self: center; letter-spacing: 0.04em; }
+  .cell { height: 82px; border-radius: 14px; border: 3px dashed var(--border-strong); background: rgba(255,255,255,0.5); }
+  .dark .week .d, .dark .week .r { color: var(--primary-soft2); }
+  .dark .cell { border-color: rgba(203,227,223,0.45); background: rgba(255,255,255,0.04); }
+  .cell.set { border: 2px solid var(--set-border); background: var(--set-bg); display: flex; flex-direction: column; justify-content: center; padding: 0 10px; }
+  .cell.set b { font: 600 21px/1.1 var(--body); color: var(--set-text); }
+  .cell.set i { font: 500 16px/1.2 var(--mono); color: var(--set-text); font-style: normal; opacity: 0.8; margin-top: 4px; }
+  .cell.open { border: 2px solid var(--open-border); background: var(--open-bg); display: flex; flex-direction: column; justify-content: center; padding: 0 10px; }
+  .cell.open b { font: 700 21px/1.1 var(--body); color: var(--open-text); }
+  .cell.open i { font: 500 16px/1.2 var(--mono); color: var(--open-text); font-style: normal; margin-top: 4px; }
+
+  /* List rows */
+  .rows { display: flex; flex-direction: column; gap: 26px; }
+  .row { display: flex; gap: 30px; align-items: flex-start; background: var(--surface); border: 2px solid var(--border); border-radius: 22px; padding: 34px 38px; }
+  .row .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); margin-top: 16px; }
+  .row .num { flex: none; font: 600 30px/1.5 var(--mono); color: var(--primary); }
+  .row p { margin: 0; font: 500 40px/1.3 var(--body); color: var(--ink); }
+  .row p span { display: block; font-weight: 400; color: var(--muted); font-size: 32px; margin-top: 6px; }
+
+  /* Stat rows */
+  .stats { display: flex; flex-direction: column; gap: 22px; }
+  .stat { display: flex; align-items: center; gap: 32px; background: var(--surface); border: 2px solid var(--border); border-radius: 24px; padding: 26px 40px; }
+  .stat .n { flex: none; width: 300px; font: 700 108px/1 var(--display); color: var(--primary); letter-spacing: -0.03em; }
+  .stat .n small { font-size: 52px; letter-spacing: 0; margin-left: 6px; }
+  .stat p { margin: 0; font: 500 38px/1.3 var(--body); color: var(--ink); }
+
+  /* App-style card used for "why this shift is still open" */
+  .card { background: var(--surface); border: 2px solid var(--border); border-radius: 26px; box-shadow: 0 18px 50px rgba(28,25,23,0.08); overflow: hidden; }
+  .card .hd { padding: 30px 40px; border-bottom: 2px solid var(--border); font: 700 34px/1.2 var(--body); color: var(--ink); }
+  .card .shift { display: flex; gap: 22px; align-items: flex-start; padding: 30px 40px; border-bottom: 2px solid var(--border); }
+  .card .shift .o { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #d97706; margin-top: 14px; }
+  .card .shift b { display: block; font: 700 36px/1.25 var(--body); color: var(--ink); }
+  .card .shift span { display: block; font: 400 30px/1.35 var(--body); color: var(--muted); margin-top: 4px; }
+  .card .who { display: flex; gap: 24px; align-items: flex-start; padding: 26px 40px; }
+  .card .who.hl { background: var(--accent-soft); }
+  .av { flex: none; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font: 600 22px/1 var(--mono); }
+  .av.y { background: #fef3c7; color: #92400e; border: 2px solid #fcd34d; }
+  .av.g { background: #dcfce7; color: #166534; border: 2px solid #86efac; }
+  .av.p { background: #fce7f3; color: #9d174d; border: 2px solid #f9a8d4; }
+  .av.b { background: #e0e7ff; color: #3730a3; border: 2px solid #a5b4fc; }
+  .card .who p { margin: 0; font: 400 32px/1.38 var(--body); color: var(--text); }
+  .card .who p b { color: var(--ink); font-weight: 700; }
+
+  /* Answer options for the question post */
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .opt { background: var(--surface); border: 2px solid var(--border); border-radius: 24px; padding: 36px 36px 40px; }
+  .opt .k { font: 700 64px/1 var(--display); color: var(--accent); }
+  .opt p { margin: 0; font: 500 42px/1.22 var(--body); color: var(--ink); }
+  .opt { border-left: 8px solid var(--accent); }
+
+  .url { display: inline-block; font: 600 40px/1 var(--mono); color: var(--primary-deep); background: #fff; border-radius: 999px; padding: 26px 40px; }
+  .pill-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .pill { font: 600 28px/1 var(--mono); padding: 18px 26px; border-radius: 999px; background: rgba(255,255,255,0.12); color: #fff; border: 2px solid rgba(255,255,255,0.3); }
+
+  .cap { font: 500 26px/1.4 var(--mono); color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============ CAROUSEL (1080x1350, 7 slides) ============ -->
+
+<section id="c1" class="frame dark">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div><div class="count">01 / 07</div></div>
+  <div style="height:120px"></div>
+  <div class="eyebrow">For cafés · gyms · clinics</div>
+  <div style="height:34px"></div>
+  <h1><span class="soft">Sunday, 9pm.</span><br>Next week's roster is empty.</h1>
+  <div style="height:40px"></div>
+  <p class="lede">How to fill it in minutes, without breaking your hour and rest limits.</p>
+  <div class="grow"></div>
+  <div class="week">
+    <div></div><div class="d">M</div><div class="d">T</div><div class="d">W</div><div class="d">T</div><div class="d">F</div><div class="d">S</div><div class="d">S</div>
+    <div class="r">OPEN</div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+    <div class="r">MID</div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+    <div class="r">CLOSE</div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+  </div>
+  <div style="height:56px"></div>
+  <div class="foot"><span>21 shifts. Nobody on them yet.</span><span class="swipe">Swipe →</span></div>
+</section>
+
+<section id="c2" class="frame">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div><div class="count">02 / 07</div></div>
+  <div style="height:110px"></div>
+  <h2>The spreadsheet adds up the hours.<br><em class="accent">It doesn't stop you.</em></h2>
+  <div style="height:70px"></div>
+  <div class="rows">
+    <div class="row"><span class="dot"></span><p>A close, then an open.<span>Nine hours between them.</span></p></div>
+    <div class="row"><span class="dot"></span><p>A double that runs past 12 hours.<span>Because someone called in sick.</span></p></div>
+    <div class="row"><span class="dot"></span><p>The casual quietly over their hours for the month.<span>Nobody added it up.</span></p></div>
+  </div>
+  <div class="grow"></div>
+  <div class="foot"><span>None of it shows up on the night.</span><span class="swipe">→</span></div>
+</section>
+
+<section id="c3" class="frame">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div><div class="count">03 / 07</div></div>
+  <div style="height:72px"></div>
+  <h2>Three numbers every roster gets checked against.</h2>
+  <div style="height:60px"></div>
+  <div class="stats">
+    <div class="stat"><div class="n">12<small>hrs</small></div><p>the most any one person works in a day</p></div>
+    <div class="stat"><div class="n">152<small>hrs</small></div><p>the most any one person works in a month</p></div>
+    <div class="stat"><div class="n">10<small>hrs</small></div><p>the least rest between one shift and the next</p></div>
+  </div>
+  <div class="grow"></div>
+  <p class="fine">Minishift's defaults. Set your own in Settings. They're your limits, not an award interpretation, so check your award.</p>
+  <div style="height:40px"></div>
+  <div class="foot"><span></span><span class="swipe">→</span></div>
+</section>
+
+<section id="c4" class="frame">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div><div class="count">04 / 07</div></div>
+  <div style="height:80px"></div>
+  <h2>Hard rules,<br><em class="eucalypt">not warnings.</em></h2>
+  <div style="height:48px"></div>
+  <p class="lede">Minishift fills next week's open shifts from your staff's availability. It won't assign anyone past a limit.</p>
+  <div style="height:28px"></div>
+  <p class="lede" style="color:var(--ink);font-weight:600">If that means a shift stays open, it stays open.</p>
+  <div class="grow" style="min-height:40px"></div>
+  <div class="week">
+    <div></div><div class="d">M</div><div class="d">T</div><div class="d">W</div><div class="d">T</div><div class="d">F</div><div class="d">S</div><div class="d">S</div>
+    <div class="r">OPEN</div><div class="cell set"><b>Sara</b></div><div class="cell set"><b>Sara</b></div><div class="cell set"><b>Jordan</b></div><div class="cell set"><b>Sara</b></div><div class="cell set"><b>Sara</b></div><div class="cell set"><b>Jordan</b></div><div class="cell set"><b>Jordan</b></div>
+    <div class="r">MID</div><div class="cell set"><b>Mia</b></div><div class="cell set"><b>Jordan</b></div><div class="cell set"><b>Lisa</b></div><div class="cell set"><b>Sam</b></div><div class="cell set"><b>Mia</b></div><div class="cell set"><b>Mia</b></div><div class="cell set"><b>Sam</b></div>
+    <div class="r">CLOSE</div><div class="cell set"><b>Alex</b></div><div class="cell set"><b>Alex</b></div><div class="cell set"><b>Lisa</b></div><div class="cell set"><b>Alex</b></div><div class="cell set"><b>Sam</b></div><div class="cell open"><b>Open</b></div><div class="cell set"><b>Lisa</b></div>
+  </div>
+  <div style="height:22px"></div>
+  <div class="cap">The sample week. Staff are fictional.</div>
+  <div style="height:34px"></div>
+  <div class="foot"><span>So why is Saturday's close still open?</span><span class="swipe">→</span></div>
+</section>
+
+<section id="c5" class="frame">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div><div class="count">05 / 07</div></div>
+  <div style="height:64px"></div>
+  <h2>It tells you why.</h2>
+  <div style="height:48px"></div>
+  <div class="card">
+    <div class="hd">Why this shift is still open</div>
+    <div class="shift"><span class="o"></span><div><b>Sat 10 Oct · 16:00–21:00</b><span>Why it is open: 5 not available, 1 rest period</span></div></div>
+    <div class="who hl"><span class="av y">JT</span><p><b>Jordan Tan</b> would get only 9h rest before starting at 06:00 on Sun 11 Oct (your minimum is 10h).</p></div>
+    <div class="who"><span class="av y">MR</span><p><b>Mia Rossi</b> is only available 11:00–16:00 that day.</p></div>
+    <div class="who" style="padding-bottom:34px"><span class="av b">+4</span><p>Alex, Lisa, Sam and Sara aren't available on Sat 10 Oct.</p></div>
+  </div>
+  <div style="height:22px"></div>
+  <div class="cap">From the sample week. Staff are fictional.</div>
+  <div class="grow"></div>
+  <div class="foot"><span style="color:var(--ink)">Every person, and what ruled them out.</span><span class="swipe">→</span></div>
+</section>
+
+<section id="c6" class="frame">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div><div class="count">06 / 07</div></div>
+  <div style="height:110px"></div>
+  <h2>Swaps and open shifts, <em class="eucalypt">without the group chat.</em></h2>
+  <div style="height:64px"></div>
+  <div class="rows">
+    <div class="row"><span class="num">01</span><p>Staff post a trade or bid on an open shift in the app.</p></div>
+    <div class="row"><span class="num">02</span><p>Each one is checked against your hour and rest limits first.</p></div>
+    <div class="row"><span class="num">03</span><p>You approve. Publish, and Minishift keeps a receipt of what went out.</p></div>
+  </div>
+  <div class="grow"></div>
+  <div class="foot"><span></span><span class="swipe">→</span></div>
+</section>
+
+<section id="c7" class="frame dark">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div><div class="count">07 / 07</div></div>
+  <div style="height:130px"></div>
+  <h1>Free early access.</h1>
+  <div style="height:44px"></div>
+  <p class="lede">No card. Nothing to pay. Every feature included while it's in early access.</p>
+  <div style="height:44px"></div>
+  <div class="pill-row"><span class="pill">Cafés</span><span class="pill">Gyms</span><span class="pill">Clinics</span><span class="pill">5–100 shift staff</span></div>
+  <div class="grow"></div>
+  <p class="fine">Built in Australia. Start here:</p>
+  <div style="height:24px"></div>
+  <div><span class="url">minishift.campsitestudios.net</span></div>
+  <div style="height:56px"></div>
+  <div class="foot"><span>Or send a DM for a walkthrough on your own roster.</span></div>
+</section>
+
+<!-- ============ SINGLE POSTS (1080x1350) ============ -->
+
+<section id="p-headline" class="frame">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div><div class="count">FREE EARLY ACCESS</div></div>
+  <div style="height:100px"></div>
+  <div class="eyebrow">Rostering &amp; HR for shift crews</div>
+  <div style="height:30px"></div>
+  <h1>Roster your crew in minutes, <em class="eucalypt">not your whole weekend.</em></h1>
+  <div class="grow"></div>
+  <div class="week">
+    <div></div><div class="d">M</div><div class="d">T</div><div class="d">W</div><div class="d">T</div><div class="d">F</div><div class="d">S</div><div class="d">S</div>
+    <div class="r">OPEN</div><div class="cell set"><b>Sara</b></div><div class="cell set"><b>Sara</b></div><div class="cell set"><b>Jordan</b></div><div class="cell set"><b>Sara</b></div><div class="cell set"><b>Sara</b></div><div class="cell set"><b>Jordan</b></div><div class="cell set"><b>Jordan</b></div>
+    <div class="r">MID</div><div class="cell set"><b>Mia</b></div><div class="cell set"><b>Jordan</b></div><div class="cell set"><b>Lisa</b></div><div class="cell set"><b>Sam</b></div><div class="cell set"><b>Mia</b></div><div class="cell set"><b>Mia</b></div><div class="cell set"><b>Sam</b></div>
+    <div class="r">CLOSE</div><div class="cell set"><b>Alex</b></div><div class="cell set"><b>Alex</b></div><div class="cell set"><b>Lisa</b></div><div class="cell set"><b>Alex</b></div><div class="cell set"><b>Sam</b></div><div class="cell open"><b>Open</b></div><div class="cell set"><b>Lisa</b></div>
+  </div>
+  <div style="height:22px"></div>
+  <div class="cap">The sample week. Staff are fictional.</div>
+  <div style="height:40px"></div>
+  <p class="fine" style="color:var(--text)">Fills the week inside your hour and rest limits, and tells you why any shift is still open.</p>
+  <div style="height:36px"></div>
+  <div class="foot"><span class="swipe">minishift.campsitestudios.net</span><span>No card</span></div>
+</section>
+
+<section id="p-question" class="frame">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div><div class="count">QUICK ONE</div></div>
+  <div style="height:110px"></div>
+  <h2>What eats the most time when you do the roster?</h2>
+  <div style="height:70px"></div>
+  <!-- Prompts, not lettered options: asking people to comment a letter is
+       vote baiting, which Facebook, Instagram and LinkedIn all down-rank. -->
+  <div class="opts">
+    <div class="opt"><p>Chasing everyone's availability</p></div>
+    <div class="opt"><p>Sick calls and last-minute swaps</p></div>
+    <div class="opt"><p>Checking hours and rest gaps</p></div>
+    <div class="opt"><p>Keeping it fair for everyone</p></div>
+  </div>
+  <div style="height:36px"></div>
+  <p class="fine" style="font-size:36px;color:var(--text)">Or something else entirely?</p>
+  <div class="grow"></div>
+  <div class="foot"><span style="color:var(--ink)">Tell us what it is for you.</span></div>
+</section>
+
+<!-- ============ STORIES (1080x1920; top 260 and bottom 360 kept clear) ============ -->
+
+<section id="s1" class="frame story dark">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div></div>
+  <div style="height:120px"></div>
+  <div class="eyebrow">Venue owners, quick one</div>
+  <div style="height:34px"></div>
+  <h1>How do you build your roster?</h1>
+  <div class="grow"></div>
+  <p class="fine" style="text-align:center">Vote below. Results in tomorrow's story.</p>
+</section>
+
+<section id="s2" class="frame story">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div></div>
+  <div style="height:90px"></div>
+  <h2>Can't fill a shift? It tells you why.</h2>
+  <div style="height:60px"></div>
+  <div class="card">
+    <div class="hd">Why this shift is still open</div>
+    <div class="shift"><span class="o"></span><div><b>Sat 10 Oct · 16:00–21:00</b><span>5 not available, 1 rest period</span></div></div>
+    <div class="who hl"><span class="av y">JT</span><p><b>Jordan Tan</b> would get only 9h rest before starting at 06:00 on Sun 11 Oct (your minimum is 10h).</p></div>
+    <div class="who" style="padding-bottom:34px"><span class="av y">MR</span><p><b>Mia Rossi</b> is only available 11:00–16:00 that day.</p></div>
+  </div>
+  <div style="height:22px"></div>
+  <div class="cap">From the sample week. Staff are fictional.</div>
+  <div class="grow"></div>
+  <p class="lede" style="color:var(--ink)">It won't break your hour and rest limits to fill a shift.</p>
+</section>
+
+<section id="s3" class="frame story dark">
+  <div class="top"><div class="brand"><span class="mark"></span>Minishift</div></div>
+  <div style="height:120px"></div>
+  <h1>Free early access.</h1>
+  <div style="height:44px"></div>
+  <p class="lede">No card. Every feature included. For Australian cafés, gyms and clinics with 5–100 shift staff.</p>
+  <div class="grow"></div>
+  <p class="fine" style="text-align:center">Tap the link to get started ↓</p>
+</section>
+
+</body>
+</html>

@@ -23,6 +23,8 @@ export default [
       'docker-compose.yml',
       '**/*.d.ts',
       'Dockerfile',
+      // Static clickable redesign prototype, served as plain files; not shipped app code.
+      'design/**',
     ],
   },
 

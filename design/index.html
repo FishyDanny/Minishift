@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Minishift Redesign</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap"
+    />
+    <link rel="stylesheet" href="assets/app.css" />
+  </head>
+  <body>
+    <div class="proto" id="proto" role="region" aria-label="Prototype controls"></div>
+    <div class="stage" id="stage" data-device="desktop">
+      <div class="device" id="device">
+        <div class="app" id="app"></div>
+        <div class="layer" id="layer"></div>
+        <div id="pins" class="pins"></div>
+      </div>
+    </div>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/core.js"></script>
+    <script src="assets/tour.js"></script>
+    <script src="assets/pages/today.js"></script>
+    <script src="assets/pages/roster.js"></script>
+    <script src="assets/pages/requests.js"></script>
+    <script src="assets/pages/market.js"></script>
+    <script src="assets/pages/availability.js"></script>
+    <script src="assets/pages/people.js"></script>
+    <script src="assets/pages/policies.js"></script>
+    <script src="assets/pages/training.js"></script>
+    <script src="assets/pages/me.js"></script>
+    <script src="assets/pages/settings.js"></script>
+    <script src="assets/pages/billing.js"></script>
+    <script src="assets/pages/onboarding.js"></script>
+    <script src="assets/pages/public.js"></script>
+    <script src="assets/pages/monitor.js"></script>
+    <script src="assets/pages/meta.js"></script>
+    <script>
+      window.MS.boot();
+    </script>
+  </body>
+</html>
