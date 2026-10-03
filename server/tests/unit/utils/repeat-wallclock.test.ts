@@ -40,7 +40,54 @@ describe('realignToParent', () => {
   });
 });
 
+describe('realignToParent with repeats written on the venue clock', () => {
+  // Parent: 06:00 on Thu 1 Oct 2026 (AEST, +10).
+  const parentStart = new Date('2026-09-30T20:00:00.000Z');
+
+  it('leaves a child that is already at 06:00 local alone', () => {
+    // Written by the fixed expansion: 06:00 AEDT on Mon 5 Oct is 19:00Z.
+    const child = {
+      start: new Date('2026-10-04T19:00:00.000Z'),
+      end: new Date('2026-10-05T10:00:00.000Z'),
+    };
+    expect(realignToParent(child, parentStart, SYD)).toEqual(child);
+  });
+
+  it('leaves an April child already at 06:00 local alone', () => {
+    const aprParent = new Date('2026-04-02T19:00:00.000Z');
+    // 06:00 AEST on Fri 10 Apr is 20:00Z on the 9th.
+    const child = {
+      start: new Date('2026-04-09T20:00:00.000Z'),
+      end: new Date('2026-04-10T04:00:00.000Z'),
+    };
+    expect(realignToParent(child, aprParent, SYD)).toEqual(child);
+  });
+});
+
 describe('groupAvailability', () => {
+  it('gives the same answer for a drifted old row and a correct new one', () => {
+    const parent = new Date('2026-09-30T20:00:00.000Z');
+    const out = groupAvailability(
+      [
+        {
+          employee_id: 'old',
+          start: new Date('2026-10-04T20:00:00.000Z'),
+          end: new Date('2026-10-05T04:00:00.000Z'),
+          parent_start: parent,
+        },
+        {
+          employee_id: 'new',
+          start: new Date('2026-10-04T19:00:00.000Z'),
+          end: new Date('2026-10-05T03:00:00.000Z'),
+          parent_start: parent,
+        },
+      ],
+      SYD,
+    );
+    expect(out.old).toEqual(out.new);
+    expect(out.new[0].start).toBe('2026-10-04T19:00:00.000Z');
+  });
+
   it('realigns repeats while grouping by employee', () => {
     const out = groupAvailability(
       [

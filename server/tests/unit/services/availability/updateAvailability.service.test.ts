@@ -8,6 +8,17 @@ import { resetMockData } from '../../../helpers/mockDatabase';
 import { createTestAvailability } from '../../../helpers/factories';
 
 jest.mock('../../../../src/data-access/availability.repository');
+// Repeats are stepped on the venue's clock, read from company settings.
+jest.mock('../../../../src/data-access/settings.repository', () => {
+  const { testCompanySettings } = jest.requireActual(
+    '../../../helpers/mockSettings',
+  );
+  return {
+    getCompanySettings: jest.fn(async (companyId: string) =>
+      testCompanySettings(companyId),
+    ),
+  };
+});
 
 describe('updateAvailability', () => {
   beforeEach(() => {

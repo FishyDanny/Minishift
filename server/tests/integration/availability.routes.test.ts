@@ -34,6 +34,16 @@ jest.mock('../../src/middleware/auth.middleware.ts', () => ({
   },
 }));
 
+// Repeats are stepped on the venue's clock, read from company settings.
+jest.mock('../../src/data-access/settings.repository', () => {
+  const { testCompanySettings } = jest.requireActual('../helpers/mockSettings');
+  return {
+    getCompanySettings: jest.fn(async (companyId: string) =>
+      testCompanySettings(companyId),
+    ),
+  };
+});
+
 // Mock the availability repository (backed by in-memory mockData) so the
 // availability service does not hit the undefined Postgres pool in tests.
 jest.mock('../../src/data-access/availability.repository', () => {
