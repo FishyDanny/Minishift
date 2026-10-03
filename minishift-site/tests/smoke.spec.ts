@@ -14,10 +14,9 @@ import { expect, test } from '@playwright/test';
  */
 
 const backendLive = process.env.VITE_BACKEND_LIVE === 'true';
-const siteUrl = (process.env.VITE_SITE_URL ?? 'https://minishift.app').replace(
-  /\/$/,
-  '',
-);
+const siteUrl = (
+  process.env.VITE_SITE_URL ?? 'https://s72-minishift-site.pages.dev'
+).replace(/\/$/, '');
 
 test('visitor sees the free early access offer and a call to action that works', async ({
   page,
@@ -189,4 +188,19 @@ test('the primary call to action matches the deployment state', async ({
     allHrefs.filter((value) => value.endsWith('/register')),
     'Found a registration link while the backend is not live',
   ).toEqual([]);
+
+  // With no walkthrough contact configured either, every call to action
+  // registers interest by email, so no button is a dead end.
+  if (!process.env.VITE_CONTACT_URL) {
+    const interest = page.getByRole('link', {
+      name: 'Register interest in Minishift',
+    });
+    await expect(interest.first()).toHaveAttribute(
+      'href',
+      /^mailto:.+\?subject=Minishift%20early%20access$/,
+    );
+    await expect(
+      page.getByText(/Register interest and you will get one email/).first(),
+    ).toBeVisible();
+  }
 });

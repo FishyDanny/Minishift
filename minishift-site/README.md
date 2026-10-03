@@ -1,8 +1,8 @@
 # Minishift marketing site
 
-The public marketing site for Minishift, an auto-rostering product for Australian small businesses with shift workers. It explains the solver's documented 12-hour daily cap, 152-hour monthly cap and 10-hour rest requirement, then links visitors to the existing Minishift registration screen.
+The public marketing site for Minishift, an auto-rostering product for Australian small businesses with shift workers. It explains the solver's documented 12-hour daily cap, 152-hour monthly cap and 10-hour rest requirement, then sends visitors to sign up, to a walkthrough, or to register interest by email, depending on how the build is configured (see Current availability).
 
-Live site: <https://s72-minishift-site.pages.dev>
+Live site: <https://s72-minishift-site.pages.dev>. On 4 October 2026 it still served the last build of the old standalone `FishyDanny/minishift-site` repo ("register interest", with prices labelled as planned). That repo has been merged into this folder, and the next deploy from here replaces it.
 
 ![Minishift marketing site showing the compliance-led hero](docs/screenshot.png)
 
@@ -28,7 +28,15 @@ The site uses only claims verified in the product's private `docs/PRICING.md`, `
 
 ## Current availability
 
-The product registration route at <https://minishift-zeta.vercel.app/register> returns a public page. The product backend is not yet hosted, so self-serve accounts are not production-ready. The site states that limitation rather than implying the full hosted service is available.
+The product app is live at <https://minishift.campsitestudios.net> (since 1 October 2026) as a free early access build. The old Vercel deployment at `minishift-zeta.vercel.app` is no longer the app and is not linked from here.
+
+What the site's buttons do is a build-time choice, so the site never offers a sign-up that cannot complete:
+
+- `VITE_BACKEND_LIVE=true`: "Get free early access" goes to `<VITE_APP_URL>/register` (default <https://minishift.campsitestudios.net/register>). Set it once a sign-up has been seen to complete end to end.
+- otherwise, with `VITE_CONTACT_URL` set: "Book a 20-minute walkthrough".
+- otherwise: "Register interest", an email to the feedback address with the subject "Minishift early access". This is the default.
+
+The availability sentences on the home, early access and privacy pages follow the same setting.
 
 ## Local setup
 
@@ -38,7 +46,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-`VITE_APP_URL` is optional. When empty, sign-up buttons use the verified public Minishift app URL.
+Every variable in `.env.example` is optional. `VITE_APP_URL` defaults to <https://minishift.campsitestudios.net>. `VITE_SITE_URL` sets the origin used in canonical tags, Open Graph URLs, `robots.txt` and `sitemap.xml` (all generated at build time by `vite.config.ts`); it defaults to <https://s72-minishift-site.pages.dev>.
 
 ## Checks
 
@@ -50,7 +58,11 @@ npm run build
 npm run check:generic
 ```
 
-The smoke test is run against the deployed URL and follows the primary sign-up link to the existing registration screen.
+The Playwright smoke test (`tests/smoke.spec.ts`) builds the site and serves it locally by default; set `PLAYWRIGHT_BASE_URL` to run it against a deployment. It checks the routes, the 404 page, `robots.txt` and `sitemap.xml`, that no page shows a price, trial, Premium or Monitor claim, and that the main button matches the build's availability setting.
+
+CI: `.github/workflows/site.yml` at the repo root runs all of the above plus the smoke test on every push to `main` and every pull request that touches `minishift-site/`. A manual run can smoke-test a deployed URL instead. It never deploys.
+
+The original design spec and implementation plan are in [`docs/superpowers/`](docs/superpowers/).
 
 ## Deployment follow-up
 
@@ -58,8 +70,8 @@ Cloudflare Web Analytics is not yet enabled. The unattended deployment token can
 
 ## Privacy
 
-This static marketing site has no form, account, cookies or local storage and does not collect roster data. Cloudflare serves the files and may retain ordinary request logs. No third-party analytics or advertising tracker is included.
+This static marketing site has no form, account, cookies or local storage and does not collect roster data. Cloudflare serves the files and may retain ordinary request logs. No third-party analytics or advertising tracker is included. `public/_headers` sends a strict Content-Security-Policy (which already allows Cloudflare's analytics beacon, should it be enabled), HSTS and `Cross-Origin-Opener-Policy`.
 
 ## Licence
 
-Proprietary and confidential. Copyright 2026 Minishift. All rights reserved. See [LICENSE](LICENSE).
+Proprietary and confidential. Copyright 2026 Minishift. All rights reserved. See the repository [LICENSE](../LICENSE).

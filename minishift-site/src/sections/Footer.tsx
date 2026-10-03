@@ -46,10 +46,7 @@ export default function Footer() {
           </div>
           <div>
             <h3 className="font-bold text-white">Current availability</h3>
-            <p className="mt-2">
-              {action.note} The production data region will be published before
-              hosted accounts open.
-            </p>
+            <p className="mt-2">{action.note}</p>
           </div>
         </div>
 

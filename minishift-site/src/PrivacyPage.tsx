@@ -2,7 +2,7 @@ import Button from './components/Button';
 import Container from './components/Container';
 import MobileTrialAction from './components/MobileTrialAction';
 import SiteHeader from './components/SiteHeader';
-import { primaryAction } from './config';
+import { availabilityNote, isBackendLive, primaryAction } from './config';
 import Footer from './sections/Footer';
 
 const privacySections = [
@@ -14,12 +14,12 @@ const privacySections = [
   {
     number: '02',
     title: 'Static hosting',
-    body: 'A static hosting provider serves these files and may process ordinary request information such as IP address, browser details and requested pages in its infrastructure logs. No analytics or tracking script runs on this site. The specific provider and the production data region are named before hosted accounts open.',
+    body: 'A static hosting provider serves these files and may process ordinary request information such as IP address, browser details and requested pages in its infrastructure logs. The host is Cloudflare Pages. No analytics or tracking script runs on this site.',
   },
   {
     number: '03',
     title: 'The Minishift product is separate',
-    body: 'Sign-up links open the separate Minishift product interface. Its hosted backend is still being prepared, and its production data location will be published before self-serve hosted accounts open.',
+    body: 'Sign-up links open the separate Minishift product at minishift.campsitestudios.net, which has its own Privacy Policy and Terms. Nothing you type there passes through this site.',
   },
   {
     number: '04',
@@ -42,8 +42,9 @@ export default function PrivacyPage() {
               What this marketing site stores: almost nothing.
             </h1>
             <p className="mt-7 max-w-2xl text-lg leading-8 text-ink-soft">
-              The site explains Minishift and links to its registration screen.
-              It does not collect product or workforce data.
+              The site explains Minishift and points you to sign-up or to
+              registering interest by email. It does not collect product or
+              workforce data.
             </p>
           </Container>
         </section>
@@ -72,17 +73,17 @@ export default function PrivacyPage() {
                 Current service availability
               </h2>
               <p className="mt-3 max-w-2xl leading-7 text-ink-soft">
-                The registration interface is public, but hosted backend access
-                is not yet production-ready. Do not enter real workforce data
-                until Minishift publishes its production region and opens hosted
-                accounts.
+                {availabilityNote()}
+                {isBackendLive()
+                  ? ''
+                  : ' If you email to register interest, your address is used only to tell you when accounts open.'}
               </p>
               <Button
                 href={primaryAction().href}
                 className="mt-6"
                 label={primaryAction().ariaLabel}
               >
-                View the registration screen
+                {primaryAction().label}
               </Button>
             </div>
           </Container>

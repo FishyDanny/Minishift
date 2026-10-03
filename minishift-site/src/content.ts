@@ -137,6 +137,6 @@ export const FAQS: readonly FaqItem[] = [
   {
     question: 'Is product data hosted in Australia?',
     answer:
-      'Minishift has not published a production hosting region because the public backend is not yet deployed. The marketing site stores no account or roster data. The production data location will be stated before hosted accounts open.',
+      "Minishift has not yet published its production hosting region; it will be stated in the product's Privacy Policy. The marketing site itself stores no account or roster data.",
   },
 ];
