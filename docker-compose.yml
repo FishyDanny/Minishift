@@ -84,6 +84,8 @@ services:
       - TRUST_PROXY=${TRUST_PROXY:-0}
       - AUTH_RATE_LIMIT_MAX=${AUTH_RATE_LIMIT_MAX:-10}
       - AUTH_RATE_LIMIT_WINDOW_MS=${AUTH_RATE_LIMIT_WINDOW_MS:-600000}
+      - API_RATE_LIMIT_MAX=${API_RATE_LIMIT_MAX:-600}
+      - API_RATE_LIMIT_WINDOW_MS=${API_RATE_LIMIT_WINDOW_MS:-60000}
       - LOG_LEVEL=${LOG_LEVEL:-debug}
       # Polling watchers — bind mounts don't propagate inotify events from
       # the host on Windows/macOS, so ts-node-dev must poll to hot-reload.

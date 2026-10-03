@@ -1,0 +1,17 @@
+{
+  "about": "CodeQL findings reviewed and accepted, with the reason. Code scanning is not enabled on this private repository, so this file stands in for 'Dismiss alert' on the Security tab. An entry matches on the rule, the file and the exact text of the flagged line, so editing that line brings the finding back for another look. Read by .github/codeql/gate.mjs.",
+  "accepted": [
+    {
+      "rule": "js/missing-token-validation",
+      "file": "server/src/app.ts",
+      "line": "app.use(cookieParser() as any);",
+      "reason": "CSRF is handled without a token, by design (docs/ARCHITECTURE.md section 9): the session cookie is HttpOnly and SameSite=Lax, and enforceSameOrigin in server/src/middleware/security.middleware.ts refuses any POST, PUT, PATCH or DELETE whose Origin is not in CORS_ORIGIN. CodeQL only recognises token middleware such as csurf, so it cannot see either layer."
+    },
+    {
+      "rule": "js/sensitive-get-query",
+      "file": "server/src/controllers/shift.controller.ts",
+      "line": "const employee_id = req.params.employee_id;",
+      "reason": "employee_id is the opaque profile UUID in the route path GET /shifts/employee/:employee_id, not a credential or personal detail, and the handler confirms it belongs to the caller's company before reading anything. The rule fires on the parameter's name."
+    }
+  ]
+}

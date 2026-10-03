@@ -20,6 +20,7 @@ import rosterWeekRoutes from './routes/roster-week.routes';
 import {
   securityHeaders,
   apiDocsHeaders,
+  apiRateLimiter,
   enforceSameOrigin,
   trustProxyHops,
 } from './middleware/security.middleware';
@@ -70,6 +71,10 @@ app.use(enforceSameOrigin);
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'backend', ts: new Date().toISOString() });
 });
+
+// Everything below /health shares one per-address request budget. /readyz is
+// inside it on purpose: it queries Postgres and Redis on every call.
+app.use(apiRateLimiter);
 
 app.get('/readyz', async (_req, res) => {
   // Lightweight reachability check for Postgres + Redis (replaces the

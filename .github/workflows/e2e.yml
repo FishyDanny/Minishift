@@ -37,9 +37,11 @@ jobs:
       - name: Start server in background
         working-directory: server
         # The suite logs in repeatedly from one address against a server that
-        # is not in test mode, so the #78 auth limiter would trip mid-run.
+        # is not in test mode, so the #78 auth limiter and the general API
+        # limiter would trip mid-run.
         env:
           AUTH_RATE_LIMIT_MAX: '10000'
+          API_RATE_LIMIT_MAX: '100000'
           # enforceSameOrigin (#78) refuses a mutation whose Origin is outside
           # CORS_ORIGIN, and loadRequiredEnv refuses to boot without it.
           CORS_ORIGIN: 'http://localhost:3000'

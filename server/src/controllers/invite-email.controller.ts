@@ -23,7 +23,13 @@ const ROLE_LABEL: Record<Role, string> = {
   [Role.Admin]: 'admin',
 };
 
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// A local part, then dot-separated domain labels that cannot hold a dot
+// themselves. The earlier /^[^\s@]+@[^\s@]+\.[^\s@]+$/ let both sides of the
+// dot match dots, so a long run of "." took quadratic time to reject (CodeQL
+// js/polynomial-redos). This one has a single way to match any input.
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+// RFC 5321's limit on a forward path; anything longer is not a real address.
+const EMAIL_MAX_LENGTH = 254;
 
 /** "Thu 1 Oct, 21:15" on the venue's clock. */
 const expiresLabel = (expiresAt: Date, timeZone: string): string =>
@@ -53,7 +59,7 @@ export async function sendInviteEmail(req: AuthRequest, res: Response) {
   const email =
     typeof req.body?.email === 'string' ? req.body.email.trim() : '';
   const role = req.body?.role as Role;
-  if (!EMAIL_SHAPE.test(email))
+  if (email.length > EMAIL_MAX_LENGTH || !EMAIL_SHAPE.test(email))
     throw badRequest('Enter a valid email address.');
   if (!INVITABLE.includes(role))
     throw badRequest('Choose a role to invite them as.');
