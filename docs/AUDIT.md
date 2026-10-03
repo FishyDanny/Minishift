@@ -687,7 +687,8 @@ For whoever merges `fix/tenant-scoping` and `quality-pass`:
   rosters up by venue-local date instead).
 - Migration `011_publish_receipts.sql` does not depend on 010; the runner
   tracks files by name, so either order applies.
-- Done on 4 October 2026: `availability.service.generateRepeats` now steps
+- Done on `main` on 4 October 2026 (`d428816`), not yet deployed: production
+  still runs `5b73cbf`. `availability.service.generateRepeats` now steps
   in venue-local days at all five call sites (the venue's timezone comes
   from company settings), and Weekday/Weekend read the venue's day of the
   week. The read-side correction stays, because rows written before the fix
@@ -813,9 +814,12 @@ In priority order. Issue numbers are in FishyDanny/Minishift.
    video, which still show the old indigo look, and re-run Lighthouse: the
    medians above are from 29 September, before a second web font family
    was added and the font's inline onload became an async script.
-5. **Repeated availability write path**: fixed on 4 October 2026. New
-   repeats keep the parent's wall-clock times across a DST change. Repeats
-   created before then are still stored an hour out after the change; the
+5. **Repeated availability write path**: fixed on `main` on 4 October 2026
+   (`d428816`), not yet deployed; until it is, production keeps writing
+   drifted repeats for any series that crosses a change (the next is the
+   first Sunday of April 2027). Once deployed, new repeats keep the parent's
+   wall-clock times across a DST change. Repeats created before then are
+   still stored an hour out after the change; the
    scheduler and why-unfilled correct them on read, and the calendar shows
    them as stored. Rewriting those rows is a production data change (owner
    decision). Changing a series' repeat option, or deleting and re-adding
