@@ -5,6 +5,8 @@ import { defineConfig } from '@playwright/test';
 // that way they would silently assert against a site this repo does not own.
 // Set PLAYWRIGHT_BASE_URL to smoke-test a real deployment instead.
 const localPreviewUrl = 'http://localhost:4173';
+// An empty value (a CI input left blank) means "not set", not "no base URL".
+const deployedUrl = process.env.PLAYWRIGHT_BASE_URL?.trim() || undefined;
 
 export default defineConfig({
   testDir: './tests',
@@ -12,7 +14,7 @@ export default defineConfig({
   retries: 0,
   workers: 1,
   reporter: 'list',
-  webServer: process.env.PLAYWRIGHT_BASE_URL
+  webServer: deployedUrl
     ? undefined
     : {
         command: 'npm run build && npm run preview -- --port 4173 --strictPort',
@@ -21,7 +23,7 @@ export default defineConfig({
         timeout: 120_000,
       },
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? localPreviewUrl,
+    baseURL: deployedUrl ?? localPreviewUrl,
     browserName: 'chromium',
     channel: process.env.PLAYWRIGHT_CHANNEL,
     headless: true,
