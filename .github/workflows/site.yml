@@ -72,5 +72,9 @@ jobs:
 
       - name: Smoke test
         env:
-          PLAYWRIGHT_BASE_URL: ${{ inputs.deployed_url }}
-        run: npx playwright test
+          DEPLOYED_URL: ${{ inputs.deployed_url }}
+        run: |
+          # Only a manual run with a URL tests a deployment; otherwise the
+          # config builds and serves the site locally.
+          if [ -n "$DEPLOYED_URL" ]; then export PLAYWRIGHT_BASE_URL="$DEPLOYED_URL"; fi
+          npx playwright test
