@@ -50,6 +50,9 @@ function CellContent({
   );
 }
 
+// A label column plus roughly 12rem per product keeps cells readable.
+const TABLE_MIN_WIDTH_REM = 10 + COMPARED_PRODUCTS.length * 12;
+
 export default function ComparePage() {
   const action = primaryAction();
 
@@ -113,13 +116,20 @@ export default function ComparePage() {
               and excluding GST where the vendor says so. Scroll sideways to see
               every product.
             </p>
+          </Container>
+          {/* Wider than the page container so more products fit before the
+              table has to scroll; it still scrolls inside its own box. */}
+          <div className="mx-auto w-full max-w-[1680px] px-5 sm:px-8 lg:px-10">
             <div
               className="mt-8 overflow-x-auto border border-ink/30 bg-cream"
               tabIndex={0}
               role="region"
               aria-label="Comparison table, scrolls sideways"
             >
-              <table className="w-full min-w-[80rem] border-collapse text-left text-sm leading-6">
+              <table
+                className="w-full border-collapse text-left text-sm leading-6"
+                style={{ minWidth: `${TABLE_MIN_WIDTH_REM}rem` }}
+              >
                 <caption className="sr-only">
                   Minishift compared with other rostering software, from each
                   vendor&rsquo;s own pages as seen on {PRICES_CHECKED_ON}
@@ -174,7 +184,7 @@ export default function ComparePage() {
                 </tbody>
               </table>
             </div>
-          </Container>
+          </div>
         </section>
 
         <section

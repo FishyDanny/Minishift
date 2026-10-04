@@ -314,6 +314,72 @@ const ROSTERELF: ComparedProduct = {
   },
 };
 
+const EMPLOYMENT_HERO: ComparedProduct = {
+  name: 'Employment Hero',
+  isMinishift: false,
+  vendorDomains: ['employmenthero.com'],
+  cells: {
+    price: {
+      text: 'Rostering and time-and-attendance add-on: A$4 per employee per month, minimum A$40 a month, excluding GST. Whether it needs one of its HR plans is not stated.',
+      sources: ['https://employmenthero.com/pricing/'],
+    },
+    freeOption: {
+      text: 'A free trial is offered, requested through a demo form; length not stated.',
+      sources: ['https://employmenthero.com/free-trial/'],
+    },
+    awards: {
+      text: 'Yes, pre-built modern awards.',
+      sources: ['https://employmenthero.com/pricing/'],
+    },
+    limits: {
+      text: 'Rules for rest between shifts, work limits and certifications; each rule can warn, or block the shift from being saved. Its help pages say this rostering version is for recently joined customers.',
+      sources: [
+        'https://help.employmenthero.com/hc/en-au/articles/17426634814351-Manage-roster-rules-and-warnings',
+        'https://help.employmenthero.com/hc/en-au/articles/17426635594127-Open-shifts-and-employee-features',
+      ],
+    },
+    autoScheduling: {
+      text: "Yes. Creates shifts from each employee's set work hours, for review before publishing.",
+      sources: [
+        'https://help.employmenthero.com/hc/en-au/articles/17426893467407-Using-auto-rostering',
+      ],
+    },
+    swaps: {
+      text: 'Yes. Shift bidding and swapping.',
+      sources: ['https://employmenthero.com/pricing/'],
+    },
+    leave: {
+      text: 'Yes.',
+      sources: ['https://employmenthero.com/work/app/'],
+    },
+    mobile: {
+      text: 'Yes, iOS and Android.',
+      sources: ['https://employmenthero.com/work/app/'],
+    },
+    timeClock: {
+      text: 'Yes.',
+      sources: ['https://employmenthero.com/pricing/'],
+    },
+    payroll: {
+      text: 'Its own payroll (formerly KeyPay), plus Xero, MYOB and Square connections.',
+      sources: [
+        'https://employmenthero.com/blog/keypay-becomes-employment-hero/',
+        'https://employmenthero.com/integrations/xero/',
+        'https://employmenthero.com/integrations/myob/',
+        'https://employmenthero.com/integrations/square/',
+      ],
+    },
+    hosting: {
+      text: 'Australia, for HR and Australian payroll customers.',
+      sources: ['https://trust.employmenthero.com/faq'],
+    },
+    contract: {
+      text: 'Monthly terms that renew automatically; cancel at least 30 days before renewal. A minimum term applies if agreed.',
+      sources: ['https://employmenthero.com/legals/terms-conditions/'],
+    },
+  },
+};
+
 const CONNECTEAM: ComparedProduct = {
   name: 'Connecteam',
   isMinishift: false,
@@ -389,6 +455,7 @@ export const COMPARED_PRODUCTS: readonly ComparedProduct[] = [
   DEPUTY,
   TANDA,
   ROSTERELF,
+  EMPLOYMENT_HERO,
   CONNECTEAM,
 ];
 
