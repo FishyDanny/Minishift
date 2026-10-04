@@ -121,14 +121,16 @@ export class ComplianceService {
    * Audit a week that has already been rostered.
    *
    * `checkShiftCompliance` answers "may I add this one shift?" — it is the
-   * gate the roster grid calls before an assignment. This answers the
-   * different question the publish confirmation asks: given everything now
-   * sitting in this range, what actually breaches a limit?
+   * gate every write that rosters someone runs first (assign, bulk-assign,
+   * edit, trade offer and approval; see AssignmentComplianceService). This
+   * answers the different question the publish confirmation asks: given
+   * everything now sitting in this range, what actually breaches a limit?
    *
-   * The two are not interchangeable. The auto-scheduler will not propose a
-   * breach, but shifts assigned by hand, shifts moved after assignment, and
-   * shifts inherited from a trade all reach the roster without passing the
-   * per-shift gate. A published week therefore has to be re-read rather than
+   * The two are not interchangeable. The gate judges one change against the
+   * roster as it stood at that moment, and the venue can tighten its limits
+   * later, so a week can still hold a breach that no single write made: one
+   * rostered before the limits changed, or before the gate covered every
+   * write path. A published week therefore has to be re-read rather than
    * assumed clean.
    *
    * Unassigned shifts count toward the totals but breach nothing — there is

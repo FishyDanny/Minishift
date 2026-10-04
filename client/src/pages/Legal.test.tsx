@@ -42,7 +42,16 @@ describe('Legal pages (#75)', () => {
   it('makes no claim about monitoring, and leaves open facts marked open', () => {
     const all = JSON.stringify([PRIVACY_POLICY, TERMS_OF_SERVICE]);
     expect(all).not.toMatch(/monitor|screenshot|surveillance/i);
-    expect(all).toMatch(/ABN to be confirmed/);
+    expect(all).toMatch(/legal entity name to be confirmed/);
     expect(all).toMatch(/Hosting location to be confirmed/);
+  });
+
+  it('names the ABN in both documents', () => {
+    for (const doc of [PRIVACY_POLICY, TERMS_OF_SERVICE]) {
+      expect(JSON.stringify(doc)).toMatch(/ABN 76 741 354 178/);
+    }
+    expect(JSON.stringify([PRIVACY_POLICY, TERMS_OF_SERVICE])).not.toMatch(
+      /ABN to be confirmed/,
+    );
   });
 });

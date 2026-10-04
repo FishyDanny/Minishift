@@ -10,6 +10,17 @@ import { DEFAULT_COMPLIANCE_LIMITS } from '../../../../shared/types/settings.typ
 
 jest.mock('../../../src/data-access/shift.repository');
 jest.mock('../../../src/services/compliance.service');
+// Approval re-runs the compliance check, which reads the venue's limits.
+jest.mock('../../../src/data-access/settings.repository', () => {
+  const { testCompanySettings } = jest.requireActual(
+    '../../helpers/mockSettings',
+  );
+  return {
+    getCompanySettings: jest.fn(async (companyId: string) =>
+      testCompanySettings(companyId),
+    ),
+  };
+});
 
 // The compliance service is mocked here; the context only has to satisfy the
 // signature so these tests keep asserting the trade logic around it.
@@ -391,20 +402,43 @@ describe('ShiftService - Trade Operations', () => {
   });
 
   describe('managerRespondToTrade', () => {
-    it('allows a manager to approve a trade and swap the shifts', async () => {
-      const acceptedTrade = {
-        id: 'trade-1',
-        posted_shift_id: 1,
-        offered_shift_id: 2,
-        shift_owner_id: 'alice-123',
-        offering_employee_id: 'bob-456',
-        owner_review_status: 'accepted',
-        manager_review_status: 'pending',
-      };
+    const acceptedTrade = {
+      id: 'trade-1',
+      company_id: 'acme-corp',
+      posted_shift_id: 1,
+      offered_shift_id: 2,
+      shift_owner_id: 'alice-123',
+      offering_employee_id: 'bob-456',
+      owner_review_status: 'accepted',
+      manager_review_status: 'pending',
+    };
+    const postedShift: Shift = { ...basicShift, id: '1' };
+    const offeredShift: Shift = {
+      ...basicShift,
+      id: '2',
+      employee_id: 'bob-456',
+      time_start: new Date('2026-01-20T09:00:00Z'),
+      time_end: new Date('2026-01-20T17:00:00Z'),
+    };
 
+    const givenTheTradeAndItsShifts = () => {
       (shiftRepository.getTradeRequestById as jest.Mock).mockResolvedValue(
         acceptedTrade,
       );
+      (shiftRepository.getShiftById as jest.Mock).mockImplementation(
+        async (id: number) => (id === 1 ? postedShift : offeredShift),
+      );
+      (
+        shiftRepository.getScheduledShiftsByEmployee as jest.Mock
+      ).mockResolvedValue([]);
+    };
+
+    it('allows a manager to approve a trade and swap the shifts', async () => {
+      givenTheTradeAndItsShifts();
+      (ComplianceService.checkShiftCompliance as jest.Mock).mockReturnValue({
+        compliant: true,
+        warnings: [],
+      });
       (shiftRepository.approveTradeRequest as jest.Mock).mockResolvedValue(
         undefined,
       );
@@ -426,6 +460,32 @@ describe('ShiftService - Trade Operations', () => {
         'bob-456',
         'alice-123',
       );
+    });
+
+    it('checks both people again at approval, and writes nothing when either would breach', async () => {
+      givenTheTradeAndItsShifts();
+      (ComplianceService.checkShiftCompliance as jest.Mock)
+        .mockReset()
+        .mockReturnValueOnce({ compliant: true, warnings: [] })
+        .mockReturnValueOnce({
+          compliant: false,
+          warnings: ['Insufficient rest period between shifts'],
+        });
+
+      await expect(
+        ShiftService.managerRespondToTrade('trade-1', 'manager-789', 'approve'),
+      ).rejects.toMatchObject({
+        statusCode: 400,
+        message: expect.stringMatching(/employee taking the shift/),
+        warnings: ['Insufficient rest period between shifts'],
+      });
+
+      // Owner gets the offered shift; the offerer gets the posted one.
+      const calls = (ComplianceService.checkShiftCompliance as jest.Mock).mock
+        .calls;
+      expect(calls.map((call) => call[1].id)).toEqual(['2', '1']);
+      expect(shiftRepository.approveTradeRequest).not.toHaveBeenCalled();
+      expect(shiftRepository.swapShiftEmployees).not.toHaveBeenCalled();
     });
 
     it('allows a manager to reject a trade with an explanation', async () => {
