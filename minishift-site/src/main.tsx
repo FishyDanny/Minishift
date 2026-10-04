@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import ComparePage from './ComparePage';
 import EarlyAccessPage from './EarlyAccessPage';
 import PrivacyPage from './PrivacyPage';
 import { pageKindForPath } from './routes';
@@ -12,6 +13,8 @@ function CurrentPage() {
       return <EarlyAccessPage />;
     case 'privacy':
       return <PrivacyPage />;
+    case 'compare':
+      return <ComparePage />;
     default:
       return <App />;
   }

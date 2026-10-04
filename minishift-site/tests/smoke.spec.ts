@@ -122,7 +122,7 @@ test('visitor sees the free early access offer and a call to action that works',
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain(`Sitemap: ${siteUrl}/sitemap.xml`);
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  for (const path of ['/', '/pricing/', '/privacy/']) {
+  for (const path of ['/', '/pricing/', '/privacy/', '/compare/']) {
     expect(sitemap).toContain(`<loc>${siteUrl}${path}</loc>`);
   }
 });
@@ -131,7 +131,7 @@ test('no page reasserts a claim the strategy docs forbid', async ({ page }) => {
   // Checked on every public route, not just the home page. The dedicated
   // early access route renders its own prose around the shared content,
   // so copy added there would be invisible to a home-page-only assertion.
-  for (const route of ['/', '/pricing/', '/privacy/']) {
+  for (const route of ['/', '/pricing/', '/privacy/', '/compare/']) {
     await page.goto(route);
 
     // PRICING.md is explicit that a tier which cannot legally ship must not
@@ -144,11 +144,19 @@ test('no page reasserts a claim the strategy docs forbid', async ({ page }) => {
 
     // Minishift is a free early access build with no billing set up, so no
     // page may show a price, a plan tier, a trial or an upgrade prompt.
-    await expect(
-      page.getByText(/A\$|\btrial\b|\bupgrade\b|planned pricing/i),
-      `Price, trial or upgrade wording reappeared on ${route}`,
-    ).toHaveCount(0);
-    expect(await page.content()).not.toMatch(/A\$\d|"price": "(?!0")/);
+    // The one exception is /compare/, which has to quote other vendors'
+    // published prices and trials. Its own test below checks that none of
+    // that wording reaches Minishift's column.
+    const quotesOtherVendors = route === '/compare/';
+    if (!quotesOtherVendors) {
+      await expect(
+        page.getByText(/A\$|\btrial\b|\bupgrade\b|planned pricing/i),
+        `Price, trial or upgrade wording reappeared on ${route}`,
+      ).toHaveCount(0);
+    }
+    expect(await page.content()).not.toMatch(
+      quotesOtherVendors ? /"price": "(?!0")/ : /A\$\d|"price": "(?!0")/,
+    );
 
     // GTM.md keeps Minishift out of the award-interpretation fight, so no page
     // may claim it enforces or interprets an award.
@@ -203,4 +211,58 @@ test('the primary call to action matches the deployment state', async ({
       page.getByText(/Register interest and you will get one email/).first(),
     ).toBeVisible();
   }
+});
+
+test('the comparison page is dated, sourced and keeps Minishift price-free', async ({
+  page,
+}) => {
+  const response = await page.goto('/compare/');
+  expect(
+    response?.ok(),
+    'The comparison route should return a successful response',
+  ).toBe(true);
+  await expect(page).toHaveTitle(
+    'Compare | Minishift and other rostering software',
+  );
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'rostering software sold in Australia',
+  );
+
+  // Comparative claims have to be current and verifiable (Australian Consumer
+  // Law s 18): the check date and the trademark note are on the page, and
+  // every claim about another product links out to a vendor page.
+  await expect(page.getByText(/4 October 2026/).first()).toBeVisible();
+  await expect(
+    page.getByText(/trademarks belong to their owners/i),
+  ).toBeVisible();
+  const sources = page.getByRole('link', { name: /^Source \d+ of \d+ for / });
+  expect(await sources.count()).toBeGreaterThan(10);
+  const sourceHrefs = await sources.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href') ?? ''),
+  );
+  for (const href of sourceHrefs) {
+    expect(href, 'Every source should be an https vendor page').toMatch(
+      /^https:\/\//,
+    );
+  }
+
+  // Minishift's own column carries no price, plan, trial or upgrade wording.
+  const minishiftCells = page.locator('td[data-product="Minishift"]');
+  expect(await minishiftCells.count()).toBeGreaterThan(5);
+  for (const text of await minishiftCells.allInnerTexts()) {
+    expect(text).not.toMatch(
+      /A\$|\$\d|\btrial\b|\bupgrade\b|planned pricing|per month/i,
+    );
+  }
+  await expect(minishiftCells.first()).toContainText(
+    'Free during early access',
+  );
+
+  // Another vendor's published price is shown, with its source beside it.
+  const deputyPrice = page.locator('td[data-product="Deputy"]').first();
+  await expect(deputyPrice).toContainText('A$');
+  await expect(deputyPrice.getByRole('link')).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.deputy\.com\//,
+  );
 });

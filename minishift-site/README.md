@@ -14,6 +14,7 @@ Live site: <https://s72-minishift-site.pages.dev>. On 4 October 2026 it still se
 Minishift is a free early access build: no billing is set up, so the site shows no prices, plan tiers or trial (changed 1 October 2026).
 
 - `/privacy/` — plain-language marketing-site data handling and product boundary
+- `/compare/` — **draft, not linked from the navigation**: Minishift next to rostering software sold in Australia, built only from claims sourced to each vendor's own pages and dated (prices checked on 4 October 2026). The research is in [`docs/COMPETITOR-COMPARISON.md`](../docs/COMPETITOR-COMPARISON.md). Do not deploy it until Minishift's IP status is resolved, the comparative claims have had a legal read (Australian Consumer Law s 18), and every vendor page has been re-checked and `PRICES_CHECKED_ON` in `src/compare.ts` updated.
 - unknown paths — custom 404 with a route back to the overview
 
 ## Who it is for
@@ -58,7 +59,7 @@ npm run build
 npm run check:generic
 ```
 
-The Playwright smoke test (`tests/smoke.spec.ts`) builds the site and serves it locally by default; set `PLAYWRIGHT_BASE_URL` to run it against a deployment. It checks the routes, the 404 page, `robots.txt` and `sitemap.xml`, that no page shows a price, trial, Premium or Monitor claim, and that the main button matches the build's availability setting.
+The Playwright smoke test (`tests/smoke.spec.ts`) builds the site and serves it locally by default; set `PLAYWRIGHT_BASE_URL` to run it against a deployment. It checks the routes, the 404 page, `robots.txt` and `sitemap.xml`, that no page shows a Premium or Monitor claim or an award-compliance claim, that no page except `/compare/` shows a price or trial, and that the main button matches the build's availability setting. `/compare/` has to quote other vendors' prices and trials, so it has its own test instead: Minishift's column carries no price, plan or trial wording, the check date and trademark note are visible, and every claim about another product links to a source. `src/compare.test.ts` checks that each of those sources is on the vendor's own domain, or that the cell reads exactly "Not stated".
 
 CI: `.github/workflows/site.yml` at the repo root runs all of the above plus the smoke test on every push to `main` and every pull request that touches `minishift-site/`. A manual run can smoke-test a deployed URL instead. It never deploys.
 

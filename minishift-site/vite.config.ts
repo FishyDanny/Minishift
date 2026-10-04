@@ -31,6 +31,7 @@ const ROUTES = [
   { path: '/', changefreq: 'monthly', priority: '1.0' },
   { path: '/pricing/', changefreq: 'monthly', priority: '0.9' },
   { path: '/privacy/', changefreq: 'yearly', priority: '0.5' },
+  { path: '/compare/', changefreq: 'monthly', priority: '0.6' },
 ] as const;
 
 /**
@@ -77,6 +78,7 @@ export default defineConfig({
         home: resolve(projectRoot, 'index.html'),
         pricing: resolve(projectRoot, 'pricing/index.html'),
         privacy: resolve(projectRoot, 'privacy/index.html'),
+        compare: resolve(projectRoot, 'compare/index.html'),
       },
     },
   },
