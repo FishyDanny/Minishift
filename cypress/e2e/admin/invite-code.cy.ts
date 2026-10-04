@@ -135,8 +135,9 @@ describe('Admin Invite Code Workflow', () => {
 
       cy.get('button[type="submit"]').click();
 
-      cy.contains('Registered', { timeout: 10000 }).should('be.visible');
-      cy.url({ timeout: 10000 }).should('include', '/login');
+      // Registering signs the new starter straight in (24c2e90).
+      cy.url({ timeout: 10000 }).should('include', '/dashboard');
+      cy.get('[data-testid="nav-dashboard"]').should('be.visible');
     });
   });
 

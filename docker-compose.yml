@@ -76,6 +76,11 @@ services:
       # Free early access unless this is `false` (with the frontend's
       # REACT_APP_EARLY_ACCESS to match).
       - EARLY_ACCESS=${EARLY_ACCESS:-true}
+      # Monitor stays unmounted unless this is exactly `true`, as in
+      # production (see the note in server/src/app.ts). Run
+      # `MONITOR_ENABLED=true docker compose up` to work on it locally or to
+      # exercise cypress/e2e/monitor, which skips itself while it is off.
+      - MONITOR_ENABLED=${MONITOR_ENABLED:-false}
       - CORS_ORIGIN=http://localhost:${MINISHIFT_FRONTEND_PORT:-3000}
       - SCHEDULER_URL=http://scheduler:3081
       # Security + observability (#78, #80). The backend is reached directly
