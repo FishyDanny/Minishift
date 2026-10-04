@@ -97,7 +97,7 @@ export function registerShiftTools(
 
   server.tool(
     'shifts_bulk_assign',
-    'Bulk assign multiple shifts to employees. Requires manager or admin scope.',
+    "Bulk assign multiple shifts to employees. Every assignment is checked against the venue's daily cap, monthly cap and minimum rest between shifts, counting the earlier assignments in the same call. All or nothing: if any assignment fails, nothing is assigned and the error names each failing shift and the rule it breaks; the others can be sent again on their own. Requires manager or admin scope.",
     {
       assignments: z
         .array(

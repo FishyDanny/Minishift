@@ -1,6 +1,6 @@
 import type { MinishiftClient } from '../client';
 import type { ApiResponse } from '../types';
-import type { Shift } from '@minishift/shared';
+import type { BulkAssignResponse, Shift } from '@minishift/shared';
 
 export class ShiftsResource {
   constructor(private client: MinishiftClient) {}
@@ -73,9 +73,16 @@ export class ShiftsResource {
     return data;
   }
 
+  /**
+   * All or nothing. Every assignment is checked against the venue's daily
+   * cap, monthly cap and minimum rest, counting the earlier ones in the same
+   * call. If any fails, nothing is assigned and this rejects with a
+   * MinishiftApiError whose message names each failing assignment and whose
+   * `details` is the response, with a result for every item.
+   */
   async bulkAssignShifts(params: {
     assignments: Array<{ shift_id: number; employee_id: string }>;
-  }): Promise<ApiResponse<void>> {
+  }): Promise<BulkAssignResponse> {
     const { data } = await this.client.http.patch(
       '/api/shifts/bulk-assign',
       params,

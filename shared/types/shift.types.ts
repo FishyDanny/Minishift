@@ -100,6 +100,40 @@ export interface ShiftAssignment {
   end: Date;
 }
 
+/**
+ * The 400 a compliance-gated write answers with when the change would breach
+ * the venue's daily cap, monthly cap or minimum rest. `error` repeats the
+ * message with the reasons, because it is the field the web client and the
+ * agent SDK show.
+ */
+export interface NonCompliantResponse {
+  success: false;
+  error: string;
+  message: string;
+  warnings: string[];
+}
+
+/** One item of `PATCH /shifts/bulk-assign`, as checked. */
+export interface BulkAssignmentResult {
+  shift_id: number;
+  employee_id: string;
+  compliant: boolean;
+  warnings: string[];
+}
+
+/**
+ * `PATCH /shifts/bulk-assign`. All or nothing: when any item would breach a
+ * limit the answer is 400, nothing is written, and `results` says which items
+ * failed and why. The passing items can be sent again on their own.
+ */
+export interface BulkAssignResponse {
+  success: boolean;
+  message: string;
+  /** Present on a refusal: which assignments failed and why, in one line. */
+  error?: string;
+  results: BulkAssignmentResult[];
+}
+
 export const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export enum ViewMode {

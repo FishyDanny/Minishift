@@ -50,6 +50,10 @@ import {
 } from '../data-access/shift.repository';
 import { ShiftAssignment } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
+import {
+  AssignmentComplianceService,
+  NonCompliantChangeError,
+} from './assignment-compliance.service';
 
 /** YYYY-MM-DD of an instant on the venue's clock. */
 function localDateString(value: string | Date, timeZone: string): string {
@@ -568,6 +572,10 @@ export class ShiftService {
     }
 
     if (action === 'approve') {
+      // Before anything is written: approving also closes the other offers
+      // and takes the shift off the trading board, so a refusal after that
+      // would leave the trade half-approved.
+      await this.assertTradeCompliant(trade);
       await approveTradeRequest(requestId, managerId);
       await swapShiftEmployees(
         trade.posted_shift_id,
@@ -588,6 +596,47 @@ export class ShiftService {
     }
 
     return rejectTradeRequest(requestId, managerId, reason);
+  }
+
+  /**
+   * Re-run the offer-time check at approval. Rosters move between an offer
+   * and its approval (shifts are assigned, edited and traded in between), so
+   * an offer that was compliant then may not be now. Reads both shifts fresh
+   * and checks the people the swap will give them to.
+   */
+  private static async assertTradeCompliant(trade: {
+    company_id: string;
+    posted_shift_id: number;
+    offered_shift_id: number;
+    shift_owner_id: string;
+    offering_employee_id: string;
+  }): Promise<void> {
+    const [postedShift, offeredShift] = await Promise.all([
+      getShiftById(trade.posted_shift_id),
+      getShiftById(trade.offered_shift_id),
+    ]);
+    const settings = await getCompanySettings(trade.company_id);
+    const { owner, offerer } = await AssignmentComplianceService.checkTrade(
+      {
+        postedShift,
+        offeredShift,
+        shiftOwnerId: trade.shift_owner_id,
+        offeringEmployeeId: trade.offering_employee_id,
+      },
+      settings,
+    );
+    if (owner.compliant && offerer.compliant) return;
+
+    const who =
+      !owner.compliant && !offerer.compliant
+        ? 'both employees'
+        : !owner.compliant
+          ? 'the shift owner'
+          : 'the employee taking the shift';
+    throw new NonCompliantChangeError(
+      `Approving this trade would put ${who} out of compliance.`,
+      [...owner.warnings, ...offerer.warnings],
+    );
   }
 
   static async getMyOutgoingTrades(
