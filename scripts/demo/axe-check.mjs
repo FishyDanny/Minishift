@@ -13,7 +13,10 @@ const { chromium } = await import(
 const axe = readFileSync(process.env.AXE, 'utf8');
 const [email, password, base = 'http://localhost:5200'] = process.argv.slice(2);
 const b = await chromium.launch();
-const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-AU', timezoneId: 'Australia/Sydney' });
+// bypassCSP: axe is injected as an inline script, which the nginx CSP
+// (client/nginx-security-headers.conf) rightly refuses. Only this test
+// harness skips it; the pages are still served with their real headers.
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-AU', timezoneId: 'Australia/Sydney', bypassCSP: true });
 const p = await ctx.newPage();
 await p.goto(`${base}/login`);
 await p.getByLabel('Email').fill(email);
