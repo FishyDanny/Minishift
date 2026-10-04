@@ -15,7 +15,28 @@
 - **Rate limiting on auth (done, #78).** `express-rate-limit` on `/auth/login` and `/auth/register` (`authRateLimiter`, default 10 attempts per 10 minutes per address). `TRUST_PROXY` must match the real hop count in production, or the limit keys on the proxy's address.
 - **General API rate limiting (done, October 2026).** CodeQL's `js/missing-rate-limiting` found every authenticated route unlimited. `apiRateLimiter` now covers everything after `/health`, including `/readyz`: 600 requests a minute per address by default (`API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW_MS`). It depends on `TRUST_PROXY` the same way. If it ever trips for a real venue (many staff behind one address), raise `API_RATE_LIMIT_MAX` in `.env.prod`.
 - **CSRF (decided, #78).** Same-origin enforcement, no token: `enforceSameOrigin` refuses a state-changing request carrying a foreign `Origin`, on top of the `SameSite=Lax` HttpOnly cookie. The reasoning is in [`ARCHITECTURE.md`](./ARCHITECTURE.md) §9.
-- **Per-user RLS as defence-in-depth.** Today tenancy is enforced in app SQL (no RLS). This is correct but a missing `company_id` filter leaks cross-tenant data. Mitigations in place (scoping in the data-access layer + cross-tenant integration tests). Recommendation: before GA, add Postgres RLS policies keyed to a session role that carries `company_id`, as defence-in-depth on top of app scoping — not a replacement for it. Track as a hardening issue.
+- **RLS as defence-in-depth (policies added, not yet active, #89).** Tenancy is enforced in app SQL, so a query that forgets its `company_id` filter would leak another company's data. Migration `db/migrations/016_tenant_rls.sql` adds the same rule inside Postgres:
+  - a `tenant_isolation` policy on all 28 tables that have `company_id`, plus `companies`;
+  - `app_current_company_id()`, which reads the transaction-local setting `app.company_id`. Unset matches nothing, and a value that is not a uuid is an error;
+  - a `NOLOGIN` role, `minishift_tenant`, with no superuser and no RLS bypass.
+
+  **It changes nothing for the app today.** The app connects as the tables' owner, which is also the superuser on the Pi. Both bypass RLS, and `FORCE` is not set.
+
+  **Proof.** `server/tests/db/tenant-rls.test.ts` runs against real Postgres in CI's "Tenant RLS (Postgres)" job. Under the tenant role, a query with no `company_id` filter sees only the current company, and another company's rows cannot be fetched by id, inserted, updated, deleted or moved into. It also shows the owner is unaffected, that the setting dies with its transaction on a pooled connection, and that `db/rollback/016_tenant_rls.sql` reverses the migration and the runner then reapplies it. On 4 October 2026 the migration was also applied, rolled back and reapplied on a local production-build database with data, and the click-through and axe stayed clean with it on.
+
+  **Activation, a separate change for the owner to schedule:**
+  1. Revoke what RLS cannot police. `init.sql` grants `ALL` on its tables and the schema to `PUBLIC`, which includes `TRUNCATE` (which ignores RLS), `TRIGGER`, `REFERENCES` and `CREATE`. Add a migration: `REVOKE TRUNCATE, TRIGGER, REFERENCES ON ALL TABLES IN SCHEMA public FROM PUBLIC; REVOKE CREATE ON SCHEMA public FROM PUBLIC;`. Check first that nothing else connects using those grants.
+  2. If the app's database user is not a superuser, `GRANT minishift_tenant TO <app user>` so it can switch to that role.
+  3. In the data layer, run each request's queries on one pooled client inside `BEGIN; SET LOCAL ROLE minishift_tenant; SELECT set_config('app.company_id', $1, true); ... COMMIT`. AsyncLocalStorage can carry the client, since services call `pool.query` directly today. Never use a session-level `SET`: pooled connections serve other companies next.
+  4. Keep the deliberately cross-tenant paths on the owner role, and keep each one narrow:
+     - sign-in and registration (look up `profiles` by email, redeem `codes`, create the company)
+     - API-key auth (`api_keys` by hash)
+     - the Stripe webhook (`subscription_events`, companies by customer)
+     - Monitor agent-token auth
+     - the retention purge
+     - the demo seed and migrations
+  5. Keep the app-level filters, since RLS is the second layer, not a replacement. Turn it on one area at a time, and re-run the tenancy integration tests and `scripts/probe-tenancy.sh`.
+
 - **Dependency audit (done, #91).** `npm audit fix` (no `--force`) was run in `server/`, the root and `client/` on 30 September 2026; only lockfiles changed. CI's `audit` job now fails on a high or critical advisory in the production dependencies of `server/`, the root and `shared/`, which all report none.
   - **Client exception lifted (MS-7, October 2026).** The client step used to fail on critical only, because every high in `client/` sat inside `react-scripts` 5's build tooling. The client now builds with Vite and tests with Vitest, with all tooling in `devDependencies`, so the step fails on high like the others. `npm audit` over the whole client tree (dev included) went from 73 findings (64 high) to 2 moderate, both react-router below 7.18; see [`DEPENDENCY-PLAN.md`](./DEPENDENCY-PLAN.md).
 - **Backups.** Postgres data lives in a Docker named volume locally; production must have automated backups (pg_dump or managed-DB snapshots) with tested restore. Add a backup runbook before onboarding real companies.
@@ -35,9 +56,11 @@
 
 ## 4. Observability (before GA)
 
-- `/health` and `/readyz` already exist. Add a `/healthz`-style uptime monitor in the host and alert on `readyz` returning 503.
-- Add request logging + an error-rate alert.
-- Add Stripe webhook failure alerting (any non-200 response from `/billing/webhook` over time).
+Draft definitions for all three alerts below are in [`ALERTS.md`](./ALERTS.md), ready for whichever monitoring service the owner picks. None is live yet.
+
+- `/health` and `/readyz` already exist. Add an uptime monitor and alert on `/readyz` not answering `"status":"ready"`. The site probably cannot reach it as deployed. The backend has no `/api/readyz`, and a bare `/readyz` gets the SPA's `index.html` with a 200 unless the Pi overlay (not in this repo) routes it. `ALERTS.md` gives a one-request check and the options.
+- Request logging is done (#80, pino-http). Add an error-rate alert on it, which needs a log shipper on the Pi.
+- Add Stripe webhook failure alerting (any non-200 from `/api/billing/webhook` over time). It stays dormant until billing is on.
 
 ## 5. M3 (HR) sequencing
 
