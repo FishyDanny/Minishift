@@ -74,7 +74,7 @@
     />
     <!-- Swaps the preload above into a stylesheet. A file, not an inline
          onload, so the Content-Security-Policy can forbid inline script. -->
-    <script async src="%PUBLIC_URL%/swap-styles.js"></script>
+    <script async src="/swap-styles.js"></script>
     <noscript>
       <link
         rel="stylesheet"
@@ -83,7 +83,7 @@
     </noscript>
     <link
       rel="icon"
-      href="%PUBLIC_URL%/minishiftFavicon.ico"
+      href="/minishiftFavicon.ico"
       type="image/x-icon"
     />
   </head>
@@ -91,10 +91,10 @@
   <body>
     <div id="root"></div>
     <!--
-      No <script src="/src/main.tsx"> here. That was a Vite entry point left in
-      a Create React App project: react-scripts injects its own bundle tag at
-      build time and does not strip foreign ones, so the tag survived into the
-      production HTML and 404'd on every single page load.
+      Vite's entry point. The build rewrites this to the hashed bundle in
+      build/assets/, as an external module script: the Content-Security-Policy
+      in nginx-security-headers.conf allows no inline script.
     -->
+    <script type="module" src="/src/index.tsx"></script>
   </body>
 </html>

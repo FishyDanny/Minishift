@@ -64,9 +64,11 @@ jobs:
         working-directory: server
         run: npx tsc --noEmit
 
+      # Both client projects: the app (tsconfig.json) and vite.config.ts
+      # (tsconfig.node.json).
       - name: Typecheck client
         working-directory: client
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
   test:
     name: Server tests (jest)
@@ -89,6 +91,26 @@ jobs:
 
       - name: Run server jest
         working-directory: server
+        run: npm test
+
+  client-test:
+    name: Client tests (vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install client deps
+        run: npm ci --prefix client
+
+      - name: Run client vitest
+        working-directory: client
         run: npm test
 
   audit:
@@ -116,16 +138,13 @@ jobs:
         working-directory: shared
         run: npm audit --omit=dev --audit-level=high
 
-      # Recorded exception: every remaining high in client/ is inside
-      # react-scripts 5 (svgo, nth-check, postcss 7, workbox, serialize-
-      # javascript, underscore via bfj). That is build tooling; none of it is
-      # in the bundle browsers download, and the only fix npm offers is a
-      # breaking react-scripts downgrade. The client gate is therefore
-      # critical-only until the client moves off Create React App.
-      # See docs/HARDENING.md section 1.
-      - name: Audit client (fail on critical; see HARDENING.md)
+      # The client was held at critical-only while react-scripts 5 carried
+      # dozens of high advisories in its build tooling. It is on Vite now,
+      # with the tooling in devDependencies, so it gets the same gate as the
+      # rest. See docs/HARDENING.md section 1.
+      - name: Audit client (fail on high or critical)
         working-directory: client
-        run: npm audit --omit=dev --audit-level=critical
+        run: npm audit --omit=dev --audit-level=high
 
   python:
     name: Python scheduler lint & test

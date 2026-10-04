@@ -9,7 +9,7 @@ import {
 } from '@shared/types/availability.types';
 import { colors } from '../../theme/colors';
 
-import { formatDate, checkPast, getDate, getTime } from 'src/utils/dateUtils';
+import { formatDate, checkPast, getDate, getTime } from '../../utils/dateUtils';
 
 interface AvailabilityCardProps {
   availability: AvailabilityEntry;

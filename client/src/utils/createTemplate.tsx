@@ -4,7 +4,7 @@ import {
   postRoster,
   postShift,
   postTemplate,
-} from 'src/api/ShiftTemplates.api';
+} from '../api/ShiftTemplates.api';
 
 export interface Template {
   id: string;
