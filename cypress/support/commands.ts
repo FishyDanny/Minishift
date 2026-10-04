@@ -65,9 +65,8 @@ Cypress.Commands.add('register', (userData) => {
 
   cy.get('button[type="submit"]').click();
 
-  cy.contains('Registered! Please log in.', { timeout: 10000 }).should(
-    'be.visible',
-  );
+  // Registering signs the new owner straight in and opens the dashboard.
+  cy.url({ timeout: 10000 }).should('include', '/dashboard');
 });
 
 // register via API

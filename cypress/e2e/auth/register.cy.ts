@@ -37,11 +37,12 @@ describe('User Registration', () => {
 
     cy.get('button[type="submit"]').click();
 
-    cy.contains('Registered! Please log in.', { timeout: 10000 }).should(
-      'be.visible',
-    );
-
-    cy.url().should('include', '/login', { timeout: 5000 });
+    // Registering signs the new owner straight in (24c2e90), so they land on
+    // the dashboard inside the app shell rather than on the login page. The
+    // fallback path (signed up, but the automatic sign-in failed) stays on
+    // /register and then goes to /login, so it cannot satisfy this.
+    cy.url({ timeout: 10000 }).should('include', '/dashboard');
+    cy.get('[data-testid="nav-dashboard"]').should('be.visible');
   });
 
   it('should show error when registering with an existing email', () => {

@@ -6,6 +6,13 @@
  *
  * The desktop agent is mocked at the ingest API boundary — Cypress
  * calls the ingest endpoints directly with a seeded agent token.
+ *
+ * Monitor is off unless the server runs with MONITOR_ENABLED=true (see the
+ * note in server/src/app.ts); while it is off every /monitor path is a 404.
+ * The suite asks the server first and marks itself pending when the module
+ * is not mounted, so a default run stays green without hiding a real failure
+ * when it is on. To exercise it locally:
+ *   MONITOR_ENABLED=true docker compose up
  */
 describe('Monitor Module E2E', () => {
   let managerUser: {
@@ -23,7 +30,20 @@ describe('Monitor Module E2E', () => {
   };
   let agentToken: string;
 
-  before(() => {
+  // A plain function, not an arrow, so `this.skip()` reaches Mocha's context.
+  before(function () {
+    // /monitor/self needs a session, so a mounted module answers 401 here.
+    // An unmounted one falls through to the ordinary 404.
+    cy.request({
+      url: `${Cypress.env('apiUrl')}/monitor/self`,
+      failOnStatusCode: false,
+    }).then((response) => {
+      if (response.status === 404) {
+        cy.log('Monitor is not mounted (MONITOR_ENABLED is not true)');
+        this.skip();
+      }
+    });
+
     const timestamp = Date.now();
 
     managerUser = {
@@ -68,28 +88,47 @@ describe('Monitor Module E2E', () => {
   it('manager can manage the blocklist', () => {
     cy.login(managerUser.email, managerUser.password);
 
-    cy.visit('/monitor/blocklist');
-    cy.contains(/blocklist|block/i, { timeout: 5000 }).should('exist');
+    // The page is /blocklist (client/src/router.tsx). /monitor/blocklist is
+    // not a route, so it fell through to the catch-all redirect.
+    cy.visit('/blocklist');
+    cy.url().should('include', '/blocklist');
+    cy.contains('inappropriate-site patterns', { timeout: 5000 }).should(
+      'be.visible',
+    );
   });
 
   it('manager can add a blocklist entry', () => {
     cy.login(managerUser.email, managerUser.password);
 
-    // Add a blocklist entry via API.
+    const pattern = '*.facebook.com';
+
+    // Add a blocklist entry via API, on the session cy.login just set.
     cy.request({
       method: 'POST',
       url: `${Cypress.env('apiUrl')}/monitor/blocklist`,
+      failOnStatusCode: false,
       headers: {
         'Content-Type': 'application/json',
       },
       body: {
-        pattern: '*.facebook.com',
+        pattern,
         category: 'social_media',
         severity: 'medium',
       },
     }).then((response) => {
-      // May 401/402/403 if Premium plan not active in test env — acceptable.
-      expect(response.status).to.be.oneOf([200, 201, 401, 402, 403]);
+      // 201 while billing is off (every plan gate passes, as in a local run).
+      // 402 is the Premium gate on an environment with Stripe configured.
+      // The owner is signed in and is an admin, so a 401 or 403 here would be
+      // a real failure, not something to accept.
+      expect(response.status).to.be.oneOf([201, 402]);
+      if (response.status !== 201) return;
+
+      cy.request(`${Cypress.env('apiUrl')}/monitor/blocklist`).then(
+        (listResponse) => {
+          const entries = listResponse.body.data as Array<{ pattern: string }>;
+          expect(entries.map((e) => e.pattern)).to.include(pattern);
+        },
+      );
     });
   });
 
