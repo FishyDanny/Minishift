@@ -1,9 +1,18 @@
 import { Response } from 'express';
 import { AuthRequest } from '../types/auth-request';
 import { ShiftService } from '../services/shift.service';
-import { ComplianceService } from '../services/compliance.service';
+import {
+  AssignmentComplianceService,
+  NonCompliantChangeError,
+} from '../services/assignment-compliance.service';
 import { getCompanySettings } from '../data-access/settings.repository';
-import { Shift } from '../../../shared/types/shift.types';
+import {
+  BulkAssignmentResult,
+  BulkAssignResponse,
+  NonCompliantResponse,
+  Shift,
+  ShiftStatus,
+} from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
 import { allInCompany, inCompany } from '../data-access/tenancy.repository';
 import { actorOf, requireCompany, respondNotFound } from '../utils/tenant';
@@ -11,6 +20,38 @@ import { actorOf, requireCompany, respondNotFound } from '../utils/tenant';
 // Handlers that take a shift, roster, employee or trade id check it against
 // the caller's company (from the session, never the request) and answer a
 // foreign id exactly as a missing one. See utils/tenant.ts.
+
+// Every handler that puts a shift on someone's roster (assign, bulk-assign,
+// edit, trade offer, trade approval) runs the same labour-law check, through
+// AssignmentComplianceService, and refuses a breach with 400 and the reasons.
+
+/** The 400 for a write the venue's limits do not allow. */
+function nonCompliant(
+  message: string,
+  warnings: string[],
+): NonCompliantResponse {
+  return {
+    success: false,
+    error: [message, ...warnings].join(' '),
+    message,
+    warnings,
+  };
+}
+
+/** One line naming each refused bulk item and why, for the `error` field. */
+function describeRefusal(
+  refused: ReadonlyArray<BulkAssignmentResult>,
+  total: number,
+): string {
+  const items = refused.map(
+    (r) =>
+      `Shift ${r.shift_id} for employee ${r.employee_id}: ${r.warnings.join(' ')}`,
+  );
+  return [
+    `Nothing was assigned: ${refused.length} of ${total} assignments would break the venue's limits.`,
+    ...items,
+  ].join(' ');
+}
 
 /**
  * A roster id from the client, or null for "no roster". The roster page sends
@@ -228,21 +269,18 @@ export async function assignShift(req: AuthRequest, res: Response) {
 
     if (!newShift) return res.status(500).json({ error: 'Shift not found' });
 
-    const existingShifts: Shift[] =
-      await ShiftService.getShiftsByEmployee(employeeId);
     const settings = await getCompanySettings(newShift.company_id);
-    const compliance = ComplianceService.checkShiftCompliance(
-      existingShifts,
-      newShift,
+    const compliance = await AssignmentComplianceService.check(
+      { shift: newShift, employeeId },
       settings,
     );
 
     if (!compliance.compliant) {
-      return res.status(400).json({
-        success: false,
-        message: 'Assign shift is non-compliant.',
-        warnings: compliance.warnings,
-      });
+      return res
+        .status(400)
+        .json(
+          nonCompliant('Assign shift is non-compliant.', compliance.warnings),
+        );
     }
     const updatedShift = await ShiftService.assignShift(newShift, employeeId);
 
@@ -387,12 +425,45 @@ export async function bulkAssignShifts(req: AuthRequest, res: Response) {
     ]);
     if (!shiftsOk || !employeesOk) return respondNotFound(res);
 
+    // All or nothing: every pair is checked, counting the earlier pairs in
+    // this request, and one breach refuses the lot with the result for each.
+    const settings = await getCompanySettings(companyId);
+    const shifts: Shift[] = await Promise.all(
+      assignments.map((a) => ShiftService.getShiftById(a.shift_id)),
+    );
+    const checks = await AssignmentComplianceService.checkBatch(
+      assignments.map((a, i) => ({
+        shift: shifts[i],
+        employeeId: a.employee_id,
+      })),
+      settings,
+    );
+    const results: BulkAssignmentResult[] = assignments.map((a, i) => ({
+      shift_id: a.shift_id,
+      employee_id: a.employee_id,
+      compliant: checks[i].compliant,
+      warnings: checks[i].warnings,
+    }));
+
+    const refused = results.filter((r) => !r.compliant);
+    if (refused.length > 0) {
+      const refusal: BulkAssignResponse = {
+        success: false,
+        error: describeRefusal(refused, results.length),
+        message: 'Bulk assignment is non-compliant.',
+        results,
+      };
+      return res.status(400).json(refusal);
+    }
+
     await ShiftService.bulkAssignShifts(assignments);
 
-    res.status(200).json({
+    const assigned: BulkAssignResponse = {
       success: true,
       message: `Successfully assigned ${assignments.length} shifts`,
-    });
+      results,
+    };
+    res.status(200).json(assigned);
   } catch (error) {
     console.error('Error bulk assigning shifts:', error);
     res.status(500).json({
@@ -528,48 +599,38 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
       });
     }
 
-    const ownerShifts = await ShiftService.getShiftsByEmployee(
-      postedShift.employee_id,
-    );
-    const ownerShiftsAfterTrade = ownerShifts.filter(
-      (shift) => shift.id !== postedShiftId,
-    );
-
+    // The same check a manager's approval runs again before the swap.
     const settings = await getCompanySettings(postedShift.company_id);
-
-    const complianceOwner = ComplianceService.checkShiftCompliance(
-      ownerShiftsAfterTrade,
-      offeredShift,
+    const trade = await AssignmentComplianceService.checkTrade(
+      {
+        postedShift,
+        offeredShift,
+        shiftOwnerId: postedShift.employee_id,
+        offeringEmployeeId: offeredShift.employee_id,
+      },
       settings,
     );
 
-    if (!complianceOwner.compliant) {
-      return res.status(400).json({
-        success: false,
-        message: 'This trade would put the shift owner out of compliance',
-        warnings: complianceOwner.warnings,
-      });
+    if (!trade.owner.compliant) {
+      return res
+        .status(400)
+        .json(
+          nonCompliant(
+            'This trade would put the shift owner out of compliance',
+            trade.owner.warnings,
+          ),
+        );
     }
 
-    const offererShifts = await ShiftService.getShiftsByEmployee(
-      offeredShift.employee_id,
-    );
-    const offererShiftsAfterTrade = offererShifts.filter(
-      (shift) => shift.id !== offeredShiftId,
-    );
-
-    const complianceOfferer = ComplianceService.checkShiftCompliance(
-      offererShiftsAfterTrade,
-      postedShift,
-      settings,
-    );
-
-    if (!complianceOfferer.compliant) {
-      return res.status(400).json({
-        success: false,
-        message: 'This trade would put you out of compliance',
-        warnings: complianceOfferer.warnings,
-      });
+    if (!trade.offerer.compliant) {
+      return res
+        .status(400)
+        .json(
+          nonCompliant(
+            'This trade would put you out of compliance',
+            trade.offerer.warnings,
+          ),
+        );
     }
 
     const now = new Date();
@@ -760,6 +821,9 @@ export async function managerRespondToTrade(req: AuthRequest, res: Response) {
       data: result,
     });
   } catch (error) {
+    if (error instanceof NonCompliantChangeError) {
+      return res.status(400).json(nonCompliant(error.message, error.warnings));
+    }
     console.error('Error processing trade request:', error);
     res.status(500).json({
       success: false,
@@ -858,18 +922,69 @@ export async function updateShift(req: AuthRequest, res: Response) {
     ]);
     if (!shiftOk || !employeeOk) return respondNotFound(res);
 
-    // Validate dates if provided
-    if (time_start && time_end) {
-      const start = new Date(time_start);
-      const end = new Date(time_end);
+    // Judge the shift as it will be after the edit. The calendar sends every
+    // field on every save, so "changed" means a different value, not a field
+    // that is present; a partial edit keeps the stored value for the rest.
+    const current: Shift = await ShiftService.getShiftById(Number(shiftId));
+    const start = new Date(time_start || current.time_start);
+    const end = new Date(time_end || current.time_end);
 
-      if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-        return res.status(400).json({ error: 'Invalid date format' });
-      }
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+      return res.status(400).json({ error: 'Invalid date format' });
+    }
 
-      const validationError = validateShiftTimes(start, end);
-      if (validationError) {
-        return res.status(400).json({ error: validationError });
+    const validationError = validateShiftTimes(start, end);
+    if (validationError) {
+      return res.status(400).json({ error: validationError });
+    }
+
+    const settings = await getCompanySettings(companyId);
+    const timesChanged =
+      start.getTime() !== new Date(current.time_start).getTime() ||
+      end.getTime() !== new Date(current.time_end).getTime();
+
+    // The length cap create applies, so an edit cannot make a shift that
+    // could not have been created.
+    const hours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+    if (timesChanged && hours > settings.maxDailyHours) {
+      return res.status(400).json({
+        error: `Shifts cannot exceed ${settings.maxDailyHours} hours`,
+      });
+    }
+
+    const currentAssignee: string | null = current.employee_id || null;
+    const assignee: string | null =
+      employee_id !== undefined ? employee_id || null : currentAssignee;
+    const resultingStatus: ShiftStatus =
+      (status as ShiftStatus | undefined) || current.status;
+
+    // Only a change to when, who or whether it is on can make a breach; an
+    // edit to the location of a shift that already breaches is not refused.
+    const rosterChanged =
+      timesChanged ||
+      assignee !== currentAssignee ||
+      resultingStatus !== current.status;
+
+    if (assignee && resultingStatus === 'scheduled' && rosterChanged) {
+      const compliance = await AssignmentComplianceService.check(
+        {
+          shift: {
+            ...current,
+            time_start: start,
+            time_end: end,
+            employee_id: assignee,
+            status: resultingStatus,
+          },
+          employeeId: assignee,
+        },
+        settings,
+      );
+      if (!compliance.compliant) {
+        return res
+          .status(400)
+          .json(
+            nonCompliant('Shift edit is non-compliant.', compliance.warnings),
+          );
       }
     }
 

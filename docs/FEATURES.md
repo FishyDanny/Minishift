@@ -101,7 +101,7 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 
 ### Compliance engine — ✅ _(cross-module: also feeds HR violation feed)_
 
-- **What it does:** `ComplianceService.checkShiftCompliance` evaluates a candidate shift against an employee's existing shifts and warns on three AU labour-law thresholds: max 12 hours/day, max 152 hours/month, and min 10 hours rest between consecutive-day shifts. Used live during manual assignment and as a hard constraint inside auto-rostering.
+- **What it does:** `ComplianceService.checkShiftCompliance` evaluates a candidate shift against an employee's existing shifts and warns on three AU labour-law thresholds: max 12 hours/day, max 152 hours/month, and min 10 hours rest between consecutive-day shifts (the defaults; each venue sets its own). A hard block, through one gate (`AssignmentComplianceService`), on every write that puts a shift on someone's roster: manual assignment and bid awards, bulk assignment (REST and the MCP `shifts_bulk_assign` tool, all or nothing with a result per item), edits that change an assigned shift's times, assignee or status, and trades both when offered and when a manager approves them. Also a hard constraint inside auto-rostering.
 - **Who it's for:** Manager (sees warnings live), Admin (owns compliance posture).
 - **Value / why:** Catches the overtime/rest breaches that spreadsheet scheduling silently creates — the original compliance-risk pain point.
 - **Status:** ✅ Built · Rostering module · also consumed by HR violation service (M3, #20).

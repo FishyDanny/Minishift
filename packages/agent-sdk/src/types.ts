@@ -14,13 +14,30 @@ export interface ApiResponse<T> {
 export class MinishiftApiError extends Error {
   status: number;
   code: string;
+  /**
+   * The response body, when the API sent one. A refused bulk assignment, for
+   * example, carries a `results` entry for every item here.
+   */
+  details?: unknown;
 
-  constructor(message: string, status: number, code: string) {
+  constructor(
+    message: string,
+    status: number,
+    code: string,
+    details?: unknown,
+  ) {
     super(message);
     this.name = 'MinishiftApiError';
     this.status = status;
     this.code = code;
+    this.details = details;
   }
+}
+
+/** The fields of an error body the client reads its message from. */
+export interface ApiErrorBody {
+  error?: string;
+  message?: string;
 }
 
 /**

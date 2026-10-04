@@ -13,6 +13,17 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
+  // One suite (tests/integration/mcp-bulk-assign.test.ts) drives the MCP tool
+  // and agent SDK under packages/ against these routes. Those packages have no
+  // install of their own, so their runtime dependency (axios) resolves from
+  // here, and their types are left to their own tsconfig rather than this one.
+  modulePaths: ['<rootDir>/node_modules'],
+  transform: {
+    '^.+\\.tsx?$': [
+      'ts-jest',
+      { diagnostics: { exclude: ['**/packages/**'] } },
+    ],
+  },
   setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
   collectCoverageFrom: ['src/**/*.ts', '!src/**/*.d.ts'],
 };

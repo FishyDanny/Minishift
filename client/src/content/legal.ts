@@ -4,7 +4,7 @@
  * These are working drafts written from what the product actually does, for a
  * lawyer to review. They are not in force, and the page says so at the top.
  * Anything that depends on a fact nobody has confirmed yet (the legal entity
- * and ABN, where data is hosted, governing state, retention periods) is left
+ * name, where data is hosted, governing state, retention periods) is left
  * as an explicit "to be confirmed" rather than guessed.
  *
  * Kept out on purpose: activity monitoring. The Monitor module is not sold
@@ -43,7 +43,7 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: 'Who we are',
       paragraphs: [
-        'Minishift is a rostering service for small venues, built and run by Campsite Studios (legal entity name and ABN to be confirmed). In this policy "we" means Campsite Studios, "the venue" means the business that holds a Minishift workspace, and "you" means anyone whose information is in it.',
+        'Minishift is a rostering service for small venues, built and run by Campsite Studios (ABN 76 741 354 178; legal entity name to be confirmed). In this policy "we" means Campsite Studios, "the venue" means the business that holds a Minishift workspace, and "you" means anyone whose information is in it.',
         'We aim to handle personal information in line with the Australian Privacy Principles in the Privacy Act 1988 (Cth).',
       ],
     },
@@ -129,7 +129,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     {
       heading: 'The agreement',
       paragraphs: [
-        'These terms are between Campsite Studios (legal entity name and ABN to be confirmed) and the business that creates a Minishift workspace ("the venue"). The person who signs up confirms they can accept these terms for the venue. Staff invited by a venue use Minishift under the venue’s account.',
+        'These terms are between Campsite Studios (ABN 76 741 354 178; legal entity name to be confirmed) and the business that creates a Minishift workspace ("the venue"). The person who signs up confirms they can accept these terms for the venue. Staff invited by a venue use Minishift under the venue’s account.',
       ],
     },
     {
