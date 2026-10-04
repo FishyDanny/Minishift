@@ -105,7 +105,7 @@ const MINISHIFT: ComparedProduct = {
       text: 'No. It does not interpret awards or calculate pay.',
     },
     limits: {
-      text: 'Blocks any assignment, swap, bid or edit that would break the daily, monthly or rest-between-shifts limits you set. Does not plan or check breaks.',
+      text: 'Blocks assignments, swaps, bids and edits that would break the daily, monthly or rest-between-shifts limits you set. Does not plan or check breaks.',
     },
     autoScheduling: {
       text: 'Yes. Fills open shifts within availability and your limits, spreads hours across staff, and says why a shift could not be filled.',
@@ -463,7 +463,7 @@ export const MINISHIFT_FIT: readonly FitPoint[] = [
   {
     title: 'A roster that checks itself',
     detail:
-      'Minishift builds the week within the daily, monthly and rest-between-shifts limits you set, and blocks any change that would break them, whether it comes from a manager, a swap or a bid.',
+      'Minishift builds the week within the daily, monthly and rest-between-shifts limits you set, and blocks assignments, swaps, bids and edits that would break them.',
   },
   {
     title: 'Free while in early access',
