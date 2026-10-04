@@ -58,7 +58,7 @@ describe('HR Onboarding Flow', () => {
       .should('have.length.greaterThan', 0);
   });
 
-  it('employee can join via invite code and land on onboarding', () => {
+  it('employee can join via invite code and is signed straight in', () => {
     // A code is single-use, so this test mints its own rather than reusing the
     // one the previous test displayed.
     cy.inviteCodeByApi(adminUser.email, adminUser.password).then((code) => {
@@ -82,7 +82,11 @@ describe('HR Onboarding Flow', () => {
     });
 
     cy.get('button[type="submit"]').click();
-    cy.contains(/registered|log in/i, { timeout: 10000 }).should('be.visible');
+
+    // Registering signs the new starter straight in (24c2e90). They land on
+    // the dashboard, with the Onboarding Portal in their sidebar.
+    cy.url({ timeout: 10000 }).should('include', '/dashboard');
+    cy.get('[data-testid="nav-onboarding"]').should('be.visible');
   });
 
   it('employee sees onboarding tasks after first login', () => {
