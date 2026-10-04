@@ -791,6 +791,71 @@ Git Bash rewrites `/api` into a Windows path and every API call fails.
 | Audit           | `npm audit --omit=dev --audit-level=high` clean for server, root and shared; client exception recorded (#91)                                                       |
 | Browser         | Most stories were checked on the local stack before the Docker engine went down; #126 and #127 were checked on the production build with fixtures (see the issues) |
 
+### Re-verified with the full stack up (4 October 2026, MS-8)
+
+Run on `main` after the Vite move (#133, `07726dc`), Windows, Node 24, on
+two stacks:
+
+- **Dev stack:** `docker compose up` (project `minishift`, the existing
+  `minishift_postgres_data` and `minishift_redis_data` volumes).
+- **Production build:** a throwaway project, `minishift-ms8`, with its own
+  volumes, on 127.0.0.1:5300 (nginx), 5380 (API), 5332 and 5379. The backend
+  and scheduler use the `production` targets with `NODE_ENV=production` and
+  no `STRIPE_*`. The frontend is the client `production` target, built with
+  `REACT_APP_BACKEND_URL=/api` and served by the image's own `nginx.conf` and
+  security-headers snippet. The only addition is one
+  `location /api/ { proxy_pass http://backend:3080; }` block, which stands in
+  for the Vercel rewrite. Unlike the 29 September recipe above, this run did
+  not replace the config, so the headers and CSP below are the shipped ones.
+  `docker-compose.prod.yml` was not used: it has no frontend, and it pins
+  `name: minishift`, so it would open the dev volumes.
+
+| Check                       | How                                                                                                                      | Result                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migration 014               | `schema_migrations` and `information_schema` on both databases; the file re-run inside `BEGIN`/`ROLLBACK` on the dev one | Dev volume: applied 3 Oct; `file_name`, `content_type`, `size_bytes`, `uploaded_by` (FK to `profiles`, `ON DELETE SET NULL`) present; re-running it only prints "already exists, skipping". Fresh database: `init.sql` and 002 to 015 applied on boot in order, the same four columns present                                                                         |
+| Documents on 014            | API through nginx as the demo owner: upload a PDF, download it, delete it                                                | Upload 201 with the name, type and size stored; the file sits under the server-made key `companies/<id>/profiles/<id>/documents/<id>.pdf`; the download is byte-identical (SHA-256) with `Content-Disposition: attachment`; delete 204 removes the file. A text body sent as `application/pdf` is refused ("not the type it says it is"); a foreign `Origin` gets 403 |
+| Demo seed (#87)             | `DEMO_PASSWORD=<throwaway> npm --prefix server run seed:demo` against the throwaway database                             | "Laneway Coffee" with 13 people (owner and 12 staff), 88 availability windows and 42 open shifts for the weeks of 5 and 12 October. A second run gives identical counts and leaves the other 8 companies and their profiles alone. It refuses `NODE_ENV=production` and a weak password. The owner signs in with the seeded password                                  |
+| S3 adapter                  | Nothing in the repo configures MinIO or another stand-in, so it was not run against a bucket                             | **Not verified against a real store.** The unit tests with a fake client pass (`storage.service.test.ts`: put with SSE, get, missing key as null, presigned PUT; 11 tests with `seed-demo.test.ts`). The local driver passed end to end (row above). Needs a bucket or MinIO (#86, owner)                                                                             |
+| nginx (`client/nginx.conf`) | `curl -D -` on `/`, a deep link (`/roster`), `/index.html` and a hashed `/assets/*.js`                                   | All four carry the CSP, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and HSTS. HTML is `no-cache`; the asset is `public, immutable` with a one-year expiry and is gzipped. The deep link falls back to `index.html`; a missing asset is a 404, not the SPA                                                              |
+| CSP and the Vite bundle     | the built `index.html`; the click-through's console watch                                                                | No inline `<script>` and no inline handlers: one module entry, `swap-styles.js` and module preloads, all same-origin. No CSP violation or other console error on any screen                                                                                                                                                                                           |
+| Session cookie              | the login response                                                                                                       | `HttpOnly; Secure; SameSite=Lax`, 24 h                                                                                                                                                                                                                                                                                                                                |
+| Click-through               | `PLAYWRIGHT=<playwright 1.63> node scripts/demo/click-through.mjs http://localhost:5300 <dir>`                           | The core job at 1440 and again at 375 with a second venue. "OK: no console errors, no sideways scroll"                                                                                                                                                                                                                                                                |
+| Axe (WCAG 2.2 AA tags)      | `AXE=<axe-core 4.11.1> WEEK=2026-10-05 node scripts/demo/axe-check.mjs owner@laneway.test <pw> http://localhost:5300`    | 0 violations on dashboard, roster, scheduler (after a solve), employees, settings, billing and availability, signed in to the seeded demo venue. The script now sets `bypassCSP` on its own browser context: it injects axe as an inline script, which the shipped CSP refuses                                                                                        |
+| Lighthouse                  | Lighthouse 12.8.2, the same three runs per URL and preset as the demo kit's `lh.mjs`, Chromium 1243                      | See below                                                                                                                                                                                                                                                                                                                                                             |
+| Cypress                     | `npx cypress run` against the dev stack, on `main` before and after the Vite move                                        | 43 of 43 with `MONITOR_ENABLED=true`. With it unset: 35 passing and the 8 Monitor tests pending (#134)                                                                                                                                                                                                                                                                |
+
+Lighthouse (`docs/lighthouse/lighthouse-summary.json`, now against :5300):
+
+| Page     | Preset  | Performance | Accessibility | Best practices | SEO |
+| -------- | ------- | ----------- | ------------- | -------------- | --- |
+| `/`      | mobile  | 89          | 100           | 100            | 100 |
+| `/`      | desktop | 100         | 100           | 100            | 100 |
+| `/login` | mobile  | 95          | 100           | 100            | 100 |
+| `/login` | desktop | 100         | 100           | 100            | 100 |
+
+SEO is up from 92 and 91. Mobile performance on `/` is 89, against 94 on
+29 September. The three runs gave LCP 2.6 s, 3.0 s and 3.4 s, with total
+blocking time 120 to 200 ms. The LCP element is still the hero screenshot,
+which cannot start until the React and MUI bundle has run. The second web
+font family and the async font loader came in after that measurement, so
+the fall is not from Vite alone. `/login` mobile is 95 (was 96).
+
+The old indigo look is gone from the shipped client:
+
+- **Landing images:** `client/public/screenshots/why-unfilled*.webp` and
+  `week-filled*.webp` were recaptured, at 840 px and 1680 px, from a clean
+  account. That account confirmed its limits, loaded the sample week and ran
+  one solve, keeping the run that left the Saturday 16:00 to 21:00 close
+  open, which is what the alt text and caption describe. The images were
+  encoded through Chromium's canvas and are about the same size as before.
+- **Theme colour:** `index.html`'s `theme-color` is eucalypt `#155e63`.
+- **Share card:** `scripts/make-og-image.py` now uses the #127 tokens and
+  `og-image.png` was regenerated from it.
+
+The 18 images in `docs/screenshots/` were re-recorded from the click-through.
+The `billing/` set is a Stripe test-mode run and needs test keys, so it was
+left alone.
+
 ## What's left
 
 In priority order. Issue numbers are in FishyDanny/Minishift.
@@ -805,15 +870,13 @@ In priority order. Issue numbers are in FishyDanny/Minishift.
    notices, reset links and invite emails exist but only log. A provider,
    a sending domain (SPF, DKIM) and a transport class are needed; signup
    confirmation waits for the tenant branch's auth files.
-4. **Re-run with the stack up.** The local Docker engine went down part
-   way through the stories pass, so these were checked by unit and route
-   tests only: migration 014, the demo seed against Postgres (#87 stays
-   open for that), the S3 adapter against a real bucket or MinIO, the
-   nginx config itself, and the click-through and axe scripts against the
-   live stack after #127. Recapture the landing screenshots and the demo
-   video, which still show the old indigo look, and re-run Lighthouse: the
-   medians above are from 29 September, before a second web font family
-   was added and the font's inline onload became an async script.
+4. **Re-run with the stack up**: done on 4 October 2026 (MS-8, above)
+   for migration 014, the demo seed against Postgres (#87), the nginx
+   config with its real headers, click-through, axe, Lighthouse and the
+   screenshots. Still open: the S3 adapter against a real bucket or MinIO
+   (none is configured; #86 picks the store), and re-recording the demo
+   video (`scripts/demo/record-demo.mjs`), which still shows the old indigo
+   look.
 5. **Repeated availability write path**: fixed on `main` on 4 October 2026
    (`d428816`), not yet deployed; until it is, production keeps writing
    drifted repeats for any series that crosses a change (the next is the
@@ -826,8 +889,9 @@ In priority order. Issue numbers are in FishyDanny/Minishift.
    it, rebuilds it correctly; changing only its times keeps the old offset.
 6. Plan limits become real when payments go live: flip `LIMITS_ENFORCED`;
    the server check (#123) then applies with billing on.
-7. Client build tooling: 14 high advisories inside `react-scripts` 5,
-   recorded as a CI exception (#91). Moving the client to Vite removes them.
+7. Client build tooling: done. The client moved to Vite and Vitest (#133,
+   merged 4 October 2026), which removed `react-scripts` and its high
+   advisories (#91).
 8. Backups with a tested restore (#81, `blocked`), legal review of the
    draft Privacy Policy and Terms, and an ABN and Stripe live mode before
    charging (Monetisation gates).

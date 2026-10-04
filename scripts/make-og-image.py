@@ -18,12 +18,15 @@ OUT = (
 
 W, H = 1200, 630
 
-BG = "#fafaf8"
+# The #127 design tokens (client/src/theme/colors.ts): paper surfaces, stone
+# ink, eucalypt as the working colour and burnt clay for the brand mark.
+BG = "#f7f5f0"
 SURFACE = "#ffffff"
-HEADING = "#18181b"
-SECONDARY = "#71717a"
-BORDER = "#e4e4e7"
-PRIMARY = "#4f46e5"
+HEADING = "#1c1917"
+SECONDARY = "#5f5851"
+BORDER = "#e5e0d6"
+PRIMARY = "#155e63"
+ACCENT = "#a8481f"
 
 # Windows ships these; fall back to the bundled default rather than crashing.
 FONT_CANDIDATES = [
@@ -61,7 +64,7 @@ d.rectangle([0, 0, W, 10], fill=PRIMARY)
 M = 84  # left margin
 
 # Wordmark: filled square + name, echoing the app's logo lockup.
-d.rounded_rectangle([M, 74, M + 42, 116], radius=10, fill=HEADING)
+d.rounded_rectangle([M, 74, M + 42, 116], radius=10, fill=ACCENT)
 for i, y in enumerate((85, 94, 103)):
     d.rectangle([M + 11, y, M + 11 + (20 if i != 2 else 12), y + 4], fill=BG)
 d.text((M + 58, 78), "Minishift", font=bold_sm, fill=HEADING)
