@@ -41,7 +41,7 @@ These are the owner's limits, not award interpretation or legal advice. See [`do
 
 | Layer                          | Tech                                                                                                                                                         |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Client (SPA)**               | React 19.2, TypeScript 4.9, MUI v7, React Router 6, Axios, CRA + `@craco/craco`, `@minishift/shared` (file dep)                                              |
+| **Client (SPA)**               | React 19.3, TypeScript 5.9, MUI v7, React Router 6, Axios, Vite 8 (Vitest for tests), `@minishift/shared` (file dep)                                         |
 | **Server (API)**               | Node.js 20+ + Express 4.21.2 (TypeScript), `pg` (Postgres), `ioredis` (Redis), `bcryptjs`, `jsonwebtoken`; containerised (Docker/GHCR)                       |
 | **Shared**                     | TypeScript types only (contracts shared by client + server, no `any`)                                                                                        |
 | **Auto-scheduler**             | Python 3.11, FastAPI, Google OR-Tools CP-SAT, Pydantic — separate microservice, proxied via `SCHEDULER_URL`                                                  |
@@ -97,7 +97,7 @@ Stripe + `APP_URL` vars are optional in dev (when `STRIPE_SECRET_KEY` is unset t
 | Suite                | Command                                                                                                          | What it covers                                                                           |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | **Server (Jest)**    | `npm --prefix server test`                                                                                       | Unit + integration: shift, bid, trade, availability, compliance services & routes        |
-| **Client**           | `npm --prefix client test`                                                                                       | CRA test runner + Testing Library                                                        |
+| **Client**           | `npm --prefix client test`                                                                                       | Vitest (jsdom) + Testing Library                                                         |
 | **Python scheduler** | `python -m unittest discover -p "test_*.py"` in the scheduler container (see [`docs/AUDIT.md`](./docs/AUDIT.md)) | Timezone and DST, availability, hour caps, rest, roles, overlaps, fairness, why-unfilled |
 | **Click-through**    | `node scripts/demo/click-through.mjs <url> <outDir>` (Playwright)                                                | Register to publish at 1440 and 375, fails on console errors or sideways scroll          |
 | **e2e (Cypress)**    | `npm run cypress:run`                                                                                            | Browser flows (requires Postgres + Redis running via `docker compose`)                   |
@@ -151,7 +151,7 @@ Live deploy: the owner's self-hosted server, reached at https://minishift.campsi
 
 ```
 Minishift/
-├── client/                 # React SPA (CRA + craco)
+├── client/                 # React SPA (Vite)
 │   └── src/{pages,components,context,api,theme,utils}
 ├── server/                 # Express 4.21.2 API
 │   ├── src/{controllers,services,data-access,routes,middleware,utils,types,constants}

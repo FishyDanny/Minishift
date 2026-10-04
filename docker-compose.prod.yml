@@ -1,7 +1,7 @@
 # Minishift self-hosted backend stack.
 #
 # This runs the API, its database, its cache and the scheduler. It does NOT run
-# the frontend: Vercel serves the CRA client as a static SPA and proxies /api/*
+# the frontend: Vercel serves the Vite-built client as a static SPA and proxies /api/*
 # here (docs/DEPLOY.md §2). Publishing a second copy of the frontend from this
 # file would give the app two origins and break the session cookie.
 #

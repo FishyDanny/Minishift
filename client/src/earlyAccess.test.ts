@@ -1,22 +1,19 @@
 import type { NavGroup } from './components/AppShell/navConfig';
 
-// The flag is read once, when the module loads, the way CRA bakes it into a
+// The flag is read once, when the module loads, the way Vite bakes it into a
 // build. Each case loads a fresh copy with the variable set as a build would.
 async function loadWith(value: string | undefined): Promise<{
   flag: boolean;
   nav: NavGroup[];
 }> {
-  const saved = process.env.REACT_APP_EARLY_ACCESS;
-  if (value === undefined) delete process.env.REACT_APP_EARLY_ACCESS;
-  else process.env.REACT_APP_EARLY_ACCESS = value;
+  vi.stubEnv('REACT_APP_EARLY_ACCESS', value);
   try {
-    jest.resetModules();
+    vi.resetModules();
     const { EARLY_ACCESS } = await import('./earlyAccess');
     const { NAV_GROUPS } = await import('./components/AppShell/navConfig');
     return { flag: EARLY_ACCESS, nav: NAV_GROUPS };
   } finally {
-    if (saved === undefined) delete process.env.REACT_APP_EARLY_ACCESS;
-    else process.env.REACT_APP_EARLY_ACCESS = saved;
+    vi.unstubAllEnvs();
   }
 }
 

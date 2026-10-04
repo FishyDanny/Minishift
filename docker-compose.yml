@@ -4,7 +4,7 @@
 #
 # Hot reloading:
 #   - backend:   ts-node-dev (bind-mounted ./server, ./shared); polls
-#   - frontend:  CRA dev server (bind-mounted ./client, ./shared); polls
+#   - frontend:  Vite dev server (bind-mounted ./client, ./shared); polls
 #   - scheduler: uvicorn --reload (bind-mounted ./server/microservices/...)
 # Data lives in named volumes (postgres) so it survives `docker compose down`.
 #
@@ -165,11 +165,9 @@ services:
     environment:
       - REACT_APP_BACKEND_URL=http://localhost:${MINISHIFT_BACKEND_PORT:-3080}
       - REACT_APP_EARLY_ACCESS=${EARLY_ACCESS:-true}
-      # Bind CRA dev server to all interfaces so :3000 is reachable from the host
-      - HOST=0.0.0.0
-      - DANGEROUSLY_DISABLE_HOST_CHECK=true
+      # The Vite dev server already listens on every interface on :3000
+      # (vite.config.ts); polling is for bind mounts without file events.
       - CHOKIDAR_USEPOLLING=true
-      - WATCHPACK_POLLING=true
     ports:
       - '127.0.0.1:${MINISHIFT_FRONTEND_PORT:-3000}:3000'
     depends_on:

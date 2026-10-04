@@ -11,7 +11,7 @@
 
 ```
                     ┌──────────────────┐
-                    │   Vercel (app)   │  ← CRA client, static SPA only
+                    │   Vercel (app)   │  ← Vite client, static SPA only
                     │ minishift-zeta   │
                     │   .vercel.app    │
                     └────────┬─────────┘
@@ -54,11 +54,11 @@ The project already has CI/CD via GitHub Actions (`.github/workflows/`). Images 
 
 ### Images
 
-| Image                 | Dockerfile                                             | Purpose                                      |
-| --------------------- | ------------------------------------------------------ | -------------------------------------------- |
-| `minishift-server`    | `server/Dockerfile`                                    | Express API server                           |
-| `minishift-client`    | `client/Dockerfile`                                    | CRA static build (served by nginx or Vercel) |
-| `minishift-scheduler` | `server/microservices/python-autoscheduler/Dockerfile` | Python OR-Tools scheduler                    |
+| Image                 | Dockerfile                                             | Purpose                                       |
+| --------------------- | ------------------------------------------------------ | --------------------------------------------- |
+| `minishift-server`    | `server/Dockerfile`                                    | Express API server                            |
+| `minishift-client`    | `client/Dockerfile`                                    | Vite static build (served by nginx or Vercel) |
+| `minishift-scheduler` | `server/microservices/python-autoscheduler/Dockerfile` | Python OR-Tools scheduler                     |
 
 ### Local dev
 
@@ -70,7 +70,7 @@ docker-compose up -d  # Postgres + Redis + server + client + scheduler
 
 ## 2. Vercel — Product App (frontend only)
 
-**Vercel hosts the CRA client as a static SPA. It does not host the backend.**
+**Vercel hosts the Vite-built client as a static SPA. It does not host the backend.**
 
 An earlier draft of this document described deploying the Express server as
 Vercel serverless functions. That is not viable and was never built — there is
@@ -130,7 +130,7 @@ redeploy to finish the wiring.
 
 Only one variable belongs on Vercel. Everything else is backend configuration
 and belongs on the backend host — putting `DATABASE_URL` or `STRIPE_SECRET_KEY`
-into a CRA build would inline the secret into a public JavaScript bundle.
+into a client build would inline the secret into a public JavaScript bundle.
 
 **Vercel (all environments):**
 
@@ -140,6 +140,12 @@ REACT_APP_BACKEND_URL=/api
 
 Note that `REACT_APP_*` values are baked in at build time, not read at runtime.
 Changing one requires a redeploy.
+
+The client builds with Vite, which only exposes prefixed variables to the
+bundle: `client/vite.config.ts` sets `envPrefix: ['VITE_', 'REACT_APP_']`, so
+the Create React App names above, the Dockerfile build args and the Pi
+overlay keep working unchanged. Any variable with either prefix ends up in
+public JavaScript, so never give a secret one of those names.
 
 **Backend host** — see `.env.example` for the full list. The two that are
 specific to this topology:
