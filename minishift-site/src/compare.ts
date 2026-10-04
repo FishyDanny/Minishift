@@ -252,7 +252,7 @@ const TANDA: ComparedProduct = {
       ],
     },
     contract: {
-      text: 'A fixed initial term that renews automatically; 30 days notice to end it.',
+      text: "A fixed initial term that renews automatically; 30 days' notice to end it.",
       sources: ['https://tanda.com.au/terms/master'],
     },
   },
@@ -395,14 +395,14 @@ const CONNECTEAM: ComparedProduct = {
     },
     awards: { text: NOT_STATED },
     limits: {
-      text: 'Scheduling rules for weekly hours, daily shift caps and rest periods (top plan) warn managers when publishing, and can stop staff claiming shifts over a limit. Alerts for overtime and rest or break issues.',
+      text: 'Scheduling rules for weekly hours, daily shift caps and rest periods (Expert plan) warn managers when publishing, and can stop staff claiming shifts over a limit. Alerts before rostering overtime, and built-in breaks.',
       sources: [
         'https://help.connecteam.com/en/articles/12829136-starting-guide-to-scheduling-rules-and-shift-quotas',
         'https://au.connecteam.com/employee-rostering-app/',
       ],
     },
     autoScheduling: {
-      text: 'Yes. Builds a roster with AI from a request; auto-assigning shifts is on its top plan.',
+      text: 'Yes. Builds a roster with AI from a request; auto-assigning shifts is on its Expert plan.',
       sources: [
         'https://au.connecteam.com/',
         'https://au.connecteam.com/pricing/',
