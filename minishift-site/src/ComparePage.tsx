@@ -108,9 +108,10 @@ export default function ComparePage() {
               Side by side
             </h2>
             <p className="mt-4 max-w-3xl text-base leading-7 text-ink-soft">
-              Prices checked on {PRICES_CHECKED_ON}. Prices are in Australian
-              dollars and exclude GST where the vendor says so. Scroll sideways
-              on a phone to see every product.
+              Prices checked on {PRICES_CHECKED_ON}. Prices are shown as each
+              vendor publishes them: in Australian dollars unless marked US$,
+              and excluding GST where the vendor says so. Scroll sideways to see
+              every product.
             </p>
             <div
               className="mt-8 overflow-x-auto border border-ink/30 bg-cream"
@@ -118,7 +119,7 @@ export default function ComparePage() {
               role="region"
               aria-label="Comparison table, scrolls sideways"
             >
-              <table className="w-full min-w-[64rem] border-collapse text-left text-sm leading-6">
+              <table className="w-full min-w-[80rem] border-collapse text-left text-sm leading-6">
                 <caption className="sr-only">
                   Minishift compared with other rostering software, from each
                   vendor&rsquo;s own pages as seen on {PRICES_CHECKED_ON}

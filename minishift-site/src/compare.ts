@@ -314,11 +314,82 @@ const ROSTERELF: ComparedProduct = {
   },
 };
 
+const CONNECTEAM: ComparedProduct = {
+  name: 'Connecteam',
+  isMinishift: false,
+  vendorDomains: ['connecteam.com'],
+  cells: {
+    price: {
+      text: 'Prices in US dollars only. Its operations hub (time clock and roster) from US$29 a month billed yearly, or US$35 monthly, for the first 30 users, then a fee per extra user.',
+      sources: ['https://au.connecteam.com/pricing/'],
+    },
+    freeOption: {
+      text: 'Free plan for small businesses with fewer than 10 employees, a free limited plan for up to 30 users, and a 14-day free trial.',
+      sources: ['https://au.connecteam.com/pricing/'],
+    },
+    awards: { text: NOT_STATED },
+    limits: {
+      text: 'Scheduling rules for weekly hours, daily shift caps and rest periods (top plan) warn managers when publishing, and can stop staff claiming shifts over a limit. Alerts for overtime and rest or break issues.',
+      sources: [
+        'https://help.connecteam.com/en/articles/12829136-starting-guide-to-scheduling-rules-and-shift-quotas',
+        'https://au.connecteam.com/employee-rostering-app/',
+      ],
+    },
+    autoScheduling: {
+      text: 'Yes. Builds a roster with AI from a request; auto-assigning shifts is on its top plan.',
+      sources: [
+        'https://au.connecteam.com/',
+        'https://au.connecteam.com/pricing/',
+      ],
+    },
+    swaps: {
+      text: 'Yes, with admin approval.',
+      sources: ['https://au.connecteam.com/employee-rostering-app/'],
+    },
+    leave: {
+      text: 'Yes. Leave balances are part of its separately priced HR hub.',
+      sources: [
+        'https://au.connecteam.com/employee-rostering-app/',
+        'https://au.connecteam.com/pricing/',
+      ],
+    },
+    mobile: {
+      text: 'Yes, iOS and Android.',
+      sources: ['https://au.connecteam.com/employee-time-clock-app/'],
+    },
+    timeClock: {
+      text: 'Yes.',
+      sources: ['https://au.connecteam.com/'],
+    },
+    payroll: {
+      text: 'Xero and MYOB.',
+      sources: [
+        'https://help.connecteam.com/en/articles/9178893-what-payroll-integrations-does-connecteam-offer',
+      ],
+    },
+    hosting: {
+      text: 'Its security page lists data centres in Germany and the Netherlands; its developer docs mention Australian-hosted accounts.',
+      sources: [
+        'https://help.connecteam.com/en/articles/756476-security',
+        'https://developer.connecteam.com/docs/australian-clients',
+      ],
+    },
+    contract: {
+      text: 'Monthly, cancel any time; annual plans renew automatically unless cancelled at least 60 days before they end.',
+      sources: [
+        'https://au.connecteam.com/pricing/',
+        'https://connecteam.com/terms-conditions/',
+      ],
+    },
+  },
+};
+
 export const COMPARED_PRODUCTS: readonly ComparedProduct[] = [
   MINISHIFT,
   DEPUTY,
   TANDA,
   ROSTERELF,
+  CONNECTEAM,
 ];
 
 export const MINISHIFT_FIT: readonly FitPoint[] = [
