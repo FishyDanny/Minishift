@@ -458,7 +458,10 @@
         "summary": "Make a trade offer on a posted shift",
         "operationId": "createTradeOffer",
         "responses": {
-          "201": { "description": "Trade offer created" }
+          "201": { "description": "Trade offer created" },
+          "400": {
+            "description": "The swap would breach the venue's limits for either person: { success: false, error, message, warnings }"
+          }
         }
       }
     },
@@ -474,9 +477,13 @@
     "/shifts/manager-action": {
       "post": {
         "summary": "Manager approves or rejects a trade (Manager/Admin)",
+        "description": "Approval re-checks both people against the venue's daily cap, monthly cap and minimum rest, as at offer time. A breach is refused before anything is written.",
         "operationId": "managerRespondToTrade",
         "responses": {
           "200": { "description": "Manager action recorded" },
+          "400": {
+            "description": "Approval would breach the venue's limits: { success: false, error, message, warnings }. The trade stays pending."
+          },
           "403": { "description": "Forbidden" }
         }
       }
@@ -487,6 +494,9 @@
         "operationId": "assignShift",
         "responses": {
           "200": { "description": "Shift assigned" },
+          "400": {
+            "description": "The assignment would breach the venue's daily cap, monthly cap or minimum rest: { success: false, error, message, warnings }"
+          },
           "403": { "description": "Forbidden" }
         }
       }
@@ -494,19 +504,30 @@
     "/shifts/bulk-assign": {
       "patch": {
         "summary": "Bulk assign shifts (Manager/Admin)",
+        "description": "All or nothing. Each { shift_id, employee_id } pair is checked against the venue's daily cap, monthly cap and minimum rest, counting the earlier pairs in the same request that passed. Every response carries results: [{ shift_id, employee_id, compliant, warnings }].",
         "operationId": "bulkAssignShifts",
         "responses": {
-          "200": { "description": "Shifts assigned" },
-          "403": { "description": "Forbidden" }
+          "200": { "description": "Shifts assigned, with a result per pair" },
+          "400": {
+            "description": "At least one pair would breach a limit. Nothing was assigned; error names each failing pair and results has every pair's outcome."
+          },
+          "403": { "description": "Forbidden" },
+          "404": {
+            "description": "A shift or employee is missing or belongs to another company"
+          }
         }
       }
     },
     "/shifts/update": {
       "patch": {
         "summary": "Update a shift (Manager/Admin)",
+        "description": "An edit that changes an assigned shift's times, assignee or status is checked against the venue's limits for the person who will hold it. Changed times are also held to the daily cap as a shift length, as at creation.",
         "operationId": "updateShift",
         "responses": {
           "200": { "description": "Shift updated" },
+          "400": {
+            "description": "Invalid times, longer than the daily cap, or the edit would breach the venue's limits ({ success: false, error, message, warnings })"
+          },
           "403": { "description": "Forbidden" }
         }
       }

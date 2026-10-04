@@ -1,5 +1,6 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
-import type { MinishiftClientOptions, MinishiftApiError } from './types';
+import type { ApiErrorBody, MinishiftClientOptions } from './types';
+import { MinishiftApiError } from './types';
 import { AuthResource } from './resources/auth';
 import { ShiftsResource } from './resources/shifts';
 import { RostersResource } from './resources/rosters';
@@ -41,20 +42,17 @@ export class MinishiftClient {
       },
     });
 
+    // A real Error, so callers that show `error.message` (the MCP server does,
+    // and renders anything else as "[object Object]") show the API's own
+    // explanation. The body rides along on `details`.
     this.http.interceptors.response.use(
       (response) => response,
-      (error: AxiosError<{ error?: string }>) => {
+      (error: AxiosError<ApiErrorBody>) => {
         const status = error.response?.status ?? 0;
+        const body = error.response?.data;
         const message =
-          error.response?.data?.error ?? error.message ?? 'Unknown error';
-        const code = String(status);
-        const apiError: MinishiftApiError = {
-          name: 'MinishiftApiError',
-          message,
-          status,
-          code,
-        } as MinishiftApiError;
-        throw apiError;
+          body?.error ?? body?.message ?? error.message ?? 'Unknown error';
+        throw new MinishiftApiError(message, status, String(status), body);
       },
     );
   }
