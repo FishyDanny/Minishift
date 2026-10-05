@@ -1,0 +1,95 @@
+<!doctype html>
+<!--
+  Source for public/og.png (1200 x 630). Rendered with Playwright from this file:
+  open it at a 1200 x 630 viewport and screenshot the page. The artwork is the
+  home-page roster check as a still: one night laid on the sky, refused with
+  7 hours of rest. Nothing here is real roster data. The font path points at
+  the copy of Jost the 404 page uses.
+-->
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @font-face {
+        font-family: 'Jost Variable';
+        src: url('../../../public/fonts/jost-latin.woff2') format('woff2-variations');
+        font-weight: 100 900;
+      }
+      :root {
+        --night: rgb(11 16 46);
+        --night-2: rgb(24 32 82);
+        --bluehour: rgb(22 73 174);
+        --dawn: rgb(255 164 96);
+        --morning: rgb(248 230 142);
+        --noon: rgb(161 227 253);
+        --afternoon: rgb(255 192 75);
+        --rose: rgb(226 64 111);
+        --violet: rgb(86 44 139);
+        --lit: rgb(252 252 249);
+        --h: 37.5px;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        position: relative;
+        background: var(--dawn);
+        color: var(--night);
+        font-family: 'Jost Variable', system-ui, sans-serif;
+      }
+      .strip { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(24, 1fr); height: 12px; }
+      .brand { position: absolute; top: 44px; left: 64px; display: flex; align-items: center; gap: 14px; font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+      h1 { position: absolute; top: 124px; left: 64px; width: 1120px; margin: 0; font-size: 82px; font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; }
+      .sky { position: absolute; left: 0; right: 0; top: 388px; height: 150px; }
+      .cell { position: absolute; top: 0; bottom: 0; width: var(--h); box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.28); }
+      .bar { position: absolute; display: flex; align-items: center; height: 54px; border: 3px solid var(--night); background: var(--lit); font-size: 22px; font-weight: 700; padding: 0 14px; white-space: nowrap; }
+      .unlit { background-color: var(--night); background-image: repeating-linear-gradient(-45deg, var(--lit) 0 3.5px, transparent 3.5px 11px); }
+      .rest { position: absolute; border: 3px solid var(--lit); background-color: var(--night); }
+      .rest.unlit { background-image: repeating-linear-gradient(-45deg, var(--lit) 0 3.5px, transparent 3.5px 11px); }
+      .window { position: absolute; border: 3px dashed var(--night); outline: 3px solid var(--lit); }
+      .verdict { position: absolute; right: 64px; top: 44px; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 22px 0 6px; background: var(--night); color: var(--lit); font-size: 32px; font-weight: 800; letter-spacing: -0.01em; border: 3px solid var(--night); }
+      .verdict i { display: block; width: 42px; height: 42px; border: 3px solid var(--lit); }
+      .foot { position: absolute; left: 64px; bottom: 34px; font-size: 24px; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="strip" id="strip"></div>
+    <div class="brand">
+      <svg width="46" height="34" viewBox="0 0 30 22" fill="none"><rect x="0" y="1" width="19" height="8" fill="currentColor"/><rect x="10" y="12" width="19" height="8" fill="rgb(252 252 249)" stroke="currentColor" stroke-width="2"/></svg>
+      Minishift
+    </div>
+    <div class="verdict"><i class="unlit"></i>Refused</div>
+    <h1>Stop risky rosters: 3 labour limits enforced automatically.</h1>
+    <div class="sky" id="sky"></div>
+    <div class="foot">Illustration of the documented solver limits, not legal or award interpretation.</div>
+    <script>
+      const P = { n: 'var(--night)', n2: 'var(--night-2)', b: 'var(--bluehour)', d: 'var(--dawn)', m: 'var(--morning)', s: 'var(--noon)', a: 'var(--afternoon)', r: 'var(--rose)', v: 'var(--violet)' };
+      const hour = (h) => {
+        const x = ((h % 24) + 24) % 24;
+        if (x <= 4) return P.n; if (x === 5) return P.b; if (x === 6) return P.d; if (x <= 9) return P.m; if (x <= 15) return P.s;
+        if (x <= 17) return P.a; if (x === 18) return P.r; if (x === 19) return P.v; if (x <= 21) return P.n2; return P.n;
+      };
+      const strip = document.getElementById('strip');
+      for (let h = 0; h < 24; h++) { const c = document.createElement('span'); c.style.background = hour(h); strip.appendChild(c); }
+      const sky = document.getElementById('sky');
+      const X = (hrs) => (hrs - 12) * 37.5;
+      for (let i = 0; i < 32; i++) {
+        const c = document.createElement('span'); c.className = 'cell'; c.style.left = i * 37.5 + 'px'; c.style.background = hour(12 + i); sky.appendChild(c);
+      }
+      const add = (cls, left, top, width, height, html = '') => {
+        const e = document.createElement('div'); e.className = cls;
+        Object.assign(e.style, { left: left + 'px', top: top + 'px', width: width + 'px', height: height + 'px' });
+        e.innerHTML = html; sky.appendChild(e); return e;
+      };
+      add('bar', X(15), 14, X(23.5) - X(15), 54, '3:00pm–11:30pm');
+      add('window', X(23.5), 80, 375, 56);
+      add('rest', X(23.5) + 5, 85, 262.5 - 2, 46);
+      add('rest unlit', X(30.5) + 3, 85, 112.5 - 2, 46);
+      const wed = add('bar', X(30.5), 14, 300, 54);
+      wed.style.justifyContent = 'flex-end'; wed.style.paddingLeft = '118px'; wed.style.fontSize = '20px';
+      wed.innerHTML = '<span style="position:relative;z-index:1">6:30am–2:30pm</span>';
+      const stolen = document.createElement('div'); stolen.className = 'unlit';
+      Object.assign(stolen.style, { position: 'absolute', left: 0, top: 0, bottom: 0, width: '112.5px', borderRight: '3px solid var(--night)' });
+      wed.prepend(stolen);
+    </script>
+  </body>
+</html>

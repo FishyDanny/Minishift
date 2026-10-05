@@ -4,7 +4,7 @@ The public marketing site for Minishift, an auto-rostering product for Australia
 
 Live site: <https://s72-minishift-site.pages.dev>. On 4 October 2026 it still served the last build of the old standalone `FishyDanny/minishift-site` repo ("register interest", with prices labelled as planned). That repo has been merged into this folder, and the next deploy from here replaces it.
 
-![Minishift marketing site: a canary-yellow docket showing the solver refusing a roster with 7 hours of rest](docs/screenshot.png)
+![Minishift marketing site: a ribbon of sky across the page with Tuesday's close and Wednesday's open laid on it, the solver refusing the roster with 7 hours of rest](docs/screenshot.png)
 
 ## Routes
 
@@ -40,7 +40,7 @@ The availability sentences on the home, early access and privacy pages follow th
 
 ## Design
 
-The site is built as a duplicate docket book: carbonless sheets in canary, white and rose, printed in ink and filled in with carbon blue, with a red slash wherever the solver says no. `DESIGN.md` records the system, `PRODUCT.md` the product facts it rests on, and `docs/design/redesign-2026-10/` holds the before and after screenshots and the notes on what changed. Fonts (League Gothic, Public Sans, Courier Prime) are installed from `@fontsource` packages and served from this site; nothing is loaded from a font CDN.
+The site is one working day seen as sky: every hour has its own flat colour, a shift is a lit bar laid over that sky, rest is the dark kept clear after it, and a refusal is the sky switched off, drawn as ink hatching with white lines. Sections are full-bleed colours of the day in order, dawn to night. `DESIGN.md` records the system, `PRODUCT.md` the product facts it rests on, and `docs/design/redesign-2026-10/` holds the before, after and superseded screenshots and the notes on what changed. The font (Jost) is installed from the `@fontsource-variable/jost` package and served from this site; nothing is loaded from a font CDN.
 
 ## Local setup
 

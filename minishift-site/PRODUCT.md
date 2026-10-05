@@ -43,7 +43,7 @@ The weekly roster is built by hand: spreadsheet, paper wall chart, group chat fo
 
 ## Brand Commitments
 
-Name: Minishift. Australian English (en-AU). Voice is plain and candid about limits ("Plain answers, including where the current product stops"). The old look (forest green and cream, high-contrast serif, clay-red accent, hard offset shadow card) is a deliberate anti-reference for this redesign, not a commitment.
+Name: Minishift. Australian English (en-AU). Voice is plain and candid about limits ("Plain answers, including where the current product stops"). The old look (forest green and cream, high-contrast serif, clay-red accent, hard offset shadow card) and the first redesign (a duplicate docket book) are deliberate anti-references, not commitments. The docket book is superseded because NoticeKit's carbon-duplicate receipt book owns that idea; this site's world must not echo any sibling Campsite Studios site's world.
 
 ## Evidence on Hand
 

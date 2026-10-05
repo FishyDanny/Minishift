@@ -1,184 +1,296 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-05T13:41:12.083Z",
+  "generatedAt": "2026-10-05T15:11:11.088Z",
   "title": "Design System: Minishift marketing site",
   "extensions": {
     "colorMeta": {
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "oklch(0.19 0.06 272)",
+        "purpose": "Ink-indigo: the last field, the primary button, rest cells and all text.",
+        "tonalRamp": [
+          "#070a18",
+          "#1b2242",
+          "#374062",
+          "#555f84",
+          "#7581a7",
+          "#98a3cb",
+          "#bbc8f1",
+          "#e7eeff"
+        ]
+      },
+      "night-2": {
+        "role": "tertiary",
+        "displayName": "Night II",
+        "canonical": "oklch(0.27 0.09 272)",
+        "purpose": "The 8pm and 9pm hour cells.",
+        "tonalRamp": [
+          "#06091e",
+          "#171f50",
+          "#323d71",
+          "#4f5d94",
+          "#6f7fb9",
+          "#91a2de",
+          "#b4c6ff",
+          "#e4edff"
+        ]
+      },
+      "blue-hour": {
+        "role": "tertiary",
+        "displayName": "Blue Hour",
+        "canonical": "oklch(0.44 0.17 262)",
+        "purpose": "The hour before dawn; primary button hover.",
+        "tonalRamp": [
+          "#00052e",
+          "#000d75",
+          "#03369a",
+          "#265ac0",
+          "#477de7",
+          "#68a2ff",
+          "#8bc7ff",
+          "#d0f0ff"
+        ]
+      },
+      "dawn": {
+        "role": "primary",
+        "displayName": "Dawn",
+        "canonical": "oklch(0.8 0.14 55)",
+        "purpose": "Apricot-coral: the first field of every page.",
+        "tonalRamp": [
+          "#1f0100",
+          "#520000",
+          "#762200",
+          "#9b4500",
+          "#c0681b",
+          "#e78b46",
+          "#ffaf6b",
+          "#ffe3c2"
+        ]
+      },
+      "morning": {
+        "role": "secondary",
+        "displayName": "Morning",
+        "canonical": "oklch(0.92 0.11 98)",
+        "purpose": "Butter: the limits section.",
+        "tonalRamp": [
+          "#120a00",
+          "#342200",
+          "#524100",
+          "#726100",
+          "#948227",
+          "#b7a64e",
+          "#dcca73",
+          "#f8f0c6"
+        ]
+      },
+      "noon": {
+        "role": "secondary",
+        "displayName": "Noon",
+        "canonical": "oklch(0.88 0.075 225)",
+        "purpose": "Pale sky: features and the privacy field.",
+        "tonalRamp": [
+          "#000e17",
+          "#002b40",
+          "#004a60",
+          "#286a81",
+          "#4c8ca4",
+          "#6fafc9",
+          "#93d4ee",
+          "#d5f5ff"
+        ]
+      },
+      "afternoon": {
+        "role": "secondary",
+        "displayName": "Afternoon",
+        "canonical": "oklch(0.85 0.15 78)",
+        "purpose": "Amber: early access, and the lit sun disc.",
+        "tonalRamp": [
+          "#1b0400",
+          "#490e00",
+          "#6b3000",
+          "#8e5200",
+          "#b27400",
+          "#d89702",
+          "#febc45",
+          "#ffe9b6"
+        ]
+      },
+      "dusk": {
+        "role": "secondary",
+        "displayName": "Dusk",
+        "canonical": "oklch(0.85 0.09 8)",
+        "purpose": "Pink: the FAQ on home.",
+        "tonalRamp": [
+          "#1a0308",
+          "#460a1d",
+          "#682a39",
+          "#8c4a57",
+          "#b16b78",
+          "#d68d9a",
+          "#fdb1be",
+          "#ffe3e9"
+        ]
+      },
+      "rose": {
+        "role": "tertiary",
+        "displayName": "Rose",
+        "canonical": "oklch(0.62 0.2 8)",
+        "purpose": "The 6pm hour cell only.",
+        "tonalRamp": [
+          "#270004",
+          "#640012",
+          "#8c002d",
+          "#b5004b",
+          "#de3b6b",
+          "#ff638d",
+          "#ff89b0",
+          "#ffd3e2"
+        ]
+      },
+      "violet": {
+        "role": "tertiary",
+        "displayName": "Violet",
+        "canonical": "oklch(0.4 0.15 300)",
+        "purpose": "The 7pm hour cell only.",
+        "tonalRamp": [
+          "#110125",
+          "#330061",
+          "#502584",
+          "#7048a8",
+          "#916ace",
+          "#b48df4",
+          "#d8b2ff",
+          "#f6e4ff"
+        ]
+      },
+      "lit": {
+        "role": "neutral",
+        "displayName": "Lit",
+        "canonical": "oklch(0.99 0.004 95)",
+        "purpose": "A shift bar, the secondary button and the casing over the sky.",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262523",
+          "#434240",
+          "#62615f",
+          "#838280",
+          "#a6a5a2",
+          "#cac9c6",
+          "#efeeed"
+        ]
+      },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "#111318",
-        "oklch": "oklch(18.7% 0.011 268)",
+        "canonical": "oklch(0.19 0.06 272)",
+        "purpose": "Text and rules.",
         "tonalRamp": [
-          "#090b10",
-          "#24262c",
-          "#42454b",
-          "#63666c",
-          "#868990",
-          "#abaeb5",
-          "#d1d4db",
-          "#ebeef6"
+          "#070a18",
+          "#1b2242",
+          "#374062",
+          "#555f84",
+          "#7581a7",
+          "#98a3cb",
+          "#bbc8f1",
+          "#e7eeff"
         ]
       },
       "ink-soft": {
         "role": "neutral",
         "displayName": "Ink Soft",
-        "canonical": "#3a3d46",
-        "oklch": "oklch(36.1% 0.016 271)",
+        "canonical": "oklch(0.31 0.05 272)",
+        "purpose": "Secondary text.",
         "tonalRamp": [
-          "#090b12",
-          "#23262e",
-          "#42454e",
-          "#626670",
-          "#858993",
-          "#aaaeb8",
-          "#d0d4df",
-          "#eaeefa"
-        ]
-      },
-      "sheet-white": {
-        "role": "neutral",
-        "displayName": "Sheet White",
-        "canonical": "#f7f7f5",
-        "oklch": "oklch(97.6% 0.003 106)",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#262625",
-          "#454543",
-          "#666664",
-          "#898987",
-          "#aeaeac",
-          "#d4d4d2",
-          "#eeeeec"
-        ]
-      },
-      "sheet-canary": {
-        "role": "primary",
-        "displayName": "Canary Sheet",
-        "canonical": "#ffe14a",
-        "oklch": "oklch(90.9% 0.165 98)",
-        "tonalRamp": [
-          "#1e0200",
-          "#3d1f00",
-          "#5e4000",
-          "#816300",
-          "#a58700",
-          "#cbad00",
-          "#f2d438",
-          "#ffef5b"
-        ]
-      },
-      "sheet-rose": {
-        "role": "tertiary",
-        "displayName": "Rose Sheet",
-        "canonical": "#f5b5b9",
-        "oklch": "oklch(83.3% 0.075 15)",
-        "tonalRamp": [
-          "#220003",
-          "#44131b",
-          "#673338",
-          "#8c5458",
-          "#b2777b",
-          "#d99b9f",
-          "#ffc1c5",
-          "#ffdbdf"
-        ]
-      },
-      "carbon-blue": {
-        "role": "secondary",
-        "displayName": "Carbon Blue",
-        "canonical": "#1d3dd0",
-        "oklch": "oklch(45.1% 0.226 266)",
-        "tonalRamp": [
-          "#17006a",
-          "#0e0092",
-          "#1225bb",
-          "#2a52e4",
-          "#497aff",
-          "#6ba2ff",
-          "#8fcaff",
-          "#a8e5ff"
-        ]
-      },
-      "void-red": {
-        "role": "secondary",
-        "displayName": "Void Red",
-        "canonical": "#c4201a",
-        "oklch": "oklch(52.8% 0.198 29)",
-        "tonalRamp": [
-          "#3f0000",
-          "#690000",
-          "#930000",
-          "#bd1612",
-          "#e9493c",
-          "#ff7261",
-          "#ff9a86",
-          "#ffb5a0"
-        ]
-      },
-      "void-red-deep": {
-        "role": "secondary",
-        "displayName": "Void Red, deep",
-        "canonical": "#a8160f",
-        "oklch": "oklch(46.9% 0.180 29)",
-        "tonalRamp": [
-          "#3b0000",
-          "#640000",
-          "#8d0000",
-          "#b6291f",
-          "#e15344",
-          "#ff7a68",
-          "#ffa28d",
-          "#ffbca7"
+          "#080a16",
+          "#1d233d",
+          "#39405d",
+          "#57607e",
+          "#7881a1",
+          "#9aa4c5",
+          "#bdc8eb",
+          "#e8eeff"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "H1 on home, early access and privacy; uppercase League Gothic."
+        "purpose": "The H1 on home, early access and privacy."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section H2s and the back cover line."
+        "purpose": "Section H2s and the night footer line."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Ledger row titles, FAQ questions, privacy clause titles."
+        "purpose": "Lit-bar list titles, FAQ questions, privacy clauses, the check title."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Reading text in Public Sans at 17px."
+        "purpose": "Reading text at 34 to 44rem; weight 450 holds on coloured fields."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Field labels inside the corner of a box."
+        "purpose": "Definition terms and the trailing descriptor after the check title. Never above a heading."
       },
       "button": {
         "displayName": "Button",
-        "purpose": "Printed titles on buttons and the wordmark."
+        "purpose": "Button labels, 700."
       },
-      "entry": {
-        "displayName": "Entry",
-        "purpose": "Typed, filled-in values in carbon blue."
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The supporting paragraph under a display or headline."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Secondary notes and footer text."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Header links."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The Minishift wordmark."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The start-time readout under the check."
+      },
+      "verdict": {
+        "displayName": "Verdict",
+        "purpose": "The Refused or Proposed tag."
+      },
+      "measure": {
+        "displayName": "Measure",
+        "purpose": "Figures on the axis: Needs 10h, Rest 7h."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Small captions."
+      },
+      "display-state": {
+        "displayName": "Display, state page",
+        "purpose": "The 404 headline."
       }
     },
     "shadows": [],
     "motion": [
       {
-        "name": "ease-out-expo",
-        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "The slash being ruled across the roster check (0.7s) and on the 404 headline (0.9s)."
+        "name": "sunrise-sweep",
+        "value": "1.1s cubic-bezier(0.16, 1, 0.3, 1), clip-path inset(0 100% 0 0) to inset(0)",
+        "purpose": "The sky ribbon is revealed left to right once on load."
       },
       {
-        "name": "state-fast",
-        "value": "0.15s",
-        "purpose": "Button colour, border and arrow nudge."
+        "name": "unlight-reveal",
+        "value": "0.55s cubic-bezier(0.16, 1, 0.3, 1), clip-path from the left",
+        "purpose": "Hatching is ruled in whenever a refusal appears."
       },
       {
-        "name": "bar-slide",
-        "value": "0.2s ease-out",
-        "purpose": "Wednesday shift bar following the slider."
+        "name": "state-colour",
+        "value": "0.15s to 0.2s ease, background-color and border-color",
+        "purpose": "Button hover and the sun disc turning amber when the rest is met."
       }
     ],
     "breakpoints": [
@@ -201,114 +313,124 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The main action on every sheet: ink with canary type, turning carbon blue on hover.",
-      "html": "<a class=\"ds-btn-primary\" href=\"#\">Register interest <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" aria-hidden=\"true\"><path d=\"M1 8h13M9 3l5 5-5 5\" stroke-linecap=\"square\"/></svg></a>",
-      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:8px 24px;border:2px solid;border-radius:0;font-family:\"League Gothic Variable\",\"Arial Narrow\",sans-serif;font-size:1.4rem;line-height:1;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;border-color:#111318;background:#111318;color:#ffe14a}.ds-btn-primary:hover{border-color:#1d3dd0;background:#1d3dd0;color:#fff}.ds-btn-primary:focus-visible{outline:3px solid #1d3dd0;outline-offset:3px}"
+      "description": "A night bar with one lit hour cell at its end; the one primary action.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\"><span class=\"ds-btn-label\">Register interest</span><span class=\"ds-btn-cell\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\"><path d=\"M1 8h13M9 3l5 5-5 5\" stroke-linecap=\"square\"/></svg></span></a>",
+      "css": ".ds-btn{display:inline-flex;min-height:52px;align-items:stretch;border:2px solid oklch(0.19 0.06 272);font:700 18px/1.1 'Jost Variable',system-ui,sans-serif;text-decoration:none;transition:background-color .15s,border-color .15s}.ds-btn-label{display:flex;align-items:center;padding:9px 18px}.ds-btn-cell{display:grid;width:50px;place-items:center;border-left:2px solid oklch(0.19 0.06 272)}.ds-btn-primary{background:oklch(0.19 0.06 272);color:oklch(0.99 0.004 95)}.ds-btn-primary .ds-btn-cell{background:oklch(0.99 0.004 95);color:oklch(0.19 0.06 272)}.ds-btn-primary:hover{border-color:oklch(0.44 0.17 262);background:oklch(0.44 0.17 262)}.ds-btn-primary:hover .ds-btn-cell{border-left-color:oklch(0.44 0.17 262);background:oklch(0.85 0.15 78)}.ds-btn:focus-visible{outline:3px solid oklch(0.19 0.06 272);outline-offset:3px}"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "The second action: an ink outline that fills on hover.",
-      "html": "<a class=\"ds-btn-secondary\" href=\"#\">See what is checked <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" aria-hidden=\"true\"><path d=\"M1 8h13M9 3l5 5-5 5\" stroke-linecap=\"square\"/></svg></a>",
-      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:8px 24px;border:2px solid;border-radius:0;font-family:\"League Gothic Variable\",\"Arial Narrow\",sans-serif;font-size:1.4rem;line-height:1;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;border-color:#111318;background:transparent;color:#111318}.ds-btn-secondary:hover{background:#111318;color:#ffe14a}.ds-btn-secondary:focus-visible{outline:3px solid #1d3dd0;outline-offset:3px}"
+      "description": "A lit bar for the quieter second action.",
+      "html": "<a class=\"ds-btn ds-btn-secondary\" href=\"#\"><span class=\"ds-btn-label\">See what is checked</span><span class=\"ds-btn-cell\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\"><path d=\"M1 8h13M9 3l5 5-5 5\" stroke-linecap=\"square\"/></svg></span></a>",
+      "css": ".ds-btn{display:inline-flex;min-height:52px;align-items:stretch;border:2px solid oklch(0.19 0.06 272);font:700 18px/1.1 'Jost Variable',system-ui,sans-serif;text-decoration:none;transition:background-color .15s,border-color .15s}.ds-btn-label{display:flex;align-items:center;padding:9px 18px}.ds-btn-cell{display:grid;width:50px;place-items:center;border-left:2px solid oklch(0.19 0.06 272)}.ds-btn-secondary{background:oklch(0.99 0.004 95);color:oklch(0.19 0.06 272)}.ds-btn-secondary:hover{background:oklch(0.92 0.11 98)}.ds-btn-secondary:hover .ds-btn-cell{background:oklch(0.19 0.06 272);color:oklch(0.99 0.004 95)}.ds-btn:focus-visible{outline:3px solid oklch(0.19 0.06 272);outline-offset:3px}"
     },
     {
       "name": "Inverse Button",
       "kind": "button",
       "refersTo": "button-inverse",
-      "description": "The action on the ink back cover: canary fill, ink type.",
-      "html": "<a class=\"ds-btn-inverse\" href=\"#\">Register interest <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" aria-hidden=\"true\"><path d=\"M1 8h13M9 3l5 5-5 5\" stroke-linecap=\"square\"/></svg></a>",
-      "css": ".ds-btn-inverse{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:8px 24px;border:2px solid;border-radius:0;font-family:\"League Gothic Variable\",\"Arial Narrow\",sans-serif;font-size:1.4rem;line-height:1;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;border-color:#ffe14a;background:#ffe14a;color:#111318}.ds-btn-inverse:hover{border-color:#fff;background:#fff}.ds-btn-inverse:focus-visible{outline:3px solid #ffe14a;outline-offset:3px}"
+      "description": "A dawn bar for the night footer.",
+      "html": "<div style=\"background:oklch(0.19 0.06 272);padding:16px\"><a class=\"ds-btn ds-btn-inverse\" href=\"#\"><span class=\"ds-btn-label\">Register interest</span><span class=\"ds-btn-cell\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\"><path d=\"M1 8h13M9 3l5 5-5 5\" stroke-linecap=\"square\"/></svg></span></a></div>",
+      "css": ".ds-btn{display:inline-flex;min-height:52px;align-items:stretch;border:2px solid oklch(0.19 0.06 272);font:700 18px/1.1 'Jost Variable',system-ui,sans-serif;text-decoration:none;transition:background-color .15s,border-color .15s}.ds-btn-label{display:flex;align-items:center;padding:9px 18px}.ds-btn-cell{display:grid;width:50px;place-items:center;border-left:2px solid oklch(0.19 0.06 272)}.ds-btn-inverse{border-color:oklch(0.8 0.14 55);background:oklch(0.8 0.14 55);color:oklch(0.19 0.06 272)}.ds-btn-inverse .ds-btn-cell{border-left-color:oklch(0.8 0.14 55);background:oklch(0.99 0.004 95)}.ds-btn-inverse:hover{border-color:oklch(0.99 0.004 95);background:oklch(0.99 0.004 95)}.ds-btn-inverse:hover .ds-btn-cell{border-left-color:oklch(0.99 0.004 95);background:oklch(0.8 0.14 55)}.ds-btn:focus-visible{outline:3px solid oklch(0.8 0.14 55);outline-offset:3px}"
     },
     {
-      "name": "Field",
+      "name": "Lit Bar",
       "kind": "custom",
-      "refersTo": "field",
-      "description": "A printed box with its label inside the top-left corner and a typed entry beneath.",
-      "html": "<div class=\"ds-field\"><span class=\"ds-field-label\">Made for</span><p class=\"ds-field-entry\">Australian shift-work teams</p></div>",
-      "css": ".ds-field{position:relative;border:1px solid #111318;background:#f7f7f5;padding:27px 14px 12px}.ds-field-label{position:absolute;top:6px;left:10px;font:700 12px/1 \"Public Sans Variable\",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#111318}.ds-field-entry{margin:0;font:700 18px/1.2 \"Courier Prime\",\"Courier New\",monospace;color:#1d3dd0}"
+      "refersTo": "lit-bar",
+      "description": "A shift on the page: white with a heavy ink outline. Used for quotes, list titles, tags.",
+      "html": "<div class=\"ds-lit\">The solver refuses an invalid roster</div>",
+      "css": ".ds-lit{display:inline-block;padding:16px 20px;background:oklch(0.99 0.004 95);border:2px solid oklch(0.19 0.06 272);color:oklch(0.19 0.06 272);font:700 24px/1.1 'Jost Variable',system-ui,sans-serif;letter-spacing:-0.015em}"
     },
     {
-      "name": "Check Record",
+      "name": "Verdict Tag",
+      "kind": "chip",
+      "refersTo": "verdict-refused",
+      "description": "Refused is night with a hatched swatch; proposed is lit with an amber check swatch.",
+      "html": "<span class=\"ds-verdict\"><i class=\"ds-swatch\"></i>Refused</span>",
+      "css": ".ds-verdict{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:3px 18px 3px 3px;background:oklch(0.19 0.06 272);border:2px solid oklch(0.19 0.06 272);color:oklch(0.99 0.004 95);font:800 24px/1 'Jost Variable',system-ui,sans-serif;letter-spacing:-0.01em}.ds-swatch{display:block;width:36px;height:36px;border:2px solid oklch(0.99 0.004 95);background-color:oklch(0.19 0.06 272);background-image:repeating-linear-gradient(-45deg,oklch(0.99 0.004 95) 0 2.5px,transparent 2.5px 8px)}"
+    },
+    {
+      "name": "Roster Check Ribbon",
       "kind": "custom",
-      "refersTo": "docket",
-      "description": "Verdict fields in a ruled row: authored ticks in carbon blue, a cross and red text where the solver refuses.",
-      "html": "<dl class=\"ds-check\"><div class=\"ds-check-cell\"><dt>Daily hours</dt><dd>Within 12h <svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"#1d3dd0\" stroke-width=\"2.5\" aria-hidden=\"true\"><path d=\"M2.5 9.5l4.2 4.2L15.5 4.5\" stroke-linecap=\"square\"/></svg></dd></div><div class=\"ds-check-cell\"><dt>Rest between days</dt><dd class=\"ds-check-no\">Under 10h <svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"#a8160f\" stroke-width=\"2.5\" aria-hidden=\"true\"><path d=\"M3 3l12 12M15 3L3 15\" stroke-linecap=\"square\"/></svg></dd></div></dl>",
-      "css": ".ds-check{display:grid;grid-template-columns:1fr 1fr;margin:0;border:1px solid #111318;background:#f7f7f5}.ds-check-cell{position:relative;padding:27px 14px 12px}.ds-check-cell+.ds-check-cell{border-left:1px solid #111318}.ds-check dt{position:absolute;top:6px;left:10px;font:700 12px/1 \"Public Sans Variable\",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#111318}.ds-check dd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font:700 16px/1.4 \"Public Sans Variable\",system-ui,sans-serif}.ds-check-no{color:#a8160f}"
+      "refersTo": "sun-disc",
+      "description": "The signature object: a night laid on the sky, with the stolen hours hatched and the sun disc that moves the shift.",
+      "html": "<div class=\"ds-rb\"><span class=\"ds-cell\" style=\"left:0;width:12.5%;background:oklch(0.88 0.075 225)\"></span><span class=\"ds-cell\" style=\"left:12.5%;width:12.5%;background:oklch(0.85 0.15 78)\"></span><span class=\"ds-cell\" style=\"left:25%;width:6.25%;background:oklch(0.62 0.2 8)\"></span><span class=\"ds-cell\" style=\"left:31.25%;width:6.25%;background:oklch(0.4 0.15 300)\"></span><span class=\"ds-cell\" style=\"left:37.5%;width:25%;background:oklch(0.19 0.06 272)\"></span><span class=\"ds-cell\" style=\"left:62.5%;width:6.25%;background:oklch(0.44 0.17 262)\"></span><span class=\"ds-cell\" style=\"left:68.75%;width:6.25%;background:oklch(0.8 0.14 55)\"></span><span class=\"ds-cell\" style=\"left:75%;width:25%;background:oklch(0.88 0.075 225)\"></span><span class=\"ds-bar\" style=\"left:9%;width:28%\">Tue close</span><span class=\"ds-bar\" style=\"left:63%;width:26%\"><i class=\"ds-unlit\"></i></span><span class=\"ds-disc\"></span></div>",
+      "css": ".ds-rb{position:relative;height:96px;margin-bottom:28px}.ds-cell{position:absolute;top:0;bottom:0;box-shadow:inset -1px 0 0 oklch(1 0 0 / .28)}.ds-bar{position:absolute;top:18px;height:40px;display:flex;align-items:center;padding:0 10px;background:oklch(0.99 0.004 95);border:2px solid oklch(0.19 0.06 272);font:700 14px 'Jost Variable',system-ui,sans-serif;color:oklch(0.19 0.06 272);overflow:hidden}.ds-unlit{position:absolute;left:0;top:0;bottom:0;width:38%;border-right:2px solid oklch(0.19 0.06 272);background-color:oklch(0.19 0.06 272);background-image:repeating-linear-gradient(-45deg,oklch(0.99 0.004 95) 0 2.5px,transparent 2.5px 8px)}.ds-disc{position:absolute;left:63%;bottom:-38px;width:44px;height:44px;margin-left:-22px;border:3px solid oklch(0.19 0.06 272);border-radius:50%;background:oklch(0.99 0.004 95);box-sizing:border-box}.ds-disc::after{content:'';position:absolute;inset:0;margin:auto;width:11px;height:11px;border-radius:50%;background:oklch(0.19 0.06 272)}"
     },
     {
-      "name": "Header Strip",
+      "name": "Navigation Strip",
       "kind": "nav",
       "refersTo": "button-primary",
-      "description": "The printed header: offset-bar wordmark, text links with the current page underlined.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-logo\" href=\"#\"><svg width=\"28\" height=\"20\" viewBox=\"0 0 28 20\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"0\" y=\"1\" width=\"18\" height=\"7\"/><rect x=\"10\" y=\"12\" width=\"18\" height=\"7\"/></svg>Minishift</a><div class=\"ds-nav-links\"><a href=\"#\">Product</a><a href=\"#\" aria-current=\"page\">Early access</a><a href=\"#\">Privacy</a></div></nav>",
-      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:2px solid #111318;background:#ffe14a;padding:0 20px}.ds-nav-logo{display:inline-flex;align-items:center;gap:10px;color:#111318;text-decoration:none;font-family:\"League Gothic Variable\",\"Arial Narrow\",sans-serif;font-size:30px;letter-spacing:.03em;text-transform:uppercase}.ds-nav-links{display:flex;gap:32px}.ds-nav-links a{font:600 14px \"Public Sans Variable\",system-ui,sans-serif;color:#111318;text-decoration:none}.ds-nav-links a:hover,.ds-nav-links a[aria-current=\"page\"]{text-decoration:underline;text-underline-offset:.2em}"
+      "description": "Wordmark, four links and the primary action, ruled in ink under the day strip.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-mark\"><svg width=\"32\" height=\"24\" viewBox=\"0 0 30 22\" fill=\"none\"><rect x=\"0\" y=\"1\" width=\"19\" height=\"8\" fill=\"currentColor\"/><rect x=\"10\" y=\"12\" width=\"19\" height=\"8\" fill=\"oklch(0.99 0.004 95)\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>Minishift</span><a href=\"#\">Product</a><a href=\"#\" aria-current=\"page\">Early access</a><a href=\"#\">Questions</a><a href=\"#\">Privacy</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:24px;min-height:72px;padding:0 16px;background:oklch(0.8 0.14 55);border-bottom:2px solid oklch(0.19 0.06 272);color:oklch(0.19 0.06 272);font:600 17px 'Jost Variable',system-ui,sans-serif}.ds-nav a{color:oklch(0.19 0.06 272);text-decoration:none}.ds-nav a:hover{text-decoration:underline}.ds-nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:3px}.ds-mark{display:inline-flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:26px;letter-spacing:-0.03em}"
     },
     {
-      "name": "Ledger Row",
+      "name": "FAQ Row",
       "kind": "custom",
-      "refersTo": "docket",
-      "description": "A title cell and a detail cell split by a vertical rule, stacked inside a docket.",
-      "html": "<ul class=\"ds-ledger\"><li><h3>Staff handle availability and swaps in one place</h3><p>Employees submit availability, offer shifts for trade and bid on open work.</p></li><li><h3>New starters join with a code</h3><p>Invite-code onboarding puts each person in the right company and role.</p></li></ul>",
-      "css": ".ds-ledger{margin:0;padding:0;list-style:none;border:1px solid #111318;background:#f7f7f5}.ds-ledger li{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #111318}.ds-ledger li:last-child{border-bottom:0}.ds-ledger h3{margin:0;padding:28px;border-right:1px solid #111318;font:400 36px/.94 \"League Gothic Variable\",\"Arial Narrow\",sans-serif;letter-spacing:.005em;text-transform:uppercase}.ds-ledger p{margin:0;padding:28px;font:400 16px/1.7 \"Public Sans Variable\",system-ui,sans-serif;color:#3a3d46}"
+      "refersTo": "lit-bar",
+      "description": "A ruled disclosure row with a disc that fills when open.",
+      "html": "<div class=\"ds-faq\"><span>Will Minishift change?</span><i class=\"ds-toggle\"></i></div>",
+      "css": ".ds-faq{display:flex;align-items:center;justify-content:space-between;min-height:72px;padding:0;background:oklch(0.85 0.09 8);border-top:2px solid oklch(0.19 0.06 272);border-bottom:2px solid oklch(0.19 0.06 272);color:oklch(0.19 0.06 272);font:700 24px 'Jost Variable',system-ui,sans-serif;letter-spacing:-0.015em}.ds-toggle{position:relative;display:block;width:32px;height:32px;border:2px solid oklch(0.19 0.06 272);border-radius:50%;box-sizing:border-box}.ds-toggle::before,.ds-toggle::after{content:'';position:absolute;inset:0;margin:auto;background:oklch(0.19 0.06 272)}.ds-toggle::before{width:12px;height:2px}.ds-toggle::after{width:2px;height:12px}"
     }
   ],
   "narrative": {
-    "northStar": "The Duplicate Docket Book",
-    "overview": "The site is one Australian duplicate docket book. Every section is a full-bleed sheet in canary, white or rose, joined by a scalloped perforation, closing on an ink back cover. Everything on a sheet is built like a printed form: one-pixel ink rules, boxes with the label inside the corner, entries typed in carbon blue. The one dramatic gesture is the red slash a bookkeeper rules through a bad docket and leaves in the book. It rejects the calendar-screenshot SaaS page, the cream-and-serif editorial page, and any card-and-shadow template.",
+    "northStar": "The Shift Sky",
+    "overview": "The site is one working day seen as sky. Every hour has its own flat colour, and sections are full-bleed fields taken in the order the day passes, dawn to night. A shift is a lit bar laid over the sky; rest is the dark kept clear after it; a refusal is the sky switched off as ink hatching. The hour is the module: the 32-hour check, the counted-cell limit drawings and the 24-cell day strip share one unit.",
     "keyCharacteristics": [
-      "Colour at page scale: sheets are canary, white or rose fields, never accents on a neutral page.",
-      "Printed forms, not paper simulation: flat ink rules, perforation scallops and half-circle stub notches; no bevels, grain or blur.",
-      "Red ink means refusal and nothing else; carbon blue means filled in or operable.",
-      "Condensed capitals for everything printed, a plain grotesque for reading, a typewriter face for entries.",
-      "Square corners throughout. Depth comes from sheets stacked, never from shadows."
+      "Colour at page scale: each section is one field of the day.",
+      "Lit and unlit: hatching means refusal and nothing else.",
+      "The hour is the module for every drawing.",
+      "Shapes over the sky carry a white casing; measures and text sit on the field.",
+      "Square bars and cells; circles only for the sun disc, disclosure discs and marks.",
+      "One family, Jost. No shadows, no gradients, no glass."
     ],
     "rules": [
       {
-        "name": "The Red Ration Rule",
-        "body": "Red ink exists only where the solver says no: the diagonal slash, the stolen hours, the refused wall in the limit drawings, the \"Refused\" tag. Not on buttons, links or decorative details.",
+        "name": "The Lit and Unlit Rule",
+        "body": "Colour means the sky is on. Ink with white hatching means the solver said no, and it is used only for the stolen hours of a refused shift, the refused verdict, and the single unlit cell in the limit drawings.",
         "section": "colors"
       },
       {
-        "name": "The Entry Rule",
-        "body": "Carbon blue marks what a person or machine filled in or can operate. A static decoration is never blue.",
+        "name": "The Day Order Rule",
+        "body": "Fields appear in the order of the day. Dawn first, night last, and no two touching sections share a colour.",
         "section": "colors"
       },
       {
-        "name": "The Sheet Rule",
-        "body": "A sheet sets its own colour once and everything inside inherits it. Reading-heavy sheets are white; offers and attention are canary; the middle of the book is rose. Two sheets of the same colour never touch.",
+        "name": "The Legend Rule",
+        "body": "The hour colours are a key, not a mood: the ramp is fixed and is always read with numerals beside it.",
         "section": "colors"
       },
       {
-        "name": "The Printed Title Rule",
-        "body": "Anything that would be printed on the form (titles, buttons, the wordmark) is League Gothic capitals. Anything a person wrote is Courier in blue. Sentences are Public Sans. No other pairing.",
+        "name": "The One Family Rule",
+        "body": "Jost for everything, varied by weight and size only. No second face, no monospace.",
         "section": "typography"
       },
       {
         "name": "The No Kicker Rule",
-        "body": "A small tracked label never sits above a heading to announce it. Labels live inside boxes as field labels.",
+        "body": "A small tracked label never sits above a heading to announce it. Labels sit inside boxes as terms, or trail a title on the same line.",
         "section": "typography"
       },
       {
-        "name": "The Perforation Rule",
-        "body": "One sheet is torn from the next along a row of 14px scallops in the sheet above's colour. A stub is torn from its docket along a dashed 2px line with a half-circle bitten out at each end.",
+        "name": "The Casing Rule",
+        "body": "Over the sky, shapes carry a white edge; on a field, shapes carry an ink edge. Text and measures never sit on the sky.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do colour a section by setting its sheet once; let rules, boxes and entries inherit it.",
-      "Do put field labels inside the corner of a box and typed values beneath them.",
-      "Do draw diagrams in the roster-check vocabulary: ink bars, dashed rules, hatching, dimension lines with Courier labels, red only for what is refused.",
-      "Do keep to one red slash per view; the red hatching in a drawing marks hours that are refused, not a second slash.",
-      "Do keep every control at least 44px tall and every focus ring visible on its own sheet colour (ink ring on the slider thumb, carbon blue elsewhere, canary on the ink sheet)."
+      "Do set a section's colour once on its field and let everything inside inherit it.",
+      "Do keep text and measures on the field and shapes on the sky, with a white casing on anything over the sky.",
+      "Do draw new diagrams in hour cells: lit for hours worked, Night for rest, hatched for refused.",
+      "Do pair every hour colour with numerals, and every refusal with the word and the hatching, so colour is never the only carrier.",
+      "Do keep every control at least 44px tall and every focus ring visible on its own field (Ink on light fields, Dawn on Night)."
     ],
     "donts": [
-      "Don't use shadows, blur, gradients, rounded corners or glass anywhere.",
-      "Don't put red on buttons, links or decorative details.",
-      "Don't use cream, parchment or a serif display face; the ground is cool white and canary.",
-      "Don't place a small tracked label above a heading, or number sections for decoration.",
-      "Don't replace the League Gothic wordmark and buttons with a system face."
+      "Don't use shadows, blur, gradients or glass; stepped flat colour is the whole palette.",
+      "Don't use red, or any warm alarm colour, for state. Rose and Violet are hours of the evening, not warnings.",
+      "Don't use the hatching for anything the solver has not refused.",
+      "Don't put a small tracked label above a heading, or number sections.",
+      "Don't put text on the sky ribbon, or add a second typeface.",
+      "Don't reuse a paper-form world (duplicate book, docket, binder, tag, timetable, survey plan); the sky is this site's own."
     ]
   }
 }
