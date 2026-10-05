@@ -4,7 +4,7 @@ The public marketing site for Minishift, an auto-rostering product for Australia
 
 Live site: <https://s72-minishift-site.pages.dev>. On 4 October 2026 it still served the last build of the old standalone `FishyDanny/minishift-site` repo ("register interest", with prices labelled as planned). That repo has been merged into this folder, and the next deploy from here replaces it.
 
-![Minishift marketing site showing the compliance-led hero](docs/screenshot.png)
+![Minishift marketing site: a canary-yellow docket showing the solver refusing a roster with 7 hours of rest](docs/screenshot.png)
 
 ## Routes
 
@@ -37,6 +37,10 @@ What the site's buttons do is a build-time choice, so the site never offers a si
 - otherwise: "Register interest", an email to the feedback address with the subject "Minishift early access". This is the default.
 
 The availability sentences on the home, early access and privacy pages follow the same setting.
+
+## Design
+
+The site is built as a duplicate docket book: carbonless sheets in canary, white and rose, printed in ink and filled in with carbon blue, with a red slash wherever the solver says no. `DESIGN.md` records the system, `PRODUCT.md` the product facts it rests on, and `docs/design/redesign-2026-10/` holds the before and after screenshots and the notes on what changed. Fonts (League Gothic, Public Sans, Courier Prime) are installed from `@fontsource` packages and served from this site; nothing is loaded from a font CDN.
 
 ## Local setup
 

@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-05T13:41:12.083Z",
+  "title": "Design System: Minishift marketing site",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111318",
+        "oklch": "oklch(18.7% 0.011 268)",
+        "tonalRamp": [
+          "#090b10",
+          "#24262c",
+          "#42454b",
+          "#63666c",
+          "#868990",
+          "#abaeb5",
+          "#d1d4db",
+          "#ebeef6"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#3a3d46",
+        "oklch": "oklch(36.1% 0.016 271)",
+        "tonalRamp": [
+          "#090b12",
+          "#23262e",
+          "#42454e",
+          "#626670",
+          "#858993",
+          "#aaaeb8",
+          "#d0d4df",
+          "#eaeefa"
+        ]
+      },
+      "sheet-white": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#f7f7f5",
+        "oklch": "oklch(97.6% 0.003 106)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262625",
+          "#454543",
+          "#666664",
+          "#898987",
+          "#aeaeac",
+          "#d4d4d2",
+          "#eeeeec"
+        ]
+      },
+      "sheet-canary": {
+        "role": "primary",
+        "displayName": "Canary Sheet",
+        "canonical": "#ffe14a",
+        "oklch": "oklch(90.9% 0.165 98)",
+        "tonalRamp": [
+          "#1e0200",
+          "#3d1f00",
+          "#5e4000",
+          "#816300",
+          "#a58700",
+          "#cbad00",
+          "#f2d438",
+          "#ffef5b"
+        ]
+      },
+      "sheet-rose": {
+        "role": "tertiary",
+        "displayName": "Rose Sheet",
+        "canonical": "#f5b5b9",
+        "oklch": "oklch(83.3% 0.075 15)",
+        "tonalRamp": [
+          "#220003",
+          "#44131b",
+          "#673338",
+          "#8c5458",
+          "#b2777b",
+          "#d99b9f",
+          "#ffc1c5",
+          "#ffdbdf"
+        ]
+      },
+      "carbon-blue": {
+        "role": "secondary",
+        "displayName": "Carbon Blue",
+        "canonical": "#1d3dd0",
+        "oklch": "oklch(45.1% 0.226 266)",
+        "tonalRamp": [
+          "#17006a",
+          "#0e0092",
+          "#1225bb",
+          "#2a52e4",
+          "#497aff",
+          "#6ba2ff",
+          "#8fcaff",
+          "#a8e5ff"
+        ]
+      },
+      "void-red": {
+        "role": "secondary",
+        "displayName": "Void Red",
+        "canonical": "#c4201a",
+        "oklch": "oklch(52.8% 0.198 29)",
+        "tonalRamp": [
+          "#3f0000",
+          "#690000",
+          "#930000",
+          "#bd1612",
+          "#e9493c",
+          "#ff7261",
+          "#ff9a86",
+          "#ffb5a0"
+        ]
+      },
+      "void-red-deep": {
+        "role": "secondary",
+        "displayName": "Void Red, deep",
+        "canonical": "#a8160f",
+        "oklch": "oklch(46.9% 0.180 29)",
+        "tonalRamp": [
+          "#3b0000",
+          "#640000",
+          "#8d0000",
+          "#b6291f",
+          "#e15344",
+          "#ff7a68",
+          "#ffa28d",
+          "#ffbca7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "H1 on home, early access and privacy; uppercase League Gothic."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section H2s and the back cover line."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Ledger row titles, FAQ questions, privacy clause titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text in Public Sans at 17px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels inside the corner of a box."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Printed titles on buttons and the wordmark."
+      },
+      "entry": {
+        "displayName": "Entry",
+        "purpose": "Typed, filled-in values in carbon blue."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The slash being ruled across the roster check (0.7s) and on the 404 headline (0.9s)."
+      },
+      {
+        "name": "state-fast",
+        "value": "0.15s",
+        "purpose": "Button colour, border and arrow nudge."
+      },
+      {
+        "name": "bar-slide",
+        "value": "0.2s ease-out",
+        "purpose": "Wednesday shift bar following the slider."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on every sheet: ink with canary type, turning carbon blue on hover.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Register interest <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" aria-hidden=\"true\"><path d=\"M1 8h13M9 3l5 5-5 5\" stroke-linecap=\"square\"/></svg></a>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:8px 24px;border:2px solid;border-radius:0;font-family:\"League Gothic Variable\",\"Arial Narrow\",sans-serif;font-size:1.4rem;line-height:1;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;border-color:#111318;background:#111318;color:#ffe14a}.ds-btn-primary:hover{border-color:#1d3dd0;background:#1d3dd0;color:#fff}.ds-btn-primary:focus-visible{outline:3px solid #1d3dd0;outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The second action: an ink outline that fills on hover.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">See what is checked <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" aria-hidden=\"true\"><path d=\"M1 8h13M9 3l5 5-5 5\" stroke-linecap=\"square\"/></svg></a>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:8px 24px;border:2px solid;border-radius:0;font-family:\"League Gothic Variable\",\"Arial Narrow\",sans-serif;font-size:1.4rem;line-height:1;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;border-color:#111318;background:transparent;color:#111318}.ds-btn-secondary:hover{background:#111318;color:#ffe14a}.ds-btn-secondary:focus-visible{outline:3px solid #1d3dd0;outline-offset:3px}"
+    },
+    {
+      "name": "Inverse Button",
+      "kind": "button",
+      "refersTo": "button-inverse",
+      "description": "The action on the ink back cover: canary fill, ink type.",
+      "html": "<a class=\"ds-btn-inverse\" href=\"#\">Register interest <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" aria-hidden=\"true\"><path d=\"M1 8h13M9 3l5 5-5 5\" stroke-linecap=\"square\"/></svg></a>",
+      "css": ".ds-btn-inverse{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:8px 24px;border:2px solid;border-radius:0;font-family:\"League Gothic Variable\",\"Arial Narrow\",sans-serif;font-size:1.4rem;line-height:1;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;border-color:#ffe14a;background:#ffe14a;color:#111318}.ds-btn-inverse:hover{border-color:#fff;background:#fff}.ds-btn-inverse:focus-visible{outline:3px solid #ffe14a;outline-offset:3px}"
+    },
+    {
+      "name": "Field",
+      "kind": "custom",
+      "refersTo": "field",
+      "description": "A printed box with its label inside the top-left corner and a typed entry beneath.",
+      "html": "<div class=\"ds-field\"><span class=\"ds-field-label\">Made for</span><p class=\"ds-field-entry\">Australian shift-work teams</p></div>",
+      "css": ".ds-field{position:relative;border:1px solid #111318;background:#f7f7f5;padding:27px 14px 12px}.ds-field-label{position:absolute;top:6px;left:10px;font:700 12px/1 \"Public Sans Variable\",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#111318}.ds-field-entry{margin:0;font:700 18px/1.2 \"Courier Prime\",\"Courier New\",monospace;color:#1d3dd0}"
+    },
+    {
+      "name": "Check Record",
+      "kind": "custom",
+      "refersTo": "docket",
+      "description": "Verdict fields in a ruled row: authored ticks in carbon blue, a cross and red text where the solver refuses.",
+      "html": "<dl class=\"ds-check\"><div class=\"ds-check-cell\"><dt>Daily hours</dt><dd>Within 12h <svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"#1d3dd0\" stroke-width=\"2.5\" aria-hidden=\"true\"><path d=\"M2.5 9.5l4.2 4.2L15.5 4.5\" stroke-linecap=\"square\"/></svg></dd></div><div class=\"ds-check-cell\"><dt>Rest between days</dt><dd class=\"ds-check-no\">Under 10h <svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"#a8160f\" stroke-width=\"2.5\" aria-hidden=\"true\"><path d=\"M3 3l12 12M15 3L3 15\" stroke-linecap=\"square\"/></svg></dd></div></dl>",
+      "css": ".ds-check{display:grid;grid-template-columns:1fr 1fr;margin:0;border:1px solid #111318;background:#f7f7f5}.ds-check-cell{position:relative;padding:27px 14px 12px}.ds-check-cell+.ds-check-cell{border-left:1px solid #111318}.ds-check dt{position:absolute;top:6px;left:10px;font:700 12px/1 \"Public Sans Variable\",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#111318}.ds-check dd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font:700 16px/1.4 \"Public Sans Variable\",system-ui,sans-serif}.ds-check-no{color:#a8160f}"
+    },
+    {
+      "name": "Header Strip",
+      "kind": "nav",
+      "refersTo": "button-primary",
+      "description": "The printed header: offset-bar wordmark, text links with the current page underlined.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-logo\" href=\"#\"><svg width=\"28\" height=\"20\" viewBox=\"0 0 28 20\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"0\" y=\"1\" width=\"18\" height=\"7\"/><rect x=\"10\" y=\"12\" width=\"18\" height=\"7\"/></svg>Minishift</a><div class=\"ds-nav-links\"><a href=\"#\">Product</a><a href=\"#\" aria-current=\"page\">Early access</a><a href=\"#\">Privacy</a></div></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:2px solid #111318;background:#ffe14a;padding:0 20px}.ds-nav-logo{display:inline-flex;align-items:center;gap:10px;color:#111318;text-decoration:none;font-family:\"League Gothic Variable\",\"Arial Narrow\",sans-serif;font-size:30px;letter-spacing:.03em;text-transform:uppercase}.ds-nav-links{display:flex;gap:32px}.ds-nav-links a{font:600 14px \"Public Sans Variable\",system-ui,sans-serif;color:#111318;text-decoration:none}.ds-nav-links a:hover,.ds-nav-links a[aria-current=\"page\"]{text-decoration:underline;text-underline-offset:.2em}"
+    },
+    {
+      "name": "Ledger Row",
+      "kind": "custom",
+      "refersTo": "docket",
+      "description": "A title cell and a detail cell split by a vertical rule, stacked inside a docket.",
+      "html": "<ul class=\"ds-ledger\"><li><h3>Staff handle availability and swaps in one place</h3><p>Employees submit availability, offer shifts for trade and bid on open work.</p></li><li><h3>New starters join with a code</h3><p>Invite-code onboarding puts each person in the right company and role.</p></li></ul>",
+      "css": ".ds-ledger{margin:0;padding:0;list-style:none;border:1px solid #111318;background:#f7f7f5}.ds-ledger li{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #111318}.ds-ledger li:last-child{border-bottom:0}.ds-ledger h3{margin:0;padding:28px;border-right:1px solid #111318;font:400 36px/.94 \"League Gothic Variable\",\"Arial Narrow\",sans-serif;letter-spacing:.005em;text-transform:uppercase}.ds-ledger p{margin:0;padding:28px;font:400 16px/1.7 \"Public Sans Variable\",system-ui,sans-serif;color:#3a3d46}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Duplicate Docket Book",
+    "overview": "The site is one Australian duplicate docket book. Every section is a full-bleed sheet in canary, white or rose, joined by a scalloped perforation, closing on an ink back cover. Everything on a sheet is built like a printed form: one-pixel ink rules, boxes with the label inside the corner, entries typed in carbon blue. The one dramatic gesture is the red slash a bookkeeper rules through a bad docket and leaves in the book. It rejects the calendar-screenshot SaaS page, the cream-and-serif editorial page, and any card-and-shadow template.",
+    "keyCharacteristics": [
+      "Colour at page scale: sheets are canary, white or rose fields, never accents on a neutral page.",
+      "Printed forms, not paper simulation: flat ink rules, perforation scallops and half-circle stub notches; no bevels, grain or blur.",
+      "Red ink means refusal and nothing else; carbon blue means filled in or operable.",
+      "Condensed capitals for everything printed, a plain grotesque for reading, a typewriter face for entries.",
+      "Square corners throughout. Depth comes from sheets stacked, never from shadows."
+    ],
+    "rules": [
+      {
+        "name": "The Red Ration Rule",
+        "body": "Red ink exists only where the solver says no: the diagonal slash, the stolen hours, the refused wall in the limit drawings, the \"Refused\" tag. Not on buttons, links or decorative details.",
+        "section": "colors"
+      },
+      {
+        "name": "The Entry Rule",
+        "body": "Carbon blue marks what a person or machine filled in or can operate. A static decoration is never blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sheet Rule",
+        "body": "A sheet sets its own colour once and everything inside inherits it. Reading-heavy sheets are white; offers and attention are canary; the middle of the book is rose. Two sheets of the same colour never touch.",
+        "section": "colors"
+      },
+      {
+        "name": "The Printed Title Rule",
+        "body": "Anything that would be printed on the form (titles, buttons, the wordmark) is League Gothic capitals. Anything a person wrote is Courier in blue. Sentences are Public Sans. No other pairing.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Kicker Rule",
+        "body": "A small tracked label never sits above a heading to announce it. Labels live inside boxes as field labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Perforation Rule",
+        "body": "One sheet is torn from the next along a row of 14px scallops in the sheet above's colour. A stub is torn from its docket along a dashed 2px line with a half-circle bitten out at each end.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do colour a section by setting its sheet once; let rules, boxes and entries inherit it.",
+      "Do put field labels inside the corner of a box and typed values beneath them.",
+      "Do draw diagrams in the roster-check vocabulary: ink bars, dashed rules, hatching, dimension lines with Courier labels, red only for what is refused.",
+      "Do keep to one red slash per view; the red hatching in a drawing marks hours that are refused, not a second slash.",
+      "Do keep every control at least 44px tall and every focus ring visible on its own sheet colour (ink ring on the slider thumb, carbon blue elsewhere, canary on the ink sheet)."
+    ],
+    "donts": [
+      "Don't use shadows, blur, gradients, rounded corners or glass anywhere.",
+      "Don't put red on buttons, links or decorative details.",
+      "Don't use cream, parchment or a serif display face; the ground is cool white and canary.",
+      "Don't place a small tracked label above a heading, or number sections for decoration.",
+      "Don't replace the League Gothic wordmark and buttons with a system face."
+    ]
+  }
+}
