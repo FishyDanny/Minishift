@@ -8,7 +8,7 @@ import MobileTrialAction from './components/MobileTrialAction';
 
 export default function App() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-paper text-ink">
+    <div className="min-h-screen overflow-x-hidden bg-sheet text-ink">
       <Hero />
       <main>
         <Problem />

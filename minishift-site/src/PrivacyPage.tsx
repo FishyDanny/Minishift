@@ -1,6 +1,7 @@
 import Button from './components/Button';
 import Container from './components/Container';
 import MobileTrialAction from './components/MobileTrialAction';
+import Sheet from './components/Sheet';
 import SiteHeader from './components/SiteHeader';
 import { availabilityNote, isBackendLive, primaryAction } from './config';
 import Footer from './sections/Footer';
@@ -30,49 +31,47 @@ const privacySections = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-paper text-ink">
-      <SiteHeader />
+    <div className="min-h-screen overflow-x-hidden bg-sheet text-ink">
+      <SiteHeader current="privacy" />
       <main>
-        <section className="border-b border-ink/20 py-16 sm:py-24">
+        <Sheet tone="canary" className="pb-16 pt-12 sm:pb-24 sm:pt-16">
           <Container>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-signal">
-              Privacy at Minishift
-            </p>
-            <h1 className="mt-5 max-w-5xl font-display text-5xl leading-[0.95] tracking-tight sm:text-7xl">
+            <h1 className="printed max-w-5xl text-[clamp(3.25rem,9vw,6rem)]">
               What this marketing site stores: almost nothing.
             </h1>
-            <p className="mt-7 max-w-2xl text-lg leading-8 text-ink-soft">
+            <p className="mt-8 max-w-2xl text-lg leading-8">
               The site explains Minishift and points you to sign-up or to
               registering interest by email. It does not collect product or
               workforce data.
             </p>
           </Container>
-        </section>
-        <section className="bg-cream py-16 sm:py-24">
+        </Sheet>
+        <Sheet
+          tone="white"
+          above="canary"
+          className="pb-20 pt-20 sm:pb-28 sm:pt-24"
+        >
           <Container>
-            <div className="border-t border-ink">
+            <ul className="border-t-2 border-ink">
               {privacySections.map((section) => (
-                <article
+                <li
                   key={section.number}
-                  className="grid gap-4 border-b border-ink/25 py-8 sm:grid-cols-[5rem_0.8fr_1.2fr] sm:gap-8 sm:py-10"
+                  className="grid gap-3 border-b border-ink py-7 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-12 sm:py-9"
                 >
-                  <span className="font-display text-2xl text-signal">
-                    {section.number}
-                  </span>
-                  <h2 className="font-display text-2xl leading-tight sm:text-3xl">
+                  <h2 className="printed text-[clamp(1.9rem,3.2vw,2.5rem)]">
                     {section.title}
                   </h2>
                   <p className="max-w-2xl text-base leading-7 text-ink-soft">
                     {section.body}
                   </p>
-                </article>
+                </li>
               ))}
-            </div>
-            <div className="mt-12 border-l-4 border-signal bg-paper p-6 sm:p-8">
-              <h2 className="font-display text-3xl">
+            </ul>
+            <div className="mt-14 max-w-3xl border border-ink bg-rose p-6 sm:p-8">
+              <h2 className="printed text-[2.25rem] sm:text-[2.75rem]">
                 Current service availability
               </h2>
-              <p className="mt-3 max-w-2xl leading-7 text-ink-soft">
+              <p className="mt-3 max-w-2xl leading-7">
                 {availabilityNote()}
                 {isBackendLive()
                   ? ''
@@ -87,9 +86,9 @@ export default function PrivacyPage() {
               </Button>
             </div>
           </Container>
-        </section>
+        </Sheet>
       </main>
-      <Footer />
+      <Footer above="white" />
       <MobileTrialAction />
     </div>
   );

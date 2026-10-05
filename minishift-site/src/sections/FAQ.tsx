@@ -1,43 +1,49 @@
 import Container from '../components/Container';
+import Sheet, { type SheetTone } from '../components/Sheet';
 import { FAQS } from '../content';
 
-export default function FAQ() {
+interface FaqProps {
+  tone?: SheetTone;
+  above?: SheetTone;
+}
+
+export default function FAQ({ tone = 'white', above = 'canary' }: FaqProps) {
   return (
-    <section id="faq" className="py-20 sm:py-28">
+    <Sheet id="faq" tone={tone} above={above} className="py-24 sm:py-28">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
+        <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-signal">
-              Before you try it
-            </p>
-            <h2 className="mt-5 font-display text-5xl leading-none tracking-tight sm:text-6xl">
+            <h2 className="printed text-[clamp(2.75rem,6vw,4.75rem)]">
               Questions an Australian operator should ask.
             </h2>
-            <p className="mt-6 text-base leading-7 text-ink-soft">
+            <p className="mt-6 max-w-sm text-base leading-7 text-ink-soft">
               Plain answers, including where the current product stops.
             </p>
           </div>
-          <div className="border-t border-ink">
-            {FAQS.map((faq, index) => (
-              <details
-                key={faq.question}
-                className="group border-b border-ink/30 py-6"
-              >
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-8 text-left font-display text-xl leading-tight sm:text-2xl">
-                  <span>
-                    <span className="mr-4 text-sm font-sans font-bold text-signal">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
+          <div className="border-t-2 border-ink">
+            {FAQS.map((faq) => (
+              <details key={faq.question} className="group border-b border-ink">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-left">
+                  <span className="printed text-[clamp(1.5rem,2.4vw,1.9rem)] leading-[1.02]">
                     {faq.question}
                   </span>
-                  <span
-                    className="mt-1 grid h-7 w-7 flex-none place-items-center border border-ink text-lg leading-none group-open:bg-ink group-open:text-paper"
+                  <svg
+                    className="h-5 w-5 flex-none text-ink"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
                     aria-hidden="true"
                   >
-                    +
-                  </span>
+                    <path d="M3 10h14" strokeLinecap="square" />
+                    <path
+                      className="origin-center transition-transform duration-200 group-open:scale-y-0"
+                      d="M10 3v14"
+                      strokeLinecap="square"
+                    />
+                  </svg>
                 </summary>
-                <p className="ml-10 mt-4 max-w-2xl text-sm leading-7 text-ink-soft sm:text-base">
+                <p className="max-w-2xl pb-6 text-base leading-7 text-ink-soft">
                   {faq.answer}
                 </p>
               </details>
@@ -45,6 +51,6 @@ export default function FAQ() {
           </div>
         </div>
       </Container>
-    </section>
+    </Sheet>
   );
 }

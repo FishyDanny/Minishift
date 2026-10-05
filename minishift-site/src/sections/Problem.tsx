@@ -1,27 +1,31 @@
 import Container from '../components/Container';
+import LimitDiagram, { type LimitKind } from '../components/LimitDiagram';
+import Sheet from '../components/Sheet';
 import { COMPLIANCE_LIMITS } from '../content';
+
+const LIMIT_KINDS: readonly LimitKind[] = ['daily', 'monthly', 'rest'];
 
 export default function Problem() {
   return (
-    <section id="product" className="border-b border-ink/20 py-20 sm:py-28">
+    <Sheet
+      id="product"
+      tone="white"
+      above="canary"
+      className="pb-20 pt-24 sm:pb-28 sm:pt-28"
+    >
       <Container>
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-signal">
-              The compliance wedge
-            </p>
-            <h2 className="mt-5 max-w-xl font-display text-4xl leading-[1.05] tracking-tight sm:text-6xl">
-              A spreadsheet can add hours. It cannot refuse a bad roster.
-            </h2>
-          </div>
-          <div className="lg:pt-8">
-            <p className="max-w-2xl text-xl leading-9 text-ink-soft">
+        <div className="grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:gap-16">
+          <h2 className="printed max-w-3xl text-[clamp(2.75rem,6.6vw,5.25rem)]">
+            A spreadsheet can add hours. It cannot refuse a bad roster.
+          </h2>
+          <div className="lg:pt-3">
+            <p className="max-w-xl text-lg leading-8">
               Manual rosters make the manager remember every limit while
               juggling availability, roles and coverage. Minishift puts three
               documented constraints inside the solver, where the decision is
               made.
             </p>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-ink-soft">
+            <p className="mt-5 max-w-xl text-base leading-7 text-ink-soft">
               It is a rostering control, not an award interpretation service.
               The operator remains responsible for confirming the conditions
               that apply to their workplace.
@@ -29,32 +33,34 @@ export default function Problem() {
           </div>
         </div>
 
-        <blockquote className="mt-12 max-w-3xl border-l-4 border-signal bg-cream px-6 py-5 font-display text-2xl leading-snug sm:text-3xl">
-          “Distribution is the bottleneck, not the product.”
-          <footer className="mt-3 font-sans text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">
+        <figure className="field mt-14 max-w-3xl border border-ink bg-canary pb-5">
+          <figcaption className="field-label">
             Minishift product roadmap
-          </footer>
-        </blockquote>
+          </figcaption>
+          <blockquote className="printed text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.02]">
+            &ldquo;Distribution is the bottleneck, not the product.&rdquo;
+          </blockquote>
+        </figure>
 
-        <div className="mt-16 grid border-y border-ink sm:grid-cols-3">
+        <ul className="mt-16 border-t-2 border-ink">
           {COMPLIANCE_LIMITS.map((limit, index) => (
-            <article
+            <li
               key={limit.value}
-              className={`py-8 sm:px-7 ${index > 0 ? 'border-t border-ink sm:border-l sm:border-t-0' : ''}`}
+              className="grid gap-6 border-b border-ink py-8 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-center md:gap-14 md:py-10"
             >
-              <p className="font-display text-6xl leading-none text-signal">
-                {limit.value}
-              </p>
-              <h3 className="mt-3 text-sm font-bold uppercase tracking-[0.16em]">
-                {limit.label}
-              </h3>
-              <p className="mt-3 text-sm leading-6 text-ink-soft">
-                {limit.detail}
-              </p>
-            </article>
+              <div>
+                <h3 className="printed text-[clamp(2.5rem,5vw,3.75rem)]">
+                  {limit.value} {limit.label}
+                </h3>
+                <p className="mt-3 max-w-md text-base leading-7 text-ink-soft">
+                  {limit.detail}
+                </p>
+              </div>
+              <LimitDiagram kind={LIMIT_KINDS[index] ?? 'rest'} />
+            </li>
           ))}
-        </div>
+        </ul>
       </Container>
-    </section>
+    </Sheet>
   );
 }

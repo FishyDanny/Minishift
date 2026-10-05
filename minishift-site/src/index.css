@@ -1,51 +1,402 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/league-gothic';
+@import '@fontsource-variable/public-sans';
+@import '@fontsource/courier-prime/700.css';
 
+/*
+ * The site is one duplicate docket book. Sheets are white, canary or rose,
+ * printed in ink and filled in with carbon blue. Red exists only where the
+ * solver says no.
+ */
 @theme {
-  --color-paper: #f4efe3;
-  --color-cream: #fffaf0;
-  --color-ink: #18352f;
-  --color-ink-soft: #34544d;
-  --color-moss: #adc2ab;
-  --color-moss-light: #dce6d7;
-  --color-signal: #c94b24;
-  --color-signal-dark: #9f3517;
-  --color-line: #c8c8b8;
-  --font-display:
-    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --color-ink: #111318;
+  --color-ink-soft: #3a3d46;
+  --color-sheet: #f7f7f5;
+  --color-canary: #ffe14a;
+  --color-rose: #f5b5b9;
+  --color-carbon: #1d3dd0;
+  --color-void: #c4201a;
+  --color-void-deep: #a8160f;
+  --font-display: 'League Gothic Variable', 'Arial Narrow', sans-serif;
   --font-sans:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    'Segoe UI', sans-serif;
+    'Public Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-entry: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+}
+
+:root {
+  --focus: var(--color-carbon);
 }
 
 html {
   scroll-behavior: smooth;
-  background: #f4efe3;
-  color: #18352f;
+  background: var(--color-sheet);
+  color: var(--color-ink);
   text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--color-ink) var(--color-canary);
+  scrollbar-width: auto;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  background: #f4efe3;
+  background: var(--color-sheet);
   font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--color-carbon);
+  accent-color: var(--color-carbon);
 }
 
 ::selection {
-  background: #adc2ab;
-  color: #18352f;
+  background: var(--color-ink);
+  color: var(--color-canary);
 }
 
 a {
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+
+.on-ink {
+  --focus: var(--color-canary);
 }
 
 section[id] {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 4.5rem;
 }
 
 summary::-webkit-details-marker {
   display: none;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+@layer components {
+  /* Printed titles: League Gothic capitals, set tight like a form header. */
+  .printed {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-stretch: 100%;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 0.94;
+  }
+
+  /* Anything filled in by hand or machine: Courier Prime in carbon blue. */
+  .entry {
+    font-family: var(--font-entry);
+    font-weight: 700;
+    color: var(--color-carbon);
+    letter-spacing: -0.01em;
+  }
+
+  /* A printed box with its label sitting inside the top-left corner. */
+  .field {
+    position: relative;
+    padding: 1.7rem 0.9rem 0.75rem;
+  }
+
+  .field-label {
+    position: absolute;
+    top: 0.4rem;
+    left: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  /* Sheets: full-bleed carbonless colour fields. */
+  .sheet {
+    position: relative;
+    background: var(--sheet-colour, var(--color-sheet));
+  }
+
+  .sheet-white {
+    --sheet-colour: var(--color-sheet);
+  }
+
+  .sheet-canary {
+    --sheet-colour: var(--color-canary);
+  }
+
+  .sheet-rose {
+    --sheet-colour: var(--color-rose);
+  }
+
+  .sheet-ink {
+    --sheet-colour: var(--color-ink);
+    color: var(--color-sheet);
+  }
+
+  /*
+   * Perforation: where one sheet is torn from the one above, the upper sheet's
+   * colour scallops into the lower one along a row of punched holes.
+   */
+  .sheet[data-above]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 10px;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 7px 0,
+        var(--above-colour) 4.6px,
+        transparent 5.1px
+      )
+      0 0 / 14px 10px repeat-x;
+  }
+
+  .sheet[data-above='white'] {
+    --above-colour: var(--color-sheet);
+  }
+
+  .sheet[data-above='canary'] {
+    --above-colour: var(--color-canary);
+  }
+
+  .sheet[data-above='rose'] {
+    --above-colour: var(--color-rose);
+  }
+
+  .sheet[data-above='ink'] {
+    --above-colour: var(--color-ink);
+  }
+
+  /* The solver's refusal: a hand-ruled diagonal stroke through the docket. */
+  .void-stroke {
+    stroke: var(--color-void);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* The stroke is revealed left to right, as if ruled in one pass. */
+  .void-stroke-draw {
+    clip-path: inset(-4px 0 -4px 0);
+    transition: clip-path 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .void-stroke-draw[data-lifted='true'] {
+    clip-path: inset(-4px 100% -4px 0);
+    transition-duration: 0.35s;
+  }
+
+  @keyframes void-draw-in {
+    from {
+      clip-path: inset(-4px 100% -4px 0);
+    }
+    to {
+      clip-path: inset(-4px 0 -4px 0);
+    }
+  }
+
+  .void-stroke-intro {
+    animation: void-draw-in 0.9s 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  /* The docket and the copies beneath it: sheets peeking out along the bottom edge. */
+  .docket-stack {
+    position: relative;
+    isolation: isolate;
+    margin-bottom: 1.5rem;
+  }
+
+  .docket-stack::before,
+  .docket-stack::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 12px;
+    border: 1px solid var(--color-ink);
+  }
+
+  /* The lowest copy first; the nearer one paints over it. */
+  .docket-stack::before {
+    left: 16px;
+    right: 16px;
+    bottom: -20px;
+    background: var(--stack-far, var(--color-sheet));
+  }
+
+  .docket-stack::after {
+    left: 8px;
+    right: 8px;
+    bottom: -10px;
+    background: var(--stack-near, var(--color-rose));
+  }
+
+  /* On a rose sheet the copies beneath are canary and white instead. */
+  .docket-stack-on-rose {
+    --stack-near: var(--color-canary);
+  }
+
+  .docket {
+    position: relative;
+    border: 1px solid var(--color-ink);
+    background: var(--color-sheet);
+  }
+
+  /*
+   * The tear-off stub. Perforation runs along the edge it tears from, with a
+   * half-circle bitten out of the docket at each end of the line.
+   */
+  .stub {
+    position: relative;
+    border-bottom: 2px dashed var(--color-ink);
+  }
+
+  .stub::before,
+  .stub::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    width: 10px;
+    height: 18px;
+    background: var(--stub-ground, var(--color-canary));
+    border: 1px solid var(--color-ink);
+  }
+
+  .stub::before {
+    left: -1px;
+    border-left: 0;
+    border-radius: 0 9px 9px 0;
+  }
+
+  .stub::after {
+    right: -1px;
+    border-right: 0;
+    border-radius: 9px 0 0 9px;
+  }
+
+  @media (min-width: 64rem) {
+    .stub {
+      border-bottom: 0;
+      border-left: 2px dashed var(--color-ink);
+    }
+
+    .stub::before,
+    .stub::after {
+      left: -1px;
+      right: auto;
+      width: 18px;
+      height: 10px;
+      border: 1px solid var(--color-ink);
+      transform: translateX(-50%);
+    }
+
+    .stub::before {
+      top: -1px;
+      bottom: auto;
+      border-top: 0;
+      border-radius: 0 0 9px 9px;
+    }
+
+    .stub::after {
+      top: auto;
+      bottom: -1px;
+      border-bottom: 0;
+      border-radius: 9px 9px 0 0;
+    }
+  }
+
+  /* Hatching for rest taken and for the hours a shift would steal. */
+  .hatch-ink {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(17 19 24 / 0.38) 0 1.5px,
+      transparent 1.5px 7px
+    );
+  }
+
+  .hatch-void {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--color-void) 0 2px,
+      transparent 2px 6px
+    );
+  }
+
+  /* The range control that moves a shift on the hero docket. */
+  .shift-range {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    cursor: grab;
+  }
+
+  .shift-range:active {
+    cursor: grabbing;
+  }
+
+  .shift-range:focus-visible {
+    outline: none;
+  }
+
+  .shift-range:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  .shift-range:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  .shift-range::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--color-ink);
+  }
+
+  .shift-range::-moz-range-track {
+    height: 2px;
+    background: var(--color-ink);
+  }
+
+  .shift-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.375rem;
+    height: 2.5rem;
+    margin-top: -1.1875rem;
+    border: 2px solid var(--color-ink);
+    background: var(--color-carbon);
+    border-radius: 0;
+  }
+
+  .shift-range::-moz-range-thumb {
+    width: 1.25rem;
+    height: 2.375rem;
+    border: 2px solid var(--color-ink);
+    background: var(--color-carbon);
+    border-radius: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -58,5 +409,7 @@ summary::-webkit-details-marker {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
   }
 }
