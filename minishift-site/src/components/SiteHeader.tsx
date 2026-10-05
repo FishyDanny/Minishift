@@ -1,4 +1,5 @@
 import Container from './Container';
+import DayStrip from './DayStrip';
 import SiteNav from './SiteNav';
 
 interface SiteHeaderProps {
@@ -8,7 +9,8 @@ interface SiteHeaderProps {
 /** The header for the inner pages. The home page builds its own around the hero. */
 export default function SiteHeader({ current }: SiteHeaderProps) {
   return (
-    <header className="sheet sheet-canary">
+    <header className="field field-dawn">
+      <DayStrip />
       <Container>
         <SiteNav current={current} />
       </Container>

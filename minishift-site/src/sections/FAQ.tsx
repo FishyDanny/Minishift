@@ -1,19 +1,18 @@
 import Container from '../components/Container';
-import Sheet, { type SheetTone } from '../components/Sheet';
+import Field, { type FieldTone } from '../components/Field';
 import { FAQS } from '../content';
 
 interface FaqProps {
-  tone?: SheetTone;
-  above?: SheetTone;
+  tone?: FieldTone;
 }
 
-export default function FAQ({ tone = 'white', above = 'canary' }: FaqProps) {
+export default function FAQ({ tone = 'dusk' }: FaqProps) {
   return (
-    <Sheet id="faq" tone={tone} above={above} className="py-24 sm:py-28">
+    <Field id="faq" tone={tone} className="py-24 sm:py-28">
       <Container>
         <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
           <div>
-            <h2 className="printed text-[clamp(2.75rem,6vw,4.75rem)]">
+            <h2 className="t-section">
               Questions an Australian operator should ask.
             </h2>
             <p className="mt-6 max-w-sm text-base leading-7 text-ink-soft">
@@ -22,26 +21,25 @@ export default function FAQ({ tone = 'white', above = 'canary' }: FaqProps) {
           </div>
           <div className="border-t-2 border-ink">
             {FAQS.map((faq) => (
-              <details key={faq.question} className="group border-b border-ink">
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-left">
-                  <span className="printed text-[clamp(1.5rem,2.4vw,1.9rem)] leading-[1.02]">
-                    {faq.question}
+              <details key={faq.question} className="border-b-2 border-ink">
+                <summary className="flex min-h-[4.5rem] cursor-pointer list-none items-center justify-between gap-6 py-4 text-left">
+                  <span className="t-row">{faq.question}</span>
+                  <span className="disc-toggle" aria-hidden="true">
+                    <svg
+                      className="h-4 w-4"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                    >
+                      <path d="M4 10h12" strokeLinecap="square" />
+                      <path
+                        className="bar-v"
+                        d="M10 4v12"
+                        strokeLinecap="square"
+                      />
+                    </svg>
                   </span>
-                  <svg
-                    className="h-5 w-5 flex-none text-ink"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 10h14" strokeLinecap="square" />
-                    <path
-                      className="origin-center transition-transform duration-200 group-open:scale-y-0"
-                      d="M10 3v14"
-                      strokeLinecap="square"
-                    />
-                  </svg>
                 </summary>
                 <p className="max-w-2xl pb-6 text-base leading-7 text-ink-soft">
                   {faq.answer}
@@ -51,6 +49,6 @@ export default function FAQ({ tone = 'white', above = 'canary' }: FaqProps) {
           </div>
         </div>
       </Container>
-    </Sheet>
+    </Field>
   );
 }

@@ -8,13 +8,13 @@ import MobileTrialAction from './components/MobileTrialAction';
 
 export default function App() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-sheet text-ink">
+    <div className="min-h-screen overflow-x-hidden bg-dawn text-ink">
       <Hero />
       <main>
         <Problem />
         <Features />
-        <EarlyAccess />
-        <FAQ />
+        <EarlyAccess tone="afternoon" />
+        <FAQ tone="dusk" />
       </main>
       <Footer />
       <MobileTrialAction />

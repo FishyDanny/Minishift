@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
 import {
   MONTHLY_CAP_HOURS,
   DAILY_CAP_HOURS,
@@ -13,14 +13,30 @@ import {
   formatClock,
   formatHours,
 } from '../rosterCheck';
+import { hourColourVar } from '../sky';
 
-/** The scale runs from Tuesday noon for 32 hours, in whole-hour ghost ticks. */
+/** CSS custom properties alongside the ordinary style properties. */
+interface VarStyle extends CSSProperties {
+  [custom: `--${string}`]: string | number | undefined;
+}
+
+/** The axis runs from Tuesday noon for 32 hours; one hour is one cell. */
 const SCALE_ORIGIN = 12;
 const SCALE_HOURS = 32;
-const TICKS = Array.from({ length: SCALE_HOURS + 1 }, (_, index) => index);
 
-function pct(hoursSinceTuesdayMidnight: number): number {
-  return ((hoursSinceTuesdayMidnight - SCALE_ORIGIN) / SCALE_HOURS) * 100;
+/** Sky cells run past both ends so the ribbon can bleed off the page. */
+const SKY_FIRST = -24;
+const SKY_LAST = SCALE_HOURS + 24;
+const SKY_CELLS = Array.from(
+  { length: SKY_LAST - SKY_FIRST },
+  (_, index) => SKY_FIRST + index,
+);
+
+const LABEL_HOURS = Array.from({ length: 9 }, (_, index) => index * 4);
+
+/** Hours since the axis origin for an hour counted from Tuesday midnight. */
+function ax(hoursSinceTuesdayMidnight: number): number {
+  return hoursSinceTuesdayMidnight - SCALE_ORIGIN;
 }
 
 function axisLabel(hoursFromOrigin: number): string {
@@ -30,280 +46,296 @@ function axisLabel(hoursFromOrigin: number): string {
 function Mark({ ok }: { ok: boolean }) {
   return ok ? (
     <svg
-      className="h-[1.125rem] w-[1.125rem] flex-none text-carbon"
-      viewBox="0 0 18 18"
+      className="h-6 w-6 flex-none"
+      viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
       aria-hidden="true"
     >
-      <path d="M2.5 9.5l4.2 4.2L15.5 4.5" strokeLinecap="square" />
+      <circle
+        cx="12"
+        cy="12"
+        r="10.5"
+        fill="var(--color-lit)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+      />
+      <path
+        d="M7 12.5l3.4 3.4L17 8.8"
+        stroke="var(--color-ink)"
+        strokeWidth="2.5"
+        strokeLinecap="square"
+      />
     </svg>
   ) : (
     <svg
-      className="h-[1.125rem] w-[1.125rem] flex-none text-void-deep"
-      viewBox="0 0 18 18"
+      className="h-6 w-6 flex-none"
+      viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
       aria-hidden="true"
     >
-      <path d="M3 3l12 12M15 3L3 15" strokeLinecap="square" />
+      <circle
+        cx="12"
+        cy="12"
+        r="10.5"
+        fill="var(--color-ink)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+      />
+      <path
+        d="M8 8l8 8M16 8l-8 8"
+        stroke="var(--color-lit)"
+        strokeWidth="2.5"
+        strokeLinecap="square"
+      />
     </svg>
   );
 }
 
-interface DimensionProps {
-  left: number;
-  width: number;
-  top: number;
+interface DimProps {
+  from: number;
+  length: number;
   label: string;
-  labelBelow?: boolean;
-  tone: 'ink' | 'void' | 'carbon';
+  below?: boolean;
 }
 
-/** A dimension line, as on a drawing: end ticks, a rule and a measured label. */
-function Dimension({
-  left,
-  width,
-  top,
-  label,
-  labelBelow,
-  tone,
-}: DimensionProps) {
-  const toneClass =
-    tone === 'void'
-      ? 'text-void-deep'
-      : tone === 'carbon'
-        ? 'text-carbon'
-        : 'text-ink';
+/** A measure on the axis: end ticks, a rule and the figure, in ink on the field. */
+function Dim({ from, length, label, below = false }: DimProps) {
+  const style: VarStyle = { '--a': from, '--d': length };
   return (
     <div
-      className={`absolute ${toneClass}`}
-      style={{ left: `${left}%`, width: `${width}%`, top }}
+      className={`rc-dim ${below ? 'rc-dim-bottom' : 'rc-dim-top'}`}
+      style={style}
     >
-      <div className="relative h-px bg-current">
-        <span className="absolute -top-[6px] left-0 h-3 w-px bg-current" />
-        <span className="absolute -top-[6px] right-0 h-3 w-px bg-current" />
-      </div>
-      <span
-        className={`entry absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[0.8125rem] leading-none text-current ${labelBelow ? 'top-[9px]' : '-top-[22px]'}`}
-      >
-        {label}
-      </span>
+      <span className="rc-dim-line" />
+      <span className="rc-dim-label">{label}</span>
     </div>
   );
 }
 
 /**
- * The hero docket body: a worked, illustrative check of one fictional person
- * closing on Tuesday and opening on Wednesday. The visitor moves Wednesday's
- * start; the refusal and its red stroke lift once the rest reaches 10 hours.
+ * The hero object: a worked, illustrative check of one fictional person
+ * closing on Tuesday and opening on Wednesday, laid on a ribbon of sky. The
+ * visitor moves Wednesday's start; the hatching, where the shift would steal
+ * the night, lifts once the rest reaches 10 hours.
  */
 export default function RosterCheck() {
   const [wednesdayStart, setWednesdayStart] = useState(WEDNESDAY_START_DEFAULT);
   const rangeId = useId();
   const check = checkRoster(wednesdayStart);
 
-  const tuesdayLeft = pct(TUESDAY_START);
-  const tuesdayWidth = pct(TUESDAY_END) - tuesdayLeft;
-  const wednesdayLeft = pct(24 + check.wednesdayStart);
-  const wednesdayWidth = pct(24 + check.wednesdayEnd) - wednesdayLeft;
-  const windowLeft = pct(TUESDAY_END);
-  const windowWidth = (REST_REQUIRED_HOURS / SCALE_HOURS) * 100;
-  const restWidth = (check.restHours / SCALE_HOURS) * 100;
-  const stolenWidth =
-    (Math.min(check.restShortfall, WEDNESDAY_START_MAX) / SCALE_HOURS) * 100;
-  const midnight = pct(24);
+  const tuesdayFrom = ax(TUESDAY_START);
+  const tuesdayLength = TUESDAY_END - TUESDAY_START;
+  const wednesdayFrom = ax(24 + check.wednesdayStart);
+  const windowFrom = ax(TUESDAY_END);
+  const restTaken = check.restHours;
+  const restDrawn = Math.max(restTaken, 0);
+  const missing = Math.min(check.restShortfall, REST_REQUIRED_HOURS);
+  const midnight = ax(24);
+  const pin =
+    (wednesdayStart - WEDNESDAY_START_MIN) /
+    (WEDNESDAY_START_MAX - WEDNESDAY_START_MIN);
 
-  const restLabel = `Rest ${formatHours(check.restHours)}`;
+  const tuesdayText = `${formatClock(TUESDAY_START)}–${formatClock(TUESDAY_END)}`;
+  const wednesdayText = `${formatClock(check.wednesdayStart)}–${formatClock(check.wednesdayEnd)}`;
 
   return (
-    <div className="flex flex-col">
-      <div className="grid grid-cols-[1fr_auto] items-stretch border-b border-ink">
-        <div className="field pb-3">
-          <span className="field-label">
-            Solver check &middot; illustration
-          </span>
-          <p className="printed text-[2rem] sm:text-[2.25rem]">
+    <div className="bleed-grid">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-3 pt-2">
+        <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span className="t-row !text-[clamp(1.5rem,2.6vw,2rem)]">
             Candidate roster
-          </p>
-        </div>
-        <div className="flex items-center border-l border-ink px-4 sm:px-6">
-          <span
-            className={`printed inline-block border-2 px-3 py-1.5 text-[1.5rem] ${
-              check.refused
-                ? 'border-void-deep text-void-deep'
-                : 'border-carbon text-carbon'
-            }`}
-          >
-            {check.refused ? 'Refused' : 'Proposed'}
           </span>
-        </div>
-      </div>
-
-      <div className="relative px-4 pb-1 pt-4 sm:px-6">
-        <div className="relative h-[10.5rem] select-none" aria-hidden="true">
-          <span className="printed absolute left-0 top-0 text-xl">Tue</span>
-          <span
-            className="printed absolute top-0 pl-2 text-xl"
-            style={{ left: `${midnight}%` }}
-          >
-            Wed
-          </span>
-          <span
-            className="absolute top-0 h-[8.5rem] border-l border-dashed border-ink-soft"
-            style={{ left: `${midnight}%` }}
-          />
-
-          <Dimension
-            left={windowLeft}
-            width={windowWidth}
-            top={50}
-            label={`Needs ${formatHours(REST_REQUIRED_HOURS)}`}
-            tone="ink"
-          />
-
-          <div
-            className={`absolute top-[3.6rem] h-[3.25rem] border-2 ${
-              check.refused
-                ? 'border-dashed border-ink'
-                : 'border-solid border-carbon'
-            }`}
-            style={{ left: `${windowLeft}%`, width: `${windowWidth}%` }}
-          />
-
-          <div
-            className="hatch-ink absolute top-[3.6rem] h-[3.25rem]"
-            style={{ left: `${windowLeft}%`, width: `${restWidth}%` }}
-          />
-
-          <div
-            className="absolute top-[3.95rem] flex h-[2.5rem] items-center bg-ink pl-2.5 text-sheet"
-            style={{ left: `${tuesdayLeft}%`, width: `${tuesdayWidth}%` }}
-          >
-            <span className="entry hidden !text-sheet text-[0.8125rem] sm:inline">
-              {formatClock(TUESDAY_START)}&ndash;{formatClock(TUESDAY_END)}
-            </span>
-          </div>
-
-          <div
-            className="absolute top-[3.95rem] h-[2.5rem] bg-ink transition-[left] duration-200 ease-out"
-            style={{ left: `${wednesdayLeft}%`, width: `${wednesdayWidth}%` }}
-          >
-            {check.refused ? (
-              <div
-                className="absolute inset-y-0 left-0 bg-void"
-                style={{ width: `${(stolenWidth / wednesdayWidth) * 100}%` }}
-              />
-            ) : null}
-            <span className="entry absolute inset-y-0 right-2.5 hidden items-center !text-sheet text-[0.8125rem] sm:flex">
-              {formatClock(check.wednesdayStart)}&ndash;
-              {formatClock(check.wednesdayEnd)}
-            </span>
-          </div>
-
-          <Dimension
-            left={windowLeft}
-            width={restWidth}
-            top={121}
-            label={restLabel}
-            labelBelow
-            tone={check.refused ? 'void' : 'carbon'}
-          />
-
-          <div className="absolute inset-x-0 bottom-0 h-px bg-ink" />
-          {TICKS.map((tick) => {
-            const major = tick % 4 === 0;
-            return (
-              <span
-                key={tick}
-                className={`absolute bottom-0 w-px bg-ink ${major ? 'h-2.5' : 'h-1 opacity-40'}`}
-                style={{ left: `${(tick / SCALE_HOURS) * 100}%` }}
-              />
-            );
-          })}
-          {TICKS.filter((tick) => tick % 4 === 0).map((tick) => (
-            <span
-              key={`label-${tick}`}
-              className={`absolute bottom-[-1.35rem] -translate-x-1/2 text-xs leading-none text-ink-soft ${
-                tick % 8 === 4 ? 'hidden sm:block' : ''
-              }`}
-              style={{ left: `${(tick / SCALE_HOURS) * 100}%` }}
-            >
-              {axisLabel(tick)}
-            </span>
-          ))}
-        </div>
-
-        <svg
-          className="void-stroke-draw pointer-events-none absolute inset-x-4 top-4 h-[10.5rem] w-[calc(100%-2rem)] sm:inset-x-6 sm:w-[calc(100%-3rem)]"
-          data-lifted={!check.refused}
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <line
-            className={`void-stroke ${check.refused ? 'void-stroke-intro' : ''}`}
-            x1="1"
-            y1="96"
-            x2="99"
-            y2="2"
-          />
-        </svg>
-
-        <p className="mt-8 text-sm text-ink-soft sm:hidden">
-          Tue {formatClock(TUESDAY_START)}&ndash;{formatClock(TUESDAY_END)}. Wed{' '}
-          {formatClock(check.wednesdayStart)}&ndash;
-          {formatClock(check.wednesdayEnd)}.
+          <span className="t-label">Solver check &middot; illustration</span>
         </p>
-        <div className="mt-6 sm:mt-8" />
+        <span className="rc-verdict" data-refused={check.refused}>
+          <span
+            className={`rc-verdict-swatch ${check.refused ? 'unlit' : ''}`}
+            aria-hidden="true"
+          >
+            {check.refused ? null : (
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
+                <path
+                  d="M5 12.5l4.6 4.6L19 7.6"
+                  stroke="var(--color-ink)"
+                  strokeWidth="3"
+                  strokeLinecap="square"
+                />
+              </svg>
+            )}
+          </span>
+          {check.refused ? 'Refused' : 'Proposed'}
+        </span>
       </div>
 
-      <div className="field mx-4 border border-ink sm:mx-6">
-        <label className="field-label" htmlFor={rangeId}>
-          Move Wednesday&rsquo;s start
-        </label>
-        <output
-          htmlFor={rangeId}
-          aria-live="off"
-          className="entry absolute right-3 top-2.5 text-lg leading-none"
+      <div className="rc-top" aria-hidden="true">
+        <span className="rc-day" style={{ left: 0 }}>
+          Tue
+        </span>
+        <span
+          className="rc-day"
+          style={{
+            left: `calc(${midnight} * 100% / ${SCALE_HOURS} + 0.55rem)`,
+          }}
         >
-          {formatClock(check.wednesdayStart)}
-        </output>
-        <input
-          id={rangeId}
-          className="shift-range"
-          type="range"
-          min={WEDNESDAY_START_MIN}
-          max={WEDNESDAY_START_MAX}
-          step={WEDNESDAY_START_STEP}
-          value={wednesdayStart}
-          aria-valuetext={`${formatClock(check.wednesdayStart)}, ${formatHours(check.restHours)} of rest after Tuesday`}
-          onChange={(event) => setWednesdayStart(Number(event.target.value))}
+          Wed
+        </span>
+        <Dim
+          from={windowFrom}
+          length={REST_REQUIRED_HOURS}
+          label={`Needs ${formatHours(REST_REQUIRED_HOURS)}`}
         />
       </div>
 
-      <dl className="mx-4 mt-4 grid grid-cols-1 border border-ink sm:mx-6 sm:grid-cols-3">
-        <div className="field">
-          <dt className="field-label">Daily hours</dt>
-          <dd className="flex items-center justify-between gap-3 text-base font-bold">
+      <div className="bleed-full rc-sky-clip" data-intro="true">
+        <div className="rc-sky" aria-hidden="true">
+          {SKY_CELLS.map((index) => {
+            const style: VarStyle = {
+              '--a': index,
+              '--d': 1,
+              '--hr': hourColourVar(SCALE_ORIGIN + index),
+            };
+            return <span key={index} className="ax rc-cell" style={style} />;
+          })}
+          <span className="rc-midnight" />
+
+          <div
+            className="ax rc-lane1 lit rc-bar"
+            style={{ '--a': tuesdayFrom, '--d': tuesdayLength } as VarStyle}
+          >
+            <span className="rc-bar-text">{tuesdayText}</span>
+          </div>
+
+          <div
+            className="ax rc-lane1 lit rc-bar rc-bar-wed"
+            style={{ '--a': wednesdayFrom, '--d': 8 } as VarStyle}
+          >
+            {check.restShortfall > 0 ? (
+              <span
+                className="rc-stolen unlit"
+                style={{
+                  width: `calc(${Math.min(check.restShortfall, 8)} * 100% / 8)`,
+                }}
+              />
+            ) : null}
+            <span className="rc-bar-text">{wednesdayText}</span>
+          </div>
+
+          <div
+            className="ax rc-lane2 rc-window"
+            data-met={!check.refused}
+            style={
+              { '--a': windowFrom, '--d': REST_REQUIRED_HOURS } as VarStyle
+            }
+          />
+          <div
+            className="ax rc-rest"
+            style={{ '--a': windowFrom, '--d': restDrawn } as VarStyle}
+          />
+          {missing > 0 ? (
+            <div
+              className="ax rc-missing unlit"
+              style={
+                {
+                  '--a': windowFrom + restTaken,
+                  '--d': missing,
+                } as VarStyle
+              }
+            />
+          ) : null}
+          <span
+            className="rc-stalk-sky"
+            style={{ '--a': wednesdayFrom } as VarStyle}
+          />
+        </div>
+      </div>
+
+      <div className="rc-below">
+        <div className="rc-dim-below-wrap" aria-hidden="true">
+          <Dim
+            from={windowFrom}
+            length={restDrawn}
+            label={`Rest ${formatHours(check.restHours)}`}
+            below
+          />
+        </div>
+        <div className="rc-axis" aria-hidden="true">
+          {LABEL_HOURS.map((hours) => (
+            <span
+              key={hours}
+              className="rc-axis-label"
+              style={{ '--a': hours } as VarStyle}
+            >
+              {axisLabel(hours)}
+            </span>
+          ))}
+        </div>
+        <span
+          className="rc-stalk-below"
+          aria-hidden="true"
+          style={{ '--a': wednesdayFrom } as VarStyle}
+        />
+        <div className="rc-rail-row">
+          <div className="rc-rail-label">
+            <label className="t-label" htmlFor={rangeId}>
+              Move Wednesday&rsquo;s start
+            </label>
+            <output
+              htmlFor={rangeId}
+              aria-live="off"
+              className="mt-1 block text-[2rem] font-extrabold leading-none tracking-[-0.02em]"
+            >
+              {formatClock(check.wednesdayStart)}
+            </output>
+          </div>
+          <div className="rc-rail">
+            <span className="rc-rail-track" aria-hidden="true" />
+            <input
+              id={rangeId}
+              className="rc-range"
+              type="range"
+              min={WEDNESDAY_START_MIN}
+              max={WEDNESDAY_START_MAX}
+              step={WEDNESDAY_START_STEP}
+              value={wednesdayStart}
+              aria-valuetext={`${formatClock(check.wednesdayStart)}, ${formatHours(check.restHours)} of rest after Tuesday`}
+              onChange={(event) =>
+                setWednesdayStart(Number(event.target.value))
+              }
+            />
+            <span
+              className="rc-disc"
+              data-met={!check.refused}
+              style={{ '--p': pin } as VarStyle}
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+      </div>
+
+      <p className="rc-record pb-5">
+        Tue {tuesdayText}. Wed {wednesdayText}. Rest{' '}
+        {formatHours(check.restHours)}, {formatHours(REST_REQUIRED_HOURS)}{' '}
+        needed.
+      </p>
+
+      <dl className="grid grid-cols-1 border-y-2 border-ink sm:grid-cols-3">
+        <div className="py-4 sm:pr-5">
+          <dt className="t-label">Daily hours</dt>
+          <dd className="mt-1.5 flex items-center justify-between gap-3 text-xl font-bold">
             Within {DAILY_CAP_HOURS}h
             <Mark ok={check.dailyWithinCap} />
           </dd>
         </div>
-        <div className="field border-t border-ink sm:border-l sm:border-t-0">
-          <dt className="field-label">Monthly hours</dt>
-          <dd className="flex items-center justify-between gap-3 text-base font-bold">
+        <div className="border-t-2 border-ink py-4 sm:border-l-2 sm:border-t-0 sm:px-5">
+          <dt className="t-label">Monthly hours</dt>
+          <dd className="mt-1.5 flex items-center justify-between gap-3 text-xl font-bold">
             Within {MONTHLY_CAP_HOURS}h
             <Mark ok />
           </dd>
         </div>
-        <div className="field border-t border-ink sm:border-l sm:border-t-0">
-          <dt className="field-label">Rest between days</dt>
-          <dd
-            className={`flex items-center justify-between gap-3 text-base font-bold ${check.restWithinRule ? '' : 'text-void-deep'}`}
-          >
+        <div className="border-t-2 border-ink py-4 sm:border-l-2 sm:border-t-0 sm:pl-5">
+          <dt className="t-label">Rest between days</dt>
+          <dd className="mt-1.5 flex items-center justify-between gap-3 text-xl font-bold">
             {check.restWithinRule
               ? `${REST_REQUIRED_HOURS}h or more`
               : `Under ${REST_REQUIRED_HOURS}h`}
@@ -314,19 +346,23 @@ export default function RosterCheck() {
 
       <div
         role="status"
-        className="mx-4 mt-4 bg-ink px-4 py-3.5 text-sheet sm:mx-6 sm:px-5"
+        className="mt-5 grid grid-cols-[auto_1fr] items-stretch border-2 border-ink bg-night text-lit"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.07em] text-canary">
-          Result
-        </p>
-        <p className="printed mt-1.5 text-[1.55rem] leading-[1.05] sm:text-[1.75rem]">
-          {check.refused
-            ? 'This roster is not proposed. Adjust the next shift and run it again.'
-            : 'This roster can be proposed.'}
-        </p>
+        <span
+          className={`block w-12 border-r-2 border-lit sm:w-16 ${check.refused ? 'unlit' : 'bg-afternoon'}`}
+          aria-hidden="true"
+        />
+        <div className="px-4 py-4 sm:px-6">
+          <p className="t-label !text-dawn">Result</p>
+          <p className="mt-1.5 text-[1.375rem] font-extrabold leading-[1.12] tracking-[-0.015em] sm:text-[1.75rem]">
+            {check.refused
+              ? 'This roster is not proposed. Adjust the next shift and run it again.'
+              : 'This roster can be proposed.'}
+          </p>
+        </div>
       </div>
 
-      <p className="px-4 pb-5 pt-3 text-[0.8125rem] leading-5 text-ink-soft sm:px-6">
+      <p className="pb-2 pt-3 text-sm leading-6 text-ink-soft">
         Illustration of the documented solver limits, not legal or award
         interpretation.
       </p>

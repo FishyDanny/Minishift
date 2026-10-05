@@ -38,7 +38,7 @@ describe('illustrative roster check', () => {
     }
   });
 
-  it('formats clock times and hours the way the docket prints them', () => {
+  it('formats clock times and hours the way the check prints them', () => {
     assert.equal(formatClock(6.5), '6:30am');
     assert.equal(formatClock(12), '12:00pm');
     assert.equal(formatClock(0), '12:00am');

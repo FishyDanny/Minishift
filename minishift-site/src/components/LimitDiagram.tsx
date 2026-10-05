@@ -1,198 +1,215 @@
+import { hourColourVar } from '../sky';
+
 export type LimitKind = 'daily' | 'monthly' | 'rest';
 
 /**
- * Small working drawings of what each documented limit stops. They use the
- * hero's vocabulary: ink bars for hours worked, a dashed outline for the rule,
- * red hatching only for what the solver would refuse.
+ * Small working drawings of what each documented limit counts. The hour is
+ * the unit: a lit bar is hours worked, dark cells are rest, and the hatched
+ * cell is the hour the solver would refuse.
  */
 
-function Hatch({ id }: { id: string }) {
-  return (
-    <pattern
-      id={id}
-      width="6"
-      height="6"
-      patternUnits="userSpaceOnUse"
-      patternTransform="rotate(-45)"
-    >
-      <line
-        x1="0"
-        y1="0"
-        x2="0"
-        y2="6"
-        className="stroke-void"
-        strokeWidth="2"
-      />
-    </pattern>
-  );
-}
+const INK = 'var(--color-ink)';
+const LIT = 'var(--color-lit)';
 
-function Ticks({ count, step, y }: { count: number; step: number; y: number }) {
+/** The sky for a run of hours, as a thin strip of flat cells. */
+function SkyStrip({
+  firstHour,
+  count,
+  pitch,
+  y,
+}: {
+  firstHour: number;
+  count: number;
+  pitch: number;
+  y: number;
+}) {
   return (
-    <g className="stroke-ink">
-      <line x1="0" y1={y} x2={count * step} y2={y} strokeWidth="1" />
-      {Array.from({ length: count + 1 }, (_, index) => (
-        <line
+    <g>
+      {Array.from({ length: count }, (_, index) => (
+        <rect
           key={index}
-          x1={index * step}
-          y1={y}
-          x2={index * step}
-          y2={y + (index % 6 === 0 ? 8 : 4)}
-          strokeWidth="1"
-          opacity={index % 6 === 0 ? 1 : 0.4}
+          x={index * pitch}
+          y={y}
+          width={pitch}
+          height="9"
+          style={{ fill: hourColourVar(firstHour + index) }}
         />
       ))}
+      <rect
+        x="1"
+        y={y + 1}
+        width={count * pitch - 2}
+        height="8"
+        fill="none"
+        stroke={INK}
+        strokeWidth="2"
+      />
     </g>
   );
 }
 
-function DailyDrawing() {
-  // 20 units per hour: a 12-hour shift from 7am to 7pm, and the hour it may not take.
+/** A measure: end ticks, a rule and the figure above it. */
+function Measure({
+  x1,
+  x2,
+  y,
+  label,
+}: {
+  x1: number;
+  x2: number;
+  y: number;
+  label: string;
+}) {
   return (
-    <svg viewBox="0 0 480 118" className="h-auto w-full" aria-hidden="true">
+    <g stroke={INK} strokeWidth="2">
+      <line x1={x1} y1={y} x2={x2} y2={y} />
+      <line x1={x1} y1={y - 7} x2={x1} y2={y + 7} />
+      <line x1={x2} y1={y - 7} x2={x2} y2={y + 7} />
+      <text
+        x={(x1 + x2) / 2}
+        y={y - 11}
+        textAnchor="middle"
+        fill={INK}
+        stroke="none"
+        fontSize="19"
+        fontWeight="800"
+      >
+        {label}
+      </text>
+    </g>
+  );
+}
+
+function Unlit({
+  x,
+  y,
+  width,
+  height,
+  id,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  id: string;
+}) {
+  return (
+    <>
       <defs>
-        <Hatch id="hatch-daily" />
-      </defs>
-      <g transform="translate(0 0)">
-        <Ticks count={24} step={20} y={96} />
-        <rect x="140" y="44" width="240" height="34" className="fill-ink" />
-        <rect
-          x="380"
-          y="44"
-          width="60"
-          height="34"
-          fill="url(#hatch-daily)"
-          className="stroke-void"
-          strokeDasharray="5 4"
-          strokeWidth="2"
-        />
-        <line
-          x1="380"
-          y1="30"
-          x2="380"
-          y2="86"
-          className="stroke-void"
-          strokeWidth="3"
-        />
-        <g className="stroke-carbon" strokeWidth="1.5">
-          <line x1="140" y1="22" x2="380" y2="22" />
-          <line x1="140" y1="16" x2="140" y2="28" />
-          <line x1="380" y1="16" x2="380" y2="28" />
-        </g>
-        <text
-          x="260"
-          y="14"
-          textAnchor="middle"
-          className="entry fill-carbon"
-          fontSize="17"
+        <pattern
+          id={id}
+          width="8"
+          height="8"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(-45)"
         >
-          12h
-        </text>
-      </g>
+          <rect width="8" height="8" fill={INK} />
+          <rect width="2.5" height="8" fill={LIT} />
+        </pattern>
+      </defs>
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        fill={`url(#${id})`}
+        stroke={INK}
+        strokeWidth="2"
+      />
+    </>
+  );
+}
+
+function DailyDrawing() {
+  // 20 units per hour from 5am: a 12-hour shift from 7am to 7pm, and the hour it may not take.
+  return (
+    <svg viewBox="0 0 480 130" className="h-auto w-full" aria-hidden="true">
+      <Measure x1={40} x2={280} y={30} label="12h" />
+      <rect
+        x="41"
+        y="52"
+        width="238"
+        height="38"
+        fill={LIT}
+        stroke={INK}
+        strokeWidth="2"
+      />
+      <Unlit x={280} y={52} width={20} height={38} id="unlit-daily" />
+      <SkyStrip firstHour={5} count={24} pitch={20} y={104} />
     </svg>
   );
 }
 
 function MonthlyDrawing() {
-  // Shifts stacked end to end until the cap, with the shift that would pass it refused.
-  const segments = Array.from({ length: 19 }, (_, index) => index);
+  // 19 columns of 8 hours: 152 lit cells, then the column the solver would refuse.
+  const columns = Array.from({ length: 19 }, (_, index) => index);
+  const rows = Array.from({ length: 8 }, (_, index) => index);
   return (
-    <svg viewBox="0 0 480 118" className="h-auto w-full" aria-hidden="true">
-      <defs>
-        <Hatch id="hatch-monthly" />
-      </defs>
-      {segments.map((index) => (
-        <rect
-          key={index}
-          x={index * 22.5}
-          y="44"
-          width="20.5"
-          height="34"
-          className="fill-ink"
-        />
-      ))}
-      <rect
-        x="427.5"
-        y="44"
-        width="20.5"
-        height="34"
-        fill="url(#hatch-monthly)"
-        className="stroke-void"
-        strokeDasharray="5 4"
-        strokeWidth="2"
-      />
-      <line
-        x1="427.5"
-        y1="30"
-        x2="427.5"
-        y2="86"
-        className="stroke-void"
-        strokeWidth="3"
-      />
-      <g className="stroke-carbon" strokeWidth="1.5">
-        <line x1="0" y1="22" x2="427.5" y2="22" />
-        <line x1="0" y1="16" x2="0" y2="28" />
-        <line x1="427.5" y1="16" x2="427.5" y2="28" />
-      </g>
-      <text
-        x="214"
-        y="14"
-        textAnchor="middle"
-        className="entry fill-carbon"
-        fontSize="17"
-      >
-        152h
-      </text>
-      <line
-        x1="0"
-        y1="96"
-        x2="480"
-        y2="96"
-        className="stroke-ink"
-        strokeWidth="1"
-      />
+    <svg viewBox="0 0 480 132" className="h-auto w-full" aria-hidden="true">
+      <Measure x1={1} x2={417} y={28} label="152h" />
+      {columns.map((column) =>
+        rows.map((row) => (
+          <rect
+            key={`${column}-${row}`}
+            x={column * 22 + 1}
+            y={40 + row * 11.5}
+            width="20"
+            height="9.5"
+            fill={LIT}
+            stroke={INK}
+            strokeWidth="1.5"
+          />
+        )),
+      )}
+      <Unlit x={419} y={40} width={21} height={90.5} id="unlit-monthly" />
     </svg>
   );
 }
 
 function RestDrawing() {
-  // 16 units per hour: a shift, the 10 hours of rest the rule asks for, then the next shift.
+  // 16 units per hour from 2pm: an 8-hour shift, the 10 dark hours the rule asks for, then the next shift.
   return (
-    <svg viewBox="0 0 480 118" className="h-auto w-full" aria-hidden="true">
-      <rect x="10" y="44" width="128" height="34" className="fill-ink" />
+    <svg viewBox="0 0 480 130" className="h-auto w-full" aria-hidden="true">
       <rect
-        x="138"
-        y="40"
-        width="160"
-        height="42"
-        fill="none"
-        className="stroke-carbon"
-        strokeDasharray="6 4"
+        x="1"
+        y="52"
+        width="126"
+        height="38"
+        fill={LIT}
+        stroke={INK}
         strokeWidth="2"
       />
-      <rect x="298" y="44" width="128" height="34" className="fill-ink" />
-      <g className="stroke-carbon" strokeWidth="1.5">
-        <line x1="138" y1="22" x2="298" y2="22" />
-        <line x1="138" y1="16" x2="138" y2="28" />
-        <line x1="298" y1="16" x2="298" y2="28" />
-      </g>
-      <text
-        x="218"
-        y="14"
-        textAnchor="middle"
-        className="entry fill-carbon"
-        fontSize="17"
-      >
-        10h
-      </text>
-      <line
-        x1="0"
-        y1="96"
-        x2="480"
-        y2="96"
-        className="stroke-ink"
-        strokeWidth="1"
+      <rect
+        x="129"
+        y="52"
+        width="158"
+        height="38"
+        fill={INK}
+        stroke={LIT}
+        strokeWidth="2"
       />
+      {Array.from({ length: 9 }, (_, index) => (
+        <line
+          key={index}
+          x1={145 + index * 16}
+          y1="56"
+          x2={145 + index * 16}
+          y2="86"
+          stroke={LIT}
+          strokeOpacity="0.35"
+        />
+      ))}
+      <rect
+        x="289"
+        y="52"
+        width="126"
+        height="38"
+        fill={LIT}
+        stroke={INK}
+        strokeWidth="2"
+      />
+      <Measure x1={129} x2={289} y={30} label="10h" />
+      <SkyStrip firstHour={14} count={26} pitch={16} y={104} />
     </svg>
   );
 }

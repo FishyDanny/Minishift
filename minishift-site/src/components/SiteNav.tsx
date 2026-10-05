@@ -18,7 +18,7 @@ function actionLabel(): string {
   return contactUrl() ? 'Get in touch' : 'Register interest';
 }
 
-/** The printed header strip of the docket: wordmark, links and the main action. */
+/** The header strip: wordmark, links and the main action, ruled in ink. */
 export default function SiteNav({ home = false, current }: SiteNavProps) {
   const action = primaryAction();
   const links: NavLink[] = home
@@ -39,40 +39,37 @@ export default function SiteNav({ home = false, current }: SiteNavProps) {
     (current === 'early-access' && link.href === '/pricing/') ||
     (current === 'privacy' && link.href === '/privacy/');
 
-  const linkClasses =
-    'text-sm font-semibold text-ink no-underline hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2';
-
   return (
     <nav aria-label="Primary navigation" className="border-b-2 border-ink">
-      <div className="flex min-h-16 items-center justify-between gap-6">
+      <div className="flex min-h-[4.5rem] items-center justify-between gap-6">
         <Logo />
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-5 md:flex lg:gap-8">
           {links.map((link) => (
             <a
               key={link.href + link.label}
               href={link.href}
               aria-current={isCurrent(link) ? 'page' : undefined}
-              className={linkClasses}
+              className="whitespace-nowrap text-[1.0625rem] font-semibold text-ink no-underline hover:underline aria-[current=page]:underline aria-[current=page]:decoration-[3px]"
             >
               {link.label}
             </a>
           ))}
           <Button
             href={action.href}
-            className="min-h-11 px-4 py-1.5 text-[1.2rem]"
+            className="min-h-11 whitespace-nowrap text-base"
             label={action.ariaLabel}
           >
             {actionLabel()}
           </Button>
         </div>
       </div>
-      <div className="-mx-5 flex border-t border-ink sm:-mx-8 md:hidden">
+      <div className="-mx-[var(--gutter)] flex border-t-2 border-ink md:hidden">
         {links.map((link) => (
           <a
             key={link.href + link.label}
             href={link.href}
             aria-current={isCurrent(link) ? 'page' : undefined}
-            className="flex min-h-11 flex-1 items-center justify-center border-r border-ink px-1 text-[0.8125rem] font-semibold text-ink no-underline last:border-r-0 aria-[current=page]:bg-ink aria-[current=page]:text-canary"
+            className="flex min-h-11 flex-1 items-center justify-center border-r-2 border-ink px-1 text-[0.9375rem] font-semibold text-ink no-underline last:border-r-0 aria-[current=page]:bg-night aria-[current=page]:text-lit"
           >
             {link.label}
           </a>

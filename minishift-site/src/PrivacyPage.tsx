@@ -1,7 +1,7 @@
 import Button from './components/Button';
 import Container from './components/Container';
+import Field from './components/Field';
 import MobileTrialAction from './components/MobileTrialAction';
-import Sheet from './components/Sheet';
 import SiteHeader from './components/SiteHeader';
 import { availabilityNote, isBackendLive, primaryAction } from './config';
 import Footer from './sections/Footer';
@@ -31,34 +31,30 @@ const privacySections = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-sheet text-ink">
+    <div className="min-h-screen overflow-x-hidden bg-dawn text-ink">
       <SiteHeader current="privacy" />
       <main>
-        <Sheet tone="canary" className="pb-16 pt-12 sm:pb-24 sm:pt-16">
+        <Field tone="dawn" className="pb-20 pt-12 sm:pb-28 sm:pt-16">
           <Container>
-            <h1 className="printed max-w-5xl text-[clamp(3.25rem,9vw,6rem)]">
+            <h1 className="t-display max-w-5xl">
               What this marketing site stores: almost nothing.
             </h1>
-            <p className="mt-8 max-w-2xl text-lg leading-8">
+            <p className="t-lede mt-8 max-w-2xl">
               The site explains Minishift and points you to sign-up or to
               registering interest by email. It does not collect product or
               workforce data.
             </p>
           </Container>
-        </Sheet>
-        <Sheet
-          tone="white"
-          above="canary"
-          className="pb-20 pt-20 sm:pb-28 sm:pt-24"
-        >
+        </Field>
+        <Field tone="noon" className="pb-24 pt-24 sm:pb-28 sm:pt-28">
           <Container>
             <ul className="border-t-2 border-ink">
               {privacySections.map((section) => (
                 <li
                   key={section.number}
-                  className="grid gap-3 border-b border-ink py-7 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-12 sm:py-9"
+                  className="grid gap-3 border-b-2 border-ink py-7 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-12 sm:py-9"
                 >
-                  <h2 className="printed text-[clamp(1.9rem,3.2vw,2.5rem)]">
+                  <h2 className="t-row !text-[clamp(1.6rem,2.8vw,2.1rem)]">
                     {section.title}
                   </h2>
                   <p className="max-w-2xl text-base leading-7 text-ink-soft">
@@ -67,11 +63,11 @@ export default function PrivacyPage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-14 max-w-3xl border border-ink bg-rose p-6 sm:p-8">
-              <h2 className="printed text-[2.25rem] sm:text-[2.75rem]">
+            <div className="lit mt-14 max-w-3xl p-6 sm:p-8">
+              <h2 className="text-[clamp(1.75rem,3vw,2.4rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
                 Current service availability
               </h2>
-              <p className="mt-3 max-w-2xl leading-7">
+              <p className="mt-3 max-w-2xl text-base leading-7">
                 {availabilityNote()}
                 {isBackendLive()
                   ? ''
@@ -86,9 +82,9 @@ export default function PrivacyPage() {
               </Button>
             </div>
           </Container>
-        </Sheet>
+        </Field>
       </main>
-      <Footer above="white" />
+      <Footer />
       <MobileTrialAction />
     </div>
   );
