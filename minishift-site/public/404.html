@@ -5,108 +5,149 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="The requested Minishift page was not found. Return to the product overview and current availability." />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#ffe14a" />
+    <meta name="theme-color" content="#0b102e" />
     <title>Page not found | Minishift</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
       @font-face {
-        font-family: 'League Gothic Variable';
-        src: url('/fonts/league-gothic-latin.woff2') format('woff2-variations');
-        font-weight: 400;
-        font-stretch: 75% 100%;
+        font-family: 'Jost Variable';
+        src: url('/fonts/jost-latin.woff2') format('woff2-variations');
+        font-weight: 100 900;
         font-display: swap;
       }
       :root {
-        --ink: #111318;
-        --ink-soft: #3a3d46;
-        --sheet: #f7f7f5;
-        --canary: #ffe14a;
-        --void: #c4201a;
-        --carbon: #1d3dd0;
+        --night: rgb(11 16 46);
+        --night-2: rgb(24 32 82);
+        --bluehour: rgb(22 73 174);
+        --dawn: rgb(255 164 96);
+        --morning: rgb(248 230 142);
+        --noon: rgb(161 227 253);
+        --afternoon: rgb(255 192 75);
+        --rose: rgb(226 64 111);
+        --violet: rgb(86 44 139);
+        --lit: rgb(252 252 249);
       }
       * { box-sizing: border-box; }
-      html { background: var(--canary); color: var(--ink); }
+      html { background: var(--night); color: var(--lit); }
       body {
-        display: grid;
+        display: flex;
         min-height: 100vh;
+        flex-direction: column;
         margin: 0;
-        place-items: center;
-        padding: 1.25rem;
-        font-family: 'Public Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-        font-size: 1.0625rem;
-        line-height: 1.6;
+        font-family: 'Jost Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 1.125rem;
+        line-height: 1.55;
       }
-      ::selection { background: var(--ink); color: var(--canary); }
+      ::selection { background: var(--dawn); color: var(--night); }
+      .strip { display: grid; grid-template-columns: repeat(24, 1fr); height: 0.5rem; }
+      .strip span:nth-child(-n + 5) { background: var(--night-2); }
+      .strip span:nth-child(6) { background: var(--bluehour); }
+      .strip span:nth-child(7) { background: var(--dawn); }
+      .strip span:nth-child(n + 8):nth-child(-n + 10) { background: var(--morning); }
+      .strip span:nth-child(n + 11):nth-child(-n + 16) { background: var(--noon); }
+      .strip span:nth-child(17), .strip span:nth-child(18) { background: var(--afternoon); }
+      .strip span:nth-child(19) { background: var(--rose); }
+      .strip span:nth-child(20) { background: var(--violet); }
+      .strip span:nth-child(21), .strip span:nth-child(22) { background: var(--night-2); }
+      .strip span:nth-child(n + 23) { background: var(--night-2); }
+      .strip span { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); }
       main {
-        position: relative;
-        width: min(48rem, 100%);
-        border: 1px solid var(--ink);
-        background: var(--sheet);
-        padding: clamp(1.25rem, 4vw, 2.5rem);
-        isolation: isolate;
+        display: flex;
+        width: min(60rem, 100%);
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        margin: 0 auto;
+        padding: 3rem 1.25rem 4rem;
       }
-      .stamp {
+      .label {
         margin: 0;
-        font-family: 'Courier Prime', 'Courier New', ui-monospace, monospace;
-        font-size: 1rem;
+        font-size: 0.8125rem;
         font-weight: 700;
-        color: var(--carbon);
-      }
-      .struck { position: relative; display: inline-block; margin: 1rem 0 1.25rem; }
-      h1 {
-        max-width: 13ch;
-        margin: 0;
-        font-family: 'League Gothic Variable', 'Arial Narrow', sans-serif;
-        font-size: clamp(3.5rem, 13vw, 6rem);
-        font-weight: 400;
-        font-stretch: 100%;
-        line-height: 0.94;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
+        color: var(--dawn);
+      }
+      .caption { margin-top: 0.85rem; text-align: right; max-width: none; color: var(--dawn); }
+      h1 {
+        max-width: 14ch;
+        margin: 0;
+        font-size: clamp(2.75rem, 10vw, 5.5rem);
+        font-weight: 800;
+        line-height: 0.98;
+        letter-spacing: -0.03em;
+        color: var(--dawn);
         text-wrap: balance;
       }
-      p { max-width: 36rem; margin: 0; text-wrap: pretty; }
+      .ribbon {
+        display: grid;
+        grid-template-columns: repeat(24, 1fr);
+        margin: 2.25rem 0 0;
+        height: 3.25rem;
+        border: 2px solid var(--lit);
+      }
+      .ribbon span { border-right: 1px solid rgb(255 255 255 / 0.28); }
+      .ribbon .n { background: var(--night-2); }
+      .ribbon .b { background: var(--bluehour); }
+      .ribbon .d { background: var(--dawn); }
+      .ribbon .m { background: var(--morning); }
+      .ribbon .s { background: var(--noon); }
+      .ribbon .a { background: var(--afternoon); }
+      .ribbon .r { background: var(--rose); }
+      .ribbon .v { background: var(--violet); }
+      .ribbon .gap {
+        grid-column: span 4;
+        border-right: 0;
+        background-color: var(--night);
+        background-image: repeating-linear-gradient(-45deg, var(--lit) 0 2.5px, transparent 2.5px 8px);
+      }
+      p { max-width: 36rem; margin: 1.75rem 0 0; color: rgb(252 252 249 / 0.88); text-wrap: pretty; }
       .back {
         display: inline-flex;
-        min-height: 3rem;
-        align-items: center;
         margin-top: 1.75rem;
-        border: 2px solid var(--ink);
-        background: var(--ink);
-        padding: 0.5rem 1.5rem;
-        font-family: 'League Gothic Variable', 'Arial Narrow', sans-serif;
-        font-size: 1.4rem;
-        letter-spacing: 0.04em;
-        line-height: 1;
-        text-transform: uppercase;
+        min-height: 3.25rem;
+        align-self: flex-start;
+        border: 2px solid var(--dawn);
+        background: var(--dawn);
+        color: var(--night);
+        font-weight: 700;
+        font-size: 1.125rem;
+        line-height: 1.1;
         text-decoration: none;
-        color: var(--canary);
+        transition: background-color 0.15s, border-color 0.15s;
       }
-      .back:hover { border-color: var(--carbon); background: var(--carbon); color: #fff; }
-      a:focus-visible { outline: 3px solid var(--carbon); outline-offset: 3px; }
-      .void {
-        position: absolute;
-        inset: -2% -3%;
-        width: 106%;
-        height: 104%;
-        pointer-events: none;
-      }
-      .void line { stroke: var(--void); stroke-width: 3.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-      @keyframes draw { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px 0 -4px 0); } }
-      .void { animation: draw 0.9s 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-      @media (prefers-reduced-motion: reduce) { .void { animation: none; } }
+      .back span { display: flex; align-items: center; padding: 0.55rem 1.15rem; }
+      .back .cell { width: 3.1rem; justify-content: center; border-left: 2px solid var(--dawn); background: var(--lit); padding: 0; }
+      .back:hover { border-color: var(--lit); background: var(--lit); }
+      .back:hover .cell { border-left-color: var(--lit); background: var(--dawn); }
+      a:focus-visible { outline: 3px solid var(--dawn); outline-offset: 3px; }
+      @media (prefers-reduced-motion: reduce) { .back { transition: none; } }
     </style>
   </head>
   <body>
+    <div class="strip" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
     <main>
-      <p class="stamp">404 &mdash; no shift here</p>
-      <div class="struck">
-        <h1>This page is off the roster.</h1>
-        <svg class="void" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="1" y1="97" x2="99" y2="3" />
-        </svg>
+      <h1>This page is off the roster.</h1>
+      <div class="ribbon" aria-hidden="true">
+        <span class="n"></span><span class="n"></span><span class="n"></span><span class="b"></span>
+        <span class="d"></span><span class="m"></span><span class="m"></span><span class="m"></span>
+        <span class="s"></span><span class="s"></span><span class="s"></span><span class="s"></span>
+        <span class="a"></span><span class="a"></span><span class="r"></span><span class="v"></span>
+        <span class="n"></span><span class="n"></span><span class="n"></span><span class="n"></span>
+        <span class="gap"></span>
       </div>
+      <p class="label caption">404 &mdash; no shift here</p>
       <p>The address may have changed. Return to Minishift to see the product and current availability.</p>
-      <a class="back" href="/">Back to Minishift</a>
+      <a class="back" href="/">
+        <span>Back to Minishift</span>
+        <span class="cell" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25"><path d="M1 8h13M9 3l5 5-5 5" stroke-linecap="square" /></svg>
+        </span>
+      </a>
     </main>
   </body>
 </html>
