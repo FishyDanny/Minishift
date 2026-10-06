@@ -47,6 +47,7 @@ const SEEDED_TABLES = [
   'company_settings',
   'blocklists',
   'subscription_events',
+  'shift_bids',
 ];
 
 interface Tenant {
@@ -78,6 +79,22 @@ interface RlsFlagsRow {
   relname: string;
   relrowsecurity: boolean;
   relforcerowsecurity: boolean;
+}
+
+interface ViewOptionsRow {
+  relname: string;
+  reloptions: string[] | null;
+}
+
+/** shift_id is a BIGINT, which node-postgres returns as a string. */
+interface BidCountRow {
+  shift_id: string;
+  bid_count: number;
+}
+
+/** True when the view runs with the caller's rights, so RLS applies to it. */
+function runsAsInvoker(view: ViewOptionsRow): boolean {
+  return (view.reloptions ?? []).includes('security_invoker=on');
 }
 
 function databaseUrl(name: string): string {
@@ -184,6 +201,11 @@ describeWithDb('tenant row-level security (016)', () => {
       'INSERT INTO subscription_events (event_id, company_id) VALUES ($1, $2)',
       [`evt_${name.toLowerCase()}`, companyId],
     );
+    // One bid on the first shift, which the shift_bid_counts view counts.
+    await pool.query(
+      'INSERT INTO shift_bids (shift_id, bidder_id, company_id) VALUES ($1, $2, $3)',
+      [shiftIds[0], profileId, companyId],
+    );
     return { companyId, profileId, rosterId, shiftIds };
   };
 
@@ -199,6 +221,15 @@ describeWithDb('tenant row-level security (016)', () => {
         ORDER BY 1`,
     );
     return res.rows.map((r) => r.table_name);
+  };
+
+  const publicViews = async (): Promise<ViewOptionsRow[]> => {
+    const res = await pool.query<ViewOptionsRow>(
+      `SELECT relname, reloptions FROM pg_class
+        WHERE relnamespace = 'public'::regnamespace AND relkind = 'v'
+        ORDER BY relname`,
+    );
+    return res.rows;
   };
 
   const tenantPolicies = async (): Promise<PolicyRow[]> => {
@@ -456,6 +487,56 @@ describeWithDb('tenant row-level security (016)', () => {
     ).toBe(1);
   });
 
+  it('shows a tenant only its own bid counts through the shift_bid_counts view', async () => {
+    // A view runs with its owner's rights unless it is security_invoker, and
+    // the owner skips RLS. No company filter here, as a forgotten one would be.
+    const own = await asTenant(a.companyId, (c) =>
+      c.query<BidCountRow>('SELECT shift_id, bid_count FROM shift_bid_counts'),
+    );
+    expect(own.rows).toEqual([
+      { shift_id: String(a.shiftIds[0]), bid_count: 1 },
+    ]);
+
+    const other = await asTenant(a.companyId, (c) =>
+      c.query<BidCountRow>(
+        'SELECT shift_id, bid_count FROM shift_bid_counts WHERE shift_id = $1',
+        [b.shiftIds[0]],
+      ),
+    );
+    expect(other.rowCount).toBe(0);
+
+    const unset = await asTenant(null, (c) =>
+      c.query('SELECT 1 FROM shift_bid_counts'),
+    );
+    expect(unset.rowCount).toBe(0);
+  });
+
+  it("still shows the owning user every company's bid counts through the view", async () => {
+    const res = await pool.query<BidCountRow>(
+      `SELECT shift_id, bid_count FROM shift_bid_counts
+        WHERE shift_id = ANY($1::bigint[]) ORDER BY shift_id`,
+      [[a.shiftIds[0], b.shiftIds[0]]],
+    );
+    expect(res.rows.map((r) => r.shift_id)).toEqual([
+      String(a.shiftIds[0]),
+      String(b.shiftIds[0]),
+    ]);
+  });
+
+  it("runs every public view with the caller's rights", async () => {
+    // The table catalogue test above cannot see views. A view added later,
+    // or one rebuilt with CREATE OR REPLACE VIEW (which drops its options),
+    // would otherwise reopen the hole without a test noticing.
+    const views = await publicViews();
+    expect(views.map((v) => v.relname)).toContain('shift_bid_counts');
+    for (const view of views) {
+      expect({ view: view.relname, invoker: runsAsInvoker(view) }).toEqual({
+        view: view.relname,
+        invoker: true,
+      });
+    }
+  });
+
   // Last: it takes the migration off and puts it back.
   it('rolls back cleanly, and the runner applies it again', async () => {
     const rollback = fs.readFileSync(ROLLBACK_SQL, 'utf8');
@@ -475,6 +556,14 @@ describeWithDb('tenant row-level security (016)', () => {
           WHERE relnamespace = 'public'::regnamespace AND relrowsecurity`,
       ),
     ).toBe(0);
+    // The views go back to running with their owner's rights, as init.sql
+    // made them.
+    for (const view of await publicViews()) {
+      expect({ view: view.relname, invoker: runsAsInvoker(view) }).toEqual({
+        view: view.relname,
+        invoker: false,
+      });
+    }
     expect(
       await count(
         "SELECT count(*)::int AS n FROM pg_proc WHERE proname = 'app_current_company_id'",
@@ -526,6 +615,12 @@ describeWithDb('tenant row-level security (016)', () => {
       ),
     ).toBe(1);
     expect((await tenantPolicies()).length).toBe(29);
+    for (const view of await publicViews()) {
+      expect({ view: view.relname, invoker: runsAsInvoker(view) }).toEqual({
+        view: view.relname,
+        invoker: true,
+      });
+    }
     const again = await asTenant(a.companyId, (c) =>
       c.query<CompanyIdRow>('SELECT company_id FROM shifts'),
     );

@@ -33,6 +33,8 @@
 --     (28 of them) and on companies itself (its id is the tenant):
 --     reads see only the current company's rows, and inserts and
 --     updates may only write rows for it.
+--   - security_invoker on the view shift_bid_counts, so the same
+--     policies apply when it is read (PostgreSQL 15 or later).
 --
 -- How the app turns it on (not done here; see docs/HARDENING.md) is
 -- per transaction, never per session, because pooled connections
@@ -115,3 +117,16 @@ DROP POLICY IF EXISTS tenant_isolation ON companies;
 CREATE POLICY tenant_isolation ON companies
   USING (id = app_current_company_id())
   WITH CHECK (id = app_current_company_id());
+
+-- A view reads its tables with its owner's rights, and the owner skips
+-- RLS, so shift_bid_counts would show every company's bid counts to the
+-- tenant role. security_invoker makes it read with the caller's rights
+-- instead. It needs PostgreSQL 15 or later; on an older server the view
+-- is left as it was.
+DO $$
+BEGIN
+  IF to_regclass('public.shift_bid_counts') IS NOT NULL
+     AND current_setting('server_version_num')::int >= 150000 THEN
+    ALTER VIEW shift_bid_counts SET (security_invoker = on);
+  END IF;
+END $$;

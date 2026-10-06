@@ -9,6 +9,7 @@
 --
 -- -1 runs it as one transaction. It drops the policies, turns RLS
 -- off on those tables, removes the role's privileges and the role,
+-- puts shift_bid_counts back to running with its owner's rights,
 -- drops app_current_company_id(), and deletes the schema_migrations
 -- row, so the next boot would apply 016 again. Safe on a database
 -- where 016 never ran, and safe to run twice. No table data changes.
@@ -57,6 +58,14 @@ BEGIN
       -- this database refers to it any more); drop it from there.
       RAISE NOTICE 'minishift_tenant kept: it is still referenced in another database.';
     END;
+  END IF;
+END $$;
+
+DO $$
+BEGIN
+  IF to_regclass('public.shift_bid_counts') IS NOT NULL
+     AND current_setting('server_version_num')::int >= 150000 THEN
+    ALTER VIEW shift_bid_counts RESET (security_invoker);
   END IF;
 END $$;
 
