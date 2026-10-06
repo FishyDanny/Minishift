@@ -14,11 +14,13 @@
 --     database user owns these tables (it created them) and on the
 --     self-hosted stack is also the superuser, and both bypass RLS.
 --     FORCE ROW LEVEL SECURITY is deliberately not set.
---   - Every table keeps its grants; nothing is revoked from anyone.
---     That includes init.sql's GRANT ALL ... TO PUBLIC, which gives
---     every role TRUNCATE, TRIGGER and CREATE as well. RLS does not
---     police those, so the step that moves the app onto the tenant
---     role must revoke them first (docs/HARDENING.md).
+--   - Every table keeps its grants, with one exception: schema_migrations
+--     (the runner's bookkeeping, not tenant data) is revoked from PUBLIC,
+--     so only its owner and superusers can touch it. The app's own role
+--     is that owner. init.sql's GRANT ALL ... TO PUBLIC otherwise stays,
+--     which gives every role TRUNCATE, TRIGGER and CREATE as well. RLS
+--     does not police those, so the step that moves the app onto the
+--     tenant role must revoke them first (docs/HARDENING.md).
 --
 -- What it adds:
 --   - app_current_company_id(): the tenant a transaction acts for,
@@ -35,6 +37,7 @@
 --     updates may only write rows for it.
 --   - security_invoker on the view shift_bid_counts, so the same
 --     policies apply when it is read (PostgreSQL 15 or later).
+--   - REVOKE ALL on schema_migrations FROM PUBLIC (see above).
 --
 -- How the app turns it on (not done here; see docs/HARDENING.md) is
 -- per transaction, never per session, because pooled connections
@@ -75,6 +78,19 @@ BEGIN
     IF to_regclass('public.schema_migrations') IS NOT NULL THEN
       REVOKE ALL ON schema_migrations FROM minishift_tenant;
     END IF;
+  END IF;
+END $$;
+
+-- The line above only removes the role's own grant. init.sql's GRANT ALL
+-- ... TO PUBLIC also covers schema_migrations (the runner creates it
+-- before running init.sql), and privileges add up, so every role could
+-- still read and edit the migration history. Close it to PUBLIC. This is
+-- outside the role check on purpose: it applies where the role cannot be
+-- created too. The owner and superusers are unaffected.
+DO $$
+BEGIN
+  IF to_regclass('public.schema_migrations') IS NOT NULL THEN
+    REVOKE ALL ON schema_migrations FROM PUBLIC;
   END IF;
 END $$;
 
