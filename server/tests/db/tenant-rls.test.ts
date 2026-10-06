@@ -23,7 +23,7 @@ const TEST_DB = 'minishift_rls_test';
 const describeWithDb = SERVER_URL ? describe : describe.skip;
 
 // The CI job that exists to run this suite sets RLS_REQUIRED, so a missing
-// or misspelt URL fails there instead of passing as fifteen skips.
+// or misspelt URL fails there instead of passing as a row of skips.
 if (process.env.RLS_REQUIRED === '1' && !SERVER_URL) {
   throw new Error('RLS_REQUIRED is set but RLS_DATABASE_URL is not.');
 }
@@ -231,6 +231,15 @@ describeWithDb('tenant row-level security (016)', () => {
     );
     return res.rows;
   };
+
+  /** How many privileges on `table` are granted to PUBLIC (every role). */
+  const publicGrantsOn = (table: string): Promise<number> =>
+    count(
+      `SELECT count(*)::int AS n
+         FROM pg_class c, aclexplode(c.relacl) a
+        WHERE c.oid = $1::regclass AND a.grantee = 0`,
+      [`public.${table}`],
+    );
 
   const tenantPolicies = async (): Promise<PolicyRow[]> => {
     const res = await pool.query<PolicyRow>(
@@ -537,6 +546,32 @@ describeWithDb('tenant row-level security (016)', () => {
     }
   });
 
+  it('keeps schema_migrations closed to the tenant role and to PUBLIC', async () => {
+    // init.sql grants ALL on every table to PUBLIC, and the runner creates
+    // schema_migrations before it runs init.sql, so PUBLIC holds it too.
+    // Privileges add up: revoking from the tenant role alone left it open.
+    // Each attempt rolls back, so nothing here survives even if it works.
+    for (const sql of [
+      "INSERT INTO schema_migrations (name) VALUES ('999_planted.sql')",
+      "UPDATE schema_migrations SET name = name || '.x'",
+      'DELETE FROM schema_migrations',
+      'SELECT name FROM schema_migrations',
+    ]) {
+      await expect(asTenant(a.companyId, (c) => c.query(sql))).rejects.toThrow(
+        /permission denied for table schema_migrations/,
+      );
+    }
+
+    const held = await pool.query<{ held: boolean }>(
+      `SELECT has_table_privilege(
+         'minishift_tenant', 'public.schema_migrations',
+         'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'
+       ) AS held`,
+    );
+    expect(held.rows[0].held).toBe(false);
+    expect(await publicGrantsOn('schema_migrations')).toBe(0);
+  });
+
   // Last: it takes the migration off and puts it back.
   it('rolls back cleanly, and the runner applies it again', async () => {
     const rollback = fs.readFileSync(ROLLBACK_SQL, 'utf8');
@@ -564,6 +599,8 @@ describeWithDb('tenant row-level security (016)', () => {
         invoker: false,
       });
     }
+    // schema_migrations is open to PUBLIC again, as init.sql left it.
+    expect(await publicGrantsOn('schema_migrations')).toBeGreaterThan(0);
     expect(
       await count(
         "SELECT count(*)::int AS n FROM pg_proc WHERE proname = 'app_current_company_id'",
@@ -621,6 +658,7 @@ describeWithDb('tenant row-level security (016)', () => {
         invoker: true,
       });
     }
+    expect(await publicGrantsOn('schema_migrations')).toBe(0);
     const again = await asTenant(a.companyId, (c) =>
       c.query<CompanyIdRow>('SELECT company_id FROM shifts'),
     );
