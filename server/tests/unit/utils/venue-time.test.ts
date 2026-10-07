@@ -8,6 +8,7 @@ import {
   venueInstant,
   venueMonthBounds,
   venueOffsetAtMonthStart,
+  venueStamp,
   venueWeek,
 } from '../../../src/utils/venue-time';
 
@@ -131,5 +132,26 @@ describe('venueWeek (#129)', () => {
     expect(week.end.getTime() - week.start.getTime()).toBe(
       7 * 24 * 3_600_000 - 1,
     );
+  });
+});
+
+describe('venueStamp', () => {
+  it('writes date, time and the offset in force on that date', () => {
+    // 21:15 UTC on 4 October is 08:15 on the 5th in Sydney, after the change.
+    expect(venueStamp('2026-10-04T21:15:00.000Z', SYD)).toBe(
+      '2026-10-05 08:15 GMT+11',
+    );
+    // The same wall time in July is on standard time.
+    expect(venueStamp('2026-07-04T21:15:00.000Z', SYD)).toBe(
+      '2026-07-05 07:15 GMT+10',
+    );
+  });
+
+  it('falls back to UTC for a zone it does not know', () => {
+    // How ICU spells a zero offset differs between Node versions ("GMT" or
+    // "GMT+0"), so only the wall time is pinned.
+    expect(
+      venueStamp(new Date('2026-10-04T21:15:00.000Z'), 'Nowhere/Land'),
+    ).toMatch(/^2026-10-04 21:15 GMT/);
   });
 });
