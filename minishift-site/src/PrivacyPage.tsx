@@ -54,9 +54,7 @@ export default function PrivacyPage() {
                 <span className="tnum hidden pt-0.5 text-sm font-semibold text-ink-3 sm:block">
                   {section.number}
                 </span>
-                <h2 className="text-title font-semibold">
-                  {section.title}
-                </h2>
+                <h2 className="text-title font-semibold">{section.title}</h2>
                 <p className="m-0 text-base leading-7 text-ink-2 sm:col-start-2 lg:col-start-auto">
                   {section.body}
                 </p>
