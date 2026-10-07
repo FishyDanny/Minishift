@@ -253,7 +253,9 @@ test('the roster check refuses a short rest and proposes it once rest reaches 10
   ).toBeVisible();
 });
 
-test('the internal roadmap note is not shown to customers', async ({ page }) => {
+test('the internal roadmap note is not shown to customers', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page.getByText(/bottleneck, not the product/i)).toHaveCount(0);
   await expect(page.getByText(/product roadmap/i)).toHaveCount(0);

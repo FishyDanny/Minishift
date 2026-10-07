@@ -1,8 +1,8 @@
 ---
 version: 1
-slug: "index-html"
-primary_target: "index.html"
-related_targets: ["pricing/index.html","privacy/index.html"]
+slug: 'index-html'
+primary_target: 'index.html'
+related_targets: ['pricing/index.html', 'privacy/index.html']
 ---
 
 # Surface brief: Minishift marketing site, professional version (home, early access, privacy, 404)

@@ -44,7 +44,9 @@ function axisLabel(hoursFromOrigin: number): string {
 }
 
 function position(from: number, length?: number): VarStyle {
-  return length === undefined ? { '--a': from } : { '--a': from, '--d': length };
+  return length === undefined
+    ? { '--a': from }
+    : { '--a': from, '--d': length };
 }
 
 function Mark({ ok, size = 18 }: { ok: boolean; size?: number }) {
@@ -139,10 +141,7 @@ export default function RosterCheck() {
           <span className="rc-at rc-day" style={position(0)}>
             Tue
           </span>
-          <span
-            className="rc-at rc-day rc-day-wed"
-            style={position(at(24))}
-          >
+          <span className="rc-at rc-day rc-day-wed" style={position(at(24))}>
             Wed
           </span>
 
