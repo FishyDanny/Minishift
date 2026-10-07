@@ -26,7 +26,7 @@ export const RECEIPT_CSV_HEADER: ReadonlyArray<string> = [
   'Monthly limit (h)',
   'Rest limit (h)',
   'Breaches in receipt',
-  'Shift date',
+  'Shift start date',
   'Start',
   'End',
   'Role',
