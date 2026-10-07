@@ -147,6 +147,25 @@ describe('venueStamp', () => {
     );
   });
 
+  it('writes just after midnight as 00:05, not 24:05', () => {
+    // 13:05 UTC on 4 October is five past midnight on the 5th in Sydney. A
+    // 24-hour clock that counts midnight as 24 would write "2026-10-05 24:05".
+    expect(venueStamp('2026-10-04T13:05:00.000Z', SYD)).toBe(
+      '2026-10-05 00:05 GMT+11',
+    );
+  });
+
+  it('switches offset at the exact instant daylight saving starts', () => {
+    // Sydney clocks go from 02:00 to 03:00 on 4 October 2026, which is 16:00
+    // UTC on the 3rd. One minute before is still +10, the minute itself +11.
+    expect(venueStamp('2026-10-03T15:59:00.000Z', SYD)).toBe(
+      '2026-10-04 01:59 GMT+10',
+    );
+    expect(venueStamp('2026-10-03T16:00:00.000Z', SYD)).toBe(
+      '2026-10-04 03:00 GMT+11',
+    );
+  });
+
   it('falls back to UTC for a zone it does not know', () => {
     // How ICU spells a zero offset differs between Node versions ("GMT" or
     // "GMT+0"), so only the wall time is pinned.

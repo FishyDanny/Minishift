@@ -64,6 +64,36 @@ describe('receiptsCsv', () => {
     expect(rows[2]).toContain(',Team leader,Sara Kaur,10,20,,');
   });
 
+  it('puts a shift that crosses midnight on the day it starts', () => {
+    // The date comes from the shift's start, so the end time can be earlier on
+    // the clock than the start. The column says so rather than "Shift date".
+    const rows = lines(
+      receiptsCsv([
+        receipt({
+          shifts: [
+            {
+              date: '2026-10-05',
+              startTime: '22:00',
+              endTime: '06:00',
+              roleTag: 'employee',
+              employeeName: 'Sara Kaur',
+              hours: 8,
+            },
+          ],
+          hoursByPerson: [{ employeeName: 'Sara Kaur', hours: 8, shifts: 1 }],
+        }),
+      ]),
+    );
+    const cells = rows[1].split(',');
+    const column = (name: string): string | undefined =>
+      cells[RECEIPT_CSV_HEADER.indexOf(name)];
+    expect(RECEIPT_CSV_HEADER).not.toContain('Shift date');
+    expect(column('Shift start date')).toBe('2026-10-05');
+    expect(column('Start')).toBe('22:00');
+    expect(column('End')).toBe('06:00');
+    expect(column('Shift hours')).toBe('8');
+  });
+
   it('writes an open shift as Open, with no staff hours', () => {
     const rows = lines(receiptsCsv([receipt()]));
     expect(rows[3]).toBe(
