@@ -12,6 +12,7 @@ import {
   getStaffNames,
   listPublishReceipts,
   getPublishReceipt,
+  exportPublishReceipts,
   solveRange,
 } from '../controllers/roster-week.controller';
 
@@ -61,6 +62,15 @@ router.get(
   requireActiveSubscription,
   requireRole(...readers),
   asyncHandler<AuthRequest>(listPublishReceipts),
+);
+// Registered before /receipts/:id, which would otherwise take "export" as an
+// id. Managers and the owner only: the file names staff and their hours.
+router.get(
+  '/receipts/export',
+  requireAuth,
+  requireActiveSubscription,
+  requireRole(...writers),
+  asyncHandler<AuthRequest>(exportPublishReceipts),
 );
 router.get(
   '/receipts/:id',

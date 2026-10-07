@@ -36,6 +36,11 @@ export interface NewReceipt {
   hoursByPerson: ReceiptPersonHours[];
 }
 
+const SUMMARY_COLUMNS = `id, published_at, published_by_name,
+            to_char(week_start, 'YYYY-MM-DD') AS week_start,
+            to_char(week_end, 'YYYY-MM-DD') AS week_end,
+            timezone, limits, totals, violations`;
+
 const summaryOf = (r: ReceiptRow): PublishReceiptSummary => ({
   id: Number(r.id),
   publishedAt: new Date(r.published_at).toISOString(),
@@ -46,6 +51,12 @@ const summaryOf = (r: ReceiptRow): PublishReceiptSummary => ({
   limits: r.limits,
   totals: r.totals,
   violations: r.violations,
+});
+
+const fullOf = (r: ReceiptRow): PublishReceipt => ({
+  ...summaryOf(r),
+  shifts: r.shifts ?? [],
+  hoursByPerson: r.hours_by_person ?? [],
 });
 
 /**
@@ -88,10 +99,7 @@ export async function listReceipts(
   toDate: string,
 ): Promise<PublishReceiptSummary[]> {
   const { rows } = await pool.query<ReceiptRow>(
-    `SELECT id, published_at, published_by_name,
-            to_char(week_start, 'YYYY-MM-DD') AS week_start,
-            to_char(week_end, 'YYYY-MM-DD') AS week_end,
-            timezone, limits, totals, violations
+    `SELECT ${SUMMARY_COLUMNS}
      FROM roster_publish_receipts
      WHERE company_id = $1 AND week_start >= $2::date AND week_start <= $3::date
      ORDER BY published_at DESC, id DESC
@@ -107,19 +115,33 @@ export async function getReceipt(
   id: number,
 ): Promise<PublishReceipt | null> {
   const { rows } = await pool.query<ReceiptRow>(
-    `SELECT id, published_at, published_by_name,
-            to_char(week_start, 'YYYY-MM-DD') AS week_start,
-            to_char(week_end, 'YYYY-MM-DD') AS week_end,
-            timezone, limits, totals, violations, shifts, hours_by_person
+    `SELECT ${SUMMARY_COLUMNS}, shifts, hours_by_person
      FROM roster_publish_receipts
      WHERE company_id = $1 AND id = $2`,
     [companyId, id],
   );
-  if (rows.length === 0) return null;
-  const r = rows[0];
-  return {
-    ...summaryOf(r),
-    shifts: r.shifts ?? [],
-    hoursByPerson: r.hours_by_person ?? [],
-  };
+  return rows.length === 0 ? null : fullOf(rows[0]);
+}
+
+/**
+ * Whole receipts, shifts included, for weeks starting between two local
+ * dates, oldest week first and the earliest publish first within a week.
+ * Asks for at most `limit` rows; the caller passes one more than it will
+ * accept so it can tell "exactly the cap" from "over it".
+ */
+export async function listReceiptsForExport(
+  companyId: string,
+  fromDate: string,
+  toDate: string,
+  limit: number,
+): Promise<PublishReceipt[]> {
+  const { rows } = await pool.query<ReceiptRow>(
+    `SELECT ${SUMMARY_COLUMNS}, shifts, hours_by_person
+     FROM roster_publish_receipts
+     WHERE company_id = $1 AND week_start >= $2::date AND week_start <= $3::date
+     ORDER BY week_start ASC, published_at ASC, id ASC
+     LIMIT $4`,
+    [companyId, fromDate, toDate, limit],
+  );
+  return rows.map(fullOf);
 }
