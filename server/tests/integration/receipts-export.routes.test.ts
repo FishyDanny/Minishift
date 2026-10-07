@@ -25,6 +25,7 @@ const person = (id: string, companyId: string, role: Role): Employee => ({
 const people: Record<string, Employee> = {
   owner: person('owner', 'co-1', Role.Admin),
   manager: person('manager', 'co-1', Role.Manager),
+  otherManager: person('otherManager', 'co-2', Role.Manager),
   lead: person('lead', 'co-1', Role.TeamLeader),
   staff: person('staff', 'co-1', Role.Employee),
 };
@@ -144,6 +145,21 @@ describe('GET /roster-week/receipts/export', () => {
       '2026-10-11',
       MAX_EXPORT_RECEIPTS + 1,
     );
+  });
+
+  it("asks for the signed-in manager's own company, not one named in the query", async () => {
+    // A manager of co-2 asks, even naming co-1 in the query. The repository
+    // must only ever be asked for co-2, and never for co-1.
+    const res = await get(
+      'otherManager',
+      '?from=2026-10-05&to=2026-10-11&companyId=co-1',
+    );
+    expect(res.status).toBe(200);
+    expect(mockListReceiptsForExport).toHaveBeenCalledTimes(1);
+    expect(mockListReceiptsForExport.mock.calls[0][0]).toBe('co-2');
+    expect(
+      mockListReceiptsForExport.mock.calls.some((call) => call[0] === 'co-1'),
+    ).toBe(false);
   });
 
   it('treats a missing to as the same week as from', async () => {
