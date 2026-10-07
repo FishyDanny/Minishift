@@ -101,7 +101,7 @@ describe('web app manifest', () => {
   });
 });
 
-describe('the page', () => {
+describe('the page and nginx', () => {
   it('links the manifest and the touch icon from index.html', () => {
     const html = read('index.html');
     expect(html).toContain(
@@ -110,6 +110,20 @@ describe('the page', () => {
     expect(html).toContain(
       '<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />',
     );
+  });
+
+  it('serves the manifest with its own type and never from a cache, and icons for a week', () => {
+    const conf = read('nginx.conf');
+    const manifestBlock = /location = \/manifest\.webmanifest \{([^}]*)\}/.exec(
+      conf,
+    );
+    expect(manifestBlock).not.toBeNull();
+    expect(manifestBlock?.[1]).toContain('application/manifest+json');
+    expect(manifestBlock?.[1]).toContain('Cache-Control "no-cache"');
+    const iconBlock = /location \^~ \/icons\/ \{([^}]*)\}/.exec(conf);
+    expect(iconBlock).not.toBeNull();
+    expect(iconBlock?.[1]).toContain('expires 7d');
+    expect(iconBlock?.[1]).not.toContain('immutable');
   });
 });
 
