@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-07T04:13:54Z",
+  "title": "Design System: Minishift marketing site (professional version)",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Petrol Blue",
+        "canonical": "oklch(46% 0.115 235)",
+        "tonalRamp": [
+          "oklch(15% 0.115 235)",
+          "oklch(25% 0.115 235)",
+          "oklch(35% 0.115 235)",
+          "oklch(45% 0.115 235)",
+          "oklch(60% 0.115 235)",
+          "oklch(75% 0.115 235)",
+          "oklch(88% 0.115 235)",
+          "oklch(95% 0.115 235)"
+        ]
+      },
+      "accent-strong": {
+        "role": "primary",
+        "displayName": "Deep Petrol",
+        "canonical": "oklch(38% 0.105 235)",
+        "tonalRamp": [
+          "oklch(15% 0.105 235)",
+          "oklch(25% 0.105 235)",
+          "oklch(35% 0.105 235)",
+          "oklch(45% 0.105 235)",
+          "oklch(60% 0.105 235)",
+          "oklch(75% 0.105 235)",
+          "oklch(88% 0.105 235)",
+          "oklch(95% 0.105 235)"
+        ]
+      },
+      "accent-wash": {
+        "role": "primary",
+        "displayName": "Petrol Wash",
+        "canonical": "oklch(96% 0.02 235)",
+        "tonalRamp": [
+          "oklch(15% 0.02 235)",
+          "oklch(25% 0.02 235)",
+          "oklch(35% 0.02 235)",
+          "oklch(45% 0.02 235)",
+          "oklch(60% 0.02 235)",
+          "oklch(75% 0.02 235)",
+          "oklch(88% 0.02 235)",
+          "oklch(95% 0.02 235)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool Paper",
+        "canonical": "oklch(99% 0.003 240)",
+        "tonalRamp": [
+          "oklch(15% 0.003 240)",
+          "oklch(25% 0.003 240)",
+          "oklch(35% 0.003 240)",
+          "oklch(45% 0.003 240)",
+          "oklch(60% 0.003 240)",
+          "oklch(75% 0.003 240)",
+          "oklch(88% 0.003 240)",
+          "oklch(95% 0.003 240)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Bright Panel",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 240)",
+          "oklch(25% 0 240)",
+          "oklch(35% 0 240)",
+          "oklch(45% 0 240)",
+          "oklch(60% 0 240)",
+          "oklch(75% 0 240)",
+          "oklch(88% 0 240)",
+          "oklch(95% 0 240)"
+        ]
+      },
+      "band": {
+        "role": "neutral",
+        "displayName": "Cool Band",
+        "canonical": "oklch(97.2% 0.006 240)",
+        "tonalRamp": [
+          "oklch(15% 0.006 240)",
+          "oklch(25% 0.006 240)",
+          "oklch(35% 0.006 240)",
+          "oklch(45% 0.006 240)",
+          "oklch(60% 0.006 240)",
+          "oklch(75% 0.006 240)",
+          "oklch(88% 0.006 240)",
+          "oklch(95% 0.006 240)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink Slate",
+        "canonical": "oklch(22% 0.03 255)",
+        "tonalRamp": [
+          "oklch(15% 0.03 255)",
+          "oklch(25% 0.03 255)",
+          "oklch(35% 0.03 255)",
+          "oklch(45% 0.03 255)",
+          "oklch(60% 0.03 255)",
+          "oklch(75% 0.03 255)",
+          "oklch(88% 0.03 255)",
+          "oklch(95% 0.03 255)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Slate Text",
+        "canonical": "oklch(40% 0.025 255)",
+        "tonalRamp": [
+          "oklch(15% 0.025 255)",
+          "oklch(25% 0.025 255)",
+          "oklch(35% 0.025 255)",
+          "oklch(45% 0.025 255)",
+          "oklch(60% 0.025 255)",
+          "oklch(75% 0.025 255)",
+          "oklch(88% 0.025 255)",
+          "oklch(95% 0.025 255)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Slate Meta",
+        "canonical": "oklch(50% 0.022 255)",
+        "tonalRamp": [
+          "oklch(15% 0.022 255)",
+          "oklch(25% 0.022 255)",
+          "oklch(35% 0.022 255)",
+          "oklch(45% 0.022 255)",
+          "oklch(60% 0.022 255)",
+          "oklch(75% 0.022 255)",
+          "oklch(88% 0.022 255)",
+          "oklch(95% 0.022 255)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(91% 0.008 250)",
+        "tonalRamp": [
+          "oklch(15% 0.008 250)",
+          "oklch(25% 0.008 250)",
+          "oklch(35% 0.008 250)",
+          "oklch(45% 0.008 250)",
+          "oklch(60% 0.008 250)",
+          "oklch(75% 0.008 250)",
+          "oklch(88% 0.008 250)",
+          "oklch(95% 0.008 250)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "oklch(82% 0.012 250)",
+        "tonalRamp": [
+          "oklch(15% 0.012 250)",
+          "oklch(25% 0.012 250)",
+          "oklch(35% 0.012 250)",
+          "oklch(45% 0.012 250)",
+          "oklch(60% 0.012 250)",
+          "oklch(75% 0.012 250)",
+          "oklch(88% 0.012 250)",
+          "oklch(95% 0.012 250)"
+        ]
+      },
+      "ok": {
+        "role": "state",
+        "displayName": "Proposed Green",
+        "canonical": "oklch(44% 0.105 160)",
+        "tonalRamp": [
+          "oklch(15% 0.105 160)",
+          "oklch(25% 0.105 160)",
+          "oklch(35% 0.105 160)",
+          "oklch(45% 0.105 160)",
+          "oklch(60% 0.105 160)",
+          "oklch(75% 0.105 160)",
+          "oklch(88% 0.105 160)",
+          "oklch(95% 0.105 160)"
+        ]
+      },
+      "ok-wash": {
+        "role": "state",
+        "displayName": "Green Wash",
+        "canonical": "oklch(96% 0.035 160)",
+        "tonalRamp": [
+          "oklch(15% 0.035 160)",
+          "oklch(25% 0.035 160)",
+          "oklch(35% 0.035 160)",
+          "oklch(45% 0.035 160)",
+          "oklch(60% 0.035 160)",
+          "oklch(75% 0.035 160)",
+          "oklch(88% 0.035 160)",
+          "oklch(95% 0.035 160)"
+        ]
+      },
+      "bad": {
+        "role": "state",
+        "displayName": "Refused Red",
+        "canonical": "oklch(48% 0.17 28)",
+        "tonalRamp": [
+          "oklch(15% 0.17 28)",
+          "oklch(25% 0.17 28)",
+          "oklch(35% 0.17 28)",
+          "oklch(45% 0.17 28)",
+          "oklch(60% 0.17 28)",
+          "oklch(75% 0.17 28)",
+          "oklch(88% 0.17 28)",
+          "oklch(95% 0.17 28)"
+        ]
+      },
+      "bad-wash": {
+        "role": "state",
+        "displayName": "Red Wash",
+        "canonical": "oklch(96% 0.03 25)",
+        "tonalRamp": [
+          "oklch(15% 0.03 25)",
+          "oklch(25% 0.03 25)",
+          "oklch(35% 0.03 25)",
+          "oklch(45% 0.03 25)",
+          "oklch(60% 0.03 25)",
+          "oklch(75% 0.03 25)",
+          "oklch(88% 0.03 25)",
+          "oklch(95% 0.03 25)"
+        ]
+      },
+      "deep": {
+        "role": "neutral",
+        "displayName": "Deep Ink",
+        "canonical": "oklch(20% 0.04 255)",
+        "tonalRamp": [
+          "oklch(15% 0.04 255)",
+          "oklch(25% 0.04 255)",
+          "oklch(35% 0.04 255)",
+          "oklch(45% 0.04 255)",
+          "oklch(60% 0.04 255)",
+          "oklch(75% 0.04 255)",
+          "oklch(88% 0.04 255)",
+          "oklch(95% 0.04 255)"
+        ]
+      },
+      "deep-text": {
+        "role": "neutral",
+        "displayName": "Deep Text",
+        "canonical": "oklch(93% 0.01 250)",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(25% 0.01 250)",
+          "oklch(35% 0.01 250)",
+          "oklch(45% 0.01 250)",
+          "oklch(60% 0.01 250)",
+          "oklch(75% 0.01 250)",
+          "oklch(88% 0.01 250)",
+          "oklch(95% 0.01 250)"
+        ]
+      },
+      "deep-muted": {
+        "role": "neutral",
+        "displayName": "Deep Muted",
+        "canonical": "oklch(80% 0.02 250)",
+        "tonalRamp": [
+          "oklch(15% 0.02 250)",
+          "oklch(25% 0.02 250)",
+          "oklch(35% 0.02 250)",
+          "oklch(45% 0.02 250)",
+          "oklch(60% 0.02 250)",
+          "oklch(75% 0.02 250)",
+          "oklch(88% 0.02 250)",
+          "oklch(95% 0.02 250)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The page H1, once per page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section H2, held to about 26 characters per line."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Feature titles, privacy clauses and the check title."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The paragraph under a section heading, max 40rem."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text at 65 to 75 characters per line."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "The section label in the margin rail, sentence case."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "hatch-wipe",
+        "value": "rc-wipe 240ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The red hatch wipes in from the left when a refusal appears. The only authored animation; reduced motion shows the finished state."
+      },
+      {
+        "name": "colour-step",
+        "value": "150ms ease (background-color, border-color)",
+        "purpose": "Button hover and press."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "container",
+        "value": "1200px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action per view: register interest, book a walkthrough or get free early access.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Register interest</a>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border:1px solid oklch(46% 0.115 235);border-radius:4px;background:oklch(46% 0.115 235);color:oklch(100% 0 0);font:600 15px/1.2 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;letter-spacing:-0.005em;text-decoration:none;transition:background-color 150ms,border-color 150ms}.ds-btn-primary:hover{border-color:oklch(38% 0.105 235);background:oklch(38% 0.105 235)}.ds-btn-primary:focus-visible{outline:2px solid oklch(46% 0.115 235);outline-offset:3px}.ds-btn-primary:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "The quiet secondary action beside the primary one.",
+      "html": "<a class=\"ds-btn-outline\" href=\"#\">See what is checked</a>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border:1px solid oklch(82% 0.012 250);border-radius:4px;background:oklch(100% 0 0);color:oklch(22% 0.03 255);font:600 15px/1.2 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;text-decoration:none;transition:background-color 150ms,border-color 150ms}.ds-btn-outline:hover{border-color:oklch(50% 0.022 255);background:oklch(97.2% 0.006 240)}.ds-btn-outline:focus-visible{outline:2px solid oklch(46% 0.115 235);outline-offset:3px}"
+    },
+    {
+      "name": "Inverse Button",
+      "kind": "button",
+      "refersTo": "button-inverse",
+      "description": "The footer action on the deep ink band.",
+      "html": "<div class=\"ds-on-deep\"><a class=\"ds-btn-inverse\" href=\"#\">Register interest</a></div>",
+      "css": ".ds-on-deep{padding:20px;background:oklch(20% 0.04 255)}.ds-btn-inverse{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border:1px solid oklch(93% 0.01 250);border-radius:4px;background:oklch(93% 0.01 250);color:oklch(20% 0.04 255);font:600 15px/1.2 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;text-decoration:none;transition:background-color 150ms,border-color 150ms}.ds-btn-inverse:hover{border-color:oklch(100% 0 0);background:oklch(100% 0 0)}.ds-btn-inverse:focus-visible{outline:2px solid oklch(93% 0.01 250);outline-offset:3px}"
+    },
+    {
+      "name": "Navigation Link",
+      "kind": "nav",
+      "refersTo": "colors.ink-2",
+      "description": "Header text links: slate text, ink and underline on hover, accent focus ring.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" href=\"#\">Product</a><a class=\"ds-nav-link\" href=\"#\">Early access</a><a class=\"ds-nav-link\" href=\"#\">Questions</a><a class=\"ds-nav-link\" href=\"#\">Privacy</a></nav>",
+      "css": ".ds-nav{display:flex;gap:28px;padding:16px 0}.ds-nav-link{font:500 15px/1.4 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;color:oklch(40% 0.025 255);text-decoration:none}.ds-nav-link:hover{color:oklch(22% 0.03 255);text-decoration:underline;text-underline-offset:0.2em}.ds-nav-link:focus-visible{outline:2px solid oklch(46% 0.115 235);outline-offset:3px;border-radius:2px}"
+    },
+    {
+      "name": "Verdict Chip",
+      "kind": "chip",
+      "refersTo": "verdict-refused",
+      "description": "The check's verdict, always a word plus an icon: Refused in red, Proposed in green.",
+      "html": "<span class=\"ds-verdict ds-verdict-refused\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"9\" fill=\"oklch(48% 0.17 28)\"/><path d=\"M6.9 6.9l6.2 6.2M13.1 6.9l-6.2 6.2\" stroke=\"oklch(100% 0 0)\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>Refused</span> <span class=\"ds-verdict ds-verdict-proposed\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"9\" fill=\"oklch(44% 0.105 160)\"/><path d=\"M5.8 10.4l2.7 2.7 5.7-6\" stroke=\"oklch(100% 0 0)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Proposed</span>",
+      "css": ".ds-verdict{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border:1px solid;border-radius:4px;font:600 14px/1.3 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif}.ds-verdict-refused{border-color:oklch(80% 0.08 25);background:oklch(96% 0.03 25);color:oklch(48% 0.17 28)}.ds-verdict-proposed{border-color:oklch(78% 0.08 160);background:oklch(96% 0.035 160);color:oklch(44% 0.105 160)}"
+    },
+    {
+      "name": "Result Panel",
+      "kind": "custom",
+      "refersTo": "check-panel",
+      "description": "The status line under the three limit rows: a wash, an icon, a label and the plain sentence.",
+      "html": "<div class=\"ds-result\" role=\"status\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"9\" fill=\"oklch(48% 0.17 28)\"/><path d=\"M6.9 6.9l6.2 6.2M13.1 6.9l-6.2 6.2\" stroke=\"oklch(100% 0 0)\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg><div><p class=\"ds-result-label\">Result</p><p class=\"ds-result-text\">This roster is not proposed. Adjust the next shift and run it again.</p></div></div>",
+      "css": ".ds-result{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:14px 16px;border:1px solid oklch(80% 0.08 25);border-radius:4px;background:oklch(96% 0.03 25);font-family:'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;color:oklch(22% 0.03 255)}.ds-result-label{margin:0;font-size:12px;font-weight:600;line-height:1.3;color:oklch(48% 0.17 28)}.ds-result-text{margin:2px 0 0;font-size:17px;font-weight:600;line-height:1.4}"
+    },
+    {
+      "name": "Start Slider",
+      "kind": "input",
+      "refersTo": "colors.accent",
+      "description": "The native range input that moves Wednesday's start. Themed track, ring thumb and focus ring.",
+      "html": "<label class=\"ds-range-label\" for=\"ds-range\">Move Wednesday&rsquo;s start</label><input id=\"ds-range\" class=\"ds-range\" type=\"range\" min=\"5\" max=\"11\" step=\"0.5\" value=\"6.5\" style=\"--p:25%\">",
+      "css": ".ds-range-label{display:block;font:600 15px/1.3 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;color:oklch(22% 0.03 255)}.ds-range{display:block;width:100%;height:40px;margin:2px 0 0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}.ds-range:focus-visible{outline:2px solid oklch(46% 0.115 235);outline-offset:4px;border-radius:4px}.ds-range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,oklch(46% 0.115 235) var(--p),oklch(82% 0.012 250) var(--p))}.ds-range::-moz-range-track{height:4px;border-radius:2px;background:oklch(82% 0.012 250)}.ds-range::-moz-range-progress{height:4px;border-radius:2px;background:oklch(46% 0.115 235)}.ds-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-11px;border:2px solid oklch(46% 0.115 235);border-radius:50%;background:oklch(100% 0 0)}.ds-range::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border:2px solid oklch(46% 0.115 235);border-radius:50%;background:oklch(100% 0 0)}"
+    },
+    {
+      "name": "Scope Note",
+      "kind": "card",
+      "refersTo": "scope-note",
+      "description": "The plain statement of where the product stops: a bright panel with a hairline, at body size.",
+      "html": "<div class=\"ds-note\"><p>It is a rostering control, not an award interpretation service. The operator remains responsible for confirming the conditions that apply to their workplace.</p></div>",
+      "css": ".ds-note{max-width:640px;padding:20px 24px;border:1px solid oklch(82% 0.012 250);border-radius:4px;background:oklch(100% 0 0);font-family:'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif}.ds-note p{margin:0;font-size:16px;font-weight:500;line-height:1.75;color:oklch(22% 0.03 255)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Plain Statement",
+    "overview": "This is the third version of the site and the quiet one: software a payroll officer would trust on first sight. It makes one argument in order. It says what the three limits are, shows the real check refusing a roster, explains how the week is built, then states where the product stops. Nothing on the page is a metaphor. The proof is the working tool, drawn to scale, and the disclaimers sit where a sceptical reader looks for them.\n\nThe page is a ruled report. Every section sits under a hairline with a short label in a left margin and the content beside it, on a strict grid, in one grotesk and one blue. Colour is rationed. The accent appears on the primary action, links, the three limit figures and the shift bars. Green and red exist only inside the roster check, always beside a word and an icon.",
+    "keyCharacteristics": [
+      "Cool near-white ground, ink blue-slate text, hairline rules, one petrol-blue accent.",
+      "One variable grotesk: semibold for headings, regular for reading.",
+      "Left label rail plus content column, on a 1200px container.",
+      "Flat surfaces: 1px rules and 3 to 6px radii, no shadows.",
+      "The roster check is the hero object and carries the only meaning colours.",
+      "A deep ink band closes every page."
+    ],
+    "rules": [
+      {
+        "name": "The One Voice Rule",
+        "body": "One accent carries every action and link. Green and red never appear outside the roster check, and never alone: each is paired with a word and an icon.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cool Ground Rule",
+        "body": "Neutrals lean blue, never cream or warm grey. Every neutral is tinted from hue 240 to 255.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Figures Rule",
+        "body": "Tabular figures are for columns of numerals only (the privacy clause numbers). Times and limit figures stay proportional, because this face's tabular colon and digit 1 are too wide in running text.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Second Face Rule",
+        "body": "One family carries the whole site. Hierarchy comes from size, weight and the rules between rows.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Rule",
+        "body": "Surfaces do not lift. If something needs separating, give it a hairline or a tone step, never a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every limit and every \"not legal or award interpretation\" line visible: the scope note is set at body size in its own panel, and the check's disclaimer sits directly under the result.",
+      "Do pair every state colour with a word and an icon.",
+      "Do use one accent for every action, and the same label rail and ruled rows for every new section.",
+      "Do keep numbers that sit in running text proportional and reserve tabular figures for aligned columns.",
+      "Do theme the parts the browser draws: selection, caret, scrollbar, range input, focus ring."
+    ],
+    "donts": [
+      "Don't add shadows, gradients as decoration, glass or blur.",
+      "Don't put coloured side stripes on notes, or bordered panels inside bordered panels.",
+      "Don't use a second typeface, uppercase tracked labels, or an accent-coloured kicker.",
+      "Don't introduce prices, plans, testimonials, logos or customer numbers.",
+      "Don't extend the margin-label device to new sections. It is kept here only because the brief allowed no copy removal, and on small screens it reads as an eyebrow."
+    ]
+  }
+}
