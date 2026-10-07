@@ -49,6 +49,7 @@ import PublishRosterModal from '../../components/roster/PublishRosterModal';
 import { publishNoticeText } from '../../components/roster/publishNotice';
 import WhyUnfilled from '../../components/roster/WhyUnfilled';
 import ReceiptDialog from '../../components/roster/ReceiptDialog';
+import ReceiptExportDialog from '../../components/roster/ReceiptExportDialog';
 import { getWhyUnfilled, listPublishReceipts } from '../../api/rosterWeek.api';
 import type { PublishReceiptSummary } from '@shared/types/receipt.types';
 import type { UnassignedShift } from '@shared/types/scheduler.types';
@@ -86,6 +87,7 @@ export default function RosterScheduler() {
   const [why, setWhy] = useState<UnassignedShift[]>([]);
   const [whyNames, setWhyNames] = useState<Record<string, string>>({});
   const [receipts, setReceipts] = useState<PublishReceiptSummary[]>([]);
+  const [exportOpen, setExportOpen] = useState(false);
   const [receiptId, setReceiptId] = useState<number | null>(null);
   const [whyError, setWhyError] = useState<string | null>(null);
 
@@ -392,6 +394,16 @@ export default function RosterScheduler() {
                 Publish <Kbd sx={{ ml: 0.5 }}>⌘P</Kbd>
               </Button>
             )}
+
+            {canEdit && (
+              <Button
+                onClick={() => setExportOpen(true)}
+                sx={ghostBtnStyle}
+                startIcon={<Icon name="download" size={16} />}
+              >
+                Export receipts
+              </Button>
+            )}
           </Box>
         }
       />
@@ -632,6 +644,12 @@ export default function RosterScheduler() {
       />
 
       <ReceiptDialog receiptId={receiptId} onClose={() => setReceiptId(null)} />
+
+      <ReceiptExportDialog
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        weekKey={weekKey}
+      />
 
       <ShiftDetailModal
         open={detailOpen}
