@@ -207,3 +207,38 @@ export function parseTimeOfDay(
   if (!m) return null;
   return { hour: Number(m[1]), minute: Number(m[2]) };
 }
+
+const stampFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * "2026-10-04 21:15 GMT+11" for an instant on the venue's clock: date, time
+ * and the offset that applied then, so a row in an export reads the same in
+ * any timezone. An unknown zone falls back to UTC.
+ */
+export function venueStamp(instant: Date | string, timeZone: string): string {
+  let dtf = stampFormatters.get(timeZone);
+  if (!dtf) {
+    const options: Intl.DateTimeFormatOptions = {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'shortOffset',
+    };
+    try {
+      dtf = new Intl.DateTimeFormat('en-CA', { ...options, timeZone });
+    } catch {
+      dtf = new Intl.DateTimeFormat('en-CA', {
+        ...options,
+        timeZone: 'UTC',
+      });
+    }
+    stampFormatters.set(timeZone, dtf);
+  }
+  const parts = dtf.formatToParts(new Date(instant));
+  const get = (type: string): string =>
+    parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')} ${get('timeZoneName')}`;
+}
