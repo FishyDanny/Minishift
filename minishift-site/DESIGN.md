@@ -57,6 +57,26 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.4
+  control:
+    fontFamily: "Schibsted Grotesk Variable, ui-sans-serif, system-ui, Segoe UI, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  note:
+    fontFamily: "Schibsted Grotesk Variable, ui-sans-serif, system-ui, Segoe UI, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  chart:
+    fontFamily: "Schibsted Grotesk Variable, ui-sans-serif, system-ui, Segoe UI, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  axis:
+    fontFamily: "Schibsted Grotesk Variable, ui-sans-serif, system-ui, Segoe UI, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 400
+    lineHeight: 1
 rounded:
   sm: "3px"
   md: "4px"
@@ -172,6 +192,10 @@ A restrained palette: tinted neutrals, one accent, and two state colours that li
 - **Lead** (400, 1.1875rem, 1.65, max 40rem): the paragraph under a section heading.
 - **Body** (400, 1.0625rem, 1.65): reading text, 65 to 75 characters per line.
 - **Label** (600, 0.875rem, slate meta, sentence case): the section label in the margin rail.
+- **Control** (600, 0.9375rem): buttons, nav links and the slider label.
+- **Note, chart and axis** (0.8125rem, 0.75rem semibold, 0.6875rem): inside the roster check only, for its sub-title, record and disclaimer, its bar and day labels, and its hour axis.
+
+Display, headline, title and lead are Tailwind tokens in `src/index.css` (`text-display`, `text-headline`, `text-title`, `text-lead`); every H1 and section H2 uses them rather than a copied clamp.
 
 ### Named Rules
 **The Quiet Figures Rule.** Tabular figures are for columns of numerals only (the privacy clause numbers). Times and limit figures stay proportional, because this face's tabular colon and digit 1 are too wide in running text.
@@ -182,7 +206,7 @@ A restrained palette: tinted neutrals, one accent, and two state colours that li
 
 A 1200px container with 20, 32 and 40px gutters. Each section is a hairline rule, then a two-column grid: a 12rem label rail and a content column, with a 2.5rem gap. Inside the content column, the order is heading, lead, then a ruled list or a two-column definition list. Section padding steps 56, 80 and 96px. The hero is a 5:7 split on large screens, statement left and the working check right, and stacks on small ones with the check below the action.
 
-Below 1024px the rail collapses and the label sits over its heading as a ruled running head. Below 768px the header becomes a lockup over a four-link row; the header action is hidden because a fixed bottom action bar carries the same action. Section bands alternate ground, band, ground, band and end in the deep footer.
+Below 1024px the rail collapses and the label sits over its heading as a ruled running head. Below 1024px the header becomes a lockup over a four-link row, with the action at the right of the lockup from 768px. Below 768px the header action is hidden and a fixed bottom action bar carries it; the bar shows only while no other copy of the action, and not the roster check, is on screen. Section bands alternate ground, band, ground, band and end in the deep footer.
 
 ## Elevation & Depth
 
@@ -199,13 +223,13 @@ Quiet geometry. Buttons, notes and the verdict chip take a 4px radius, the roste
 
 ### Buttons
 - **Shape:** 4px radius, 48px minimum height, 12px by 20px padding, 15px semibold text.
-- **Primary:** Petrol Blue fill with white text; Deep Petrol on hover. One per view, plus the fixed bar on small screens.
+- **Primary:** Petrol Blue fill with white text; Deep Petrol on hover. One per view; the fixed bar on small screens appears only when no other primary button is in view.
 - **Outline:** bright panel fill, strong hairline border, ink text; the hairline darkens and the fill drops to the band tone on hover.
 - **Inverse:** Deep Text fill with Deep Ink text, used only on the footer band.
 - **Focus:** the global 2px Petrol Blue outline, 3px offset; Deep Text on the dark footer.
 
 ### Navigation
-- A white header over a 1px hairline: the M mark and wordmark with its descriptor on the left, four text links in slate text and the action on the right. Links underline on hover. On small screens the four links form a row beneath the lockup, 44px tall each.
+- A white header over a 1px hairline: the M mark and wordmark with its descriptor on the left, four text links in slate text and the action on the right. Links underline on hover; the link for the current page is ink and underlined in Petrol Blue (and marked aria-current). Below 1024px the four links form a row beneath the lockup, 44px tall each.
 
 ### Roster check (signature component)
 - A bright panel with a 1px strong border. Header: title and "Solver check · illustration" at left, the verdict chip at right. Figure: a 32-hour plot from Tuesday noon, shifts as petrol bars, the 10-hour rest window as a dashed outline, rest taken as a green bar, the shortfall as a red hatched block, a dimension line labelled with the hours needed, and 4-hourly axis ticks. In-bar times appear only when the figure is 520px or wider; a text record under the slider carries the same numbers on every width.
