@@ -71,13 +71,12 @@ export async function getPublishReceipt(req: AuthRequest, res: Response) {
  */
 export async function exportPublishReceipts(req: AuthRequest, res: Response) {
   const { companyId, userId } = sessionOf(req);
-  const from = String(req.query.from ?? '');
-  const to = String(req.query.to ?? from);
-  const { csv, receiptCount, filename } = await PublishReceiptService.exportCsv(
-    companyId,
-    from,
-    to,
-  );
+  const rawFrom = String(req.query.from ?? '');
+  const rawTo = String(req.query.to ?? rawFrom);
+  // Log the dates the service normalised, not the raw query text, so a
+  // padded or line-broken value cannot reach the log line.
+  const { csv, receiptCount, filename, from, to } =
+    await PublishReceiptService.exportCsv(companyId, rawFrom, rawTo);
   logger.info(
     { companyId, userId, from, to, receiptCount },
     'publish receipts exported as csv',

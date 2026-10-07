@@ -134,21 +134,35 @@ export class PublishReceiptService {
     companyId: string,
     from: string,
     to: string,
-  ): Promise<{ csv: string; receiptCount: number; filename: string }> {
+  ): Promise<{
+    csv: string;
+    receiptCount: number;
+    filename: string;
+    from: string;
+    to: string;
+  }> {
     const start = parseLocalDate(from);
-    if (!start || !parseLocalDate(to)) {
+    const end = parseLocalDate(to);
+    if (!start || !end) {
       throw badRequest('from and to must be dates like 2026-10-05');
     }
-    if (from > to) throw badRequest('from must not be after to');
-    if (formatLocalDate(addLocalDays(start, MAX_EXPORT_DAYS)) < to) {
+    // parseLocalDate trims before it matches, so " 2026-10-05\r\n" is a valid
+    // date. Rebuild both from the parsed parts and use only these from here
+    // on: the comparisons, the query, the filename and the caller's log. The
+    // raw strings would let padding past the range checks and put a line
+    // break into the Content-Disposition header.
+    const fromIso = formatLocalDate(start);
+    const toIso = formatLocalDate(end);
+    if (fromIso > toIso) throw badRequest('from must not be after to');
+    if (formatLocalDate(addLocalDays(start, MAX_EXPORT_DAYS)) < toIso) {
       throw badRequest(
         `Choose at most ${MAX_EXPORT_DAYS} days at a time; export a longer period in parts.`,
       );
     }
     const receipts = await listReceiptsForExport(
       companyId,
-      from,
-      to,
+      fromIso,
+      toIso,
       MAX_EXPORT_RECEIPTS + 1,
     );
     if (receipts.length > MAX_EXPORT_RECEIPTS) {
@@ -159,7 +173,9 @@ export class PublishReceiptService {
     return {
       csv: receiptsCsv(receipts),
       receiptCount: receipts.length,
-      filename: `publish-receipts-${from}-to-${to}.csv`,
+      filename: `publish-receipts-${fromIso}-to-${toIso}.csv`,
+      from: fromIso,
+      to: toIso,
     };
   }
 }

@@ -4,6 +4,7 @@ import { errorHandler } from '../../src/middleware/error.middleware';
 import { Role, type Employee } from '../../../shared/types/user.types';
 import type { PublishReceipt } from '../../../shared/types/receipt.types';
 import { MAX_EXPORT_RECEIPTS } from '../../src/services/publish-receipt.service';
+import { logger } from '../../src/utils/logger';
 
 /**
  * GET /roster-week/receipts/export through the real router: who may call it,
@@ -151,6 +152,87 @@ describe('GET /roster-week/receipts/export', () => {
     expect(res.headers['content-disposition']).toContain(
       'publish-receipts-2026-10-05-to-2026-10-05.csv',
     );
+  });
+
+  describe('dates with whitespace around them', () => {
+    // The date parser trims before it matches, so a padded date is a valid
+    // date. Everything after it must use the trimmed value, or the padding
+    // slips past the range checks and into the query and the header.
+    it('uses the trimmed dates for the query and the filename', async () => {
+      const res = await get('manager', '?from=%202026-10-05&to=2026-10-11%20');
+      expect(res.status).toBe(200);
+      expect(mockListReceiptsForExport).toHaveBeenCalledWith(
+        'co-1',
+        '2026-10-05',
+        '2026-10-11',
+        MAX_EXPORT_RECEIPTS + 1,
+      );
+      expect(res.headers['content-disposition']).toBe(
+        'attachment; filename="publish-receipts-2026-10-05-to-2026-10-11.csv"',
+      );
+    });
+
+    it('trims a trailing line break instead of failing on the header', async () => {
+      const res = await get(
+        'manager',
+        '?from=2026-10-05%0D%0A&to=2026-10-11%0D%0A',
+      );
+      expect(res.status).toBe(200);
+      expect(mockListReceiptsForExport).toHaveBeenCalledWith(
+        'co-1',
+        '2026-10-05',
+        '2026-10-11',
+        MAX_EXPORT_RECEIPTS + 1,
+      );
+      expect(res.headers['content-disposition']).not.toMatch(/[\r\n]/);
+      expect(res.headers['content-disposition']).toBe(
+        'attachment; filename="publish-receipts-2026-10-05-to-2026-10-11.csv"',
+      );
+    });
+
+    it('logs the trimmed dates and the count, never the raw text', async () => {
+      const infoSpy = jest
+        .spyOn(logger, 'info')
+        .mockImplementation(() => undefined);
+      try {
+        await get('manager', '?from=%202026-10-05%0D%0A&to=2026-10-11%20');
+        expect(infoSpy).toHaveBeenCalledWith(
+          {
+            companyId: 'co-1',
+            userId: 'manager',
+            from: '2026-10-05',
+            to: '2026-10-11',
+            receiptCount: 1,
+          },
+          'publish receipts exported as csv',
+        );
+      } finally {
+        infoSpy.mockRestore();
+      }
+    });
+
+    it('still applies the 366 day cap to padded dates', async () => {
+      const res = await get('manager', '?from=%202020-01-01&to=%202099-12-31');
+      expect(res.status).toBe(400);
+      expect(mockListReceiptsForExport).not.toHaveBeenCalled();
+    });
+
+    it('still refuses a padded range that runs backwards', async () => {
+      const res = await get('manager', '?from=%202026-10-11&to=2026-10-05');
+      expect(res.status).toBe(400);
+      expect(mockListReceiptsForExport).not.toHaveBeenCalled();
+    });
+
+    it('trims a missing to that falls back to a padded from', async () => {
+      const res = await get('manager', '?from=%202026-10-05%0D%0A');
+      expect(res.status).toBe(200);
+      expect(mockListReceiptsForExport).toHaveBeenCalledWith(
+        'co-1',
+        '2026-10-05',
+        '2026-10-05',
+        MAX_EXPORT_RECEIPTS + 1,
+      );
+    });
   });
 
   it.each([
