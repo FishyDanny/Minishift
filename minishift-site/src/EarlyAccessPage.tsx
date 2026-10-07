@@ -16,10 +16,10 @@ export default function EarlyAccessPage() {
       <SiteHeader />
       <main>
         <Section label="Minishift early access" tone="ground">
-          <h1 className="max-w-[20ch] text-[clamp(2.125rem,1.5rem+2vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.025em]">
+          <h1 className="max-w-[20ch] text-display font-semibold">
             Free early access, with every feature included.
           </h1>
-          <p className="mt-6 max-w-[40rem] text-[1.1875rem] leading-[1.65] text-ink-2">
+          <p className="mt-6 max-w-[40rem] text-lead text-ink-2">
             Minishift is still being worked on, so things may change. While
             it&rsquo;s in early access there&rsquo;s nothing to pay.
           </p>
@@ -30,7 +30,7 @@ export default function EarlyAccessPage() {
             {availabilityNote()}
           </p>
         </Section>
-        <EarlyAccess />
+        <EarlyAccess showAction={false} />
         <FAQ />
       </main>
       <Footer />
