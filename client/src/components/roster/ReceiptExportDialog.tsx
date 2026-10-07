@@ -58,6 +58,10 @@ export default function ReceiptExportDialog({
             <Button
               variant="contained"
               href={receiptsCsvUrl(from, to)}
+              // A new tab, so an error answer (JSON) cannot replace the roster
+              // page. A file attachment does not navigate the new tab.
+              target="_blank"
+              rel="noopener"
               onClick={onClose}
               startIcon={<Icon name="download" size={16} />}
             >

@@ -12,6 +12,15 @@ describe('ReceiptExportDialog', () => {
     );
   });
 
+  it('opens the download in a new tab so an error answer cannot replace the roster', () => {
+    render(<ReceiptExportDialog open onClose={vi.fn()} weekKey="2026-10-05" />);
+    const link = screen.getByRole('link', { name: /download csv/i });
+    // The server answers an error with JSON, which a same-tab link would show
+    // in place of the page. A file attachment never navigates the new tab.
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener');
+  });
+
   it('turns the link off and says why when the range runs backwards', () => {
     render(<ReceiptExportDialog open onClose={vi.fn()} weekKey="2026-10-05" />);
     fireEvent.change(screen.getByLabelText('First week from'), {
