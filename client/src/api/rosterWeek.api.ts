@@ -81,6 +81,14 @@ export const listPublishReceipts = async (
   return data.data;
 };
 
+/**
+ * The CSV export of receipts for weeks starting in [from, to]. A plain link,
+ * so the browser downloads it with the session cookie, like the policy
+ * acknowledgements export.
+ */
+export const receiptsCsvUrl = (from: string, to: string): string =>
+  `${BACKEND_URL}/roster-week/receipts/export?${new URLSearchParams({ from, to }).toString()}`;
+
 /** GET /roster-week/receipts/:id — one receipt in full. */
 export const getPublishReceipt = async (
   id: number,
