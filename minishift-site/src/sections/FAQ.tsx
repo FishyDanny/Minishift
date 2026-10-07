@@ -4,23 +4,23 @@ import { FAQS } from '../content';
 export default function FAQ() {
   return (
     <Section id="faq" label="Before you try it" tone="band">
-      <h2 className="max-w-[26ch] text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
+      <h2 className="max-w-[26ch] text-headline font-semibold">
         Questions an Australian operator should ask.
       </h2>
-      <p className="mt-6 max-w-[40rem] text-[1.1875rem] leading-[1.65] text-ink-2">
+      <p className="mt-6 max-w-[40rem] text-lead text-ink-2">
         Plain answers, including where the current product stops.
       </p>
       <div className="mt-10 border-t border-line-strong">
         {FAQS.map((faq) => (
           <details
             key={faq.question}
-            className="group border-b border-line-strong"
+            className="group/faq border-b border-line-strong"
             open={faq.scopeLimit === true ? true : undefined}
           >
-            <summary className="-mx-2 flex cursor-pointer list-none items-start justify-between gap-6 rounded-[4px] px-2 py-5 text-left text-[1.125rem] font-semibold leading-[1.35] tracking-[-0.005em]">
+            <summary className="group/q -mx-2 flex cursor-pointer list-none items-start justify-between gap-6 rounded-[4px] px-2 py-5 text-left text-[1.125rem] font-semibold leading-[1.35] tracking-[-0.005em]">
               <span>{faq.question}</span>
               <svg
-                className="mt-[0.2rem] h-5 w-5 flex-none text-ink-3"
+                className="mt-[0.2rem] h-5 w-5 flex-none text-ink-3 transition-colors duration-150 group-hover/q:text-accent"
                 viewBox="0 0 20 20"
                 fill="none"
                 aria-hidden="true"
@@ -32,7 +32,7 @@ export default function FAQ() {
                   strokeLinecap="round"
                 />
                 <path
-                  className="origin-center transition-transform duration-150 group-open:scale-y-0"
+                  className="origin-center transition-transform duration-150 group-open/faq:scale-y-0"
                   d="M10 4v12"
                   stroke="currentColor"
                   strokeWidth="1.8"

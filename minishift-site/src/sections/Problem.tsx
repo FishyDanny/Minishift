@@ -4,10 +4,10 @@ import { COMPLIANCE_LIMITS } from '../content';
 export default function Problem() {
   return (
     <Section id="product" label="The compliance wedge">
-      <h2 className="max-w-[28ch] text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
+      <h2 className="max-w-[28ch] text-headline font-semibold">
         A spreadsheet can add hours. It cannot refuse a bad roster.
       </h2>
-      <p className="mt-6 max-w-[40rem] text-[1.1875rem] leading-[1.65] text-ink-2">
+      <p className="mt-6 max-w-[40rem] text-lead text-ink-2">
         Manual rosters make the manager remember every limit while juggling
         availability, roles and coverage. Minishift puts three documented
         constraints inside the solver, where the decision is made.

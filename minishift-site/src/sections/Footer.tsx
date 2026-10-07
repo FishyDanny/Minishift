@@ -13,7 +13,7 @@ export default function Footer() {
             Make the roster check itself
           </p>
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-            <h2 className="max-w-[22ch] text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-white">
+            <h2 className="max-w-[22ch] text-headline font-semibold text-white">
               Build the week. Let the solver say no when it should.
             </h2>
             <Button
@@ -56,11 +56,17 @@ export default function Footer() {
           <p className="m-0">
             &copy; {new Date().getFullYear()} Minishift. All rights reserved.
           </p>
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            <a className="text-deep-text hover:text-white" href="/pricing/">
+          <div className="flex flex-wrap gap-x-6">
+            <a
+              className="inline-flex min-h-11 items-center text-deep-text hover:text-white"
+              href="/pricing/"
+            >
               Early access
             </a>
-            <a className="text-deep-text hover:text-white" href="/privacy/">
+            <a
+              className="inline-flex min-h-11 items-center text-deep-text hover:text-white"
+              href="/privacy/"
+            >
               Privacy
             </a>
           </div>

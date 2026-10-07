@@ -26,6 +26,20 @@
   --font-sans:
     'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI',
     sans-serif;
+
+  /* The type ramp from DESIGN.md, one token per role, so every page H1 and
+     section H2 takes the same step instead of a copied clamp. */
+  --text-display: clamp(2.125rem, 1.55rem + 1.7vw, 2.875rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.025em;
+  --text-headline: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+  --text-headline--line-height: 1.12;
+  --text-headline--letter-spacing: -0.02em;
+  --text-title: 1.1875rem;
+  --text-title--line-height: 1.3;
+  --text-title--letter-spacing: -0.01em;
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.65;
 }
 
 html {
@@ -82,7 +96,8 @@ summary::-webkit-details-marker {
   display: none;
 }
 
-/* Figures: every number in the page lines up in columns and tables. */
+/* Tabular figures, for numerals stacked in a column (the privacy clause
+   numbers). Times and limit figures in running text stay proportional. */
 .tnum {
   font-variant-numeric: tabular-nums;
 }
@@ -392,7 +407,7 @@ summary::-webkit-details-marker {
 .rc-range {
   display: block;
   width: 100%;
-  height: 2.5rem;
+  height: 2.75rem;
   margin: 0.125rem 0 0;
   background: transparent;
   cursor: pointer;

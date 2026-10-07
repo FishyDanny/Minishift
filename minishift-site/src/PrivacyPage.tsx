@@ -36,10 +36,10 @@ export default function PrivacyPage() {
       <SiteHeader />
       <main>
         <Section label="Privacy at Minishift">
-          <h1 className="max-w-[24ch] text-[clamp(2.125rem,1.5rem+2vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.025em]">
+          <h1 className="max-w-[24ch] text-display font-semibold">
             What this marketing site stores: almost nothing.
           </h1>
-          <p className="mt-6 max-w-[40rem] text-[1.1875rem] leading-[1.65] text-ink-2">
+          <p className="mt-6 max-w-[40rem] text-lead text-ink-2">
             The site explains Minishift and points you to sign-up or to
             registering interest by email. It does not collect product or
             workforce data.
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
                 <span className="tnum hidden pt-0.5 text-sm font-semibold text-ink-3 sm:block">
                   {section.number}
                 </span>
-                <h2 className="text-[1.1875rem] font-semibold leading-[1.3] tracking-[-0.01em]">
+                <h2 className="text-title font-semibold">
                   {section.title}
                 </h2>
                 <p className="m-0 text-base leading-7 text-ink-2">
