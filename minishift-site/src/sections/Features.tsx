@@ -16,7 +16,7 @@ export default function Features() {
         {FEATURES.map((feature) => (
           <li
             key={feature.title}
-            className="grid gap-x-10 gap-y-2 border-b border-line-strong py-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] sm:py-7"
+            className="grid gap-x-10 gap-y-2 border-b border-line-strong py-6 sm:py-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]"
           >
             <h3 className="text-title font-semibold">
               {feature.title}

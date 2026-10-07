@@ -102,22 +102,15 @@ summary::-webkit-details-marker {
   font-variant-numeric: tabular-nums;
 }
 
-/* The section label sits in a left rail from large screens. Below that it
-   becomes a ruled running head over the heading, so it reads as a section
-   marker and not as an eyebrow line. */
+/* The section label sits in a left rail from 768px. Below that it is
+   visually hidden (Section.tsx) and only names its section, so it never sits
+   over a heading as an eyebrow. */
 .rail-label {
   margin: 0;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
   color: var(--color-ink-3);
-}
-
-@media (max-width: 1023.98px) {
-  .rail-label {
-    padding-bottom: 0.625rem;
-    border-bottom: 1px solid var(--color-line);
-  }
 }
 
 .on-deep :focus-visible {

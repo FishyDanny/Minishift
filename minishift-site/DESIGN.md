@@ -204,9 +204,9 @@ Display, headline, title and lead are Tailwind tokens in `src/index.css` (`text-
 
 ## Layout
 
-A 1200px container with 20, 32 and 40px gutters. Each section is a hairline rule, then a two-column grid: a 12rem label rail and a content column, with a 2.5rem gap. Inside the content column, the order is heading, lead, then a ruled list or a two-column definition list. Section padding steps 56, 80 and 96px. The hero is a 5:7 split on large screens, statement left and the working check right, and stacks on small ones with the check below the action.
+A 1200px container with 20, 32 and 40px gutters. Each section is a hairline rule, then a two-column grid: a label rail and a content column (12rem rail and 2.5rem gap from 1024px, 9rem and 2rem from 768px). Inside the content column, the order is heading, lead, then a ruled list or a two-column definition list. Section padding steps 56, 80 and 96px. The hero is a 5:7 split on large screens, statement left and the working check right, and stacks on small ones with the check below the action.
 
-Below 1024px the rail collapses and the label sits over its heading as a ruled running head. Below 1024px the header becomes a lockup over a four-link row, with the action at the right of the lockup from 768px. Below 768px the header action is hidden and a fixed bottom action bar carries it; the bar shows only while no other copy of the action, and not the roster check, is on screen. Section bands alternate ground, band, ground, band and end in the deep footer.
+Below 768px there is no rail: the label is visually hidden and becomes the section's accessible name (aria-labelledby), so no label ever sits over a heading. Below 1024px the header becomes a lockup over a four-link row, with the action at the right of the lockup from 768px. Below 768px the header action is hidden and a fixed bottom action bar carries it; the bar shows only while no other copy of the action, and not the roster check, is on screen. Section bands alternate ground, band, ground, band and end in the deep footer.
 
 ## Elevation & Depth
 
@@ -238,7 +238,7 @@ Quiet geometry. Buttons, notes and the verdict chip take a 4px radius, the roste
 - Motion: the red hatch wipes in from the left over 240ms when a refusal appears. No other animation.
 
 ### Limit list and ruled lists
-- Definition rows between hairlines: the figure in Petrol Blue at 30px semibold, the name in 16px semibold, the detail in slate text. Feature and privacy lists use the same rows without the figure column.
+- Definition rows between hairlines: the figure in Petrol Blue at 30px semibold, the name in 16px semibold, the detail in slate text. Feature and privacy lists use the same rows without the figure column. The rows run as three columns from 1024px; between 640 and 1023px the detail folds under the name (the privacy body under its title, the feature description under its title), and below 640px everything stacks.
 
 ### Scope note and panels
 - A bright panel with a 1px strong border and 4px radius for the scope disclaimer, the included list and the availability note. Never nested, never shadowed.
@@ -260,7 +260,4 @@ Quiet geometry. Buttons, notes and the verdict chip take a 4px radius, the roste
 - **Don't** put coloured side stripes on notes, or bordered panels inside bordered panels.
 - **Don't** use a second typeface, uppercase tracked labels, or an accent-coloured kicker.
 - **Don't** introduce prices, plans, testimonials, logos or customer numbers.
-- **Don't** extend the margin-label device to new sections. It is kept here only because the brief allowed no copy removal, and on small screens it reads as an eyebrow (see below).
-
-### Not canonized
-The section labels in the rail ("The compliance wedge" and the like) are existing copy kept as margin labels. Above the heading on small screens they are an eyebrow, which the craft floor refuses; they are a defect this build carries, not a rule for future surfaces.
+- **Don't** set a section label, a status line or any other kicker above a heading. The rail label sits beside its heading from 768px and is visually hidden below that; the 404 page's "404" line sits under its action.

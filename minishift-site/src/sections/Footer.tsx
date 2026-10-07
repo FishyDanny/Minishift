@@ -8,8 +8,8 @@ export default function Footer() {
   return (
     <footer className="on-deep bg-deep pb-24 pt-14 text-deep-text sm:pt-20 md:pb-10">
       <Container>
-        <div className="grid gap-x-10 gap-y-5 border-b border-deep-line pb-12 lg:grid-cols-[12rem_minmax(0,1fr)]">
-          <p className="m-0 border-deep-line pb-2.5 text-sm font-semibold leading-snug text-deep-muted max-lg:border-b lg:pt-[0.7rem]">
+        <div className="grid gap-x-8 gap-y-5 border-b border-deep-line pb-12 md:grid-cols-[9rem_minmax(0,1fr)] lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-x-10">
+          <p className="m-0 text-sm font-semibold leading-snug text-deep-muted max-md:sr-only md:pt-[0.7rem]">
             Make the roster check itself
           </p>
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
