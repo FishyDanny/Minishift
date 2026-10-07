@@ -6,6 +6,8 @@ import { PublishReceiptService } from '../services/publish-receipt.service';
 import { RangeSolveService } from '../services/range-solve.service';
 import { parseLocalDate } from '../utils/venue-time';
 import { badRequest } from '../utils/errors';
+import { UTF8_BOM } from '../utils/csv';
+import { logger } from '../utils/logger';
 
 const ok = (res: Response, data: unknown, status = 200) =>
   res.status(status).json({ success: true, data });
@@ -60,6 +62,30 @@ export async function getPublishReceipt(req: AuthRequest, res: Response) {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) throw badRequest('Invalid receipt id');
   return ok(res, await PublishReceiptService.get(companyId, id));
+}
+
+/**
+ * The compliance export (#3): receipts for weeks starting in [from, to] as a
+ * CSV download. It names staff and their hours, so it is for managers and the
+ * owner, is never cached, and each export is logged without its contents.
+ */
+export async function exportPublishReceipts(req: AuthRequest, res: Response) {
+  const { companyId, userId } = sessionOf(req);
+  const from = String(req.query.from ?? '');
+  const to = String(req.query.to ?? from);
+  const { csv, receiptCount, filename } = await PublishReceiptService.exportCsv(
+    companyId,
+    from,
+    to,
+  );
+  logger.info(
+    { companyId, userId, from, to, receiptCount },
+    'publish receipts exported as csv',
+  );
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.send(UTF8_BOM + csv);
 }
 
 /** Fill the open shifts in a range, usually a week, across months (#125). */
