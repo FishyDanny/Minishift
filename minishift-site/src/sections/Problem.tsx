@@ -17,7 +17,7 @@ export default function Problem() {
         {COMPLIANCE_LIMITS.map((limit) => (
           <div
             key={limit.value}
-            className="grid gap-x-8 gap-y-1 border-b border-line py-6 sm:grid-cols-[6.5rem_minmax(0,13rem)_minmax(0,1fr)] sm:items-baseline"
+            className="grid gap-x-8 gap-y-1 border-b border-line py-6 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-baseline lg:grid-cols-[6.5rem_minmax(0,13rem)_minmax(0,1fr)]"
           >
             <dt className="contents">
               <span className="text-[1.875rem] font-semibold leading-none tracking-[-0.02em] text-accent">
@@ -27,7 +27,7 @@ export default function Problem() {
                 {limit.label}
               </span>
             </dt>
-            <dd className="m-0 text-base leading-7 text-ink-2">
+            <dd className="m-0 text-base leading-7 text-ink-2 sm:col-start-2 lg:col-start-auto">
               {limit.detail}
             </dd>
           </div>

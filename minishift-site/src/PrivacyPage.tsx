@@ -49,7 +49,7 @@ export default function PrivacyPage() {
             {privacySections.map((section) => (
               <li
                 key={section.number}
-                className="grid gap-x-8 gap-y-2 border-b border-line-strong py-6 sm:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1.4fr)] sm:py-7"
+                className="grid gap-x-8 gap-y-2 border-b border-line-strong py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:py-7 lg:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1.4fr)]"
               >
                 <span className="tnum hidden pt-0.5 text-sm font-semibold text-ink-3 sm:block">
                   {section.number}
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
                 <h2 className="text-title font-semibold">
                   {section.title}
                 </h2>
-                <p className="m-0 text-base leading-7 text-ink-2">
+                <p className="m-0 text-base leading-7 text-ink-2 sm:col-start-2 lg:col-start-auto">
                   {section.body}
                 </p>
               </li>
