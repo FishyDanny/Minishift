@@ -1,6 +1,6 @@
 import Button from './components/Button';
-import Container from './components/Container';
 import MobileTrialAction from './components/MobileTrialAction';
+import Section from './components/Section';
 import SiteHeader from './components/SiteHeader';
 import { availabilityNote, isBackendLive, primaryAction } from './config';
 import Footer from './sections/Footer';
@@ -29,65 +29,60 @@ const privacySections = [
 ] as const;
 
 export default function PrivacyPage() {
+  const action = primaryAction();
+
   return (
-    <div className="min-h-screen overflow-x-hidden bg-paper text-ink">
+    <div className="min-h-screen overflow-x-hidden bg-ground text-ink">
       <SiteHeader />
       <main>
-        <section className="border-b border-ink/20 py-16 sm:py-24">
-          <Container>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-signal">
-              Privacy at Minishift
-            </p>
-            <h1 className="mt-5 max-w-5xl font-display text-5xl leading-[0.95] tracking-tight sm:text-7xl">
-              What this marketing site stores: almost nothing.
-            </h1>
-            <p className="mt-7 max-w-2xl text-lg leading-8 text-ink-soft">
-              The site explains Minishift and points you to sign-up or to
-              registering interest by email. It does not collect product or
-              workforce data.
-            </p>
-          </Container>
-        </section>
-        <section className="bg-cream py-16 sm:py-24">
-          <Container>
-            <div className="border-t border-ink">
-              {privacySections.map((section) => (
-                <article
-                  key={section.number}
-                  className="grid gap-4 border-b border-ink/25 py-8 sm:grid-cols-[5rem_0.8fr_1.2fr] sm:gap-8 sm:py-10"
-                >
-                  <span className="font-display text-2xl text-signal">
-                    {section.number}
-                  </span>
-                  <h2 className="font-display text-2xl leading-tight sm:text-3xl">
-                    {section.title}
-                  </h2>
-                  <p className="max-w-2xl text-base leading-7 text-ink-soft">
-                    {section.body}
-                  </p>
-                </article>
-              ))}
-            </div>
-            <div className="mt-12 border-l-4 border-signal bg-paper p-6 sm:p-8">
-              <h2 className="font-display text-3xl">
-                Current service availability
-              </h2>
-              <p className="mt-3 max-w-2xl leading-7 text-ink-soft">
-                {availabilityNote()}
-                {isBackendLive()
-                  ? ''
-                  : ' If you email to register interest, your address is used only to tell you when accounts open.'}
-              </p>
-              <Button
-                href={primaryAction().href}
-                className="mt-6"
-                label={primaryAction().ariaLabel}
+        <Section label="Privacy at Minishift">
+          <h1 className="max-w-[24ch] text-[clamp(2.125rem,1.5rem+2vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.025em]">
+            What this marketing site stores: almost nothing.
+          </h1>
+          <p className="mt-6 max-w-[40rem] text-[1.1875rem] leading-[1.65] text-ink-2">
+            The site explains Minishift and points you to sign-up or to
+            registering interest by email. It does not collect product or
+            workforce data.
+          </p>
+
+          <ol className="m-0 mt-12 list-none border-t border-line-strong p-0">
+            {privacySections.map((section) => (
+              <li
+                key={section.number}
+                className="grid gap-x-8 gap-y-2 border-b border-line-strong py-6 sm:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1.4fr)] sm:py-7"
               >
-                {primaryAction().label}
-              </Button>
-            </div>
-          </Container>
-        </section>
+                <span className="tnum hidden pt-0.5 text-sm font-semibold text-ink-3 sm:block">
+                  {section.number}
+                </span>
+                <h2 className="text-[1.1875rem] font-semibold leading-[1.3] tracking-[-0.01em]">
+                  {section.title}
+                </h2>
+                <p className="m-0 text-base leading-7 text-ink-2">
+                  {section.body}
+                </p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-12 max-w-[40rem] rounded-[4px] border border-line-strong bg-panel p-6 sm:p-8">
+            <h2 className="text-[1.375rem] font-semibold leading-[1.25] tracking-[-0.01em]">
+              Current service availability
+            </h2>
+            <p className="mt-3 text-base leading-7 text-ink-2">
+              {availabilityNote()}
+              {isBackendLive()
+                ? ''
+                : ' If you email to register interest, your address is used only to tell you when accounts open.'}
+            </p>
+            <Button
+              href={action.href}
+              className="mt-6"
+              label={action.ariaLabel}
+            >
+              {action.label}
+            </Button>
+          </div>
+        </Section>
       </main>
       <Footer />
       <MobileTrialAction />

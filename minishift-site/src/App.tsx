@@ -5,12 +5,14 @@ import EarlyAccess from './sections/EarlyAccess';
 import FAQ from './sections/FAQ';
 import Footer from './sections/Footer';
 import MobileTrialAction from './components/MobileTrialAction';
+import SiteHeader from './components/SiteHeader';
 
 export default function App() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-paper text-ink">
-      <Hero />
+    <div className="min-h-screen overflow-x-hidden bg-ground text-ink">
+      <SiteHeader />
       <main>
+        <Hero />
         <Problem />
         <Features />
         <EarlyAccess />
