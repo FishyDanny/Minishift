@@ -17,6 +17,8 @@ import type {
   RosterPublishResult,
 } from '../../../shared/types/roster.types';
 import { badRequest } from '../utils/errors';
+import { AuditService } from './audit.service';
+import { userActor } from '../utils/audit-actor';
 
 const parseWeekStart = (value: unknown): Date => {
   if (typeof value !== 'string' || value.trim() === '') {
@@ -151,6 +153,19 @@ export class RosterPublishService {
       limits: settings,
       preview,
       shifts,
+    });
+
+    await AuditService.record({
+      companyId,
+      type: 'roster.published',
+      actor: userActor(userId),
+      detail: {
+        receiptId,
+        weekStart: venueDateOf(weekStart, timezone),
+        weekEnd: venueDateOf(weekEnd, timezone),
+        shiftsPublished: preview.totalShifts,
+        violations: preview.violations.length,
+      },
     });
 
     // Tell each rostered person their shifts (#122). After the commit and

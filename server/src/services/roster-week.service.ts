@@ -14,6 +14,8 @@ import {
   venueTimeOfDay,
 } from '../utils/venue-time';
 import { badRequest } from '../utils/errors';
+import { userActor } from '../utils/audit-actor';
+import { AuditService } from './audit.service';
 import type {
   CreateRosterShiftRequest,
   RosterWeek,
@@ -151,7 +153,7 @@ export class RosterWeekService {
       );
     }
 
-    return insertShiftInRoster({
+    const created = await insertShiftInRoster({
       companyId,
       createdBy: userId,
       date: formatLocalDate(date),
@@ -160,5 +162,20 @@ export class RosterWeekService {
       roleTag,
       isOvernight: endsNextDay,
     });
+    await AuditService.record({
+      companyId,
+      type: 'shift.created',
+      actor: userActor(userId),
+      shiftId: created.id,
+      rosterId: created.rosterId,
+      detail: {
+        start: start.toISOString(),
+        end: end.toISOString(),
+        roleTag,
+        employeeId: null,
+        source: 'roster page',
+      },
+    });
+    return created;
   }
 }

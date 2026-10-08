@@ -23,20 +23,21 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 
 ### Feature summary
 
-| Feature                   | What (≤10 words)                               | Who                  | Status | Issue # |
-| ------------------------- | ---------------------------------------------- | -------------------- | ------ | ------- |
-| Roster management         | Create/edit/publish weekly rosters per company | Manager, Team Leader | ✅     | —       |
-| Smart auto-rostering      | OR-Tools CP-SAT fills shifts, compliance-aware | Manager              | ✅     | —       |
-| Shift calendar            | Day/3-day/week/month views of shifts           | Manager, Employee    | ✅     | —       |
-| Shift trading marketplace | Post/offer/approve shift swaps between staff   | Employee, Manager    | ✅     | —       |
-| Shift bidding             | Open shifts accept bids; managers assign       | Employee, Manager    | ✅     | —       |
-| Availability management   | Staff submit repeatable availability windows   | Employee, Manager    | ✅     | —       |
-| Roster templates          | Save reusable roster skeletons, apply later    | Manager, Admin       | ✅     | —       |
-| Compliance engine         | Enforces 12h daily / 152h monthly / 10h rest   | Manager, Admin       | ✅     | —       |
-| RBAC                      | Admin/manager/team_leader/employee role gates  | Admin                | ✅     | —       |
-| Notifications             | Shift/trade/bid/compliance state change alerts | All                  | 📋     | —       |
-| Installable app           | Add Minishift to a phone or desktop            | All                  | ✅     | —       |
-| Calendar feed (iCal)      | Your published shifts in your own calendar app | All                  | ✅     | —       |
+| Feature                   | What (≤10 words)                                | Who                  | Status | Issue # |
+| ------------------------- | ----------------------------------------------- | -------------------- | ------ | ------- |
+| Roster management         | Create/edit/publish weekly rosters per company  | Manager, Team Leader | ✅     | —       |
+| Smart auto-rostering      | OR-Tools CP-SAT fills shifts, compliance-aware  | Manager              | ✅     | —       |
+| Shift calendar            | Day/3-day/week/month views of shifts            | Manager, Employee    | ✅     | —       |
+| Shift trading marketplace | Post/offer/approve shift swaps between staff    | Employee, Manager    | ✅     | —       |
+| Shift bidding             | Open shifts accept bids; managers assign        | Employee, Manager    | ✅     | —       |
+| Availability management   | Staff submit repeatable availability windows    | Employee, Manager    | ✅     | —       |
+| Roster templates          | Save reusable roster skeletons, apply later     | Manager, Admin       | ✅     | —       |
+| Compliance engine         | Enforces 12h daily / 152h monthly / 10h rest    | Manager, Admin       | ✅     | —       |
+| RBAC                      | Admin/manager/team_leader/employee role gates   | Admin                | ✅     | —       |
+| Notifications             | Shift/trade/bid/compliance state change alerts  | All                  | 📋     | —       |
+| Installable app           | Add Minishift to a phone or desktop             | All                  | ✅     | —       |
+| Calendar feed (iCal)      | Your published shifts in your own calendar app  | All                  | ✅     | —       |
+| Audit trail               | Who changed which shift, trade or bid, and when | Manager, Admin       | ✅     | —       |
 
 ### Roster management — ✅
 
@@ -142,6 +143,14 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 - **Security:** The link is its own credential, so it is a 256-bit random token, shown once and stored only as a SHA-256 hash. Making a new link ends the old one at once, a person can end theirs from their profile, and finishing "Revoke system access" in offboarding ends a leaver's. A revoked, unknown or malformed link all answer the same 404. The token never appears in the server's logs (`server/src/utils/redact.ts`). Only shifts on a published roster are included.
 - **Gating:** Any signed-in person manages their own link; reading it needs no login. It stops answering if the company's plan ends.
 - **Limits:** The feed is a read-only snapshot. Calendar apps refresh it on their own schedule (Google can take many hours), so it is not a live view.
+
+### Audit trail — ✅
+
+- **What it does:** An append-only record of shift lifecycle events: shifts created, changed, assigned, unassigned, cancelled and deleted; trades posted, offered, answered, approved or rejected (with the manager's reason); bids placed and withdrawn; and weeks published. Each event names who did it (a person, an API key, the auto-scheduler or the system) and who it concerns. The page at `/audit` filters by date, event, person and shift number, and exports the same filters as CSV.
+- **Who it's for:** Manager and Owner only. Staff do not see it.
+- **Guarantees:** The database refuses to update, delete or truncate an event (a trigger, and revoked privileges for the tenant role once RLS is on). Events survive the shift they describe: there is no foreign key to `shifts`, and people's names are copied onto the row, so a leaver's profile can be removed while their name stays on the record. Only the daily retention purge removes events, after `AUDIT_RETENTION_DAYS` (default 2555, seven years).
+- **Best effort:** The event is written after the shift change has committed and never blocks it. If the audit write fails, the change stands and the failure is logged at error level.
+- **Scope:** Shift lifecycle only. Role changes, settings changes and sign-ins are not recorded here.
 
 ---
 
