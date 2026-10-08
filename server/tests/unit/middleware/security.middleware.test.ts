@@ -118,15 +118,87 @@ describe('trustProxyHops', () => {
   });
 });
 
+interface ResolvedAddress {
+  ip: string | undefined;
+  ips: string[];
+}
+
+describe('req.ip behind TRUST_PROXY', () => {
+  const original = process.env.TRUST_PROXY;
+
+  afterEach(() => {
+    if (original === undefined) delete process.env.TRUST_PROXY;
+    else process.env.TRUST_PROXY = original;
+  });
+
+  // Wired the way app.ts wires it, with one route that reports what Express
+  // resolved. The rate limiters key on req.ip, so this is the address they see.
+  function addressProbe(): express.Express {
+    const app = express();
+    app.set('trust proxy', trustProxyHops());
+    app.get('/whoami', (req, res) => {
+      const body: ResolvedAddress = { ip: req.ip, ips: req.ips };
+      res.json(body);
+    });
+    return app;
+  }
+
+  // What a request through two proxies could look like: the first entry is a
+  // value the client forged, the second is the real client as the outer proxy
+  // saw it, the third is the outer proxy as the inner proxy saw it. The
+  // connection itself comes from the inner proxy, here the loopback socket.
+  const FORWARDED = '192.0.2.99, 198.51.100.7, 10.0.0.2';
+  const LOOPBACK = /^(::ffff:)?127\.0\.0\.1$|^::1$/;
+
+  async function resolve(): Promise<ResolvedAddress> {
+    const res = await request(addressProbe())
+      .get('/whoami')
+      .set('X-Forwarded-For', FORWARDED)
+      .expect(200);
+    return res.body as ResolvedAddress;
+  }
+
+  it('ignores X-Forwarded-For entirely by default', async () => {
+    delete process.env.TRUST_PROXY;
+    const { ip, ips } = await resolve();
+    expect(ip).toMatch(LOOPBACK);
+    expect(ips).toEqual([]);
+  });
+
+  it('with one hop, believes only the entry the trusted proxy appended', async () => {
+    process.env.TRUST_PROXY = '1';
+    const { ip, ips } = await resolve();
+    expect(ip).toBe('10.0.0.2');
+    expect(ips).toEqual(['10.0.0.2']);
+  });
+
+  it('with two hops, stops at the real client and never reaches the forged entry', async () => {
+    process.env.TRUST_PROXY = '2';
+    const { ip, ips } = await resolve();
+    expect(ip).toBe('198.51.100.7');
+    expect(ips).toEqual(['198.51.100.7', '10.0.0.2']);
+  });
+
+  it('treats a boolean-looking value as 0 rather than trusting every header', async () => {
+    process.env.TRUST_PROXY = 'true';
+    const { ip, ips } = await resolve();
+    expect(ip).toMatch(LOOPBACK);
+    expect(ips).toEqual([]);
+  });
+});
+
 describe('apiRateLimiter', () => {
   const saved = {
     max: process.env.API_RATE_LIMIT_MAX,
     nodeEnv: process.env.NODE_ENV,
+    trustProxy: process.env.TRUST_PROXY,
   };
 
   afterEach(() => {
     if (saved.max === undefined) delete process.env.API_RATE_LIMIT_MAX;
     else process.env.API_RATE_LIMIT_MAX = saved.max;
+    if (saved.trustProxy === undefined) delete process.env.TRUST_PROXY;
+    else process.env.TRUST_PROXY = saved.trustProxy;
     process.env.NODE_ENV = saved.nodeEnv;
   });
 
@@ -155,6 +227,31 @@ describe('apiRateLimiter', () => {
     await request(app).get('/ping').expect(200);
     const refused = await request(app).get('/ping').expect(429);
     expect(refused.body.error).toMatch(/Too many requests/);
+  });
+
+  it('keys on the connection at the default TRUST_PROXY, so a forged X-Forwarded-For buys no fresh budget', async () => {
+    delete process.env.TRUST_PROXY;
+    const app = await appWithBudget('2');
+    app.set('trust proxy', trustProxyHops());
+    process.env.NODE_ENV = 'development';
+    // express-rate-limit warns when it sees the header with trust proxy off.
+    const warn = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await request(app)
+        .get('/ping')
+        .set('X-Forwarded-For', '192.0.2.1')
+        .expect(200);
+      await request(app)
+        .get('/ping')
+        .set('X-Forwarded-For', '192.0.2.2')
+        .expect(200);
+      await request(app)
+        .get('/ping')
+        .set('X-Forwarded-For', '192.0.2.3')
+        .expect(429);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('is skipped under NODE_ENV=test, like the auth limiter', async () => {

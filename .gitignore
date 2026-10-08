@@ -59,6 +59,9 @@ cypress/downloads/
 # ...but the templates must stay tracked. They carry no real values.
 !.env.example
 !.env.prod.example
+# ...and so must the marketing site's production build variables: public
+# VITE_* values only, no credentials (see minishift-site/.env.example).
+!minishift-site/.env.production
 
 # Rendered demo video and its stills. Regenerate with the capture script rather
 # than committing binaries -- a 5MB MP4 per re-record bloats the history fast,
