@@ -7,6 +7,7 @@ import { formatShortcut } from '../../utils/platform';
 import Icon from '../ui/Icon';
 import Avatar from '../ui/Avatar';
 import { titleForPath } from './navConfig';
+import NotificationBell from './NotificationBell';
 
 const ROLE_LABEL: Record<Role, string> = {
   [Role.Admin]: 'Owner / Admin',
@@ -21,9 +22,8 @@ export interface TopbarProps {
   onOpenNav?: () => void;
 }
 
-// `.topbar` — sticky page title + ⌘K search trigger + user chip. There is no
-// notification bell: Minishift sends no notifications yet, and a bell with an
-// unread dot that opened nothing implied otherwise.
+// `.topbar` — sticky page title + ⌘K search trigger + notification bell + user
+// chip. The bell shows the signed-in person's own notifications (#2).
 export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -148,6 +148,7 @@ export default function Topbar({ onOpenCommand, onOpenNav }: TopbarProps) {
       >
         <Icon name="search" size={18} />
       </IconButton>
+      <NotificationBell />
       <ButtonBase
         onClick={() => navigate('/profile')}
         aria-label={`Your profile: ${name}, ${ROLE_LABEL[role]}`}

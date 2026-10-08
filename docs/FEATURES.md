@@ -120,14 +120,14 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 - **Key interactions:** `AuthService.generateInviteCode(userId, role)` (admin-only); `requireRole` on routes; role drives what shifts/calls each persona can see.
 - **Gating:** Admin role to generate invite codes; route-level role checks everywhere.
 
-### Notifications — 📋 _(cross-module, not built yet)_
+### Notifications — ✅
 
-- **What it does (planned):** In-app alerts on shift assignment, trade state changes, bid outcomes, and compliance warnings, plus email for the ones that matter. Stateless surface that any module can push to.
-- **Who it's for:** All personas.
-- **Value / why:** Staff don't have to refresh a calendar to find out something changed.
-- **Status:** 📋 Not built. `server/src/services/notification.service.ts` is empty and the top bar deliberately has no bell (`client/src/components/AppShell/Topbar.tsx`). The only notice sent today is the roster-published email (#122), and email itself is log-only until #73. Scope and ranking: [`BETTER-ROSTER-DIFF.md`](./BETTER-ROSTER-DIFF.md) §3.
-- **Key interactions (planned):** Notification centre in the app shell; emitted by roster/trade/bid/compliance services; extended later by HR (policy-ack prompts) and Monitor.
-- **Gating:** Any authenticated user.
+- **What it does:** A bell in the top bar with an unread count and a list of the signed-in person's own notifications, polled once a minute while the tab is visible. Made from the audit trail's events: a new, changed or removed shift once its week is published; a trade offer received, accepted (managers are told it needs approval), approved or declined; and the outcome of a bid. Critical ones (trade and bid outcomes, and changes to a published shift) are also emailed through `EmailService`.
+- **Who it's for:** Every persona; each person sees only their own. The person who did something is never told about it.
+- **Email:** `NOTIFICATION_EMAIL=critical` (the default) or `off`. Messages carry the recipient's own shift, trade or bid and nothing about anyone else's. Production runs the log-only transport until the Resend key is added (#73), so nothing leaves the Pi either way today.
+- **Not covered:** a deleted shift (its row is gone before the listener can ask whether its week was published; cancel it instead), a new open shift for eligible staff, and per-person preferences.
+- **Retention:** 90 days (`NOTIFICATION_RETENTION_DAYS`), purged daily.
+- **Gating:** Any authenticated user, for their own.
 
 ### Installable app (web app manifest) — ✅
 

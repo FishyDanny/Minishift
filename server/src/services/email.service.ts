@@ -21,7 +21,8 @@ import { logger } from '../utils/logger';
  */
 
 /** What a message is for. Logged instead of the body in production. */
-export type EmailKind = 'roster_published' | 'password_reset' | 'staff_invite';
+export type EmailKind =
+  'roster_published' | 'password_reset' | 'staff_invite' | 'notification';
 
 export interface EmailContent {
   subject: string;

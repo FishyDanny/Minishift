@@ -180,4 +180,28 @@ describe('loadRequiredEnv', () => {
       ).toThrow(/not supported/);
     });
   });
+
+  // The deploy note promises that anything but "critical" or "off" refuses to
+  // boot, so a typo cannot quietly switch notification email on or off.
+  describe('notification email', () => {
+    it('accepts critical, off and unset, in any case', () => {
+      for (const NOTIFICATION_EMAIL of ['', 'critical', 'off', 'OFF']) {
+        expect(() =>
+          loadRequiredEnv({
+            ...BASE_ENV,
+            NOTIFICATION_EMAIL,
+          } as NodeJS.ProcessEnv),
+        ).not.toThrow();
+      }
+    });
+
+    it('refuses anything else', () => {
+      expect(() =>
+        loadRequiredEnv({
+          ...BASE_ENV,
+          NOTIFICATION_EMAIL: 'sometimes',
+        } as NodeJS.ProcessEnv),
+      ).toThrow(/NOTIFICATION_EMAIL=sometimes is not supported/);
+    });
+  });
 });
