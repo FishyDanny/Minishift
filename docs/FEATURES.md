@@ -35,6 +35,7 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 | Compliance engine         | Enforces 12h daily / 152h monthly / 10h rest   | Manager, Admin       | ✅     | —       |
 | RBAC                      | Admin/manager/team_leader/employee role gates  | Admin                | ✅     | —       |
 | Notifications             | Shift/trade/bid/compliance state change alerts | All                  | 📋     | —       |
+| Installable app           | Add Minishift to a phone or desktop            | All                  | ✅     | —       |
 | Calendar feed (iCal)      | Your published shifts in your own calendar app | All                  | ✅     | —       |
 
 ### Roster management — ✅
@@ -126,6 +127,13 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 - **Status:** 📋 Not built. `server/src/services/notification.service.ts` is empty and the top bar deliberately has no bell (`client/src/components/AppShell/Topbar.tsx`). The only notice sent today is the roster-published email (#122), and email itself is log-only until #73. Scope and ranking: [`BETTER-ROSTER-DIFF.md`](./BETTER-ROSTER-DIFF.md) §3.
 - **Key interactions (planned):** Notification centre in the app shell; emitted by roster/trade/bid/compliance services; extended later by HR (policy-ack prompts) and Monitor.
 - **Gating:** Any authenticated user.
+
+### Installable app (web app manifest) — ✅
+
+- **What it does:** A browser can offer "Install" or "Add to Home Screen" for Minishift, which then opens in its own window with the Minishift icon. The manifest is `client/public/manifest.webmanifest`; the icons are in `client/public/icons/`, drawn by `scripts/make-pwa-icons.mjs`.
+- **Who it's for:** Every persona, most of all staff checking shifts on a phone.
+- **Offline:** none, on purpose. There is no service worker. The app shell is served `no-cache` so a new build reaches people at once, and roster data is personal and must never be served stale from a cache. The app needs a connection, as a rostering app already does.
+- **Gating:** None; the manifest is public.
 
 ### Calendar feed (iCal) — ✅
 

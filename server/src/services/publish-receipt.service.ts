@@ -9,9 +9,23 @@ import {
   getReceipt,
   insertReceipt,
   listReceipts,
+  listReceiptsForExport,
 } from '../data-access/publish-receipt.repository';
-import { venueDateOf, venueTimeOfDay } from '../utils/venue-time';
-import { notFound } from '../utils/errors';
+import {
+  addLocalDays,
+  formatLocalDate,
+  parseLocalDate,
+  venueDateOf,
+  venueTimeOfDay,
+} from '../utils/venue-time';
+import { badRequest, notFound } from '../utils/errors';
+import { receiptsCsv } from './receipt-csv.service';
+
+/** The longest span of weeks one export may cover, in days. */
+export const MAX_EXPORT_DAYS = 366;
+
+/** The most receipts one export may hold, a guard on memory and file size. */
+export const MAX_EXPORT_RECEIPTS = 500;
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 
@@ -109,5 +123,59 @@ export class PublishReceiptService {
     const receipt = await getReceipt(companyId, id);
     if (!receipt) throw notFound('No such receipt for this venue');
     return receipt;
+  }
+
+  /**
+   * Receipts for weeks starting between two local dates, as CSV (#3). The
+   * range is capped so one request cannot read a venue's whole history into
+   * memory; a venue with more narrows the dates.
+   */
+  static async exportCsv(
+    companyId: string,
+    from: string,
+    to: string,
+  ): Promise<{
+    csv: string;
+    receiptCount: number;
+    filename: string;
+    from: string;
+    to: string;
+  }> {
+    const start = parseLocalDate(from);
+    const end = parseLocalDate(to);
+    if (!start || !end) {
+      throw badRequest('from and to must be dates like 2026-10-05');
+    }
+    // parseLocalDate trims before it matches, so " 2026-10-05\r\n" is a valid
+    // date. Rebuild both from the parsed parts and use only these from here
+    // on: the comparisons, the query, the filename and the caller's log. The
+    // raw strings would let padding past the range checks and put a line
+    // break into the Content-Disposition header.
+    const fromIso = formatLocalDate(start);
+    const toIso = formatLocalDate(end);
+    if (fromIso > toIso) throw badRequest('from must not be after to');
+    if (formatLocalDate(addLocalDays(start, MAX_EXPORT_DAYS)) < toIso) {
+      throw badRequest(
+        `Choose at most ${MAX_EXPORT_DAYS} days at a time; export a longer period in parts.`,
+      );
+    }
+    const receipts = await listReceiptsForExport(
+      companyId,
+      fromIso,
+      toIso,
+      MAX_EXPORT_RECEIPTS + 1,
+    );
+    if (receipts.length > MAX_EXPORT_RECEIPTS) {
+      throw badRequest(
+        `More than ${MAX_EXPORT_RECEIPTS} receipts in that period; choose fewer weeks.`,
+      );
+    }
+    return {
+      csv: receiptsCsv(receipts),
+      receiptCount: receipts.length,
+      filename: `publish-receipts-${fromIso}-to-${toIso}.csv`,
+      from: fromIso,
+      to: toIso,
+    };
   }
 }
