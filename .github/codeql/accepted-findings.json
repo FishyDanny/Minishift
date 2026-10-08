@@ -12,6 +12,12 @@
       "file": "server/src/controllers/shift.controller.ts",
       "line": "const employee_id = req.params.employee_id;",
       "reason": "employee_id is the opaque profile UUID in the route path GET /shifts/employee/:employee_id, not a credential or personal detail, and the handler confirms it belongs to the caller's company before reading anything. The rule fires on the parameter's name."
+    },
+    {
+      "rule": "js/sensitive-get-query",
+      "file": "server/src/services/audit-query.service.ts",
+      "line": "const employeeId = query.employeeId;",
+      "reason": "employeeId is the opaque profile UUID that filters the audit trail (GET /audit/shift-events?employeeId=), not a credential or personal detail. It is validated as a UUID, the query is scoped to the session's company so a foreign id matches nothing, and only managers and the owner reach the route. The rule fires on the parameter's name."
     }
   ]
 }

@@ -94,10 +94,13 @@ export function parseAuditQuery(
       throw badRequest(`Unknown event type: ${unknown[0]}`);
     filter.types = types as AuditEventType[];
   }
-  if (typeof query.employeeId === 'string' && query.employeeId !== '') {
-    if (!UUID.test(query.employeeId))
-      throw badRequest('employeeId is not valid');
-    filter.employeeId = query.employeeId;
+  // Read once: CodeQL's js/sensitive-get-query flags every read of a query
+  // parameter whose name looks like personal data. It is an opaque profile
+  // UUID used as a filter, accepted in .github/codeql/accepted-findings.json.
+  const employeeId = query.employeeId;
+  if (typeof employeeId === 'string' && employeeId !== '') {
+    if (!UUID.test(employeeId)) throw badRequest('employeeId is not valid');
+    filter.employeeId = employeeId;
   }
   if (query.shiftId !== undefined && query.shiftId !== '') {
     const id = Number(query.shiftId);
