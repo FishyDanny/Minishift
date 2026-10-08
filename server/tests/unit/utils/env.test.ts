@@ -131,4 +131,53 @@ describe('loadRequiredEnv', () => {
       expect(warnSpy).not.toHaveBeenCalled();
     });
   });
+
+  describe('email transport', () => {
+    const RESEND = {
+      EMAIL_TRANSPORT: 'resend',
+      RESEND_API_KEY: 're_x',
+      EMAIL_FROM: 'Minishift <minishift@campsitestudios.net>',
+    };
+
+    it('accepts log, memory and a fully configured resend', () => {
+      for (const EMAIL_TRANSPORT of ['', 'log', 'memory']) {
+        expect(() =>
+          loadRequiredEnv({
+            ...BASE_ENV,
+            EMAIL_TRANSPORT,
+          } as NodeJS.ProcessEnv),
+        ).not.toThrow();
+      }
+      expect(() =>
+        loadRequiredEnv({ ...BASE_ENV, ...RESEND } as NodeJS.ProcessEnv),
+      ).not.toThrow();
+    });
+
+    // A missing key would otherwise show up as the first password reset
+    // quietly going nowhere, which an anonymous caller is never told about.
+    it('refuses resend without its key and names what is missing', () => {
+      const noKey = { ...RESEND } as Partial<typeof RESEND>;
+      delete noKey.RESEND_API_KEY;
+      expect(() =>
+        loadRequiredEnv({ ...BASE_ENV, ...noKey } as NodeJS.ProcessEnv),
+      ).toThrow(/RESEND_API_KEY/);
+
+      expect(() =>
+        loadRequiredEnv({
+          ...BASE_ENV,
+          ...RESEND,
+          EMAIL_FROM: '   ',
+        } as NodeJS.ProcessEnv),
+      ).toThrow(/EMAIL_FROM/);
+    });
+
+    it('still refuses a transport nobody wrote', () => {
+      expect(() =>
+        loadRequiredEnv({
+          ...BASE_ENV,
+          EMAIL_TRANSPORT: 'smtp',
+        } as NodeJS.ProcessEnv),
+      ).toThrow(/not supported/);
+    });
+  });
 });
