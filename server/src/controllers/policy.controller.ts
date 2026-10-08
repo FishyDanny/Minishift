@@ -7,9 +7,8 @@ import {
 } from '../services/policy.service';
 import { getCompanySettings } from '../data-access/settings.repository';
 import { unauthorised } from '../utils/errors';
+import { UTF8_BOM } from '../utils/csv';
 import type { Role } from '../../../shared/types/user.types';
-
-const UTF8_BOM = String.fromCharCode(0xfeff);
 
 const ok = (res: Response, data: unknown, status = 200) =>
   res.status(status).json({ success: true, data });
