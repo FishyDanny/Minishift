@@ -1,6 +1,7 @@
 import Container from '../components/Container';
 import Button from '../components/Button';
 import { primaryAction } from '../config';
+import { feedbackHref, feedbackPage } from '../feedback';
 
 export default function Footer() {
   const action = primaryAction();
@@ -33,7 +34,7 @@ export default function Footer() {
             <p className="mt-2">
               This marketing site has no forms, accounts, cookies or local
               storage. It does not collect roster data. The host that serves
-              these files may retain ordinary request logs.
+              these files may retain ordinary request logs. The Feedback link opens a separate form on hub.campsitestudios.net: see the privacy page.
             </p>
           </div>
           <div>
@@ -68,6 +69,13 @@ export default function Footer() {
               href="/privacy/"
             >
               Privacy
+            </a>
+            <a
+              className="inline-flex min-h-11 items-center text-deep-text hover:text-white"
+              href={feedbackHref(feedbackPage(window.location.pathname))}
+              rel="noreferrer"
+            >
+              Feedback
             </a>
           </div>
         </div>

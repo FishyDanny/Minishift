@@ -1,4 +1,5 @@
 import Button from './components/Button';
+import { FEEDBACK_EMAIL } from './content.ts';
 import MobileTrialAction from './components/MobileTrialAction';
 import Section from './components/Section';
 import SiteHeader from './components/SiteHeader';
@@ -9,7 +10,7 @@ const privacySections = [
   {
     number: '01',
     title: 'Data this site receives',
-    body: 'This marketing site has no form, account, cookies or local storage. It does not receive rosters, employee details, availability or billing information.',
+    body: 'This marketing site has no form, account, cookies or local storage. It does not receive rosters, employee details, availability or billing information. The Feedback link in the footer opens a separate page: see section 05.',
   },
   {
     number: '02',
@@ -25,6 +26,11 @@ const privacySections = [
     number: '04',
     title: 'No advertising profile',
     body: 'There is no advertising pixel, behavioural profile or data sale on this site. If privacy-first traffic measurement is enabled later, this page will be updated before that deployment.',
+  },
+  {
+    number: '05',
+    title: 'Feedback',
+    body: `The Feedback link in the footer opens a separate form on hub.campsitestudios.net, which is not part of this site. Nothing you type there passes through this site, and using it is your choice. If you send a message we keep what you wrote, the page you were on and the time, and your email address only if you tick the box that lets us reply. To limit spam we also keep a scrambled (hashed) form of your connection's IP address, which is not your address, for up to two days. Only the founder can read feedback. It is stored in a Cloudflare D1 database, is not shared or sold, and is deleted 12 months after you send it, or sooner if you ask: email ${FEEDBACK_EMAIL}. Cloudflare keeps database backups for 7 days, so a deleted message, or a removed hash, can stay in one for up to 7 days longer. Cloudflare's request logs for the form also keep its web address, which names this site and the page you came from, for up to 3 days. The form sets no cookies and loads no scripts.`,
   },
 ] as const;
 
