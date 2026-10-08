@@ -14,6 +14,7 @@
  * and drops its own database, minishift_rls_test; the role minishift_tenant
  * is cluster-wide, so point it at a throwaway server.
  */
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import pg from 'pg';
@@ -115,7 +116,19 @@ interface LaterTable {
   seed: (_db: pg.Pool, _tenant: Tenant) => Promise<void>;
 }
 
-const LATER_TABLES: LaterTable[] = [];
+const LATER_TABLES: LaterTable[] = [
+  {
+    // 017: the secret behind a person's iCal feed. One live row each.
+    table: 'calendar_feed_tokens',
+    seed: async (db, t) => {
+      await db.query(
+        `INSERT INTO calendar_feed_tokens (company_id, profile_id, token_hash)
+         VALUES ($1, $2, $3)`,
+        [t.companyId, t.profileId, sha256(t.companyId)],
+      );
+    },
+  },
+];
 
 /** Every table the isolation loops cover. */
 const isolatedTables = (): string[] =>
@@ -160,6 +173,9 @@ interface BidCountRow {
 function runsAsInvoker(view: ViewOptionsRow): boolean {
   return (view.reloptions ?? []).includes('security_invoker=on');
 }
+
+const sha256 = (value: string): string =>
+  createHash('sha256').update(value).digest('hex');
 
 function databaseUrl(name: string): string {
   const url = new URL(SERVER_URL as string);
@@ -638,6 +654,54 @@ describeWithDb('tenant row-level security (016)', () => {
     );
     expect(held.rows[0].held).toBe(false);
     expect(await publicGrantsOn('schema_migrations')).toBe(0);
+  });
+
+  it('stores only a SHA-256 hash for a calendar feed, one live token per person', async () => {
+    const client = await pool.connect();
+    try {
+      // A raw token is not 64 hex characters, so it cannot be stored.
+      await client.query('BEGIN');
+      await expect(
+        client.query(
+          `INSERT INTO calendar_feed_tokens (company_id, profile_id, token_hash)
+           VALUES ($1, $2, 'not-a-hash')`,
+          [b.companyId, b.profileId],
+        ),
+      ).rejects.toThrow(/calendar_feed_tokens_token_hash_check/);
+      await client.query('ROLLBACK');
+
+      // Bravo already has a live token from the seed, so a second is refused...
+      await client.query('BEGIN');
+      await expect(
+        client.query(
+          `INSERT INTO calendar_feed_tokens (company_id, profile_id, token_hash)
+           VALUES ($1, $2, $3)`,
+          [b.companyId, b.profileId, sha256('another')],
+        ),
+      ).rejects.toThrow(/uq_calendar_feed_tokens_live/);
+      await client.query('ROLLBACK');
+
+      // ...until the first is revoked, and revoked rows do not count.
+      await client.query('BEGIN');
+      await client.query(
+        'UPDATE calendar_feed_tokens SET revoked_at = now() WHERE profile_id = $1',
+        [b.profileId],
+      );
+      await client.query(
+        `INSERT INTO calendar_feed_tokens (company_id, profile_id, token_hash)
+         VALUES ($1, $2, $3)`,
+        [b.companyId, b.profileId, sha256('rotated')],
+      );
+      const live = await client.query<CountRow>(
+        `SELECT count(*)::int AS n FROM calendar_feed_tokens
+          WHERE profile_id = $1 AND revoked_at IS NULL`,
+        [b.profileId],
+      );
+      expect(live.rows[0].n).toBe(1);
+      await client.query('ROLLBACK');
+    } finally {
+      client.release();
+    }
   });
 
   // Last: it takes the migration off and puts it back.
