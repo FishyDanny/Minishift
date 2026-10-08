@@ -50,6 +50,8 @@ import {
 } from '../data-access/shift.repository';
 import { ShiftAssignment } from '../../../shared/types/shift.types';
 import { Role } from '../../../shared/types';
+import type { AuditActor } from '../../../shared/types/audit.types';
+import { AuditService } from './audit.service';
 import {
   AssignmentComplianceService,
   NonCompliantChangeError,
@@ -61,6 +63,19 @@ function localDateString(value: string | Date, timeZone: string): string {
   const pad = (n: number): string => String(n).padStart(2, '0');
   return `${year}-${pad(month)}-${pad(day)}`;
 }
+
+/** The ids a trade event needs, from a trade row. */
+const tradeDetail = (trade: {
+  posted_shift_id: number;
+  offered_shift_id: number;
+  shift_owner_id: string;
+  offering_employee_id: string;
+}) => ({
+  postedShiftId: trade.posted_shift_id,
+  offeredShiftId: trade.offered_shift_id,
+  ownerId: trade.shift_owner_id,
+  offeringEmployeeId: trade.offering_employee_id,
+});
 
 export class ShiftService {
   static async getShiftsByEmployee(employeeId: string): Promise<Shift[]> {
@@ -96,6 +111,7 @@ export class ShiftService {
     roster: number | null,
     userId: string | null,
     companyId: string,
+    actor: AuditActor | null = null,
   ) {
     // Whether a shift is overnight is a question about the venue's clock, not
     // the container's -- the same 22:00-06:00 shift crosses midnight in Sydney
@@ -123,6 +139,7 @@ export class ShiftService {
       isOvernight,
     );
     await updateRoster(Number(shift.id), rosterId);
+    await AuditService.shiftCreated(shift, rosterId, actor);
     return shift;
   }
 
@@ -132,11 +149,12 @@ export class ShiftService {
     role: Role,
     userId: string | null,
     companyId: string,
+    actor: AuditActor | null = null,
   ) {
     const { timezone } = await getCompanySettings(companyId);
     const isOvernight = crossesLocalMidnight(shiftStart, shiftEnd, timezone);
 
-    return await createShiftNoRoster(
+    const shift = await createShiftNoRoster(
       shiftStart as Date,
       shiftEnd as Date,
       role,
@@ -144,13 +162,19 @@ export class ShiftService {
       companyId,
       isOvernight,
     );
+    await AuditService.shiftCreated(shift, null, actor);
+    return shift;
   }
 
   static async patchRosterToShifts(shiftId: string, rosterId: string) {
     return await patchRosterToShifts(shiftId as string, rosterId as string);
   }
 
-  static async assignShift(newShift: Shift, employeeId: string) {
+  static async assignShift(
+    newShift: Shift,
+    employeeId: string,
+    actor: AuditActor | null = null,
+  ) {
     const overlapping: boolean = await this.checkShiftOverlap(
       newShift,
       employeeId,
@@ -160,7 +184,22 @@ export class ShiftService {
         `Employee with id: ${employeeId}, already has a shift assigned at this time.`,
       );
     }
-    return await assignShift(newShift, employeeId);
+    const assigned = await assignShift(newShift, employeeId);
+    await AuditService.record({
+      companyId: newShift.company_id,
+      type: 'shift.assigned',
+      actor,
+      shiftId: newShift.id,
+      subjectEmployeeId: employeeId,
+      detail: {
+        fromEmployeeId: newShift.employee_id || null,
+        toEmployeeId: employeeId,
+        start: new Date(newShift.time_start).toISOString(),
+        end: new Date(newShift.time_end).toISOString(),
+        source: 'assign',
+      },
+    });
+    return assigned;
   }
 
   static async checkShiftOverlap(
@@ -251,7 +290,11 @@ export class ShiftService {
    */
   static async bulkAssignShifts(
     assignments: { shift_id: number; employee_id: string }[],
+    actor: AuditActor | null = null,
   ): Promise<void> {
+    const before = await AuditService.assigneesOf(
+      assignments.map((a) => a.shift_id),
+    );
     try {
       // Update each shift with its assigned employee
       const updates = assignments.map(async (assignment) => {
@@ -263,6 +306,23 @@ export class ShiftService {
       throw new Error(
         `Failed to bulk assign shifts: ${(error as Error).message}`,
       );
+    }
+    // One event per shift, after every update has succeeded.
+    for (const a of assignments) {
+      const was = before.get(String(a.shift_id));
+      if (!was || was.employeeId === a.employee_id) continue;
+      await AuditService.record({
+        companyId: was.companyId,
+        type: 'shift.assigned',
+        actor,
+        shiftId: a.shift_id,
+        subjectEmployeeId: a.employee_id,
+        detail: {
+          fromEmployeeId: was.employeeId,
+          toEmployeeId: a.employee_id,
+          source: actor?.kind === 'solver' ? 'solver' : 'bulk',
+        },
+      });
     }
   }
 
@@ -329,7 +389,7 @@ export class ShiftService {
     }
   }
 
-  static async postShift(shiftId: string) {
+  static async postShift(shiftId: string, actor: AuditActor | null = null) {
     const shift = await getShiftWithTradingStatus(shiftId);
 
     if (shift.is_trading) {
@@ -337,6 +397,13 @@ export class ShiftService {
     }
 
     await updateShiftTradingStatus(shiftId, true);
+    await AuditService.record({
+      companyId: shift.company_id,
+      type: 'trade.posted',
+      actor,
+      shiftId,
+      subjectEmployeeId: actor?.profileId ?? null,
+    });
   }
 
   /**
@@ -346,14 +413,34 @@ export class ShiftService {
    * @param shiftId - The ID of the shift to delete
    * @param rosterId - Optional roster ID (will be auto-detected if not provided)
    */
-  static async deleteShift(shiftId: number | string, rosterId?: string) {
+  static async deleteShift(
+    shiftId: number | string,
+    rosterId?: string,
+    actor: AuditActor | null = null,
+  ) {
     const shiftIdNum = typeof shiftId === 'string' ? Number(shiftId) : shiftId;
+    const before = await AuditService.shiftSnapshot(shiftIdNum);
     await deleteShift(shiftIdNum, { rosterId, cancelTrades: true });
+    await AuditService.shiftDeleted(before, actor);
   }
 
-  static async cancelPostShift(shiftId: string, userId: string) {
+  static async cancelPostShift(
+    shiftId: string,
+    userId: string,
+    actor: AuditActor | null = null,
+  ) {
     const data = await cancelShiftPost(shiftId, userId);
     await cancelRelatedTrades(shiftId);
+    const snapshot = await AuditService.shiftSnapshot(shiftId);
+    if (snapshot) {
+      await AuditService.record({
+        companyId: snapshot.companyId,
+        type: 'trade.post_cancelled',
+        actor,
+        shiftId,
+        subjectEmployeeId: userId,
+      });
+    }
     return data;
   }
 
@@ -407,6 +494,7 @@ export class ShiftService {
     offering_employee_id: string,
     notes: string,
     shift_start_date: Date,
+    actor: AuditActor | null = null,
   ): Promise<{
     id: string;
     posted_shift_id: number;
@@ -432,7 +520,7 @@ export class ShiftService {
       throw new Error('You already have a pending offer for these shifts');
     }
 
-    return insertTradeOffer(
+    const trade = await insertTradeOffer(
       posted_shift_id,
       offered_shift_id,
       company_id,
@@ -441,6 +529,21 @@ export class ShiftService {
       notes,
       shift_start_date,
     );
+    await AuditService.record({
+      companyId: company_id,
+      type: 'trade.offered',
+      actor,
+      shiftId: posted_shift_id,
+      tradeId: trade?.id ?? null,
+      subjectEmployeeId: shift_owner_id,
+      detail: {
+        postedShiftId: posted_shift_id,
+        offeredShiftId: offered_shift_id,
+        ownerId: shift_owner_id,
+        offeringEmployeeId: offering_employee_id,
+      },
+    });
+    return trade;
   }
 
   static async getTradeRequestsByCompany(
@@ -520,6 +623,7 @@ export class ShiftService {
     tradeOfferId: string,
     userId: string,
     action: 'accepted' | 'rejected',
+    actor: AuditActor | null = null,
   ): Promise<{
     id: string;
     posted_shift_id: number;
@@ -549,7 +653,23 @@ export class ShiftService {
       await cancelPreviousAcceptedTrades(trade.posted_shift_id, tradeOfferId);
     }
 
-    return updateTradeOwnerResponse(tradeOfferId, action);
+    const updated = await updateTradeOwnerResponse(tradeOfferId, action);
+    await AuditService.record({
+      companyId: trade.company_id,
+      type:
+        action === 'accepted' ? 'trade.owner_accepted' : 'trade.owner_rejected',
+      actor,
+      shiftId: trade.posted_shift_id,
+      tradeId: tradeOfferId,
+      subjectEmployeeId: trade.offering_employee_id,
+      detail: {
+        postedShiftId: trade.posted_shift_id,
+        offeredShiftId: trade.offered_shift_id,
+        ownerId: trade.shift_owner_id,
+        offeringEmployeeId: trade.offering_employee_id,
+      },
+    });
+    return updated;
   }
 
   static async managerRespondToTrade(
@@ -557,6 +677,7 @@ export class ShiftService {
     managerId: string,
     action: 'approve' | 'reject',
     reason?: string,
+    actor: AuditActor | null = null,
   ) {
     const trade = await getTradeRequestById(requestId);
 
@@ -583,6 +704,15 @@ export class ShiftService {
         trade.offering_employee_id,
         trade.shift_owner_id,
       );
+      await AuditService.record({
+        companyId: trade.company_id,
+        type: 'trade.approved',
+        actor,
+        shiftId: trade.posted_shift_id,
+        tradeId: requestId,
+        subjectEmployeeId: trade.shift_owner_id,
+        detail: tradeDetail(trade),
+      });
 
       return {
         trade_id: requestId,
@@ -595,7 +725,17 @@ export class ShiftService {
       throw new Error('Need a reason for rejection');
     }
 
-    return rejectTradeRequest(requestId, managerId, reason);
+    const rejected = await rejectTradeRequest(requestId, managerId, reason);
+    await AuditService.record({
+      companyId: trade.company_id,
+      type: 'trade.rejected',
+      actor,
+      shiftId: trade.posted_shift_id,
+      tradeId: requestId,
+      subjectEmployeeId: trade.shift_owner_id,
+      detail: { ...tradeDetail(trade), reason: reason.slice(0, 500) },
+    });
+    return rejected;
   }
 
   /**
@@ -668,7 +808,11 @@ export class ShiftService {
       rejection_reason: trade.rejection_reason || '',
     }));
   }
-  static async cancelTradeOffer(tradeRequestId: string, userId: string) {
+  static async cancelTradeOffer(
+    tradeRequestId: string,
+    userId: string,
+    actor: AuditActor | null = null,
+  ) {
     const tradeRequest = await getTradeRequestById(tradeRequestId);
 
     if (!tradeRequest) {
@@ -679,7 +823,17 @@ export class ShiftService {
       throw new Error('Not your trade to cancel');
     }
 
-    return cancelTradeOffer(tradeRequestId, userId);
+    const cancelled = await cancelTradeOffer(tradeRequestId, userId);
+    await AuditService.record({
+      companyId: tradeRequest.company_id,
+      type: 'trade.offer_cancelled',
+      actor,
+      shiftId: tradeRequest.posted_shift_id,
+      tradeId: tradeRequestId,
+      subjectEmployeeId: userId,
+      detail: tradeDetail(tradeRequest),
+    });
+    return cancelled;
   }
 
   static async updateShift(
@@ -692,7 +846,11 @@ export class ShiftService {
       status?: 'scheduled' | 'active' | 'completed' | 'cancelled';
       employee_id?: string | null;
     },
+    actor: AuditActor | null = null,
   ) {
-    return await updateShift(shiftId, updates);
+    const before = await AuditService.shiftSnapshot(shiftId);
+    const updated = await updateShift(shiftId, updates);
+    await AuditService.shiftEdited(before, updated, actor);
+    return updated;
   }
 }
