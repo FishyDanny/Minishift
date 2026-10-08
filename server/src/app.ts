@@ -21,6 +21,7 @@ import calendarRoutes from './routes/calendar.routes';
 import auditRoutes from './routes/audit.routes';
 import notificationRoutes from './routes/notifications.routes';
 import analyticsRoutes from './routes/analytics.routes';
+import timecardRoutes from './routes/timecards.routes';
 import {
   registerNotificationListener,
   startNotificationRetention,
@@ -134,6 +135,7 @@ app.use('/calendar', calendarRoutes);
 app.use('/audit', auditRoutes);
 app.use('/notifications', notificationRoutes);
 app.use('/analytics', analyticsRoutes);
+app.use('/timecards', timecardRoutes);
 
 // Also mount under /api prefix for Vercel serverless deployment
 app.use('/api/auth', authRoutes);
@@ -155,6 +157,7 @@ app.use('/api/calendar', calendarRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/timecards', timecardRoutes);
 
 // --- Terminal handlers. Nothing may be mounted after these. ---
 app.use(notFoundHandler);
