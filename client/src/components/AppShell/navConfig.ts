@@ -61,6 +61,12 @@ export const NAV_GROUPS: NavGroup[] = [
         roles: [Role.TeamLeader, Role.Manager, Role.Admin],
       },
       {
+        label: 'Analytics',
+        icon: 'activity',
+        path: '/analytics',
+        roles: [Role.Manager, Role.Admin],
+      },
+      {
         label: 'Audit trail',
         icon: 'shield-check',
         path: '/audit',
