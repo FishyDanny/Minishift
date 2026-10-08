@@ -38,7 +38,11 @@ const text = (value: unknown): string | null =>
  * from the locale's own pattern, whose punctuation differs between ICU
  * versions, so the words never change under a Node upgrade.
  */
-function clock(value: string, timeZone: string, withDate: boolean): string {
+export function clock(
+  value: string,
+  timeZone: string,
+  withDate: boolean,
+): string {
   const parts = new Intl.DateTimeFormat('en-AU', {
     timeZone,
     weekday: 'short',
