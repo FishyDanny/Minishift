@@ -18,6 +18,8 @@ export interface ProductFeature {
 export interface FaqItem {
   question: string;
   answer: string;
+  /** True for answers about what Minishift does not do. They start open. */
+  scopeLimit?: boolean;
 }
 
 export const COMPLIANCE_LIMITS: readonly ComplianceLimit[] = [
@@ -114,6 +116,7 @@ export const FAQS: readonly FaqItem[] = [
     question: 'Does Minishift interpret every modern award?',
     answer:
       'No. Minishift enforces the documented 12-hour daily cap, 152-hour monthly cap and 10-hour rest requirement in its solver. It does not replace award interpretation, payroll advice or legal advice; confirm the conditions that apply to your workplace.',
+    scopeLimit: true,
   },
   {
     question: 'Will Minishift change?',
@@ -123,6 +126,7 @@ export const FAQS: readonly FaqItem[] = [
     question: 'Does Minishift do payroll, time clocks or award interpretation?',
     answer:
       'No. Minishift builds the roster and enforces the hour and rest limits you configure. It does not calculate pay, run a time clock or interpret modern awards, and it is not presented as a substitute for payroll or legal advice.',
+    scopeLimit: true,
   },
   {
     question: 'Can staff swap shifts themselves?',

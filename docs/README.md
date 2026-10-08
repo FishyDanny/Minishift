@@ -19,6 +19,7 @@ Minishift is a B2B SaaS for Australian small businesses with shift workers. It s
 | [`HR_MODULE.md`](./HR_MODULE.md)               | What exactly does the HR module (M3) build?                                          | Engineering                             |
 | [`MONITOR_MODULE.md`](./MONITOR_MODULE.md)     | What exactly does the Monitor module (M4) build?                                     | Engineering                             |
 | [`HARDENING.md`](./HARDENING.md)               | What to harden before GA + M3/M4 build order & gating                                | Engineering, founder                    |
+| [`ALERTS.md`](./ALERTS.md)                     | Which alerts to set up (readiness, error rate, Stripe webhooks), draft definitions   | Engineering, founder                    |
 
 ## Reading paths
 

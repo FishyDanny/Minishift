@@ -249,7 +249,8 @@ CREATE INDEX IF NOT EXISTS idx_api_keys_prefix ON api_keys(key_prefix);
 -- GRANTS
 -- =====================
 -- The backend connects as POSTGRES_USER; grant full access on the
--- public schema (RLS is not enabled — the app enforces tenancy in SQL).
+-- public schema. The app enforces tenancy in SQL; migrations/016 adds
+-- RLS policies as a second layer, which bind only non-owner roles.
 GRANT ALL ON SCHEMA public TO PUBLIC;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO PUBLIC;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO PUBLIC;

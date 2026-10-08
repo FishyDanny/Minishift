@@ -3,7 +3,7 @@
 > How Minishift is deployed: Docker images to GHCR, the product app, the marketing site, the Python scheduler, and Stripe webhooks.
 > Audience: engineering. This is the deploy runbook for M1 → production.
 >
-> **Live deployment (checked 4 October 2026).** Production is not the Vercel + Railway layout in §2–§4. It is the owner's Raspberry Pi: a checkout of this repo at `~/minishift`, run as compose project `minishift` from `docker-compose.prod.yml` plus an overlay, `~/minishift-deploy/docker-compose.pi.yml`, that is **not in this repo**. The overlay builds the backend, client and scheduler images on the Pi (`:pi` tags), adds the nginx client container and a `cloudflared` tunnel, and keeps HR documents in a `documents` volume. The site is https://minishift.campsitestudios.net. The marketing site is on Cloudflare Pages (`s72-minishift-site.pages.dev`), not Vercel. The Vercel sections are kept as the earlier plan and as a fallback.
+> **Live deployment (checked 4 October 2026).** Production is not the Vercel + Railway layout in §2–§4. It is the owner's Raspberry Pi: a checkout of this repo at `~/minishift`, run as compose project `minishift` from `docker-compose.prod.yml` plus an overlay, `~/minishift-deploy/docker-compose.pi.yml` (a tracked copy is [`deploy/pi/docker-compose.pi.yml`](../deploy/pi/docker-compose.pi.yml), committed 8 October 2026). The overlay builds the backend, client and scheduler images on the Pi (`:pi` tags), adds the nginx client container and a `cloudflared` tunnel, and keeps HR documents in a `documents` volume. The site is https://minishift.campsitestudios.net. The marketing site is on Cloudflare Pages (`s72-minishift-site.pages.dev`), not Vercel. The Vercel sections are kept as the earlier plan and as a fallback.
 
 ---
 
@@ -352,8 +352,9 @@ REDIS_URL=redis://user:pass@host:6379
 - [ ] Only when free early access is switched off (§5): `STRIPE_SECRET_KEY` is a live key (not test mode)
 - [ ] `JWT_SECRET` is a strong random string (not the dev default)
 - [ ] `CORS_ORIGIN` set to the production domain
-- [ ] Document storage decided (#86): `STORAGE_DRIVER=local` with a persistent volume at `STORAGE_DIR`, or `STORAGE_DRIVER=s3` with a bucket (AU region) and credentials. Without either, uploaded HR documents are lost when the container is replaced.
-- [ ] Database migrations applied (the backend applies `db/init.sql` and `db/migrations/*.sql` on boot, 002 to 015 at the time of writing)
+- [x] Document storage decided (#86, 8 October 2026): Cloudflare R2 through the S3 adapter (§10), once the owner creates the bucket. Until then the Pi runs `STORAGE_DRIVER=local` with the overlay's `documents` volume at `/app/storage`, so uploads survive a container replacement.
+- [x] Email provider decided (#73, 8 October 2026): Resend from a sender under `campsitestudios.net` (§9). Production stays on `EMAIL_TRANSPORT=log` until the owner adds the key to `.env.prod`.
+- [ ] Database migrations applied (the backend applies `db/init.sql` and `db/migrations/*.sql` on boot, 002 to 016 at the time of writing)
 - [ ] `npm --prefix server test` green (68 suites, 625 tests on 4 October 2026), client tests green, both type checks clean
 - [ ] Landing site builds and renders correctly
 - [ ] Signup flow works end-to-end (under free early access there is no trial or card step)
@@ -374,6 +375,93 @@ REDIS_URL=redis://user:pass@host:6379
 8. Installable app: `curl -sI https://minishift.campsitestudios.net/manifest.webmanifest` answers `200` with `content-type: application/manifest+json` and `cache-control: no-cache`, and `https://minishift.campsitestudios.net/icons/icon-192.png` answers `200` with `content-type: image/png`. In Chrome, open DevTools, Application, Manifest: no errors, and the Installability section lists no problems. If the Pi overlay supplies its own nginx config instead of `client/nginx.conf`, copy the two `location` blocks for `/manifest.webmanifest` and `/icons/` from that file.
 
 ---
+
+## 9. Email: Resend
+
+Decided 8 October 2026 (#73, MS-10). Outbound mail goes through
+[Resend](https://resend.com) from a sender under `campsitestudios.net`, which
+is already a verified domain in the studio's Resend account. Its SPF and DKIM
+records are in place, so **no DNS change is needed**; a sender under any other
+domain would need that domain verified first.
+
+The code is in `server/src/services/email.service.ts` (`ResendTransport`:
+plain text only, one HTTPS call per message, 10 s timeout, no retries because
+Resend queues). Every message a user triggers (roster notices, password
+resets, staff invites) already goes through `EmailService`; only the
+transport changes.
+
+### Switching it on (owner)
+
+1. In the Resend dashboard create an API key with **sending access only**.
+2. Add to `~/minishift-deploy/.env.prod` on the Pi (mode 600, never commit):
+
+   ```
+   EMAIL_TRANSPORT=resend
+   RESEND_API_KEY=<the key>
+   EMAIL_FROM=Minishift <minishift@campsitestudios.net>
+   # EMAIL_REPLY_TO=<an inbox that is read>   (optional)
+   ```
+
+   `docker-compose.prod.yml` passes all four through to the backend, and
+   `loadRequiredEnv` refuses to boot if `resend` is named without its key and
+   sender.
+
+3. Restart the backend (`$C up -d backend`; no rebuild) and watch
+   `docker logs --since 5m minishift-backend` for a boot without an
+   `EMAIL_TRANSPORT` error.
+4. Send one real message: request a password reset for your own account and
+   check it arrives with the link working. A refusal logs `email send failed`
+   with the HTTP status and Resend's error name (`validation_error`,
+   `missing_api_key`); the recipient address is never logged.
+
+While `EMAIL_TRANSPORT=log` (production today) the app keeps telling owners
+that email is off where it offers to send one (invite codes are shown to be
+shared by hand; a reset request is accepted but nothing is sent).
+
+## 10. HR document storage: Cloudflare R2
+
+Decided 8 October 2026 (#86). Documents move to a Cloudflare R2 bucket through
+the existing S3 adapter (`server/src/services/storage.service.ts`,
+`STORAGE_DRIVER=s3`). R2 charges no egress and sits in the same Cloudflare
+account as the tunnel and the marketing site. **Not done yet:** the
+unattended Cloudflare API token used by agents has no R2 permission, so the
+bucket does not exist. Production keeps `STORAGE_DRIVER=local` with the Pi
+overlay's `documents` volume at `/app/storage` until the steps below are done.
+
+### Creating the bucket and token (owner)
+
+1. Cloudflare dashboard, R2, **Create bucket**: name `minishift-documents`,
+   location hint **Oceania (OC)** so the data stays near the Pi and the
+   Privacy Policy's hosting statement (decision 10, Australia) holds. Leave it
+   private: no public access and no custom domain.
+2. R2, **Manage R2 API tokens**, create a token with **Object Read & Write**
+   on that bucket only. Note the access key id, the secret and the S3
+   endpoint `https://<account id>.r2.cloudflarestorage.com`.
+3. Add to `~/minishift-deploy/.env.prod`:
+
+   ```
+   STORAGE_DRIVER=s3
+   STORAGE_S3_BUCKET=minishift-documents
+   STORAGE_S3_REGION=auto
+   STORAGE_S3_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
+   AWS_ACCESS_KEY_ID=<access key id>
+   AWS_SECRET_ACCESS_KEY=<secret>
+   ```
+
+   `STORAGE_S3_FORCE_PATH_STYLE` can stay `false`; set it to `true` only if
+   the client reports a bucket-name DNS error.
+
+4. Copy what is already on the volume before switching: with the backend
+   stopped, copy the `minishift_documents` volume to a folder on the Pi
+   (`docker run --rm -v minishift_documents:/data:ro -v ~/minishift-deploy/documents-copy:/out alpine cp -a /data/. /out/`),
+   then upload that tree to the bucket with `rclone copy` keeping the same
+   keys: the adapter stores each file under its database key, so the paths
+   must match exactly. Keep the volume until a download of an old document
+   from R2 has been checked.
+5. Restart the backend and upload, download and delete one test document in
+   the HR module. Then cover the bucket in the backup notes: R2 is not in
+   `pi-backup.timer`, so either turn on R2 object versioning or add a nightly
+   `rclone sync` of the bucket into the Pi's restic repository.
 
 ## References
 

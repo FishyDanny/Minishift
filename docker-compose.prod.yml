@@ -119,6 +119,23 @@ services:
       - STRIPE_SMALL_PRICE_ID=${STRIPE_SMALL_PRICE_ID:-}
       - STRIPE_PRO_PRICE_ID=${STRIPE_PRO_PRICE_ID:-}
       - APP_URL=${APP_URL:-}
+      # Email (#73). "log" (the default) only logs a masked line per message.
+      # Set EMAIL_TRANSPORT=resend with RESEND_API_KEY and EMAIL_FROM in
+      # .env.prod to send real mail through Resend. See docs/DEPLOY.md §9.
+      - EMAIL_TRANSPORT=${EMAIL_TRANSPORT:-log}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - EMAIL_FROM=${EMAIL_FROM:-}
+      - EMAIL_REPLY_TO=${EMAIL_REPLY_TO:-}
+      # HR document storage (#86). Local disk by default (the Pi overlay keeps
+      # /app/storage on a volume). Set STORAGE_DRIVER=s3 with the bucket and
+      # R2 credentials to move to Cloudflare R2. See docs/DEPLOY.md §10.
+      - STORAGE_DRIVER=${STORAGE_DRIVER:-local}
+      - STORAGE_S3_BUCKET=${STORAGE_S3_BUCKET:-}
+      - STORAGE_S3_REGION=${STORAGE_S3_REGION:-}
+      - STORAGE_S3_ENDPOINT=${STORAGE_S3_ENDPOINT:-}
+      - STORAGE_S3_FORCE_PATH_STYLE=${STORAGE_S3_FORCE_PATH_STYLE:-false}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
     ports:
       # Bound to loopback by default so the port is not exposed on the LAN.
       # A tunnel daemon on the host reaches it here. Override BIND_ADDR to

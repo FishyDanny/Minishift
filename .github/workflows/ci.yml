@@ -93,6 +93,53 @@ jobs:
         working-directory: server
         run: npm test
 
+  # Postgres row-level security (#89) against a real database: the boot
+  # runner applies db/migrations, then the suite proves an unscoped query
+  # sees only the current company and that db/rollback/016 reverses it. The
+  # jest job above skips this suite, as it has no database.
+  rls:
+    name: Tenant RLS (Postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # Same major as docker-compose.prod.yml.
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: minishift
+          POSTGRES_PASSWORD: minishift
+          POSTGRES_DB: minishift
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U minishift"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root deps
+        run: npm ci
+
+      - name: Install server deps
+        run: npm ci --prefix server
+
+      - name: Run the RLS suite against Postgres
+        working-directory: server
+        env:
+          # A server the suite may create and drop its own database on.
+          RLS_DATABASE_URL: postgresql://minishift:minishift@localhost:5432/postgres
+          # Fail rather than skip if the URL above goes missing.
+          RLS_REQUIRED: '1'
+        run: npx jest tests/db
+
   client-test:
     name: Client tests (vitest)
     runs-on: ubuntu-latest
