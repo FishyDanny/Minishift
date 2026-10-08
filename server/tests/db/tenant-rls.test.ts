@@ -896,6 +896,15 @@ describeWithDb('tenant row-level security (016)', () => {
     }
   });
 
+  it('has the index the analytics date ranges use (020)', async () => {
+    expect(
+      await count(
+        `SELECT count(*)::int AS n FROM pg_indexes
+          WHERE tablename = 'shifts' AND indexname = 'idx_shifts_company_time'`,
+      ),
+    ).toBe(1);
+  });
+
   // Last: it takes the migration off and puts it back.
   it('rolls back cleanly, and the runner applies it again', async () => {
     const policiesBefore = (await tenantPolicies()).length;

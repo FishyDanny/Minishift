@@ -38,6 +38,7 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 | Installable app           | Add Minishift to a phone or desktop             | All                  | ✅     | —       |
 | Calendar feed (iCal)      | Your published shifts in your own calendar app  | All                  | ✅     | —       |
 | Audit trail               | Who changed which shift, trade or bid, and when | Manager, Admin       | ✅     | —       |
+| Analytics                 | Hours, cover, compliance and activity charts    | Manager, Admin       | ✅     | —       |
 
 ### Roster management — ✅
 
@@ -151,6 +152,13 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 - **Guarantees:** The database refuses to update, delete or truncate an event (a trigger, and revoked privileges for the tenant role once RLS is on). Events survive the shift they describe: there is no foreign key to `shifts`, and people's names are copied onto the row, so a leaver's profile can be removed while their name stays on the record. Only the daily retention purge removes events, after `AUDIT_RETENTION_DAYS` (default 2555, seven years).
 - **Best effort:** The event is written after the shift change has committed and never blocks it. If the audit write fails, the change stands and the failure is logged at error level.
 - **Scope:** Shift lifecycle only. Role changes, settings changes and sign-ins are not recorded here.
+
+### Analytics — ✅
+
+- **What it does:** A dashboard at `/analytics` for the last 4, 8, 13 or 26 venue weeks: scheduled hours and the share of shifts filled per week, hours by person (flagging anyone near the monthly limit), when people are on (a weekday by hour heatmap), what publishes recorded as breaches, and trade and bid activity. Charts are plain SVG with their numbers in a hidden table.
+- **Who it's for:** Manager and Owner only: it shows everyone's hours.
+- **No labour cost, on purpose:** the schema holds no pay rates and Minishift does not interpret awards, so a dollar figure would be invented. The page says so and shows hours; a payroll tool prices them. When timecards ship, worked hours can join scheduled hours here.
+- **How it counts:** weeks start on the venue's Monday and a shift counts in the week it starts, with its elapsed hours (a shift across the daylight saving change is an hour shorter). Cancelled shifts are left out. The computation is a pure function in `server/src/services/analytics.service.ts`.
 
 ---
 
