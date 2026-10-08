@@ -54,6 +54,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         'Venue details: the venue name, its timezone and the hour and rest limits it sets.',
         'Rostering records: availability windows, shifts, who is assigned to them, shift swaps and bids, and a saved receipt each time a roster week is published.',
         'HR records, when a venue uses them: policy acknowledgements, onboarding and offboarding checklists, screening status records, emergency contacts, certifications and references to uploaded documents.',
+        'Calendar links, if you create one: a one-way hash of the link’s secret, and when it was made and last read. The link itself is shown to you once and is not stored.',
         'Technical records: a sign-in session cookie, and server logs of requests (including IP address) used for security, rate limiting and fixing faults.',
       ],
       paragraphs: [
@@ -76,6 +77,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       heading: 'Who can see it',
       items: [
         'People in the same venue, according to their role. For example, managers see their staff and the roster; employees see their own shifts, availability and the policies they need to read.',
+        'Anyone you give your calendar link to, and the calendar service that holds it. The link shows your published shifts at the venue (times, role and place), and nothing about other staff. You can end it in your profile at any time.',
         'Service providers we use to run Minishift, only as needed for that job: hosting and database (provider to be confirmed) and email delivery once switched on (provider to be confirmed).',
         'Anyone the law requires us to disclose it to.',
       ],

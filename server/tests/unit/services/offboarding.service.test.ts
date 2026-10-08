@@ -12,6 +12,13 @@ jest.mock('../../../src/data-access/hr.repository', () => ({
     mockUpdateOffboardingTask(...args),
 }));
 
+const mockRevokeFeed = jest.fn();
+jest.mock('../../../src/services/calendar-feed.service', () => ({
+  CalendarFeedService: {
+    revoke: (...args: unknown[]) => mockRevokeFeed(...args),
+  },
+}));
+
 describe('OffboardingService', () => {
   const companyId = 'comp-1';
   const profileId = 'prof-1';
@@ -94,6 +101,48 @@ describe('OffboardingService', () => {
         companyId,
         'done',
       );
+    });
+
+    describe('revoking system access also ends the calendar feed (#5)', () => {
+      const taskOf = (kind: string, status: string) => ({
+        id: 'task-1',
+        profile_id: profileId,
+        company_id: companyId,
+        kind,
+        status,
+        completed_at: null,
+      });
+
+      it('ends the leaver’s feed when "Revoke system access" is done', async () => {
+        mockUpdateOffboardingTask.mockResolvedValue(
+          taskOf('revoke_access', 'done'),
+        );
+        mockRevokeFeed.mockResolvedValue(true);
+        await OffboardingService.completeTask('task-1', companyId, 'done');
+        expect(mockRevokeFeed).toHaveBeenCalledWith(companyId, profileId);
+      });
+
+      it('leaves the feed alone for any other task, or when it is skipped', async () => {
+        mockUpdateOffboardingTask.mockResolvedValue(
+          taskOf('return_equipment', 'done'),
+        );
+        await OffboardingService.completeTask('task-1', companyId, 'done');
+        mockUpdateOffboardingTask.mockResolvedValue(
+          taskOf('revoke_access', 'skipped'),
+        );
+        await OffboardingService.completeTask('task-1', companyId, 'skipped');
+        expect(mockRevokeFeed).not.toHaveBeenCalled();
+      });
+
+      it('fails loudly if the feed cannot be ended, so the task is not left looking finished', async () => {
+        mockUpdateOffboardingTask.mockResolvedValue(
+          taskOf('revoke_access', 'done'),
+        );
+        mockRevokeFeed.mockRejectedValue(new Error('database blinked'));
+        await expect(
+          OffboardingService.completeTask('task-1', companyId, 'done'),
+        ).rejects.toThrow('database blinked');
+      });
     });
   });
 });

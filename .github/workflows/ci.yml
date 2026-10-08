@@ -138,7 +138,9 @@ jobs:
           RLS_DATABASE_URL: postgresql://minishift:minishift@localhost:5432/postgres
           # Fail rather than skip if the URL above goes missing.
           RLS_REQUIRED: '1'
-        run: npx jest tests/db
+        # In band: the suite creates and drops databases and a cluster-wide
+        # role, so two files must never run at once.
+        run: npx jest tests/db --runInBand
 
   client-test:
     name: Client tests (vitest)

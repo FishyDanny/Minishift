@@ -31,6 +31,7 @@
   4. Keep the deliberately cross-tenant paths on the owner role, and keep each one narrow:
      - sign-in and registration (look up `profiles` by email, redeem `codes`, create the company)
      - API-key auth (`api_keys` by hash)
+     - the calendar feed's token lookup (`calendar_feed_tokens` by hash; it finds the company from the secret, and everything after it is scoped to that company)
      - the Stripe webhook (`subscription_events`, companies by customer)
      - Monitor agent-token auth
      - the retention purge

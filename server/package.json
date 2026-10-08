@@ -13,6 +13,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
+    "test:db": "jest tests/db --runInBand",
     "seed:demo": "ts-node --transpile-only scripts/seed-demo.ts"
   },
   "author": "",

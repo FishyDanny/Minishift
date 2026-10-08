@@ -17,6 +17,7 @@ import apiDocsRoutes from './routes/api-docs.routes';
 import settingsRoutes from './routes/settings.routes';
 import gettingStartedRoutes from './routes/getting-started.routes';
 import rosterWeekRoutes from './routes/roster-week.routes';
+import calendarRoutes from './routes/calendar.routes';
 import {
   securityHeaders,
   apiDocsHeaders,
@@ -121,6 +122,7 @@ app.use('/api-keys', apiKeyRoutes);
 app.use('/settings', settingsRoutes);
 app.use('/getting-started', gettingStartedRoutes);
 app.use('/roster-week', rosterWeekRoutes);
+app.use('/calendar', calendarRoutes);
 
 // Also mount under /api prefix for Vercel serverless deployment
 app.use('/api/auth', authRoutes);
@@ -138,6 +140,7 @@ app.use('/api/api-keys', apiKeyRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/getting-started', gettingStartedRoutes);
 app.use('/api/roster-week', rosterWeekRoutes);
+app.use('/api/calendar', calendarRoutes);
 
 // --- Terminal handlers. Nothing may be mounted after these. ---
 app.use(notFoundHandler);
