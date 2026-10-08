@@ -34,7 +34,7 @@
      - the calendar feed's token lookup (`calendar_feed_tokens` by hash; it finds the company from the secret, and everything after it is scoped to that company)
      - the Stripe webhook (`subscription_events`, companies by customer)
      - Monitor agent-token auth
-     - the retention purge (Monitor's, and the shift audit trail's daily purge of `shift_audit_events`, which sets `minishift.audit_purge` in its transaction and is the only deleter the table's guard lets through)
+     - the retention purge (Monitor's; the shift audit trail's daily purge of `shift_audit_events`, which sets `minishift.audit_purge` in its transaction and is the only deleter the table's guard lets through; and the notifications centre's daily purge of `notifications` past `NOTIFICATION_RETENTION_DAYS`)
      - the demo seed and migrations
   5. Keep the app-level filters, since RLS is the second layer, not a replacement. Turn it on one area at a time, and re-run the tenancy integration tests and `scripts/probe-tenancy.sh`.
 
