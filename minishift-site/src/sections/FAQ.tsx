@@ -1,50 +1,51 @@
-import Container from '../components/Container';
+import Section from '../components/Section';
 import { FAQS } from '../content';
 
 export default function FAQ() {
   return (
-    <section id="faq" className="py-20 sm:py-28">
-      <Container>
-        <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-signal">
-              Before you try it
-            </p>
-            <h2 className="mt-5 font-display text-5xl leading-none tracking-tight sm:text-6xl">
-              Questions an Australian operator should ask.
-            </h2>
-            <p className="mt-6 text-base leading-7 text-ink-soft">
-              Plain answers, including where the current product stops.
-            </p>
-          </div>
-          <div className="border-t border-ink">
-            {FAQS.map((faq, index) => (
-              <details
-                key={faq.question}
-                className="group border-b border-ink/30 py-6"
+    <Section id="faq" label="Before you try it" tone="band">
+      <h2 className="max-w-[26ch] text-headline font-semibold">
+        Questions an Australian operator should ask.
+      </h2>
+      <p className="mt-6 max-w-[40rem] text-lead text-ink-2">
+        Plain answers, including where the current product stops.
+      </p>
+      <div className="mt-10 border-t border-line-strong">
+        {FAQS.map((faq) => (
+          <details
+            key={faq.question}
+            className="group/faq border-b border-line-strong"
+            open={faq.scopeLimit === true ? true : undefined}
+          >
+            <summary className="group/q -mx-2 flex cursor-pointer list-none items-start justify-between gap-6 rounded-[4px] px-2 py-5 text-left text-[1.125rem] font-semibold leading-[1.35] tracking-[-0.005em]">
+              <span>{faq.question}</span>
+              <svg
+                className="mt-[0.2rem] h-5 w-5 flex-none text-ink-3 transition-colors duration-150 group-hover/q:text-accent"
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
               >
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-8 text-left font-display text-xl leading-tight sm:text-2xl">
-                  <span>
-                    <span className="mr-4 text-sm font-sans font-bold text-signal">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    {faq.question}
-                  </span>
-                  <span
-                    className="mt-1 grid h-7 w-7 flex-none place-items-center border border-ink text-lg leading-none group-open:bg-ink group-open:text-paper"
-                    aria-hidden="true"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="ml-10 mt-4 max-w-2xl text-sm leading-7 text-ink-soft sm:text-base">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </Container>
-    </section>
+                <path
+                  d="M4 10h12"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+                <path
+                  className="origin-center transition-transform duration-150 group-open/faq:scale-y-0"
+                  d="M10 4v12"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </summary>
+            <p className="m-0 max-w-[42rem] pb-6 pr-10 text-base leading-7 text-ink-2">
+              {faq.answer}
+            </p>
+          </details>
+        ))}
+      </div>
+    </Section>
   );
 }

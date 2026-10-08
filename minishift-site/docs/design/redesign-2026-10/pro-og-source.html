@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Minishift share image (professional version)</title>
+    <!--
+      Source of public/og.png, 1200 x 630. Rendered with Playwright
+      (chromium, 1200 x 630, device scale 1). No image-generation tool was used.
+      Every word here is existing site copy: the header descriptor, the H1,
+      and the three documented limits from src/content.ts.
+    -->
+    <style>
+      @font-face {
+        font-family: 'Schibsted Grotesk Variable';
+        font-weight: 400 900;
+        src: url('../../../public/fonts/schibsted-grotesk-latin.woff2') format('woff2-variations');
+      }
+      :root {
+        --ground: oklch(99% 0.003 240);
+        --band: oklch(97.2% 0.006 240);
+        --ink: oklch(22% 0.03 255);
+        --ink-2: oklch(40% 0.025 255);
+        --ink-3: oklch(50% 0.022 255);
+        --line: oklch(91% 0.008 250);
+        --line-strong: oklch(82% 0.012 250);
+        --accent: oklch(46% 0.115 235);
+        --deep: oklch(20% 0.04 255);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+      }
+      .frame { position: relative; display: grid; grid-template-rows: auto 1fr; width: 100%; height: 100%; padding: 56px 72px 0; }
+      .brand { display: flex; align-items: center; gap: 16px; }
+      .brand strong { display: block; font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+      .brand small { display: block; margin-top: 7px; font-size: 19px; line-height: 1; color: var(--ink-3); }
+      .body { display: grid; grid-template-columns: 1fr 380px; gap: 72px; align-items: center; padding-bottom: 56px; }
+      h1 { margin: 0; font-size: 70px; font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+      dl { margin: 0; border-top: 1px solid var(--line-strong); }
+      dl div { display: grid; grid-template-columns: 150px 1fr; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--line); }
+      dt { font-size: 46px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; color: var(--accent); }
+      dd { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.25; }
+      .rule { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: var(--deep); }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="brand">
+        <svg width="56" height="56" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="oklch(46% 0.115 235)" />
+          <path d="M8.5 23V9.5l7.5 8 7.5-8V23" stroke="oklch(100% 0 0)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+        </svg>
+        <div>
+          <strong>Minishift</strong>
+          <small>Australian shift-work teams</small>
+        </div>
+      </div>
+      <div class="body">
+        <h1>Stop risky rosters: 3 labour limits enforced automatically.</h1>
+        <dl>
+          <div><dt>12h</dt><dd>Daily cap</dd></div>
+          <div><dt>152h</dt><dd>Monthly cap</dd></div>
+          <div><dt>10h</dt><dd>Rest between days</dd></div>
+        </dl>
+      </div>
+      <div class="rule"></div>
+    </div>
+  </body>
+</html>
