@@ -60,6 +60,12 @@ export const NAV_GROUPS: NavGroup[] = [
         path: '/shift-templates',
         roles: [Role.TeamLeader, Role.Manager, Role.Admin],
       },
+      {
+        label: 'Audit trail',
+        icon: 'shield-check',
+        path: '/audit',
+        roles: [Role.Manager, Role.Admin],
+      },
     ],
   },
   {
