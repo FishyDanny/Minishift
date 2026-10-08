@@ -7,13 +7,17 @@ import {
   getProfileLabels,
   insertAuditEvent,
 } from '../data-access/audit.repository';
-import { getShiftById } from '../data-access/shift.repository';
+import {
+  getShiftAssignees,
+  getShiftById,
+} from '../data-access/shift.repository';
 import { logger } from '../utils/logger';
 import { SYSTEM_ACTOR } from '../utils/audit-actor';
 import {
   diffShift,
   shiftDetail,
   snapshotOf,
+  type ShiftRowLike,
   type ShiftSnapshot,
 } from '../utils/shift-diff';
 
@@ -141,6 +145,64 @@ export class AuditService {
       return snapshotOf(await getShiftById(Number(shiftId)));
     } catch {
       return null;
+    }
+  }
+
+  /** A snapshot of a repository row, or null if the row is not usable. */
+  private static tryRow(
+    row: ShiftRowLike | null | undefined,
+  ): ShiftSnapshot | null {
+    try {
+      return row ? snapshotOf(row) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** `shift.created` for the row an insert returned. Never throws. */
+  static async shiftCreated(
+    row: ShiftRowLike | null | undefined,
+    rosterId: number | string | null,
+    actor: AuditActor | null,
+  ): Promise<void> {
+    const snapshot = AuditService.tryRow(row);
+    if (snapshot)
+      await AuditService.recordShiftCreated(snapshot, rosterId, actor);
+  }
+
+  /** The events an edit produced, from the snapshot before and the row after. */
+  static async shiftEdited(
+    before: ShiftSnapshot | null,
+    row: ShiftRowLike | null | undefined,
+    actor: AuditActor | null,
+  ): Promise<void> {
+    const after = AuditService.tryRow(row);
+    if (before && after)
+      await AuditService.recordShiftEdit(before, after, actor);
+  }
+
+  /** `shift.deleted` from the snapshot taken before the delete. */
+  static async shiftDeleted(
+    before: ShiftSnapshot | null,
+    actor: AuditActor | null,
+  ): Promise<void> {
+    if (before) await AuditService.recordShiftDeleted(before, actor);
+  }
+
+  /** Who holds each of these shifts now. Empty if it cannot be read. */
+  static async assigneesOf(
+    ids: ReadonlyArray<number>,
+  ): Promise<Map<string, { employeeId: string | null; companyId: string }>> {
+    try {
+      const rows = await getShiftAssignees(ids);
+      return new Map(
+        rows.map((r) => [
+          String(r.id),
+          { employeeId: r.employee_id, companyId: r.company_id },
+        ]),
+      );
+    } catch {
+      return new Map();
     }
   }
 
