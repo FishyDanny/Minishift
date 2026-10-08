@@ -45,3 +45,17 @@ one image at a time with `--pull`, `up -d --no-build`, then `readyz`) is `~/mini
 on the Pi and is summarised in `docs/DEPLOY.md`. Nightly dumps come from `pi-backup.timer`
 (03:20 plus up to 10 minutes, Australia/Sydney) into `~/minishift-deploy/backups/` and a restic
 repository on the same SD card; keep a copy of any dump you need off the Pi.
+
+Restoring a dump into a fresh Postgres (a throwaway stack for a rehearsal, or a replacement for
+the Pi): every dump taken since migration 016 carries `GRANT ... TO minishift_tenant`, and roles
+are not part of a dump, so create the role first or the restore reports
+`role "minishift_tenant" does not exist` on every grant:
+
+```
+psql -U minishift -d postgres -c "CREATE ROLE minishift_tenant NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT"
+psql -U minishift -d minishift -v ON_ERROR_STOP=1 < minishift-pre-<sha>-<timestamp>.sql
+```
+
+If the target database was created by `docker-compose.prod.yml`, `init.sql` has already built the
+schema there: drop and recreate the database before the restore. See `docs/HARDENING.md`
+("Backups once 016 is applied").
