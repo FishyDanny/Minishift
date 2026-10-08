@@ -140,6 +140,18 @@ const LATER_TABLES: LaterTable[] = [
       );
     },
   },
+  {
+    // 019: the in-app notifications centre.
+    table: 'notifications',
+    seed: async (db, t) => {
+      await db.query(
+        `INSERT INTO notifications
+           (company_id, recipient_id, type, title, body, source_event_id)
+         VALUES ($1, $2, 'shift_assigned', 'New shift', 'You have a shift.', 1)`,
+        [t.companyId, t.profileId],
+      );
+    },
+  },
 ];
 
 /** Every table the isolation loops cover. */
@@ -854,6 +866,34 @@ describeWithDb('tenant row-level security (016)', () => {
         client.release();
       }
     });
+  });
+
+  it('tells a person about an event at most once per kind, and only with an in-app link', async () => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await expect(
+        client.query(
+          `INSERT INTO notifications
+             (company_id, recipient_id, type, title, body, source_event_id)
+           VALUES ($1, $2, 'shift_assigned', 't', 'b', 1)`,
+          [a.companyId, a.profileId],
+        ),
+      ).rejects.toThrow(/uq_notifications_event_recipient/);
+      await client.query('ROLLBACK');
+
+      await client.query('BEGIN');
+      await expect(
+        client.query(
+          `INSERT INTO notifications (company_id, recipient_id, type, title, body, link)
+           VALUES ($1, $2, 'bid_lost', 't', 'b', 'https://elsewhere.example')`,
+          [a.companyId, a.profileId],
+        ),
+      ).rejects.toThrow(/notifications_link_check/);
+      await client.query('ROLLBACK');
+    } finally {
+      client.release();
+    }
   });
 
   // Last: it takes the migration off and puts it back.
