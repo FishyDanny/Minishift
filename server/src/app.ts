@@ -19,6 +19,7 @@ import gettingStartedRoutes from './routes/getting-started.routes';
 import rosterWeekRoutes from './routes/roster-week.routes';
 import calendarRoutes from './routes/calendar.routes';
 import auditRoutes from './routes/audit.routes';
+import { startAuditRetention } from './services/audit-retention.job';
 import {
   securityHeaders,
   apiDocsHeaders,
@@ -158,6 +159,7 @@ if (!process.env.VERCEL) {
   runMigrations()
     .then(() => {
       app.listen(port, () => logger.info({ port }, 'server listening'));
+      startAuditRetention();
     })
     .catch((err: unknown) => {
       logger.fatal({ err }, 'schema sync failed, refusing to start');
