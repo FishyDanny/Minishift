@@ -54,6 +54,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         'Venue details: the venue name, its timezone and the hour and rest limits it sets.',
         'Rostering records: availability windows, shifts, who is assigned to them, shift swaps and bids, and a saved receipt each time a roster week is published.',
         'HR records, when a venue uses them: policy acknowledgements, onboarding and offboarding checklists, screening status records, emergency contacts, certifications and references to uploaded documents.',
+        'Timecards, if you clock in and out: when you clocked in and out, a note you may add, and who approved or corrected the time and why. Time and wages records are kept for seven years.',
         'Notifications about your own shifts, trades and bids, shown in the app and, for the important ones, emailed to you, kept for 90 days.',
         'An audit record of changes to shifts: who created, changed, assigned or removed a shift, who decided a trade, bid on a shift or published a week, and when. Only owners and managers can read it.',
         'Calendar links, if you create one: a one-way hash of the link’s secret, and when it was made and last read. The link itself is shown to you once and is not stored.',

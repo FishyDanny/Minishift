@@ -39,6 +39,7 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 | Calendar feed (iCal)      | Your published shifts in your own calendar app  | All                  | ✅     | —       |
 | Audit trail               | Who changed which shift, trade or bid, and when | Manager, Admin       | ✅     | —       |
 | Analytics                 | Hours, cover, compliance and activity charts    | Manager, Admin       | ✅     | —       |
+| Timecards                 | Clock in and out, approval, payroll CSV         | All, Manager         | ✅     | —       |
 
 ### Roster management — ✅
 
@@ -159,6 +160,14 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 - **Who it's for:** Manager and Owner only: it shows everyone's hours.
 - **No labour cost, on purpose:** the schema holds no pay rates and Minishift does not interpret awards, so a dollar figure would be invented. The page says so and shows hours; a payroll tool prices them. When timecards ship, worked hours can join scheduled hours here.
 - **How it counts:** weeks start on the venue's Monday and a shift counts in the week it starts, with its elapsed hours (a shift across the daylight saving change is an hour shorter). Cancelled shifts are left out. The computation is a pure function in `server/src/services/analytics.service.ts`.
+
+### Timecards — ✅
+
+- **What it does:** Anyone clocks in and out at `/timecards`. The time is always the server's: the request carries none. A manager or the owner approves each card (a reason is required to approve a flagged card, and always to edit or reject), and exports approved hours as a generic payroll CSV with raw and rounded hours side by side. It does not price hours, apply awards or penalty rates, or connect to Xero or KeyPay (a later integration; the export is one function).
+- **Integrity:** raw punches are never changed (a database trigger); a manager's correction keeps the before and after in an append-only history; one open card per person; an exported card is locked; deleting needs the purge flag.
+- **Compliance:** a timecard never creates or edits a shift, so the roster's gate is untouched. Worked time over the daily or monthly limit, or with too little rest, is flagged with the same rules the roster uses and never refused. Worked hours do not feed the roster's monthly cap.
+- **Who sees what:** staff see their own cards; managers and the owner see and approve everyone's. A manager cannot approve their own card; the owner can.
+- **Rounding:** none by default (`company_settings.timecard_rounding_minutes`), applied to paid hours at export only.
 
 ---
 
