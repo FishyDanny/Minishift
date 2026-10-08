@@ -51,6 +51,34 @@ export function rosterPublishedEmail(
   };
 }
 
+export interface NotificationEmailParams {
+  firstName: string;
+  venueName: string;
+  title: string;
+  /** About the recipient's own shift, trade or bid, and no one else's. */
+  body: string;
+  appUrl: string;
+  /** An in-app path such as /shift-trading, or null for the dashboard. */
+  link: string | null;
+}
+
+export function notificationEmail(p: NotificationEmailParams): EmailContent {
+  return {
+    subject: `${p.venueName}: ${p.title}`,
+    text: [
+      `Hi ${p.firstName},`,
+      '',
+      p.body,
+      '',
+      `Open Minishift: ${p.appUrl}${p.link ?? '/dashboard'}`,
+      '',
+      'You get a message like this when something changes about your own shifts, trades or bids.',
+      '',
+      'Minishift',
+    ].join('\n'),
+  };
+}
+
 export interface PasswordResetEmailParams {
   firstName: string;
   resetUrl: string;
