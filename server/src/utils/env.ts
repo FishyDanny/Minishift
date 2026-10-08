@@ -98,15 +98,26 @@ export function loadRequiredEnv(
     }
   }
 
-  // Email has no provider yet (#73). An unknown transport name would otherwise
-  // surface as the first reset request quietly failing, so it fails here.
+  // Email (#73). An unknown transport name, or Resend chosen without its key
+  // and sender, would otherwise surface as the first reset request quietly
+  // failing, so both fail here.
   const emailTransport = (env.EMAIL_TRANSPORT ?? '').trim().toLowerCase();
-  if (!['', 'log', 'memory'].includes(emailTransport)) {
+  if (!['', 'log', 'memory', 'resend'].includes(emailTransport)) {
     throw new Error(
       `EMAIL_TRANSPORT=${emailTransport} is not supported. Use "log" (the ` +
-        'default, which only logs) or "memory". No email provider is ' +
-        'configured yet; see #73.',
+        'default, which only logs), "memory" or "resend". See docs/DEPLOY.md §9.',
     );
+  }
+  if (emailTransport === 'resend') {
+    const emailMissing = ['RESEND_API_KEY', 'EMAIL_FROM'].filter(
+      (name) => (env[name] ?? '').trim() === '',
+    );
+    if (emailMissing.length > 0) {
+      throw new Error(
+        `EMAIL_TRANSPORT=resend needs ${emailMissing.join(' and ')}. ` +
+          'See docs/DEPLOY.md §9.',
+      );
+    }
   }
 
   // File storage (#86): a typo here would otherwise surface as the first
