@@ -334,3 +334,16 @@ All market figures in the PDF are its own claims and were not verified.
 8. **Archiving.** OK to archive the RMS clone, the capstone zip, `client-old-backup/`, `roster-studio-main.zip`, `client-new-backup/` and the OR-Tools prototype? Should `USER_STORIES.md`, `ROADMAP.md` and the PDF be kept somewhere tracked?
 9. **Better-Roster repo.** Confirm it is frozen, with the MongoDB rewrite abandoned and not ported.
 10. **Hosting region.** Confirm and publish it. Evidence so far: production is the owner's Pi on a home network, which suggests Australia, behind a Cloudflare tunnel that terminates TLS at Cloudflare's edge. The app's draft Privacy Policy still lists the hosting location as to be confirmed (legal review, #75). If production ever moves to a cloud host, pick a Sydney region.
+
+ANSWERS:
+
+1. Do A
+2. Whichever is recommended
+3. Approve
+4. Approve
+5. After first paying
+6. Do all
+7. Allow equal or higher roles to match solver
+8. It is ok to archive
+9. You look for me and do it if needed
+10. Confirmed
