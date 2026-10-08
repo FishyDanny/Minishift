@@ -28,10 +28,20 @@ if (process.env.RLS_REQUIRED === '1' && !SERVER_URL) {
   throw new Error('RLS_REQUIRED is set but RLS_DATABASE_URL is not.');
 }
 
-const ROLLBACK_SQL = path.resolve(
-  __dirname,
-  '../../../db/rollback/016_tenant_rls.sql',
-);
+const ROLLBACK_DIR = path.resolve(__dirname, '../../../db/rollback');
+
+/**
+ * Every rollback script, newest migration first. A later migration's tables
+ * carry policies that call app_current_company_id(), which 016's rollback
+ * drops, so theirs have to be undone before it is.
+ */
+const rollbackScripts = (): string[] =>
+  fs
+    .readdirSync(ROLLBACK_DIR)
+    .filter((name) => name.endsWith('.sql'))
+    .sort()
+    .reverse()
+    .map((name) => fs.readFileSync(path.join(ROLLBACK_DIR, name), 'utf8'));
 
 const TENANT_POLICY = '(company_id = app_current_company_id())';
 const COMPANIES_POLICY = '(id = app_current_company_id())';
@@ -56,6 +66,60 @@ interface Tenant {
   rosterId: number;
   shiftIds: number[];
 }
+
+/**
+ * The tables 016 puts a policy on, with `companies` listed separately. A
+ * later migration adds its own tables, so the suite checks these are all
+ * still covered rather than that nothing else exists.
+ */
+const TABLES_IN_016 = [
+  'profiles',
+  'codes',
+  'rosters',
+  'shifts',
+  'availabilities',
+  'trades',
+  'shift_bids',
+  'templates',
+  'template_roster',
+  'template_shifts',
+  'api_keys',
+  'company_settings',
+  'roster_publish_receipts',
+  'subscription_events',
+  'profile_extensions',
+  'policies',
+  'policy_acknowledgements',
+  'employee_documents',
+  'onboarding_tasks',
+  'offboarding_tasks',
+  'screenings',
+  'monitor_consents',
+  'blocklists',
+  'activity_events',
+  'flagged_sites',
+  'screenshots',
+  'productivity_scores',
+  'monitor_retention_settings',
+];
+
+/**
+ * A table added by a migration after 016: its name, and a function that
+ * inserts one row for a tenant. Each feature phase appends an entry here, and
+ * the loops below then prove, for that table as for the seeded ones, that an
+ * unscoped query sees only the current company and that no company set means
+ * no rows.
+ */
+interface LaterTable {
+  table: string;
+  seed: (_db: pg.Pool, _tenant: Tenant) => Promise<void>;
+}
+
+const LATER_TABLES: LaterTable[] = [];
+
+/** Every table the isolation loops cover. */
+const isolatedTables = (): string[] =>
+  SEEDED_TABLES.concat(LATER_TABLES.map((t) => t.table));
 
 interface CountRow {
   n: number;
@@ -206,7 +270,9 @@ describeWithDb('tenant row-level security (016)', () => {
       'INSERT INTO shift_bids (shift_id, bidder_id, company_id) VALUES ($1, $2, $3)',
       [shiftIds[0], profileId, companyId],
     );
-    return { companyId, profileId, rosterId, shiftIds };
+    const tenant: Tenant = { companyId, profileId, rosterId, shiftIds };
+    for (const later of LATER_TABLES) await later.seed(pool, tenant);
+    return tenant;
   };
 
   const tablesWithCompanyId = async (): Promise<string[]> => {
@@ -288,7 +354,9 @@ describeWithDb('tenant row-level security (016)', () => {
 
   it('covers every table with a company_id column, and companies', async () => {
     const tenantTables = await tablesWithCompanyId();
-    expect(tenantTables).toHaveLength(28);
+    // Everything 016 lists, and whatever later migrations added, each with
+    // the same policy below.
+    expect(tenantTables).toEqual(expect.arrayContaining(TABLES_IN_016));
 
     const policies = await tenantPolicies();
     const scoped = policies.filter((p) => p.tablename !== 'companies');
@@ -307,7 +375,7 @@ describeWithDb('tenant row-level security (016)', () => {
         WHERE relnamespace = 'public'::regnamespace AND relname = ANY($1)`,
       [tenantTables.concat('companies')],
     );
-    expect(flags.rows).toHaveLength(29);
+    expect(flags.rows).toHaveLength(tenantTables.length + 1);
     for (const row of flags.rows) {
       expect(row.relrowsecurity).toBe(true);
       // Not forced: the owning user the app connects as today keeps its
@@ -342,7 +410,7 @@ describeWithDb('tenant row-level security (016)', () => {
   });
 
   it('an unscoped query sees only the current company', async () => {
-    for (const table of SEEDED_TABLES) {
+    for (const table of isolatedTables()) {
       const own = await count(
         `SELECT count(*)::int AS n FROM ${table} WHERE company_id = $1`,
         [a.companyId],
@@ -384,7 +452,7 @@ describeWithDb('tenant row-level security (016)', () => {
   });
 
   it('shows nothing when no tenant is set', async () => {
-    for (const table of SEEDED_TABLES.concat('companies')) {
+    for (const table of isolatedTables().concat('companies')) {
       const res = await asTenant(null, (c) =>
         c.query(`SELECT 1 FROM ${table}`),
       );
@@ -574,11 +642,12 @@ describeWithDb('tenant row-level security (016)', () => {
 
   // Last: it takes the migration off and puts it back.
   it('rolls back cleanly, and the runner applies it again', async () => {
-    const rollback = fs.readFileSync(ROLLBACK_SQL, 'utf8');
+    const policiesBefore = (await tenantPolicies()).length;
+    const rollbacks = rollbackScripts();
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      await client.query(rollback);
+      for (const rollback of rollbacks) await client.query(rollback);
       await client.query('COMMIT');
     } finally {
       client.release();
@@ -643,7 +712,7 @@ describeWithDb('tenant row-level security (016)', () => {
     expect(await count('SELECT count(*)::int AS n FROM shifts')).toBe(3);
 
     // Safe to run a second time.
-    await pool.query(rollback);
+    for (const rollback of rollbacks) await pool.query(rollback);
 
     await runMigrations();
     expect(
@@ -651,7 +720,7 @@ describeWithDb('tenant row-level security (016)', () => {
         "SELECT count(*)::int AS n FROM schema_migrations WHERE name = '016_tenant_rls.sql'",
       ),
     ).toBe(1);
-    expect((await tenantPolicies()).length).toBe(29);
+    expect((await tenantPolicies()).length).toBe(policiesBefore);
     for (const view of await publicViews()) {
       expect({ view: view.relname, invoker: runsAsInvoker(view) }).toEqual({
         view: view.relname,
