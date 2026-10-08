@@ -3,10 +3,9 @@ import { logger } from '../utils/logger';
 /**
  * Outbound email, behind a transport that is switched off by default.
  *
- * Minishift has no email provider or sending domain yet (#73; both need the
- * owner). Everything that should send a message -- a roster going out, a
- * password reset link, an invite code -- still builds it and hands it to this
- * service, so the day a provider is chosen only the transport changes.
+ * Everything that should send a message -- a roster going out, a password
+ * reset link, an invite code -- builds it and hands it to this service, so
+ * switching providers only changes the transport.
  *
  * Transports, chosen by EMAIL_TRANSPORT:
  *   - `log` (the default): nothing leaves the machine. Each message is logged
@@ -15,6 +14,9 @@ import { logger } from '../utils/logger';
  *     reset link locally. In production the body never reaches the log,
  *     because a reset link is a credential and log storage is a copy of data.
  *   - `memory`: kept in an in-process outbox for tests.
+ *   - `resend`: the chosen provider (#73, decided 8 October 2026). Sends
+ *     through Resend's HTTP API from EMAIL_FROM, a sender under a domain that
+ *     is verified in Resend, with RESEND_API_KEY. See docs/DEPLOY.md §9.
  * Any other value fails at boot rather than silently dropping mail.
  */
 
@@ -40,11 +42,11 @@ export interface EmailSendResult {
   transport: EmailTransportName;
 }
 
-export type EmailTransportName = 'log' | 'memory';
+export type EmailTransportName = 'log' | 'memory' | 'resend';
 
 export interface EmailTransport {
   readonly name: EmailTransportName;
-  /** Whether messages reach a real inbox. Neither built-in transport does. */
+  /** Whether messages reach a real inbox. Only `resend` does. */
   readonly delivers: boolean;
   send(_message: EmailMessage): Promise<void>;
 }
@@ -106,6 +108,124 @@ export class MemoryTransport implements EmailTransport {
   }
 }
 
+/** Where Resend accepts a message. */
+export const RESEND_API_URL = 'https://api.resend.com/emails';
+
+/** The request body Resend expects; `reply_to` is Resend's own field name. */
+interface ResendEmailRequest {
+  from: string;
+  to: string[];
+  subject: string;
+  text: string;
+  reply_to?: string;
+}
+
+/** Resend's error body: `{ statusCode, name, message }`. */
+interface ResendErrorBody {
+  statusCode?: number;
+  name?: string;
+  message?: string;
+}
+
+/** The slice of a fetch response the transport reads. */
+export interface ResendHttpResponse {
+  ok: boolean;
+  status: number;
+  text(): Promise<string>;
+}
+
+export interface ResendHttpRequest {
+  method: 'POST';
+  headers: Record<string, string>;
+  body: string;
+  signal: AbortSignal;
+}
+
+/** The slice of fetch the transport uses, so a test can hand in a fake. */
+export type ResendFetch = (
+  _url: string,
+  _init: ResendHttpRequest,
+) => Promise<ResendHttpResponse>;
+
+export interface ResendTransportOptions {
+  apiKey: string;
+  /**
+   * The sender, e.g. `Minishift <minishift@campsitestudios.net>`. Resend
+   * refuses a sender whose domain it has not verified, so this is checked
+   * once at boot by sending nothing: a bad value shows on the first send.
+   */
+  from: string;
+  /** Where replies go, if not to the sender. */
+  replyTo?: string;
+  fetchImpl?: ResendFetch;
+  /** How long one API call may take before it is abandoned. */
+  timeoutMs?: number;
+}
+
+/**
+ * Only the provider's error *name* (`validation_error`, `missing_api_key`)
+ * goes into the thrown error. Its free-text message can echo the recipient,
+ * and the error ends up in the log, which never carries addresses.
+ */
+function describeResendError(body: string): string {
+  try {
+    const parsed = JSON.parse(body) as ResendErrorBody;
+    if (parsed && typeof parsed.name === 'string') return parsed.name;
+  } catch {
+    // Not JSON: an HTML error page from a proxy, for example.
+  }
+  return 'unknown_error';
+}
+
+/** Sends through Resend's HTTP API. Nothing is retried; Resend queues. */
+export class ResendTransport implements EmailTransport {
+  readonly name = 'resend' as const;
+  readonly delivers = true;
+
+  private readonly apiKey: string;
+  private readonly from: string;
+  private readonly replyTo: string | undefined;
+  private readonly fetchImpl: ResendFetch;
+  private readonly timeoutMs: number;
+
+  constructor(options: ResendTransportOptions) {
+    const apiKey = options.apiKey.trim();
+    const from = options.from.trim();
+    if (!apiKey) throw new Error('ResendTransport needs an API key.');
+    if (!from) throw new Error('ResendTransport needs a sender.');
+    this.apiKey = apiKey;
+    this.from = from;
+    this.replyTo = options.replyTo?.trim() || undefined;
+    this.fetchImpl = options.fetchImpl ?? ((url, init) => fetch(url, init));
+    this.timeoutMs = options.timeoutMs ?? 10_000;
+  }
+
+  async send(message: EmailMessage): Promise<void> {
+    const payload: ResendEmailRequest = {
+      from: this.from,
+      to: [message.to],
+      subject: message.subject,
+      text: message.text,
+      ...(this.replyTo ? { reply_to: this.replyTo } : {}),
+    };
+    const response = await this.fetchImpl(RESEND_API_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
+    if (!response.ok) {
+      const name = describeResendError(await response.text());
+      throw new Error(
+        `Resend refused the message: HTTP ${response.status} (${name}).`,
+      );
+    }
+  }
+}
+
 export function createTransport(
   env: NodeJS.ProcessEnv = process.env,
 ): EmailTransport {
@@ -114,9 +234,24 @@ export function createTransport(
     return new LogOnlyTransport(env.NODE_ENV !== 'production');
   }
   if (name === 'memory') return new MemoryTransport();
+  if (name === 'resend') {
+    const apiKey = (env.RESEND_API_KEY ?? '').trim();
+    const from = (env.EMAIL_FROM ?? '').trim();
+    const missing = [
+      ...(apiKey ? [] : ['RESEND_API_KEY']),
+      ...(from ? [] : ['EMAIL_FROM']),
+    ];
+    if (missing.length > 0) {
+      throw new Error(
+        `EMAIL_TRANSPORT=resend needs ${missing.join(' and ')}. ` +
+          'See docs/DEPLOY.md §9.',
+      );
+    }
+    return new ResendTransport({ apiKey, from, replyTo: env.EMAIL_REPLY_TO });
+  }
   throw new Error(
-    `EMAIL_TRANSPORT=${name} is not supported. Use "log" (the default) or ` +
-      '"memory". A real provider has not been chosen yet (see #73).',
+    `EMAIL_TRANSPORT=${name} is not supported. Use "log" (the default), ` +
+      '"memory" or "resend".',
   );
 }
 

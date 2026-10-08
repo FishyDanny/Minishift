@@ -1,0 +1,62 @@
+# Minishift on piserver, published at https://minishift.campsitestudios.net
+#
+# Layered on the repo's docker-compose.prod.yml:
+#   docker compose -p minishift \
+#     -f ~/minishift/docker-compose.prod.yml -f ~/minishift-deploy/docker-compose.pi.yml \
+#     --env-file ~/minishift-deploy/.env.prod up -d
+#
+# What this adds:
+# - Local builds for the scheduler and backend (the GHCR images are private).
+# - The web client, built with REACT_APP_BACKEND_URL=/api so every call is same-origin.
+# - A dedicated Cloudflare Tunnel. It routes /api/* to the backend and everything else to the
+#   client, so the browser sees one origin and the session cookie stays first-party.
+# Nothing here publishes a port on the LAN; the tunnel reaches the services over the compose network.
+
+services:
+  scheduler:
+    image: minishift-scheduler:pi
+    build:
+      context: ./server/microservices/python-autoscheduler
+
+  backend:
+    image: minishift-backend:pi
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    # Uploaded HR documents (local storage driver, #86). A named volume keeps them
+    # when the container is rebuilt; the image makes /app/storage writable.
+    volumes:
+      - documents:/app/storage
+
+  frontend:
+    image: minishift-client:pi
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+      target: production
+      args:
+        REACT_APP_BACKEND_URL: /api
+        # Early access stays on until EARLY_ACCESS=false is set in .env.prod (read via --env-file).
+        REACT_APP_EARLY_ACCESS: ${EARLY_ACCESS:-true}
+    container_name: minishift-frontend
+    networks:
+      - minishift
+    restart: unless-stopped
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.7.0
+    container_name: minishift-cloudflared
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - /home/danny/minishift-deploy/cloudflared:/etc/cloudflared:ro
+    networks:
+      - minishift
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  documents:

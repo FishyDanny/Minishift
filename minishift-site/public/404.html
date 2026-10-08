@@ -5,24 +5,74 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="The requested Minishift page was not found. Return to the product overview, verified plans and current availability." />
     <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#fafcfe" />
     <title>Page not found | Minishift</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
-      :root { color: #18352f; background: #f4efe3; font-family: Inter, system-ui, sans-serif; }
-      body { display: grid; min-height: 100vh; margin: 0; place-items: center; }
-      main { width: min(42rem, calc(100% - 2.5rem)); border-top: 1px solid #18352f; padding-top: 2rem; }
-      p:first-child { color: #c94b24; font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-      h1 { max-width: 12ch; margin: 1rem 0; font-family: Georgia, serif; font-size: clamp(3rem, 11vw, 6rem); font-weight: 400; line-height: .95; }
-      p { max-width: 38rem; line-height: 1.7; }
-      a { display: inline-block; margin-top: 1rem; border: 2px solid #18352f; padding: .8rem 1.1rem; color: #18352f; font-weight: 800; text-decoration: none; }
-      a:hover { background: #18352f; color: #f4efe3; }
+      @font-face {
+        font-family: 'Schibsted Grotesk Variable';
+        font-style: normal;
+        font-display: swap;
+        font-weight: 400 900;
+        src: url(/fonts/schibsted-grotesk-latin.woff2) format('woff2-variations');
+      }
+      :root {
+        --ground: oklch(99% 0.003 240);
+        --ink: oklch(22% 0.03 255);
+        --ink-2: oklch(40% 0.025 255);
+        --ink-3: oklch(50% 0.022 255);
+        --line: oklch(91% 0.008 250);
+        --accent: oklch(46% 0.115 235);
+        --accent-strong: oklch(38% 0.105 235);
+        color: var(--ink);
+        background: var(--ground);
+        font-family: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; min-height: 100vh; display: flex; flex-direction: column; font-size: 1.0625rem; line-height: 1.65; }
+      .bar { border-bottom: 1px solid var(--line); }
+      .bar, main { width: 100%; }
+      .wrap { width: min(75rem, 100%); margin: 0 auto; padding: 0 1.25rem; }
+      @media (min-width: 640px) { .wrap { padding: 0 2rem; } }
+      @media (min-width: 1024px) { .wrap { padding: 0 2.5rem; } }
+      .brand { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 4.5rem; color: var(--ink); text-decoration: none; }
+      .brand svg { flex: none; }
+      .brand span { display: flex; flex-direction: column; }
+      .brand strong { font-size: 1.125rem; font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+      .brand small { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1; color: var(--ink-3); }
+      main { flex: 1; padding: clamp(3.5rem, 9vw, 6.5rem) 0 5rem; }
+      .code { margin: 1.5rem 0 0; font-size: 0.875rem; font-weight: 600; color: var(--ink-3); }
+      h1 { max-width: 16ch; margin: 0; font-size: clamp(2.125rem, 1.55rem + 1.7vw, 2.875rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+      p.lead { max-width: 36rem; margin: 1.5rem 0 0; font-size: 1.1875rem; color: var(--ink-2); text-wrap: pretty; }
+      a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; margin-top: 2rem; padding: 0.75rem 1.25rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: oklch(100% 0 0); font-size: 0.9375rem; font-weight: 600; text-decoration: none; transition: background-color 150ms, border-color 150ms; }
+      a.button:hover { border-color: var(--accent-strong); background: var(--accent-strong); }
+      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      ::selection { background: oklch(96% 0.02 235); color: var(--ink); }
+      @media (prefers-reduced-motion: reduce) { a.button { transition-duration: 0.01ms; } }
     </style>
   </head>
   <body>
+    <header class="bar">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="Minishift home">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="6" fill="oklch(46% 0.115 235)" />
+            <path d="M8.5 23V9.5l7.5 8 7.5-8V23" stroke="oklch(100% 0 0)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          </svg>
+          <span>
+            <strong>Minishift</strong>
+            <small>Australian shift-work teams</small>
+          </span>
+        </a>
+      </div>
+    </header>
     <main>
-      <p>404 — no shift here</p>
-      <h1>This page is off the roster.</h1>
-      <p>The address may have changed. Return to Minishift to see the product, verified plans and current availability.</p>
-      <a href="/">Back to Minishift</a>
+      <div class="wrap">
+        <h1>This page is off the roster.</h1>
+        <p class="lead">The address may have changed. Return to Minishift to see the product, verified plans and current availability.</p>
+        <a class="button" href="/">Back to Minishift</a>
+        <p class="code">404 — no shift here</p>
+      </div>
     </main>
   </body>
 </html>

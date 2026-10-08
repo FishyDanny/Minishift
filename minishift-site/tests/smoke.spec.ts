@@ -204,3 +204,59 @@ test('the primary call to action matches the deployment state', async ({
     ).toBeVisible();
   }
 });
+
+test('the roster check refuses a short rest and proposes it once rest reaches 10 hours', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  const check = page.getByRole('region', {
+    name: 'Example of the Minishift solver checking a roster',
+  });
+  const slider = check.getByRole('slider', {
+    name: /Move Wednesday.s start/,
+  });
+
+  // Tuesday's 11:30pm close and a 6:30am open leave 7 hours, 3 short.
+  await expect(check.getByText('Refused', { exact: true })).toBeVisible();
+  await expect(
+    check.getByText(
+      'This roster is not proposed. Adjust the next shift and run it again.',
+    ),
+  ).toBeVisible();
+  await expect(check.getByText('Under 10h')).toBeVisible();
+
+  // Three half-hour steps later the rest is 8.5 hours: still refused.
+  await slider.focus();
+  for (let step = 0; step < 3; step += 1) {
+    await page.keyboard.press('ArrowRight');
+  }
+  await expect(check.getByText('Refused', { exact: true })).toBeVisible();
+
+  // A 9:30am open leaves exactly 10 hours, which the rule accepts.
+  for (let step = 0; step < 3; step += 1) {
+    await page.keyboard.press('ArrowRight');
+  }
+  await expect(slider).toHaveAttribute(
+    'aria-valuetext',
+    '9:30am, 10h of rest after Tuesday',
+  );
+  await expect(check.getByText('Proposed', { exact: true })).toBeVisible();
+  await expect(check.getByText('This roster can be proposed.')).toBeVisible();
+  await expect(check.getByText('10h or more')).toBeVisible();
+
+  // The illustration keeps its disclaimer in every state.
+  await expect(
+    check.getByText(
+      'Illustration of the documented solver limits, not legal or award interpretation.',
+    ),
+  ).toBeVisible();
+});
+
+test('the internal roadmap note is not shown to customers', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByText(/bottleneck, not the product/i)).toHaveCount(0);
+  await expect(page.getByText(/product roadmap/i)).toHaveCount(0);
+});
