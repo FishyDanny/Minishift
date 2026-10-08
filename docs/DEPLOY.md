@@ -372,6 +372,8 @@ REDIS_URL=redis://user:pass@host:6379
 5. Only with early access off: trigger a Stripe checkout (test mode first, then live) → subscription activates.
 6. `GET /api/monitor/self` with no session → 404 while `MONITOR_ENABLED` is unset (the default), 401 once it is `true`. (There is no `/api/monitor/health` route; it answers 404 either way.)
 7. Check the logs for errors: `docker logs --since 10m minishift-backend` on the Pi.
+8. Calendar feed: `curl -s -o /dev/null -w '%{http_code}' https://minishift.campsitestudios.net/api/calendar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.ics` prints `404` with the text `Not found`, not `200` (a `200` would be the SPA's `index.html`, meaning the tunnel does not route `/api/calendar/` to the backend). Then, in the app, open My Profile, create a calendar link, and fetch it with `curl`: the body starts `BEGIN:VCALENDAR`. `APP_URL` should be set in `.env.prod` to the public origin (`https://minishift.campsitestudios.net`); the link is built from it, and when it is empty the server falls back to `CORS_ORIGIN`.
+9. Calendar feed logs: `docker logs --since 10m minishift-backend | grep -c '/calendar/'` may match, but no line may contain a 43-character token (the server prints `/calendar/[redacted].ics`). The tunnel sends `/api/*` straight to the backend, so the client's nginx never sees the URL; Cloudflare's own logs do record it, which is why the link is revocable (see the Phase 3 deploy note).
 
 ---
 

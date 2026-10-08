@@ -103,6 +103,8 @@ services:
       - AUTH_RATE_LIMIT_WINDOW_MS=${AUTH_RATE_LIMIT_WINDOW_MS:-600000}
       - API_RATE_LIMIT_MAX=${API_RATE_LIMIT_MAX:-600}
       - API_RATE_LIMIT_WINDOW_MS=${API_RATE_LIMIT_WINDOW_MS:-60000}
+      - FEED_RATE_LIMIT_MAX=${FEED_RATE_LIMIT_MAX:-300}
+      - FEED_RATE_LIMIT_WINDOW_MS=${FEED_RATE_LIMIT_WINDOW_MS:-600000}
       - LOG_LEVEL=${LOG_LEVEL:-info}
       # Monitor stays unmounted unless this is exactly `true`. It is blocked on
       # legal sign-off; see the note in server/src/app.ts.
