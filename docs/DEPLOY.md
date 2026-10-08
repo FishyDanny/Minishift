@@ -372,6 +372,7 @@ REDIS_URL=redis://user:pass@host:6379
 5. Only with early access off: trigger a Stripe checkout (test mode first, then live) → subscription activates.
 6. `GET /api/monitor/self` with no session → 404 while `MONITOR_ENABLED` is unset (the default), 401 once it is `true`. (There is no `/api/monitor/health` route; it answers 404 either way.)
 7. Check the logs for errors: `docker logs --since 10m minishift-backend` on the Pi.
+8. Installable app: `curl -sI https://minishift.campsitestudios.net/manifest.webmanifest` answers `200` with `content-type: application/manifest+json` and `cache-control: no-cache`, and `https://minishift.campsitestudios.net/icons/icon-192.png` answers `200` with `content-type: image/png`. In Chrome, open DevTools, Application, Manifest: no errors, and the Installability section lists no problems. If the Pi overlay supplies its own nginx config instead of `client/nginx.conf`, copy the two `location` blocks for `/manifest.webmanifest` and `/icons/` from that file.
 
 ---
 
