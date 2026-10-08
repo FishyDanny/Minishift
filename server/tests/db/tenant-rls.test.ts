@@ -152,6 +152,42 @@ const LATER_TABLES: LaterTable[] = [
       );
     },
   },
+  {
+    // 021: timecards, their append-only history, and payroll export batches.
+    table: 'timecards',
+    seed: async (db, t) => {
+      await db.query(
+        `INSERT INTO timecards
+           (company_id, employee_id, employee_name, recorded_clock_in_at, clock_in_at,
+            recorded_clock_out_at, clock_out_at, status)
+         VALUES ($1, $2, 'Seed Person', now() - interval '2 hours', now() - interval '2 hours',
+                 now() - interval '1 hour', now() - interval '1 hour', 'approved')`,
+        [t.companyId, t.profileId],
+      );
+    },
+  },
+  {
+    table: 'timecard_events',
+    seed: async (db, t) => {
+      await db.query(
+        `INSERT INTO timecard_events
+           (company_id, timecard_id, event_type, actor_label)
+         VALUES ($1, gen_random_uuid(), 'clocked_in', 'Seed Person')`,
+        [t.companyId],
+      );
+    },
+  },
+  {
+    table: 'timecard_exports',
+    seed: async (db, t) => {
+      await db.query(
+        `INSERT INTO timecard_exports
+           (company_id, created_by_name, from_date, to_date, row_count, total_minutes, rounding_minutes)
+         VALUES ($1, 'Seed Person', '2026-10-05', '2026-10-11', 0, 0, 0)`,
+        [t.companyId],
+      );
+    },
+  },
 ];
 
 /** Every table the isolation loops cover. */
@@ -903,6 +939,192 @@ describeWithDb('tenant row-level security (016)', () => {
           WHERE tablename = 'shifts' AND indexname = 'idx_shifts_company_time'`,
       ),
     ).toBe(1);
+  });
+
+  describe('timecards keep their integrity in the database (021)', () => {
+    const open = (client: pg.PoolClient, who: string, company: string) =>
+      client.query(
+        `INSERT INTO timecards
+           (company_id, employee_id, employee_name, recorded_clock_in_at, clock_in_at)
+         VALUES ($1, $2, 'Test Person', now(), now())`,
+        [company, who],
+      );
+
+    it('allows one open card per person', async () => {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await open(client, a.profileId, a.companyId);
+        await expect(open(client, a.profileId, a.companyId)).rejects.toThrow(
+          /uq_timecards_one_open/,
+        );
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
+    });
+
+    it('never changes a recorded punch, though the working time may be corrected', async () => {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await open(client, b.profileId, b.companyId);
+        await expect(
+          client.query(
+            "UPDATE timecards SET recorded_clock_in_at = now() - interval '1 hour' WHERE employee_id = $1 AND clock_out_at IS NULL",
+            [b.profileId],
+          ),
+        ).rejects.toThrow(/recorded punch times are never changed/);
+        await client.query('ROLLBACK');
+
+        await client.query('BEGIN');
+        await open(client, b.profileId, b.companyId);
+        await client.query(
+          "UPDATE timecards SET clock_in_at = now() - interval '1 hour' WHERE employee_id = $1 AND clock_out_at IS NULL",
+          [b.profileId],
+        );
+        // The raw clock-out can be set once, from empty, and then not again.
+        await client.query(
+          "UPDATE timecards SET recorded_clock_out_at = now() + interval '1 hour', clock_out_at = now() + interval '1 hour' WHERE employee_id = $1 AND clock_out_at IS NULL",
+          [b.profileId],
+        );
+        await expect(
+          client.query(
+            "UPDATE timecards SET recorded_clock_out_at = now() + interval '2 hours' WHERE employee_id = $1",
+            [b.profileId],
+          ),
+        ).rejects.toThrow(/never changed/);
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
+    });
+
+    it('locks an exported card and refuses to delete one', async () => {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await open(client, b.profileId, b.companyId);
+        await client.query(
+          'UPDATE timecards SET export_batch_id = gen_random_uuid() WHERE employee_id = $1 AND clock_out_at IS NULL',
+          [b.profileId],
+        );
+        await expect(
+          client.query(
+            'UPDATE timecards SET break_minutes = 5 WHERE employee_id = $1 AND clock_out_at IS NULL',
+            [b.profileId],
+          ),
+        ).rejects.toThrow(/exported and is locked/);
+        await client.query('ROLLBACK');
+        await client.query('BEGIN');
+        await expect(client.query('DELETE FROM timecards')).rejects.toThrow(
+          /cannot be deleted/,
+        );
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
+    });
+
+    it('keeps timecard_events append-only, and out of the tenant role’s hands to change', async () => {
+      await expect(
+        pool.query("UPDATE timecard_events SET reason = 'x'"),
+      ).rejects.toThrow(/append-only \(UPDATE refused\)/);
+      await expect(pool.query('DELETE FROM timecard_events')).rejects.toThrow(
+        /append-only \(DELETE refused\)/,
+      );
+      await expect(
+        asTenant(a.companyId, (c) =>
+          c.query("UPDATE timecard_events SET reason = 'x'"),
+        ),
+      ).rejects.toThrow(/permission denied for table timecard_events/);
+    });
+
+    it('keeps a leaver’s cards and events, with their name, once their profile is gone', async () => {
+      // As for shift_audit_events (018): the foreign keys' ON DELETE SET NULL
+      // runs as an UPDATE from inside Postgres's own trigger, and the guards
+      // let exactly that one change through, even on an exported card, so a
+      // person who ever clocked in can still be removed. The same change sent
+      // by a client is refused as before.
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const leaver = await client.query<{ id: string }>(
+          `INSERT INTO profiles (email, password_hash, company_id)
+           VALUES ('leaver-tc@alpha.test', 'not-a-real-hash', $1) RETURNING id`,
+          [a.companyId],
+        );
+        const leaverId = leaver.rows[0].id;
+        const card = await client.query<{ id: string }>(
+          `INSERT INTO timecards
+             (company_id, employee_id, employee_name, recorded_clock_in_at, clock_in_at,
+              recorded_clock_out_at, clock_out_at, status, decided_by, decided_by_name,
+              decided_at, export_batch_id)
+           VALUES ($1, $2, 'Lee Leaver', now() - interval '3 hours', now() - interval '3 hours',
+                   now() - interval '1 hour', now() - interval '1 hour', 'approved', $2,
+                   'Lee Leaver', now(), gen_random_uuid())
+           RETURNING id`,
+          [a.companyId, leaverId],
+        );
+        const cardId = card.rows[0].id;
+        const event = await client.query<{ id: string }>(
+          `INSERT INTO timecard_events
+             (company_id, timecard_id, event_type, actor_id, actor_label)
+           VALUES ($1, $2, 'approved', $3, 'Lee Leaver') RETURNING id`,
+          [a.companyId, cardId, leaverId],
+        );
+        const eventId = event.rows[0].id;
+        await client.query('DELETE FROM profiles WHERE id = $1', [leaverId]);
+        const cardLeft = await client.query<{
+          employee_id: string | null;
+          employee_name: string;
+          decided_by: string | null;
+          decided_by_name: string | null;
+          exported: boolean;
+        }>(
+          `SELECT employee_id, employee_name, decided_by, decided_by_name,
+                  export_batch_id IS NOT NULL AS exported
+             FROM timecards WHERE id = $1`,
+          [cardId],
+        );
+        expect(cardLeft.rows[0]).toEqual({
+          employee_id: null,
+          employee_name: 'Lee Leaver',
+          decided_by: null,
+          decided_by_name: 'Lee Leaver',
+          exported: true,
+        });
+        const eventLeft = await client.query<{
+          actor_id: string | null;
+          actor_label: string;
+        }>('SELECT actor_id, actor_label FROM timecard_events WHERE id = $1', [
+          eventId,
+        ]);
+        expect(eventLeft.rows[0]).toEqual({
+          actor_id: null,
+          actor_label: 'Lee Leaver',
+        });
+        // The same changes sent by a client are still refused. Each refusal
+        // aborts the transaction, so each sits in its own savepoint.
+        await client.query('SAVEPOINT by_hand');
+        await expect(
+          client.query(
+            'UPDATE timecards SET employee_id = NULL WHERE id = $1',
+            [cardId],
+          ),
+        ).rejects.toThrow(/exported and is locked/);
+        await client.query('ROLLBACK TO SAVEPOINT by_hand');
+        await expect(
+          client.query(
+            'UPDATE timecard_events SET actor_id = NULL WHERE id = $1',
+            [eventId],
+          ),
+        ).rejects.toThrow(/append-only \(UPDATE refused\)/);
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
+    });
   });
 
   // Last: it takes the migration off and puts it back.

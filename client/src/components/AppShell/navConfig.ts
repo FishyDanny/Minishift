@@ -53,6 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       { label: 'Shift Trading', icon: 'repeat', path: '/shift-trading' },
       { label: 'Shift Bidding', icon: 'target', path: '/bidding' },
+      { label: 'Timecards', icon: 'clock', path: '/timecards' },
       { label: 'Availability', icon: 'calendar-check', path: '/availability' },
       {
         label: 'Templates',
