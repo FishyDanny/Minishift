@@ -1,4 +1,5 @@
 import { resetMockData } from './helpers/mockDatabase';
+import './helpers/mockAudit';
 
 // Reset mock data before each test
 beforeEach(() => {
