@@ -16,6 +16,8 @@ import { ComplianceService } from './compliance.service';
 import { getCompanySettings } from '../data-access/settings.repository';
 import { BulkBidResult } from '../../../shared/types/bid.types';
 import { Shift } from '../../../shared/types/shift.types';
+import type { AuditActor } from '../../../shared/types/audit.types';
+import { AuditService } from './audit.service';
 
 export class BidService {
   /**
@@ -89,6 +91,7 @@ export class BidService {
     shiftId: number,
     bidderId: string,
     role: string,
+    actor: AuditActor | null = null,
   ) {
     // validate shift exists and same company
     const shift = await getShiftById(shiftId);
@@ -128,6 +131,15 @@ export class BidService {
       shiftId,
       bidderId,
     );
+    if (created) {
+      await AuditService.record({
+        companyId,
+        type: 'bid.placed',
+        actor,
+        shiftId,
+        subjectEmployeeId: bidderId,
+      });
+    }
     return created ? 'created' : 'exists';
   }
 
@@ -144,6 +156,7 @@ export class BidService {
     shiftIds: number[],
     bidderId: string,
     role: string,
+    actor: AuditActor | null = null,
   ): Promise<BulkBidResult[]> {
     const results: BulkBidResult[] = [];
 
@@ -151,7 +164,7 @@ export class BidService {
     // This ensures one failure doesn't prevent other bids from being placed
     for (const shiftId of shiftIds) {
       try {
-        await BidService.placeBid(companyId, shiftId, bidderId, role);
+        await BidService.placeBid(companyId, shiftId, bidderId, role, actor);
         results.push({
           shiftId,
           success: true,
@@ -174,8 +187,21 @@ export class BidService {
    * @param shiftId - The shift ID to withdraw bid from
    * @param bidderId - The employee ID withdrawing the bid
    */
-  static async withdrawBid(shiftId: number, bidderId: string) {
+  static async withdrawBid(
+    shiftId: number,
+    bidderId: string,
+    audit?: { companyId: string; actor: AuditActor | null },
+  ) {
     await repoDeleteBid(shiftId, bidderId);
+    if (audit) {
+      await AuditService.record({
+        companyId: audit.companyId,
+        type: 'bid.withdrawn',
+        actor: audit.actor,
+        shiftId,
+        subjectEmployeeId: bidderId,
+      });
+    }
   }
 
   /**

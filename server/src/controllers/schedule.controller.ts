@@ -5,6 +5,7 @@ import axios from 'axios';
 import { ShiftService } from '../services/shift.service';
 import { AvailabilityService } from '../services/availability.service';
 import { getCompanySettings } from '../data-access/settings.repository';
+import { SOLVER_ACTOR } from '../utils/audit-actor';
 import {
   venueSolveWindow,
   openShiftsForSolve,
@@ -115,7 +116,7 @@ export async function autogenerateSchedule(req: AuthRequest, res: Response) {
         );
 
         try {
-          await ShiftService.bulkAssignShifts(assignments);
+          await ShiftService.bulkAssignShifts(assignments, SOLVER_ACTOR);
         } catch (assignError: unknown) {
           console.error(
             'Error applying shift assignments:',
