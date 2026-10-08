@@ -81,11 +81,22 @@
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
       />
     </noscript>
-    <link
-      rel="icon"
-      href="/minishiftFavicon.ico"
-      type="image/x-icon"
-    />
+    <link rel="icon" href="/minishiftFavicon.ico" type="image/x-icon" />
+
+    <!--
+      Installable web app (#6). The manifest is what lets a phone or desktop
+      browser offer "Install" and open Minishift in its own window. There is
+      deliberately no service worker: this page is served no-cache so a new
+      build reaches people on their next visit, and roster data is personal
+      and must never be served stale from a cache. The cost is that the app
+      needs a connection, which a rostering app already does.
+    -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Minishift" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   </head>
 
   <body>

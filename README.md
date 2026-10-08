@@ -31,7 +31,7 @@ Minishift's differentiator is **auto-scheduling that keeps to the venue's own li
 
 - The OR-Tools solver treats the venue's limits (default 12h a day, 152h a month, 10h rest between days, all set in Settings) as hard constraints, then spreads the hours across available staff.
 - **Why couldn't this shift be filled?** For every shift it leaves open, it names each person and the rule that ruled them out ("Jordan would get only 9h rest before opening Sunday").
-- **Publish receipts:** every publish saves who published, when, the limits in force, what the check found, and every shift.
+- **Publish receipts:** every publish saves who published, when, the limits in force, what the check found, and every shift. Managers can export the receipts for a range of weeks as a CSV (one row per shift, with each person's hours and breaches).
 
 These are the owner's limits, not award interpretation or legal advice. See [`docs/GTM.md`](./docs/GTM.md) for positioning and [`docs/AUDIT.md`](./docs/AUDIT.md) for the current state.
 
