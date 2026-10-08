@@ -16,6 +16,7 @@ import {
 import { Role } from '../../../shared/types';
 import { allInCompany, inCompany } from '../data-access/tenancy.repository';
 import { actorOf, requireCompany, respondNotFound } from '../utils/tenant';
+import { auditActorOf } from '../utils/audit-actor';
 
 // Handlers that take a shift, roster, employee or trade id check it against
 // the caller's company (from the session, never the request) and answer a
@@ -181,6 +182,7 @@ export async function createShift(req: AuthRequest, res: Response) {
       rosterId,
       actorOf(req),
       companyId,
+      auditActorOf(req),
     );
     res.status(201).json({ success: true, data: shifts });
   } catch (error) {
@@ -225,6 +227,7 @@ export async function createShiftNoRoster(req: AuthRequest, res: Response) {
       role as Role,
       actorOf(req),
       companyId,
+      auditActorOf(req),
     );
     res.status(200).json({ success: true, data: shifts });
   } catch (error) {
@@ -282,7 +285,11 @@ export async function assignShift(req: AuthRequest, res: Response) {
           nonCompliant('Assign shift is non-compliant.', compliance.warnings),
         );
     }
-    const updatedShift = await ShiftService.assignShift(newShift, employeeId);
+    const updatedShift = await ShiftService.assignShift(
+      newShift,
+      employeeId,
+      auditActorOf(req),
+    );
 
     res.status(200).json({
       success: true,
@@ -456,7 +463,7 @@ export async function bulkAssignShifts(req: AuthRequest, res: Response) {
       return res.status(400).json(refusal);
     }
 
-    await ShiftService.bulkAssignShifts(assignments);
+    await ShiftService.bulkAssignShifts(assignments, auditActorOf(req));
 
     const assigned: BulkAssignResponse = {
       success: true,
@@ -493,7 +500,10 @@ export async function postShift(req: AuthRequest, res: Response) {
     if (!shift || shift.employee_id !== actorOf(req)) {
       return respondNotFound(res, 'Shift not found');
     }
-    const result = await ShiftService.postShift(data.shiftId);
+    const result = await ShiftService.postShift(
+      data.shiftId,
+      auditActorOf(req),
+    );
 
     res.status(201).json({
       success: true,
@@ -652,6 +662,7 @@ export async function createTradeOffer(req: AuthRequest, res: Response) {
       offeredShift.employee_id,
       notes,
       closerShift,
+      auditActorOf(req),
     );
 
     return res.status(200).json({
@@ -713,7 +724,11 @@ export async function cancelPostShift(req: AuthRequest, res: Response) {
       });
     }
 
-    const result = await ShiftService.cancelPostShift(shiftId, req.user.id);
+    const result = await ShiftService.cancelPostShift(
+      shiftId,
+      req.user.id,
+      auditActorOf(req),
+    );
 
     res.status(200).json({
       success: true,
@@ -751,6 +766,7 @@ export async function ownerRespondToOffer(req: AuthRequest, res: Response) {
       tradeRequestId,
       req.user.id,
       action,
+      auditActorOf(req),
     );
 
     const message =
@@ -808,6 +824,7 @@ export async function managerRespondToTrade(req: AuthRequest, res: Response) {
       req.user.id,
       action,
       reason,
+      auditActorOf(req),
     );
 
     const message =
@@ -878,6 +895,7 @@ export async function cancelTradeOffer(req: AuthRequest, res: Response) {
     const result = await ShiftService.cancelTradeOffer(
       tradeRequestId,
       req.user.id,
+      auditActorOf(req),
     );
 
     res.status(200).json({
@@ -1011,6 +1029,7 @@ export async function updateShift(req: AuthRequest, res: Response) {
     const updatedShift = await ShiftService.updateShift(
       parseInt(shiftId),
       updates,
+      auditActorOf(req),
     );
 
     res.status(200).json({
@@ -1058,6 +1077,7 @@ export async function deleteShift(req: AuthRequest, res: Response) {
     await ShiftService.deleteShift(
       shiftId as string,
       rosterId as string | undefined,
+      auditActorOf(req),
     );
 
     res.status(200).json({
