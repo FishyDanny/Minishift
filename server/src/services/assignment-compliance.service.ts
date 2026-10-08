@@ -23,9 +23,10 @@ import { AppError } from '../utils/errors';
  *
  * The semantics are the manual assign path's: a breach is a hard block. The
  * caller answers 400 with the warnings and writes nothing. There is no
- * manager override and nothing is logged. The auto-scheduler is not routed
- * through here: it solves inside the same limits and writes through
- * ShiftService.bulkAssignShifts directly.
+ * manager override. Every write that gets past this gate is recorded in
+ * the audit trail (#4) by the service that makes it, with who did it. The
+ * auto-scheduler is not routed through here: it solves inside the same
+ * limits and writes through ShiftService.bulkAssignShifts directly.
  */
 
 type ShiftId = string | number;
