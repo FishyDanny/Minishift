@@ -8,6 +8,7 @@ import Callout from '../components/ui/Callout';
 import LoadingState from '../components/ui/LoadingState';
 import Avatar from '../components/ui/Avatar';
 import Badge from '../components/ui/Badge';
+import CalendarFeedCard from '../components/profile/CalendarFeedCard';
 import { colors } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import { getProfile, logout, type UserProfile } from '../api/user.api';
@@ -190,6 +191,8 @@ export default function Profile() {
             </Button>
           </Stack>
         </SectionCard>
+
+        <CalendarFeedCard />
 
         <SectionCard title="Session">
           <Stack spacing={1.5} alignItems="flex-start">

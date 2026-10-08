@@ -36,6 +36,7 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 | RBAC                      | Admin/manager/team_leader/employee role gates  | Admin                | ✅     | —       |
 | Notifications             | Shift/trade/bid/compliance state change alerts | All                  | 📋     | —       |
 | Installable app           | Add Minishift to a phone or desktop            | All                  | ✅     | —       |
+| Calendar feed (iCal)      | Your published shifts in your own calendar app | All                  | ✅     | —       |
 
 ### Roster management — ✅
 
@@ -133,6 +134,14 @@ The core product. Shift scheduling, compliance, trading, and templates for busin
 - **Who it's for:** Every persona, most of all staff checking shifts on a phone.
 - **Offline:** none, on purpose. There is no service worker. The app shell is served `no-cache` so a new build reaches people at once, and roster data is personal and must never be served stale from a cache. The app needs a connection, as a rostering app already does.
 - **Gating:** None; the manifest is public.
+
+### Calendar feed (iCal) — ✅
+
+- **What it does:** Each person can make a private link (`/api/calendar/<token>.ics`) and subscribe to it in Google, Apple or Outlook Calendar. It lists their own published shifts, from a week back to about four months ahead, and follows later changes.
+- **Who it's for:** Every persona, with one feed each. A feed only ever shows the person's own shifts.
+- **Security:** The link is its own credential, so it is a 256-bit random token, shown once and stored only as a SHA-256 hash. Making a new link ends the old one at once, a person can end theirs from their profile, and finishing "Revoke system access" in offboarding ends a leaver's. A revoked, unknown or malformed link all answer the same 404. The token never appears in the server's logs (`server/src/utils/redact.ts`). Only shifts on a published roster are included.
+- **Gating:** Any signed-in person manages their own link; reading it needs no login. It stops answering if the company's plan ends.
+- **Limits:** The feed is a read-only snapshot. Calendar apps refresh it on their own schedule (Google can take many hours), so it is not a live view.
 
 ---
 

@@ -95,6 +95,29 @@ export const apiRateLimiter = rateLimit({
   },
 });
 
+const FEED_WINDOW_MS = positiveIntFromEnv(
+  'FEED_RATE_LIMIT_WINDOW_MS',
+  10 * 60_000,
+);
+const FEED_MAX_REQUESTS = positiveIntFromEnv('FEED_RATE_LIMIT_MAX', 300);
+
+/**
+ * Budget for the public calendar feed (#5), which needs no login. Calendar
+ * apps poll about once an hour per device, so 300 reads in ten minutes is far
+ * above any real use, even for a whole venue on one address, and still stops
+ * someone trying tokens in bulk. It stacks on the general apiRateLimiter, and
+ * like it keys on req.ip (so it relies on TRUST_PROXY) and is skipped under
+ * NODE_ENV=test. FEED_RATE_LIMIT_MAX and FEED_RATE_LIMIT_WINDOW_MS override it.
+ */
+export const feedRateLimiter = rateLimit({
+  windowMs: FEED_WINDOW_MS,
+  limit: FEED_MAX_REQUESTS,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: 'Too many requests',
+});
+
 /**
  * How many reverse-proxy hops sit in front of the app, read from TRUST_PROXY.
  *

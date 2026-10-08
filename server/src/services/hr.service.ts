@@ -1,4 +1,5 @@
 import * as hrRepo from '../data-access/hr.repository';
+import { CalendarFeedService } from './calendar-feed.service';
 import type {
   OnboardingTask,
   OffboardingTask,
@@ -53,12 +54,23 @@ export class OffboardingService {
   ): Promise<OffboardingTask[]> {
     return hrRepo.getOffboardingTasks(profileId, companyId);
   }
-  static completeTask(
+  /**
+   * Updates one checklist task. Finishing "Revoke system access" also ends the
+   * leaver's calendar feed (#5): the feed link works without a login, so
+   * revoking access has to close it too. If closing it fails the error
+   * propagates, so the checklist is not left saying access was revoked when a
+   * live link remains; doing the task again retries.
+   */
+  static async completeTask(
     taskId: string,
     companyId: string,
     status: HrTaskStatus,
   ): Promise<OffboardingTask> {
-    return hrRepo.updateOffboardingTask(taskId, companyId, status);
+    const task = await hrRepo.updateOffboardingTask(taskId, companyId, status);
+    if (task.kind === 'revoke_access' && status === 'done') {
+      await CalendarFeedService.revoke(companyId, task.profile_id);
+    }
+    return task;
   }
 }
 
