@@ -19,6 +19,7 @@ import gettingStartedRoutes from './routes/getting-started.routes';
 import rosterWeekRoutes from './routes/roster-week.routes';
 import calendarRoutes from './routes/calendar.routes';
 import auditRoutes from './routes/audit.routes';
+import notificationRoutes from './routes/notifications.routes';
 import {
   registerNotificationListener,
   startNotificationRetention,
@@ -130,6 +131,7 @@ app.use('/getting-started', gettingStartedRoutes);
 app.use('/roster-week', rosterWeekRoutes);
 app.use('/calendar', calendarRoutes);
 app.use('/audit', auditRoutes);
+app.use('/notifications', notificationRoutes);
 
 // Also mount under /api prefix for Vercel serverless deployment
 app.use('/api/auth', authRoutes);
@@ -149,6 +151,7 @@ app.use('/api/getting-started', gettingStartedRoutes);
 app.use('/api/roster-week', rosterWeekRoutes);
 app.use('/api/calendar', calendarRoutes);
 app.use('/api/audit', auditRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // --- Terminal handlers. Nothing may be mounted after these. ---
 app.use(notFoundHandler);
