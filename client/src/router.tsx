@@ -27,6 +27,7 @@ const ShiftTrading = lazy(() => import('./pages/ShiftTrading/ShiftTrading'));
 const Bids = lazy(() => import('./pages/Bids'));
 const Availability = lazy(() => import('./pages/Sidebar/Availability'));
 const ShiftTemplate = lazy(() => import('./pages/ShiftTemplate'));
+const AuditTrail = lazy(() => import('./pages/AuditTrail'));
 
 // People & HR
 const Employees = lazy(() => import('./pages/Employees'));
@@ -128,6 +129,15 @@ export const router = createBrowserRouter([
             element: (
               <RoleRoute allow={teamLeaderUp}>
                 <ShiftTemplate />
+              </RoleRoute>
+            ),
+          },
+
+          {
+            path: '/audit',
+            element: (
+              <RoleRoute allow={managerUp}>
+                <AuditTrail />
               </RoleRoute>
             ),
           },
