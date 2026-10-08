@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
 import { AppError } from '../utils/errors';
 import { logger } from '../utils/logger';
+import { redactUrl } from '../utils/redact';
 import { requestIdOf } from './logging.middleware';
 import type { ApiErrorBody } from '../../../shared/types/error.types';
 
@@ -61,7 +62,7 @@ export function errorHandler(
       err,
       requestId,
       method: req.method,
-      url: req.originalUrl,
+      url: redactUrl(req.originalUrl),
       status,
       companyId: (req as Request & { user?: { company_id?: string } }).user
         ?.company_id,

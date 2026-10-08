@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Request, RequestHandler } from 'express';
 import { logger } from '../utils/logger';
 import { REQUEST_ID_HEADER } from '../../../shared/types/error.types';
+import { redactUrl } from '../utils/redact';
 
 /**
  * pino-http declares `req.id` as its own `ReqId` union (string | number |
@@ -18,6 +19,25 @@ export function requestIdOf(req: Request): string {
 }
 
 const HEALTH_PATHS = new Set(['/health', '/readyz']);
+
+/** The fields of a request that pino-http reads. */
+interface LoggedRequest {
+  id?: unknown;
+  method?: string;
+  url?: string;
+  remoteAddress?: string;
+}
+
+/**
+ * What an access log line says about a request. The URL goes through
+ * redactUrl: a calendar feed URL carries its secret in the path.
+ */
+export const serialiseRequest = (req: LoggedRequest) => ({
+  id: req.id,
+  method: req.method,
+  url: redactUrl(req.url ?? ''),
+  remoteAddress: req.remoteAddress,
+});
 
 export const httpLogger: RequestHandler = pinoHttp({
   logger,
@@ -44,12 +64,7 @@ export const httpLogger: RequestHandler = pinoHttp({
   // costs real money at a hosted log provider. Keep what identifies the
   // request and drop the rest.
   serializers: {
-    req: (req) => ({
-      id: req.id,
-      method: req.method,
-      url: req.url,
-      remoteAddress: req.remoteAddress,
-    }),
+    req: serialiseRequest,
     res: (res) => ({ statusCode: res.statusCode }),
   },
   autoLogging: {
