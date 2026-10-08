@@ -1,6 +1,7 @@
 import * as repo from '../data-access/policy.repository';
 import { pendingPolicyAcks } from '../data-access/hr.repository';
 import { badRequest, conflict, forbidden, notFound } from '../utils/errors';
+import { toCsv } from '../utils/csv';
 import { Role } from '../../../shared/types/user.types';
 import type {
   CreatePolicyRequest,
@@ -319,14 +320,6 @@ export class PolicyLibraryService {
   }
 }
 
-/** A cell that a spreadsheet will not run as a formula. */
-function csvCell(value: string | number | null): string {
-  if (value === null) return '';
-  let text = String(value);
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
 /**
  * The acknowledgement report as CSV (#116): the file a venue hands an auditor
  * or insurer. Times are written in the venue's timezone with the offset.
@@ -362,20 +355,16 @@ export function ackReportCsv(
     'Last version acknowledged',
     'Days outstanding',
   ];
-  const lines = report.rows.map((r) =>
-    [
-      report.title,
-      report.version,
-      `${r.first_name} ${r.last_name}`.trim(),
-      r.email,
-      r.role.replace('_', ' '),
-      r.acknowledged_at ? 'Acknowledged' : 'Outstanding',
-      when(r.acknowledged_at),
-      r.last_acknowledged_version,
-      r.days_outstanding,
-    ]
-      .map(csvCell)
-      .join(','),
-  );
-  return [header.map(csvCell).join(','), ...lines].join('\r\n') + '\r\n';
+  const lines = report.rows.map((r) => [
+    report.title,
+    report.version,
+    `${r.first_name} ${r.last_name}`.trim(),
+    r.email,
+    r.role.replace('_', ' '),
+    r.acknowledged_at ? 'Acknowledged' : 'Outstanding',
+    when(r.acknowledged_at),
+    r.last_acknowledged_version,
+    r.days_outstanding,
+  ]);
+  return toCsv(header, lines);
 }
