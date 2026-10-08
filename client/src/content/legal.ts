@@ -54,6 +54,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         'Venue details: the venue name, its timezone and the hour and rest limits it sets.',
         'Rostering records: availability windows, shifts, who is assigned to them, shift swaps and bids, and a saved receipt each time a roster week is published.',
         'HR records, when a venue uses them: policy acknowledgements, onboarding and offboarding checklists, screening status records, emergency contacts, certifications and references to uploaded documents.',
+        'An audit record of changes to shifts: who created, changed, assigned or removed a shift, who decided a trade, bid on a shift or published a week, and when. Only owners and managers can read it.',
         'Calendar links, if you create one: a one-way hash of the link’s secret, and when it was made and last read. The link itself is shown to you once and is not stored.',
         'Technical records: a sign-in session cookie, and server logs of requests (including IP address) used for security, rate limiting and fixing faults.',
       ],
@@ -91,7 +92,7 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: 'How long we keep it',
       paragraphs: [
-        'We keep a workspace while the venue uses Minishift. When a venue closes its workspace, or asks us to, we delete its information within a period to be confirmed, except where the law requires us to keep a record for longer. How long backup copies are kept is to be confirmed.',
+        'The audit record of shift changes is kept for seven years by default (to be confirmed) and then deleted. We keep a workspace while the venue uses Minishift. When a venue closes its workspace, or asks us to, we delete its information within a period to be confirmed, except where the law requires us to keep a record for longer. How long backup copies are kept is to be confirmed.',
       ],
     },
     {
