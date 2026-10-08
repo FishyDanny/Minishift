@@ -120,6 +120,14 @@ export function loadRequiredEnv(
     }
   }
 
+  // Notification email (#2): anything but "critical" or "off" is a typo.
+  const notificationEmail = (env.NOTIFICATION_EMAIL ?? '').trim().toLowerCase();
+  if (!['', 'critical', 'off'].includes(notificationEmail)) {
+    throw new Error(
+      `NOTIFICATION_EMAIL=${notificationEmail} is not supported. Use "critical" (the default) or "off".`,
+    );
+  }
+
   // File storage (#86): a typo here would otherwise surface as the first
   // document upload failing.
   const storageDriver = (env.STORAGE_DRIVER ?? '').trim().toLowerCase();
