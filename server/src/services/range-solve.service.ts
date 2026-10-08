@@ -12,6 +12,7 @@ import {
 import { rangeInstants, type DateRange } from './roster-week.service';
 import { venueMonthOf } from '../utils/venue-time';
 import { AppError, badRequest } from '../utils/errors';
+import { SOLVER_ACTOR } from '../utils/audit-actor';
 import type {
   SchedulerResult,
   SchedulerStatus,
@@ -191,7 +192,7 @@ export class RangeSolveService {
         employee_id: s.employee_id,
       }));
       if (assignments.length > 0) {
-        await ShiftService.bulkAssignShifts(assignments);
+        await ShiftService.bulkAssignShifts(assignments, SOLVER_ACTOR);
       }
       results.push(response.data);
     }

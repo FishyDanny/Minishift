@@ -128,6 +128,18 @@ const LATER_TABLES: LaterTable[] = [
       );
     },
   },
+  {
+    // 018: the append-only shift audit trail.
+    table: 'shift_audit_events',
+    seed: async (db, t) => {
+      await db.query(
+        `INSERT INTO shift_audit_events
+           (company_id, event_type, actor_kind, actor_id, actor_label, shift_id)
+         VALUES ($1, 'shift.created', 'user', $2, 'Seed Person', $3)`,
+        [t.companyId, t.profileId, t.shiftIds[0]],
+      );
+    },
+  },
 ];
 
 /** Every table the isolation loops cover. */
@@ -702,6 +714,146 @@ describeWithDb('tenant row-level security (016)', () => {
     } finally {
       client.release();
     }
+  });
+
+  describe('the shift audit trail is append-only (018)', () => {
+    it('refuses to update, delete or truncate a row, even for the owner', async () => {
+      await expect(
+        pool.query(
+          "UPDATE shift_audit_events SET event_type = 'shift.deleted'",
+        ),
+      ).rejects.toThrow(/append-only \(UPDATE refused\)/);
+      await expect(
+        pool.query('DELETE FROM shift_audit_events'),
+      ).rejects.toThrow(/append-only \(DELETE refused\)/);
+      await expect(pool.query('TRUNCATE shift_audit_events')).rejects.toThrow(
+        /append-only \(TRUNCATE refused\)/,
+      );
+      expect(
+        await count('SELECT count(*)::int AS n FROM shift_audit_events'),
+      ).toBe(2);
+    });
+
+    it('allows a delete only inside a transaction that sets the purge flag', async () => {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query("SET LOCAL minishift.audit_purge = 'on'");
+        const purged = await client.query(
+          'DELETE FROM shift_audit_events WHERE company_id = $1',
+          [b.companyId],
+        );
+        expect(purged.rowCount).toBe(1);
+        // Still no UPDATE, flag or not.
+        await expect(
+          client.query("UPDATE shift_audit_events SET event_type = 'x'"),
+        ).rejects.toThrow(/append-only \(UPDATE refused\)/);
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
+    });
+
+    it('lets the tenant role add and read events but not change or remove them', async () => {
+      const added = await asTenant(a.companyId, async (c) => {
+        await c.query(
+          `INSERT INTO shift_audit_events
+             (company_id, event_type, actor_kind, actor_label)
+           VALUES ($1, 'shift.updated', 'system', 'System')`,
+          [a.companyId],
+        );
+        return c.query('SELECT 1 FROM shift_audit_events');
+      });
+      expect(added.rowCount).toBe(2);
+      for (const sql of [
+        "UPDATE shift_audit_events SET event_type = 'x'",
+        'DELETE FROM shift_audit_events',
+        'TRUNCATE shift_audit_events',
+      ]) {
+        await expect(
+          asTenant(a.companyId, (c) => c.query(sql)),
+        ).rejects.toThrow(/permission denied for table shift_audit_events/);
+      }
+    });
+
+    it('keeps a shift’s history after the shift is deleted', async () => {
+      const shiftId = a.shiftIds[1];
+      await pool.query(
+        `INSERT INTO shift_audit_events
+           (company_id, event_type, actor_kind, actor_label, shift_id)
+         VALUES ($1, 'shift.created', 'system', 'System', $2)`,
+        [a.companyId, shiftId],
+      );
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query('DELETE FROM shifts WHERE id = $1', [shiftId]);
+        const left = await client.query<CountRow>(
+          'SELECT count(*)::int AS n FROM shift_audit_events WHERE shift_id = $1',
+          [shiftId],
+        );
+        expect(left.rows[0].n).toBe(1);
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
+    });
+
+    it('keeps a leaver’s events, with their name, once their profile is gone', async () => {
+      // The foreign keys' ON DELETE SET NULL runs as an UPDATE from inside
+      // Postgres's own trigger. The guard lets exactly that one change
+      // through, and nothing a client sends by hand.
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const leaver = await client.query<{ id: string }>(
+          `INSERT INTO profiles (email, password_hash, company_id)
+           VALUES ('leaver@alpha.test', 'not-a-real-hash', $1) RETURNING id`,
+          [a.companyId],
+        );
+        const leaverId = leaver.rows[0].id;
+        const event = await client.query<{ id: string }>(
+          `INSERT INTO shift_audit_events
+             (company_id, event_type, actor_kind, actor_id, actor_label,
+              subject_employee_id, subject_label, shift_id)
+           VALUES ($1, 'shift.assigned', 'user', $2, 'Lee Leaver',
+                   $2, 'Lee Leaver', $3)
+           RETURNING id`,
+          [a.companyId, leaverId, a.shiftIds[0]],
+        );
+        const eventId = event.rows[0].id;
+        await client.query('DELETE FROM profiles WHERE id = $1', [leaverId]);
+        const left = await client.query<{
+          actor_id: string | null;
+          actor_label: string;
+          subject_employee_id: string | null;
+          subject_label: string | null;
+          shift_id: string;
+        }>(
+          `SELECT actor_id, actor_label, subject_employee_id, subject_label,
+                  shift_id
+             FROM shift_audit_events WHERE id = $1`,
+          [eventId],
+        );
+        expect(left.rows[0]).toEqual({
+          actor_id: null,
+          actor_label: 'Lee Leaver',
+          subject_employee_id: null,
+          subject_label: 'Lee Leaver',
+          shift_id: String(a.shiftIds[0]),
+        });
+        // The same change sent by a client is still refused.
+        await expect(
+          client.query(
+            'UPDATE shift_audit_events SET actor_id = NULL WHERE id = $1',
+            [eventId],
+          ),
+        ).rejects.toThrow(/append-only \(UPDATE refused\)/);
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
+    });
   });
 
   // Last: it takes the migration off and puts it back.

@@ -220,6 +220,20 @@ export const updateShiftEmployee = async (
   ]);
 };
 
+/** Who holds each shift now, and in which company, for the audit trail. */
+export const getShiftAssignees = async (
+  ids: ReadonlyArray<number>,
+): Promise<
+  Array<{ id: string; employee_id: string | null; company_id: string }>
+> => {
+  if (ids.length === 0) return [];
+  const { rows } = await pool.query(
+    `SELECT id, employee_id, company_id FROM shifts WHERE id = ANY($1::bigint[])`,
+    [ids],
+  );
+  return rows;
+};
+
 export const getAssignedShiftsByCompany = async (companyId: string) => {
   try {
     const { rows } = await pool.query(

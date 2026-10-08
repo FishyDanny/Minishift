@@ -18,6 +18,8 @@ import settingsRoutes from './routes/settings.routes';
 import gettingStartedRoutes from './routes/getting-started.routes';
 import rosterWeekRoutes from './routes/roster-week.routes';
 import calendarRoutes from './routes/calendar.routes';
+import auditRoutes from './routes/audit.routes';
+import { startAuditRetention } from './services/audit-retention.job';
 import {
   securityHeaders,
   apiDocsHeaders,
@@ -123,6 +125,7 @@ app.use('/settings', settingsRoutes);
 app.use('/getting-started', gettingStartedRoutes);
 app.use('/roster-week', rosterWeekRoutes);
 app.use('/calendar', calendarRoutes);
+app.use('/audit', auditRoutes);
 
 // Also mount under /api prefix for Vercel serverless deployment
 app.use('/api/auth', authRoutes);
@@ -141,6 +144,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/getting-started', gettingStartedRoutes);
 app.use('/api/roster-week', rosterWeekRoutes);
 app.use('/api/calendar', calendarRoutes);
+app.use('/api/audit', auditRoutes);
 
 // --- Terminal handlers. Nothing may be mounted after these. ---
 app.use(notFoundHandler);
@@ -155,6 +159,7 @@ if (!process.env.VERCEL) {
   runMigrations()
     .then(() => {
       app.listen(port, () => logger.info({ port }, 'server listening'));
+      startAuditRetention();
     })
     .catch((err: unknown) => {
       logger.fatal({ err }, 'schema sync failed, refusing to start');
