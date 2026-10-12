@@ -66,3 +66,17 @@ describe('the skip link', () => {
     assert.match(notFound, /<main id="main">/);
   });
 });
+
+describe('the privacy clauses', () => {
+  const page = read('./PrivacyPage.tsx');
+
+  it('keep list semantics in Safari, which drops them from an unstyled list', () => {
+    assert.match(page, /<ol\s+role="list"/);
+  });
+
+  it('show their number at every width, since clause 01 refers to section 05', () => {
+    const number = page.match(/<span className="tnum[^"]*">/)?.[0] ?? '';
+    assert.ok(number.length > 0);
+    assert.doesNotMatch(number, /\bhidden\b/);
+  });
+});

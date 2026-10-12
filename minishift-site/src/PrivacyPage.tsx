@@ -51,17 +51,24 @@ export default function PrivacyPage() {
             workforce data.
           </p>
 
-          <ol className="m-0 mt-12 list-none border-t border-line-strong p-0">
+          {/* role="list": Safari drops list semantics from a list-none list,
+              and the clauses are referred to by number. */}
+          <ol
+            role="list"
+            className="m-0 mt-12 list-none border-t border-line-strong p-0"
+          >
             {privacySections.map((section) => (
               <li
                 key={section.number}
-                className="grid gap-x-8 gap-y-2 border-b border-line-strong py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:py-7 lg:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1.4fr)]"
+                className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 border-b border-line-strong py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-x-8 sm:py-7 lg:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1.4fr)]"
               >
-                <span className="tnum hidden pt-0.5 text-sm font-semibold text-ink-3 sm:block">
+                {/* The clause number shows at every width ("see section 05"):
+                    beside the title on a phone, in its own column from 640px. */}
+                <span className="tnum pt-0.5 text-sm font-semibold text-ink-3">
                   {section.number}
                 </span>
                 <h2 className="text-title font-semibold">{section.title}</h2>
-                <p className="m-0 text-base leading-7 text-ink-2 sm:col-start-2 lg:col-start-auto">
+                <p className="col-span-2 m-0 text-base leading-7 text-ink-2 sm:col-span-1 sm:col-start-2 lg:col-start-auto">
                   {section.body}
                 </p>
               </li>
