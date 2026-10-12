@@ -213,7 +213,7 @@ Display, headline, title and lead are Tailwind tokens in `src/index.css` (`text-
 
 A 1200px container with 20, 32 and 40px gutters. Each section is a hairline rule, then a two-column grid: a label rail and a content column (12rem rail and 2.5rem gap from 1024px, 9rem and 2rem from 768px). Inside the content column, the order is heading, lead, then a ruled list or a two-column definition list. Section padding steps 56, 80 and 96px. The hero is a 5:7 split on large screens, statement left and the working check right, and stacks on small ones with the check below the action.
 
-Below 768px there is no rail: the label is visually hidden and becomes the section's accessible name (aria-labelledby), so no label ever sits over a heading. Below 1024px the header becomes a lockup over a four-link row, with the action at the right of the lockup from 768px. Below 768px the header action is hidden and a fixed bottom action bar carries it; the bar shows only while no other copy of the action, and not the roster check, is on screen. Section bands alternate ground, band, ground, band and end in the deep footer.
+Below 768px there is no rail: the label is visually hidden and becomes the section's accessible name (aria-labelledby), so no label ever sits over a heading. Below 1024px the header becomes a lockup over a four-link row, with the action at the right of the lockup from 768px. Below 768px the header action is hidden and a fixed bottom action bar carries it; the bar shows only while no other copy of the action, and not the roster check, is on screen. Below 768px the page also keeps 5.5rem of scroll padding at the foot, so a focused link or question scrolls clear of the bar instead of sitting under it. Section bands alternate ground, band, ground, band and end in the deep footer. The 404 ends in the same deep band, carrying only the footer's link row (Early access, Privacy, Feedback).
 
 ## Elevation & Depth
 
@@ -240,6 +240,8 @@ Quiet geometry. Buttons, notes and the verdict chip take a 4px radius, the roste
 ### Navigation
 
 - A white header over a 1px hairline: the M mark and wordmark with its descriptor on the left, four text links in slate text and the action on the right. Links underline on hover; the link for the current page is ink and underlined in Petrol Blue (and marked aria-current). Below 1024px the four links form a row beneath the lockup, 44px tall each.
+- A skip link, "Skip to content", is the first stop on every page, the 404 included. It stays out of sight until focused, then shows as a primary button at the top left and lands on `main`.
+- Every copy of the action takes its visible words as its accessible name. A fuller name is set only when it contains both the visible label and the header's shorter one ("Register interest in Minishift"), so a voice-control user can say what they see.
 
 ### Roster check (signature component)
 

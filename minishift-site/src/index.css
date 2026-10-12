@@ -92,6 +92,40 @@ section[id] {
   scroll-margin-top: 1rem;
 }
 
+/* Below 768px the action bar (MobileTrialAction) is fixed to the foot of the
+   window, 73px tall. A focused link or question scrolls clear of it instead
+   of ending up underneath. */
+@media (width < 48rem) {
+  html {
+    scroll-padding-bottom: 5.5rem;
+  }
+}
+
+/* The skip link: the first stop on every page, out of sight until it takes
+   focus, then shown as a primary button at the top left. */
+.skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 1.25rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 4px;
+  background: var(--color-accent);
+  color: var(--color-panel);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  translate: 0 calc(-100% - 1rem);
+}
+
+.skip-link:focus {
+  translate: 0 0;
+}
+
 summary::-webkit-details-marker {
   display: none;
 }

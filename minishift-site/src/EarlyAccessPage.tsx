@@ -14,7 +14,7 @@ export default function EarlyAccessPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-ground text-ink">
       <SiteHeader />
-      <main>
+      <main id="main">
         <Section label="Minishift early access" tone="ground">
           <h1 className="max-w-[20ch] text-display font-semibold">
             Free early access, with every feature included.

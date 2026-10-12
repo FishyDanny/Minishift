@@ -61,7 +61,12 @@ export function contactUrl(
 export interface PrimaryAction {
   href: string;
   label: string;
-  ariaLabel: string;
+  /**
+   * A fuller accessible name, set only where it contains both the visible
+   * label and the header's shorter one, so a voice-control user can say what
+   * they see (WCAG 2.5.3). Without it the visible label is the name.
+   */
+  ariaLabel?: string;
   note: string;
 }
 
@@ -73,7 +78,6 @@ export function primaryAction(
     return {
       href: registrationUrl(),
       label: 'Get free early access',
-      ariaLabel: 'Open Minishift registration',
       note: "Minishift is a free early access build. There's nothing to pay and no card to enter.",
     };
   }
@@ -82,7 +86,6 @@ export function primaryAction(
     return {
       href: contact,
       label: 'Book a 20-minute walkthrough',
-      ariaLabel: 'Contact Minishift to arrange a walkthrough',
       note: 'Hosted accounts are not open to sign-ups from this site yet. Right now a walkthrough is a screen share on your own roster, run by the founder.',
     };
   }
@@ -93,6 +96,19 @@ export function primaryAction(
     ariaLabel: 'Register interest in Minishift',
     note: 'Hosted accounts are not open to sign-ups from this site yet. Register interest and you will get one email when they are.',
   };
+}
+
+/**
+ * The header's shorter label for the same action. Like the full label, it
+ * follows the deployment state, and it sits inside the action's accessible
+ * name wherever that name is set.
+ */
+export function headerActionLabel(
+  live: boolean = isBackendLive(),
+  contact: string | null = contactUrl(),
+): string {
+  if (live) return 'Start free';
+  return contact ? 'Get in touch' : 'Register interest';
 }
 
 /**
