@@ -252,7 +252,7 @@ Quiet geometry. Buttons, notes and the verdict chip take a 4px radius, the roste
 
 ### Limit list and ruled lists
 
-- Definition rows between hairlines: the figure in Petrol Blue at 30px semibold, the name in 16px semibold, the detail in slate text. Feature and privacy lists use the same rows without the figure column. The rows run as three columns from 1024px; between 640 and 1023px the detail folds under the name (the privacy body under its title, the feature description under its title), and below 640px everything stacks.
+- Definition rows between hairlines: the figure in Petrol Blue at 30px semibold, the name in 16px semibold, the detail in slate text. Feature and privacy lists use the same rows without the figure column. The rows run as three columns from 1024px; between 640 and 1023px the detail folds under the name (the privacy body under its title, the feature description under its title), and below 640px everything stacks, except that a privacy clause keeps its number beside its title (clause 01 refers to "section 05"). The privacy list carries `role="list"`, because Safari drops list semantics from an unstyled list.
 
 ### Scope note and panels
 
