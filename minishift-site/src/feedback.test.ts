@@ -63,6 +63,23 @@ describe('the footer', () => {
   });
 });
 
+describe('the not-found page', () => {
+  const notFound = read('../public/404.html');
+
+  it('carries the same footer links as every other page, with Feedback last and naming no page', () => {
+    const footer = notFound.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? '';
+    assert.match(
+      footer,
+      /<a href="\/pricing\/">Early access<\/a>[\s\S]*<a href="\/privacy\/">Privacy<\/a>[\s\S]*<a href="https:\/\/hub\.campsitestudios\.net\/feedback\?site=minishift" rel="noreferrer">Feedback<\/a>/,
+    );
+    assert.equal(
+      feedbackHref(feedbackPage('/unknown')),
+      `${FEEDBACK_ORIGIN}/feedback?site=minishift`,
+    );
+    assert.doesNotMatch(notFound, /<form|<script|fetch\(/);
+  });
+});
+
 describe('the privacy page', () => {
   const page = flat(read('./PrivacyPage.tsx'));
 

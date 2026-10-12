@@ -24,6 +24,8 @@
         --line: oklch(91% 0.008 250);
         --accent: oklch(46% 0.115 235);
         --accent-strong: oklch(38% 0.105 235);
+        --deep: oklch(20% 0.04 255);
+        --deep-text: oklch(93% 0.01 250);
         color: var(--ink);
         background: var(--ground);
         font-family: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
@@ -47,11 +49,19 @@
       a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; margin-top: 2rem; padding: 0.75rem 1.25rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: oklch(100% 0 0); font-size: 0.9375rem; font-weight: 600; text-decoration: none; transition: background-color 150ms, border-color 150ms; }
       a.button:hover { border-color: var(--accent-strong); background: var(--accent-strong); }
       a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      .skip-link { position: absolute; top: 0.75rem; left: 1.25rem; z-index: 60; display: inline-flex; align-items: center; min-height: 3rem; padding: 0.75rem 1.25rem; border-radius: 4px; background: var(--accent); color: oklch(100% 0 0); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; text-decoration: none; translate: 0 calc(-100% - 1rem); }
+      .skip-link:focus { translate: 0 0; }
+      .site-foot { background: var(--deep); padding: 1.5rem 0 2.5rem; font-size: 0.875rem; }
+      .site-foot ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; list-style: none; }
+      .site-foot a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--deep-text); text-decoration: none; }
+      .site-foot a:hover { color: oklch(100% 0 0); }
+      .site-foot a:focus-visible { outline-color: var(--deep-text); }
       ::selection { background: oklch(96% 0.02 235); color: var(--ink); }
       @media (prefers-reduced-motion: reduce) { a.button { transition-duration: 0.01ms; } }
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="bar">
       <div class="wrap">
         <a class="brand" href="/" aria-label="Minishift home">
@@ -66,7 +76,7 @@
         </a>
       </div>
     </header>
-    <main>
+    <main id="main">
       <div class="wrap">
         <h1>This page is off the roster.</h1>
         <p class="lead">The address may have changed. Return to Minishift to see the product, verified plans and current availability.</p>
@@ -74,5 +84,14 @@
         <p class="code">404 — no shift here</p>
       </div>
     </main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <ul>
+          <li><a href="/pricing/">Early access</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="https://hub.campsitestudios.net/feedback?site=minishift" rel="noreferrer">Feedback</a></li>
+        </ul>
+      </div>
+    </footer>
   </body>
 </html>

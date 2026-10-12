@@ -40,7 +40,7 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-ground text-ink">
       <SiteHeader />
-      <main>
+      <main id="main">
         <Section label="Privacy at Minishift">
           <h1 className="max-w-[24ch] text-display font-semibold">
             What this marketing site stores: almost nothing.

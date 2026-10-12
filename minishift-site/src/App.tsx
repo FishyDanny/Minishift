@@ -11,7 +11,7 @@ export default function App() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-ground text-ink">
       <SiteHeader />
-      <main>
+      <main id="main">
         <Hero />
         <Problem />
         <Features />
