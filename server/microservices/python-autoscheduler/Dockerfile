@@ -3,7 +3,7 @@
 # Build from this dir: docker build -t minishift-scheduler .
 
 # ---- Development stage (auto-reload) ----
-FROM python:3.11-slim AS development
+FROM python:3.15-slim AS development
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ EXPOSE 3081
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "3081", "--reload"]
 
 # ---- Production stage ----
-FROM python:3.11-slim AS production
+FROM python:3.15-slim AS production
 
 WORKDIR /app
 
