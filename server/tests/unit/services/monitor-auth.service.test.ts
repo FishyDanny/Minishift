@@ -1,5 +1,6 @@
 process.env.JWT_SECRET = 'test-jwt-secret-for-monitor-tests';
 
+import jwt from 'jsonwebtoken';
 import {
   issueAgentToken,
   verifyAgentToken,
@@ -62,6 +63,18 @@ describe('monitor-auth.service', () => {
       await expect(verifyAgentToken('not-a-valid-jwt')).rejects.toThrow(
         'Invalid agent token',
       );
+    });
+
+    it('refuses a token signed with another algorithm, even with the right secret', async () => {
+      const forged = jwt.sign(
+        { sub: profileId, cid: consentId, scope: 'monitor-agent' },
+        process.env.JWT_SECRET as string,
+        { algorithm: 'HS512' },
+      );
+      await expect(verifyAgentToken(forged)).rejects.toThrow(
+        'Invalid agent token',
+      );
+      expect(mockGetConsentByIdOnly).not.toHaveBeenCalled();
     });
 
     it('throws AgentAuthError when consent is revoked', async () => {

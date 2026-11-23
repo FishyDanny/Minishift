@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { randomBytes } from 'crypto';
 import { redis } from './database';
+import { JWT_ALGORITHM } from './jwt-algorithm';
 
 const SESSION_TTL_SECONDS = 60 * 60 * 24; // 24h, mirrors the cookie maxAge
 
@@ -47,13 +48,18 @@ export function issueAccessToken(profile: {
     role: profile.role,
     jti,
   };
-  const signOptions: SignOptions = { expiresIn: SESSION_TTL_SECONDS };
+  const signOptions: SignOptions = {
+    algorithm: JWT_ALGORITHM,
+    expiresIn: SESSION_TTL_SECONDS,
+  };
   const token = jwt.sign(payload, getJwtSecret(), signOptions);
   return { token, jti };
 }
 
 export function verifyAccessToken(token: string): AccessTokenPayload {
-  return jwt.verify(token, getJwtSecret()) as AccessTokenPayload;
+  return jwt.verify(token, getJwtSecret(), {
+    algorithms: [JWT_ALGORITHM],
+  }) as AccessTokenPayload;
 }
 
 /**

@@ -1,5 +1,6 @@
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { getConsentByIdOnly } from '../data-access/monitor.repository';
+import { JWT_ALGORITHM } from '../utils/jwt-algorithm';
 import type { MonitorConsent } from '../../../shared/types/monitor.types';
 
 /**
@@ -50,7 +51,10 @@ export function issueAgentToken(
     cid: consentId,
     scope: 'monitor-agent',
   };
-  const signOptions: SignOptions = { expiresIn: AGENT_TTL_SECONDS };
+  const signOptions: SignOptions = {
+    algorithm: JWT_ALGORITHM,
+    expiresIn: AGENT_TTL_SECONDS,
+  };
   const token = jwt.sign(payload, getJwtSecret(), signOptions);
   const expires_at = new Date(
     Date.now() + AGENT_TTL_SECONDS * 1000,
@@ -65,7 +69,9 @@ export function issueAgentToken(
 export async function verifyAgentToken(token: string): Promise<AgentAuth> {
   let decoded: AgentTokenPayload;
   try {
-    decoded = jwt.verify(token, getJwtSecret()) as AgentTokenPayload;
+    decoded = jwt.verify(token, getJwtSecret(), {
+      algorithms: [JWT_ALGORITHM],
+    }) as AgentTokenPayload;
   } catch {
     throw new AgentAuthError('Invalid agent token');
   }
