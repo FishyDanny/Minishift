@@ -53,7 +53,7 @@ describe('free early access (EARLY_ACCESS)', () => {
     expect(COMMANDS.map((c) => c.label)).not.toContain('Plan and pricing');
   });
 
-  it('the privacy and terms drafts describe free early access, not a trial', () => {
+  it('the privacy and terms describe free early access, not a trial', () => {
     const all = JSON.stringify([PRIVACY_POLICY, TERMS_OF_SERVICE]);
     expect(all).toMatch(/free early access build/);
     expect(all).not.toMatch(SALES_WORDING);

@@ -11,11 +11,13 @@ const renderDoc = (slug: 'privacy' | 'terms') =>
   );
 
 describe('Legal pages (#75)', () => {
-  it('opens the privacy policy with the draft notice first', () => {
+  it('opens the privacy policy, dated, with no draft notice', () => {
     renderDoc('privacy');
-    expect(screen.getByRole('note')).toHaveTextContent(
-      /Draft for legal review/,
-    );
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Last updated 2 December 2026/),
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Privacy Policy | Minishift');
     expect(
       screen.getByRole('heading', { level: 1, name: 'Privacy Policy' }),
     ).toBeInTheDocument();
@@ -39,19 +41,28 @@ describe('Legal pages (#75)', () => {
     ).toHaveAttribute('href', '/privacy');
   });
 
-  it('makes no claim about monitoring, and leaves open facts marked open', () => {
+  it('makes no claim about monitoring and sets no price or commercial term', () => {
     const all = JSON.stringify([PRIVACY_POLICY, TERMS_OF_SERVICE]);
     expect(all).not.toMatch(/monitor|screenshot|surveillance/i);
-    expect(all).toMatch(/legal entity name to be confirmed/);
-    expect(all).toMatch(/Hosting location to be confirmed/);
+    expect(all).not.toMatch(/\$|A\$|per month|subscription|Stripe/i);
   });
 
-  it('names the ABN in both documents', () => {
+  it('is in force: no draft wording and nothing left to be confirmed', () => {
+    const all = JSON.stringify([PRIVACY_POLICY, TERMS_OF_SERVICE]);
+    expect(all).not.toMatch(/draft|to be confirmed|legal review|not in force/i);
     for (const doc of [PRIVACY_POLICY, TERMS_OF_SERVICE]) {
-      expect(JSON.stringify(doc)).toMatch(/ABN 76 741 354 178/);
+      expect(doc.updated).toBe('2 December 2026');
     }
-    expect(JSON.stringify([PRIVACY_POLICY, TERMS_OF_SERVICE])).not.toMatch(
-      /ABN to be confirmed/,
-    );
+  });
+
+  it('names the operator and the ABN in both documents', () => {
+    for (const doc of [PRIVACY_POLICY, TERMS_OF_SERVICE]) {
+      const text = JSON.stringify(doc);
+      expect(text).toMatch(
+        /Danny Li, a sole trader in Australia, ABN 76 741 354 178/,
+      );
+      expect(text).toMatch(/not a registered business name/);
+    }
+    expect(JSON.stringify(TERMS_OF_SERVICE)).toMatch(/laws of New South Wales/);
   });
 });

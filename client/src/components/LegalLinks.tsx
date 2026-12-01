@@ -3,7 +3,7 @@ import { Box, Link } from '@mui/material';
 import { colors } from '../theme/colors';
 
 /**
- * Links to the draft Privacy Policy and Terms of Service (#75), shown on the
+ * Links to the Privacy Policy and Terms of Service (#75), shown on the
  * landing page footer, the sign-up form, Billing, the app sidebar and the
  * legal pages themselves.
  */

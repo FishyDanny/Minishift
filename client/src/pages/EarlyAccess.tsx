@@ -72,8 +72,7 @@ export default function EarlyAccess() {
         <Typography variant="body2" sx={{ color: colors.secondary }}>
           Minishift keeps rosters inside the hour and rest limits you set. It
           does not interpret awards or work out pay, and it is not legal advice.
-          The privacy policy and terms are drafts awaiting legal review:{' '}
-          <LegalLinks />.
+          How your information is handled: <LegalLinks />.
         </Typography>
       </Stack>
     </>

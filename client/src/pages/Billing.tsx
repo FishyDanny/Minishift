@@ -253,7 +253,7 @@ export default function Billing() {
                   {LIMITS_ENFORCED ? 'enforced' : 'not enforced yet'}. Want to
                   know when billing starts, or have a question?{' '}
                   <Link href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</Link>.
-                  Before any charge starts, see the draft <LegalLinks />.
+                  See the <LegalLinks />.
                 </Callout>
               )}
 

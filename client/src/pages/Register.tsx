@@ -189,8 +189,7 @@ export default function Register() {
             variant="body2"
             sx={{ color: colors.secondary, textAlign: 'center' }}
           >
-            Read how your information is handled: <LegalLinks />. Both are
-            drafts pending legal review.
+            Read how your information is handled: <LegalLinks />.
           </Typography>
         </Stack>
       </form>

@@ -95,7 +95,7 @@ export const router = createBrowserRouter([
           // Not anon-only: someone still signed in on this browser who
           // follows a reset link should be able to use it.
           { path: '/reset-password', element: <ResetPassword /> },
-          // Draft legal pages (#75). Public, signed in or not.
+          // Legal pages (#75). Public, signed in or not.
           { path: '/privacy', element: <Legal slug="privacy" /> },
           { path: '/terms', element: <Legal slug="terms" /> },
         ],

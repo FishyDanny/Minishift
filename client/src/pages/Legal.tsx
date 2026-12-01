@@ -2,23 +2,19 @@ import { useEffect } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Box, Link, Typography } from '@mui/material';
 import { colors } from '../theme/colors';
-import {
-  DRAFT_NOTICE,
-  LEGAL_DOCUMENTS,
-  type LegalSlug,
-} from '../content/legal';
+import { LEGAL_DOCUMENTS, type LegalSlug } from '../content/legal';
 import LegalLinks from '../components/LegalLinks';
 
 /**
- * The Privacy Policy and Terms of Service (#75), both drafts pending legal
- * review. One page component, two documents, so they read the same way.
+ * The Privacy Policy and Terms of Service (#75), in force. One page
+ * component, two documents, so they read the same way.
  */
 export default function Legal({ slug }: { slug: LegalSlug }) {
   const doc = LEGAL_DOCUMENTS[slug];
 
   useEffect(() => {
     const previous = document.title;
-    document.title = `${doc.title} (draft) | Minishift`;
+    document.title = `${doc.title} | Minishift`;
     return () => {
       document.title = previous;
     };
@@ -45,26 +41,10 @@ export default function Legal({ slug }: { slug: LegalSlug }) {
         Minishift
       </Link>
 
-      <Box
-        role="note"
-        sx={{
-          mt: 2,
-          mb: 3,
-          p: 2,
-          borderRadius: colors.radii.md,
-          border: `1px solid ${colors.warning}`,
-          backgroundColor: colors.warningSoft,
-          color: colors.warningText,
-          fontSize: 14,
-          fontWeight: 600,
-        }}
-      >
-        {DRAFT_NOTICE}
-      </Box>
-
       <Typography
         component="h1"
         sx={{
+          mt: 2,
           fontSize: { xs: 28, md: 34 },
           fontWeight: 700,
           color: colors.heading,
@@ -77,7 +57,7 @@ export default function Legal({ slug }: { slug: LegalSlug }) {
         {doc.summary}
       </Typography>
       <Typography sx={{ mt: 1, color: colors.secondary, fontSize: 14 }}>
-        Draft written {doc.drafted}.
+        Last updated {doc.updated}.
       </Typography>
 
       {doc.sections.map((section) => (
