@@ -1,6 +1,6 @@
-fastapi==0.141.1
-uvicorn==0.54.0
+fastapi==0.168.5
+uvicorn==0.58.0
 ortools==9.15.6755
-python-dotenv==1.2.3
-pydantic==2.13.5
+python-dotenv==1.2.5
+pydantic==2.14.4
 tzdata==2025.2
